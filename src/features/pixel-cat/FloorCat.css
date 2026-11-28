@@ -1,0 +1,139 @@
+/*
+ * The cat's floor on the open island: the 20px under the page panel, between the island's side
+ * corners. What it does is decided in floorBrain.ts; the figure is CatFigure's (PixelCat.css has
+ * its frames, blinks and small pictures) and the movement is a straight transition on `translate`.
+ * A pounce rises and falls over the move's own duration; the toys move, flap and fade here.
+ */
+.floor-cat {
+  --pixel-cat-nose: #f2a0b6;
+  /* The island's bottom corners cut the strip's ends; the inset follows the corner radius. */
+  --floor-cat-inset: max(24px, calc(var(--island-radius, 42px) * 0.95));
+  position: absolute;
+  left: var(--floor-cat-inset);
+  right: var(--floor-cat-inset);
+  bottom: 1px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  height: 20px;
+  /* Decoration only: every click lands on the page, or on the island behind the cat. */
+  pointer-events: none;
+}
+
+/* Reduced motion: the cat sits still in the middle of the floor (useFloorCat.ts). */
+.floor-cat--still {
+  justify-content: center;
+}
+
+/* A pounce goes up and comes down within the time of its move, a parabola in two eases. */
+.floor-cat .pixel-cat__hop--leaping {
+  animation: floorCatArc var(--floor-cat-arc-ms, 440ms) linear;
+}
+
+/* Two puffs of dust behind a running cat, one after the other. */
+.floor-cat .pixel-cat__dust {
+  bottom: 0;
+  left: -2px;
+  opacity: 0;
+  animation: floorCatDust 420ms ease-out infinite;
+}
+
+.floor-cat .pixel-cat__dust + .pixel-cat__dust {
+  animation-delay: 210ms;
+}
+
+/* While the island is collapsed or tucked nothing on the floor is seen, so the cat waits. */
+.floor-cat--paused * {
+  animation-play-state: paused;
+}
+
+.floor-toy {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  transition-property: translate;
+  transition-timing-function: linear;
+}
+
+/* The butterfly flutters above the floor, the others stay on it. */
+.floor-toy--butterfly {
+  bottom: 10px;
+}
+
+/* A toy arrives with a drop and leaves with a fade; a butterfly flits up and away. */
+.floor-toy__lift {
+  animation: floorToyArrive 320ms ease-out;
+  transition:
+    transform 700ms cubic-bezier(0.3, 0, 0.5, 1),
+    opacity 700ms ease-in;
+}
+
+.floor-toy--leaving .floor-toy__lift {
+  opacity: 0;
+}
+
+.floor-toy--butterfly.floor-toy--leaving .floor-toy__lift {
+  transform: translate(14px, -22px);
+}
+
+.floor-toy--mouse.floor-toy--leaving .floor-toy__lift {
+  transform: scale(0.5);
+  transition-duration: 320ms;
+}
+
+.floor-toy--butterfly .floor-toy__art {
+  animation: floorToyBob 620ms ease-in-out infinite;
+}
+
+/* The ball rolls the way it travels. */
+.floor-toy--yarn.floor-toy--moving .floor-toy__art {
+  animation: floorToySpin 420ms linear infinite;
+}
+
+.floor-toy--yarn.floor-toy--moving.floor-toy--back .floor-toy__art {
+  animation-direction: reverse;
+}
+
+@keyframes floorCatArc {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  50% {
+    translate: 0 calc(var(--floor-cat-arc, 16px) * -1);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes floorCatDust {
+  0% { opacity: 0.8; translate: 0 0; scale: 1; }
+  100% { opacity: 0; translate: -12px -5px; scale: 1.6; }
+}
+
+@keyframes floorToyArrive {
+  from { opacity: 0; translate: 0 -10px; }
+}
+
+@keyframes floorToyBob {
+  50% { translate: 0 -3px; }
+}
+
+@keyframes floorToySpin {
+  to { rotate: 360deg; }
+}
+
+/* Reduced motion: the cat does not walk at all (useFloorCat.ts), and nothing else moves. */
+@media (prefers-reduced-motion: reduce) {
+  .floor-cat * {
+    animation: none;
+  }
+
+  .floor-cat .pixel-cat__walker {
+    transition: none;
+  }
+}

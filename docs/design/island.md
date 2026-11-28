@@ -91,6 +91,14 @@ Items below are Agent inference from design review unless marked "user confirmed
 - **Cursor**: only while the cursor is over the collapsed bar (the page cannot see it elsewhere). The cat shows a "!" for 450ms, runs to a far cursor and walks to a near one, kept inside its lane; within reach it swats, and after 700ms of a resting cursor it purrs with hearts. When the cursor leaves (`pointerleave` or `island-hover-changed`) it sits and resumes the routine. The lane takes no pointer events, so a click still opens the island.
 - Paused while the island is open or tucked; with reduced motion it sits still in the middle of the lane and ignores the cursor.
 
+## Floor Cat (Open Island)
+
+- **Where**: one `FloorCat` mounted by `IslandShell` inside `.island__expanded`, after the page content, so it is one cat for every tab and switching tabs never restarts it (position, pose and toy carry on). It lives in the 20px under the page panel, between the bottom corners (inset follows the corner radius), takes no pointer events, and rises over the page only during a pounce.
+- **Switch**: `expanded` in `skerry-pixel-cat` (Settings -> Appearance -> Pixel cat, second row), on by default, separate from the bar's cat and from the clock; it never turns either off.
+- **Routine** (`floorBrain.ts`, `FLOOR_ROUTINE`): stroll, wash, a butterfly it stalks and pounces on, high pounces across the floor and a dash end to end kicking up dust, a roll on its back, a mouse that peeks out of its hole and bolts, a ball of yarn it kicks and chases, a long nap. Toy scenes open with the toy appearing and end with it leaving. Art in `sprite.ts` (cat poses, `roll`) and `floorSprites.ts` (toys).
+- **Cursor**: from the floor strip (a few px above it) the bar's rules apply over the floor's width (`cursorFrame` with a range); a toy in play stays put and fades. Leaving the floor or the island resumes the routine.
+- Paused while the island is collapsed or tucked; with reduced motion it sits still in the middle.
+
 ## Materials 
 
 "Appearance -> Style -> Material": Midnight (default since 2026-11-28; a solid fill, half the island colour and half deep ink indigo, with a violet-blue-rose horizon glow and gradient rim along the bottom and a faint page-accent light from the top; pearl on a light island; no screen capture; a saved "classic" reads as Midnight; `IslandMidnight.css`), Graphite (the flat fill with a satin finish; `IslandGraphite.css`), Liquid Glass, Frosted Glass, Aurora, Prism. Stored in `skerry-settings.material`, annotated as `data-material` on `<html>`.

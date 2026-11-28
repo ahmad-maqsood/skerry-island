@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { PIXEL_CAT_KEY, loadPixelCatSettings, savePixelCatSettings } from "./storage";
-import { pixelCatShown, type PixelCatSettings } from "./model";
+import { floorCatShown, pixelCatShown, type PixelCatSettings } from "./model";
 
 // Shared by the island and the settings window: both read the same localStorage key, and the
 // island rereads it when the other window changes it.
@@ -9,7 +9,7 @@ const listeners = new Set<() => void>();
 const snapshot = () => current ??= loadPixelCatSettings();
 function reread() {
   const next = loadPixelCatSettings();
-  if (current && current.enabled === next.enabled) return;
+  if (current && current.enabled === next.enabled && current.expanded === next.expanded) return;
   current = next;
   listeners.forEach((listener) => listener());
 }
@@ -42,6 +42,11 @@ export function usePixelCat() {
 /** Whether the cat is on the island now; `songPlaying` is whether a song is playing. */
 export function usePixelCatShown(songPlaying: boolean) {
   return pixelCatShown(usePixelCat().settings, songPlaying);
+}
+
+/** Whether the cat walks the floor of the open island. */
+export function usePixelCatExpanded() {
+  return floorCatShown(usePixelCat().settings);
 }
 
 export function setPixelCatSettings(settings: PixelCatSettings) {

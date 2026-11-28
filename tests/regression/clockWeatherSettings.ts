@@ -41,6 +41,21 @@ export async function checkClockWeatherSettings(locale: "en", check: (value: unk
   await act(async () => toggle(TRANSLATIONS[locale].pixelCat.show).click());
   check(savedCat().enabled === false && saved().showClock === false, "Pixel cat off leaves the time as it was");
 
+  // The cat in the open island has a switch of its own: on by default, and it moves neither the
+  // time nor the bar's cat, nor do they move it.
+  const expandedTitle = TRANSLATIONS[locale].pixelCat.showExpanded;
+  check(toggle(expandedTitle).checked && savedCat().expanded !== false, "Pixel cat in the open island is on by default");
+  await act(async () => toggle(expandedTitle).click());
+  check(savedCat().expanded === false && savedCat().enabled === false && saved().showClock === false, "Open-island cat off leaves the bar's cat and the time alone");
+  await act(async () => toggle(TRANSLATIONS[locale].pixelCat.show).click());
+  check(savedCat().enabled === true && savedCat().expanded === false && saved().showClock === false, "Bar cat on does not switch the open-island cat back on");
+  await act(async () => toggle(t.showClock).click());
+  check(saved().showClock === true && savedCat().enabled === false && savedCat().expanded === false, "Time on leaves the open-island cat as it was");
+  await act(async () => toggle(expandedTitle).click());
+  check(savedCat().expanded === true && savedCat().enabled === false && saved().showClock === true, "Open-island cat works with the time shown on the bar");
+  await act(async () => toggle(t.showClock).click());
+  check(saved().showClock === false && savedCat().expanded === true, "Time off leaves the open-island cat on");
+
   const showWeatherToggle = toggle(t.showWeather);
   check(!saved().showWeather, "Weather is off by default");
 

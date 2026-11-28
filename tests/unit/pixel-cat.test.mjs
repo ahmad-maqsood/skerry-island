@@ -11,27 +11,27 @@ import {
 } from "../../src/features/pixel-cat/model.ts";
 import { SPRITE_HEIGHT, SPRITE_WIDTH, POSES, PROPS, spriteRuns } from "../../src/features/pixel-cat/sprite.ts";
 import {
-  CAT_WIDTH, cursorFrame, PET_AFTER_MS, positionAt, RESUME_STEP, ROUTINE, routineFrame, TRAVEL,
+  CAT_WIDTH, cursorFrame, homeFrame, PET_AFTER_MS, positionAt, RESUME_STEP, ROUTINE, routineFrame, TRAVEL,
 } from "../../src/features/pixel-cat/brain.ts";
 
-test("the pixel cat is off unless it was switched on", () => {
+test("the pixel cat on the bar is off unless it was switched on", () => {
   for (const value of [undefined, null, [], "bad", 1, {}, { enabled: "true" }, { enabled: 1 }]) {
-    assert.deepEqual(normalizePixelCatSettings(value), { enabled: false });
+    assert.deepEqual(normalizePixelCatSettings(value), { enabled: false, expanded: true });
   }
-  assert.deepEqual(normalizePixelCatSettings({ enabled: true }), { enabled: true });
+  assert.deepEqual(normalizePixelCatSettings({ enabled: true }), { enabled: true, expanded: true });
 });
 
 test("the cat is never on the island while a song plays, whatever an older version saved", () => {
   const on = normalizePixelCatSettings({ enabled: true });
-  assert.deepEqual(on, { enabled: true });
+  assert.deepEqual(on, { enabled: true, expanded: true });
   assert.equal(pixelCatShown(on, false), true);
   assert.equal(pixelCatShown(on, true), false);
-  assert.equal(pixelCatShown({ enabled: false }, false), false);
+  assert.equal(pixelCatShown({ enabled: false, expanded: true }, false), false);
 });
 
 test("a fresh install starts with the cat on, and a missing key on an older install stays off", () => {
-  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true });
-  assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false });
+  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, expanded: true });
+  assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false, expanded: true });
 });
 
 test("the cat's lane widens the island within what the window accepts", () => {
@@ -147,4 +147,14 @@ test("a cursor past the end of the lane is watched from the end", () => {
   const there = cursorFrame(400, TRAVEL, -1, 5000);
   assert.deepEqual(there, { pose: "alert", x: TRAVEL, moveMs: 0, facing: 1, prop: null });
   assert.equal(cursorFrame(-300, 0, 1, 0).facing, -1);
+});
+
+test("the cat follows the cursor left into empty bar, no further than the room there is", () => {
+  const chasing = cursorFrame(-100, 40, 1, 0, -150);
+  assert.equal(chasing.x, -100 - CAT_WIDTH / 2);
+  assert.equal(chasing.facing, -1);
+  assert.equal(cursorFrame(-400, 40, 1, 0, -150).x, -150);
+  assert.equal(homeFrame(-110).x, 0);
+  assert.equal(homeFrame(-110).moveMs, 1000);
+  assert.equal(homeFrame(0), null);
 });

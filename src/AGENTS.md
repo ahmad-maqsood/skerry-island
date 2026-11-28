@@ -17,6 +17,7 @@ src/
 │   ├── todos/               # Todos, daily notes, archive, Markdown export and optional reverse sync
 │   ├── media/               # Media controls, global shortcuts (useMusicShortcuts), waveform, player diagnostic cards, and compatibility settings; lyrics/ for synced lyrics (LRC parsing, progress tracking, click-to-seek, settings)
 │   ├── clipboard/           # Clipboard history, shortcuts
+│   ├── hide-shortcut/       # The global shortcut that hides and shows the island: setting, registration, settings rows
 │   ├── widgets/             # Settings → Advanced → Widgets: typed IPC, switches hook, settings section; clock/ is the desktop clock (glyphs.ts weekday letters, text.ts lines, ink.ts colour choice from the backdrop, ClockWidget)
 │   ├── live-wallpaper/      # Settings → Advanced live wallpaper: typed IPC, state hook, settings section (playback is native)
 │   ├── config-transfer/     # Configuration backup / transfer: format validation, prefix filtering, batch storage restoration, native dialogs, and startup restore
@@ -27,7 +28,7 @@ src/
 │   ├── device-status/       # Typed IPC and pure change detection for device pop-ups (a Bluetooth device connecting, airplane mode or Caps Lock switching, a volume or brightness step); wired in windows/island/useDevicePopups.ts and useLevelPopups.ts
 │   ├── weather/             # Built-in time and weather: city settings/cache, Open-Meteo IPC, WMO mapping, leaf time and weather, shared low-frequency refresh
 │   ├── system-monitor/      # System page: CPU / memory / disk / network / battery sampling, sparklines, collapsed chip; quick-controls/ (volume and brightness sliders) is a separate feature directory
-│   ├── pixel-cat/           # Optional walking pixel cat on the collapsed island: settings switch (storage.ts, usePixelCat), pure sprite grids and width helpers (sprite.ts, model.ts), the routine and cursor rules (brain.ts) run by useCatBrain, the CSS-animated PixelCat; takes the clock's place on the bar and widens the island
+│   ├── pixel-cat/           # Optional walking pixel cat on the collapsed island: settings switch (storage.ts, usePixelCat), pure sprite grids and width helpers (sprite.ts, model.ts), the routine and cursor rules (brain.ts) run by useCatBrain, the CSS-animated PixelCat; takes the clock's place on the bar and widens the island. FloorCat (floorBrain.ts routine and toys, useFloorCat, floorSprites.ts, CatFigure shared with PixelCat) is the second cat, on the open island's floor, mounted once by IslandShell with its own switch
 │   ├── privacy/             # Microphone and camera indicator on the collapsed island
 │   ├── diagnostics/         # Troubleshooting log settings and frontend error capture
 │   ├── plugins/             # Plugin API v1 frontend: typed IPC, snapshots, usePlugins, plugin setting rows (gated by releaseFlags.ts)

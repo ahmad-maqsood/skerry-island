@@ -1,0 +1,57 @@
+import type { CSSProperties } from "react";
+import { CAT_WIDTH, PIXEL_SIZE, type CatFrame, type CatProp } from "./brain";
+import { PixelArt, pixelRects } from "./PixelArt";
+import { POSES, PROPS, SPRITE_HEIGHT, SPRITE_WIDTH, spriteRuns } from "./sprite";
+import "./PixelCat.css";
+
+/** The size of the cat on screen; a lane sets these for the figure to fill. */
+export const catSizeStyle = {
+  "--pixel-cat-width": `${CAT_WIDTH}px`,
+  "--pixel-cat-height": `${SPRITE_HEIGHT * PIXEL_SIZE}px`,
+} as CSSProperties;
+
+/** A small picture beside the cat, drawn at the cat's own pixel size. */
+function Prop({ name, rows }: { name: string; rows: readonly string[] }) {
+  return <PixelArt className={`pixel-cat__prop pixel-cat__${name}`} rows={rows} />;
+}
+
+/** The things drawn above the cat, outside its turn, so they are never mirrored. */
+function Above({ prop }: { prop: CatProp }) {
+  if (prop === "snores") return <div className="pixel-cat__above">{[0, 1].map((index) => <Prop key={index} name="snore" rows={PROPS.snore} />)}</div>;
+  if (prop === "hearts") return <div className="pixel-cat__above">{[0, 1].map((index) => <Prop key={index} name="heart" rows={PROPS.heart} />)}</div>;
+  if (prop === "notice") return <div className="pixel-cat__above"><Prop name="notice" rows={PROPS.notice} /></div>;
+  return null;
+}
+
+/**
+ * The cat itself for one frame of its brain: where it is, which way it faces, its pose and the
+ * small pictures around it. Shared by the collapsed bar's lane (PixelCat) and the open island's
+ * floor (FloorCat), which each decide the frames and give the figure its room.
+ */
+export function CatFigure({ frame }: { frame: CatFrame }) {
+  const { pose, x, moveMs, facing, prop } = frame;
+  const art = POSES[pose];
+  return (
+    <div className="pixel-cat__walker" style={{ translate: `${x}px 0`, transitionDuration: `${moveMs}ms` }}>
+      <div className={`pixel-cat__hop${pose === "leap" ? " pixel-cat__hop--leaping" : ""}`}>
+        <div className="pixel-cat__turn" style={{ transform: `scaleX(${facing})` }}>
+          <svg className="pixel-cat__sprite" viewBox={`0 0 ${SPRITE_WIDTH} ${SPRITE_HEIGHT}`} shapeRendering="crispEdges">
+            {/* Keyed by pose, so a new pose starts on its first frame. */}
+            <g key={pose} style={{ "--pixel-cat-frame-ms": `${art.frameMs ?? 0}ms` } as CSSProperties}>
+              {art.frames.map((rows, index) => (
+                <g key={index} className={art.frames.length > 1 ? `pixel-cat__frame pixel-cat__frame--${index}` : undefined}>
+                  {pixelRects(spriteRuns(rows))}
+                </g>
+              ))}
+              {art.blink && <rect className="pixel-cat__px--fur pixel-cat__blink" x={art.blink.x} y={art.blink.y} width={1} height={1} />}
+            </g>
+          </svg>
+          {/* Inside the turn: the yarn is always in front of the cat, the dust behind it. */}
+          {prop === "yarn" && <Prop name="yarn" rows={PROPS.yarn} />}
+          {prop === "dust" && [0, 1].map((index) => <Prop key={index} name="dust" rows={PROPS.dust} />)}
+        </div>
+      </div>
+      <Above prop={prop} />
+    </div>
+  );
+}
