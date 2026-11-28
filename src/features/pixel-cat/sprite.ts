@@ -134,9 +134,24 @@ const SLEEP = [
   "..kkkkkkkkkkkkk.",
 ] as const;
 
+/** On its back with the paws in the air, wiggling: the open island's floor has room to roll. */
+const roll = (legs: string) => [
+  "................",
+  "................",
+  legs + "..k....k",
+  legs + "..kk..kk",
+  ".kkkkkkkkkkkkkkk",
+  ".kkkkkkkkkkekkkp",
+  ".kkkkkkkkkkkkkk.",
+  "..kkkkkkkkkkkk..",
+  "...kkkkkkkkkk...",
+];
+const ROLL_LEFT = roll(".k.k.k.k");
+const ROLL_RIGHT = roll("k.k.k.k.");
+
 export type CatPose =
   | "walk" | "run" | "sit" | "alert" | "groom" | "yawn" | "bat" | "happy"
-  | "loaf" | "crouch" | "leap" | "stretch" | "sleep";
+  | "loaf" | "crouch" | "leap" | "stretch" | "sleep" | "roll";
 
 export type PoseArt = {
   frames: readonly (readonly string[])[];
@@ -163,12 +178,15 @@ export const POSES: Record<CatPose, PoseArt> = {
   leap: { frames: [LEAP], blink: EYE },
   stretch: { frames: [STRETCH] },
   sleep: { frames: [SLEEP] },
+  roll: { frames: [ROLL_LEFT, ROLL_RIGHT], frameMs: 420 },
 };
 
 const SNORE = ["kk.", ".k.", ".kk"] as const;
 const HEART = [".p.p.", "ppppp", ".ppp.", "..p.."] as const;
 const NOTICE = ["k", "k", "k", ".", "k"] as const;
 const YARN = [".pp.", "pkpp", "ppkp", ".pp."] as const;
+/** A puff of dust kicked up behind a running cat. */
+const DUST = [".k.", "kkk", ".k."] as const;
 
 export type PixelKind = "fur" | "eye" | "nose";
 /** `width` pixels of one kind in a row, starting at column `x`. */
@@ -195,4 +213,4 @@ export function spriteRuns(rows: readonly string[], firstRow = 0): PixelRun[] {
 }
 
 /** The small pictures beside the cat. */
-export const PROPS = { snore: SNORE, heart: HEART, notice: NOTICE, yarn: YARN } as const;
+export const PROPS = { snore: SNORE, heart: HEART, notice: NOTICE, yarn: YARN, dust: DUST } as const;

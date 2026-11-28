@@ -83,6 +83,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "appearance", group: "Clock & Weather", title: "Show weather on the island" },
   { page: "appearance", group: "Pixel cat" },
   { page: "appearance", group: "Pixel cat", title: "Show a pixel cat on the island" },
+  { page: "appearance", group: "Pixel cat", title: "Show a pixel cat in the open island" },
   { page: "appearance", group: "Tuck to the edge" },
   { page: "appearance", group: "Tuck to the edge", title: "Tucked look" },
   { page: "appearance", group: "Appearance presets" },

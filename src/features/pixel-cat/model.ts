@@ -1,5 +1,8 @@
 export type PixelCatSettings = {
+  /** The cat on the collapsed island, in the clock's place. */
   enabled: boolean;
+  /** The cat on the floor of the open island, on every tab. Its own switch, whatever the bar shows. */
+  expanded: boolean;
 };
 
 /** Room the cat walks in, in px before island scaling; the island grows by this much while it is on. */
@@ -10,19 +13,25 @@ const MAX_ISLAND_WIDTH = 480;
 const LANE_GAP = 8;
 
 /**
- * What a fresh install starts with: the cat is on (and the time off, see weather/model.ts).
- * Settings saved by an older version are not touched: a missing key still reads as off.
+ * What a fresh install starts with: the cat is on (and the time off, see weather/model.ts), and
+ * so is the cat in the open island. Settings saved by an older version are not touched: a missing
+ * `enabled` still reads as off, while a missing `expanded` reads as on, as the switch is new.
  */
-export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true };
+export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, expanded: true };
 
 export function normalizePixelCatSettings(value: unknown): PixelCatSettings {
   const item = value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
-  return { enabled: item.enabled === true };
+  return { enabled: item.enabled === true, expanded: item.expanded !== false };
 }
 
 /** Whether the cat is on the island now: switched on, and no song playing (the song gets the bar). */
 export function pixelCatShown(settings: PixelCatSettings, songPlaying: boolean) {
   return settings.enabled && !songPlaying;
+}
+
+/** Whether the cat walks the floor of the open island: its own switch, apart from the bar's cat and the clock. */
+export function floorCatShown(settings: PixelCatSettings) {
+  return settings.expanded;
 }
 
 /**

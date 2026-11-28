@@ -22,7 +22,7 @@ const RUN_GAP = 30;
 export const PET_AFTER_MS = 700;
 
 export type Facing = 1 | -1;
-export type CatProp = "notice" | "hearts" | "snores" | "yarn" | null;
+export type CatProp = "notice" | "hearts" | "snores" | "yarn" | "dust" | null;
 
 export type CatFrame = {
   pose: CatPose;
@@ -110,16 +110,16 @@ export function positionAt(from: number, to: number, moveMs: number, elapsedMs: 
  * How the cat answers the cursor at `cursorX` (lane px; it may be off either end), from where it
  * is: far away it runs over, nearer it walks, on the cat it swats at the cursor, and a cursor
  * resting there (`stillMs`) is petting, so it purrs. As far as it can go it sits and watches.
- * `minX` is how far left of its lane it may follow (zero or less, see room.ts).
+ * `minX` is how far left of its lane it may follow (zero or less, see room.ts), `maxX` how far right.
  */
-export function cursorFrame(cursorX: number, x: number, facing: Facing, stillMs: number, minX = 0): CatFrame {
+export function cursorFrame(cursorX: number, x: number, facing: Facing, stillMs: number, minX = 0, maxX = TRAVEL): CatFrame {
   const gap = cursorX - (x + CAT_WIDTH / 2);
   const look: Facing = Math.abs(gap) < 3 ? facing : gap > 0 ? 1 : -1;
   const stay = { x, moveMs: 0, facing: look };
   if (Math.abs(gap) <= REACH) {
     return stillMs >= PET_AFTER_MS ? { ...stay, pose: "happy", prop: "hearts" } : { ...stay, pose: "bat", prop: null };
   }
-  const target = Math.min(TRAVEL, Math.max(minX, cursorX - CAT_WIDTH / 2));
+  const target = Math.min(maxX, Math.max(minX, cursorX - CAT_WIDTH / 2));
   if (Math.abs(target - x) < 1) return { ...stay, pose: "alert", prop: null };
   const run = Math.abs(target - x) > RUN_GAP;
   return {

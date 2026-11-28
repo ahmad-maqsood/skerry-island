@@ -5,6 +5,7 @@ import type { MediaState } from "../../features/media/api";
 import { MusicBackdrop } from "../../features/media/MusicBackdrop";
 import type { MessagePreview } from "../../features/messages/messagePreview";
 import type { SystemNotificationsController } from "../../features/messages/system-notifications/useSystemNotifications";
+import { FloorCat, usePixelCatExpanded } from "../../features/pixel-cat";
 import { useTranslation } from "../../i18n";
 import type { IslandFeatures } from "./features";
 import { IslandCollapsedBar } from "./IslandCollapsedBar";
@@ -141,6 +142,8 @@ export function IslandShell({
 }: IslandShellProps) {
   const t = useTranslation();
   const isExpanded = mode === "expanded";
+  // Its own switch: the cat on the floor of the open island, whatever the collapsed bar shows.
+  const floorCat = usePixelCatExpanded();
   const glass = isGlass(material);
   // Liquid glass and prism catch the pointer's light; aurora and prism draw a rim (and a streak) too.
   const tracksPointer = material === "liquidGlass" || material === "prism";
@@ -264,6 +267,8 @@ export function IslandShell({
             pageActions={pageActions}
           />
           <div ref={contentRef} className="island__content">{children}</div>
+          {/* Outside the page, so it is one cat for every tab: switching tabs does not restart it. */}
+          {floorCat && <FloorCat active={isExpanded && !isTucked} />}
         </div>
       </div>
     </section>

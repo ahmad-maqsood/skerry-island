@@ -16,7 +16,8 @@ const STILL_PX = 3;
 const START: CatFrame = { pose: "sit", x: 0, moveMs: 0, facing: 1, prop: null };
 const REDUCED: CatFrame = { ...START, x: TRAVEL / 2 };
 
-const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Whether Windows asks for less motion: the cat then sits still instead of walking. */
+export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Runs the cat: its routine, until the cursor is over the collapsed bar around `laneRef`; then it

@@ -18,6 +18,13 @@ export function PixelCatSettingsGroup({ onShown }: { onShown?: () => void }) {
           if (enabled) onShown?.();
         }}
       />
+      {/* Its own switch: it does not touch the time, and works with the bar's cat on or off. */}
+      <SettingsToggleRow
+        title={t.showExpanded}
+        description={t.descriptionExpanded}
+        checked={settings.expanded}
+        onChange={(expanded) => setPixelCatSettings({ ...settings, expanded })}
+      />
     </SettingsGroup>
   );
 }
