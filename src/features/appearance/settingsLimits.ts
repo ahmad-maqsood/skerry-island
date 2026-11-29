@@ -7,7 +7,11 @@ import type { CollapsedItem, CollapsedSlot, PageDot } from "./types";
 export const DEFAULT_ISLAND_CORNER_RADIUS = 42;
 export const DEFAULT_HOVER_EXPAND_DELAY_MS = 0;
 export const DEFAULT_HOVER_COLLAPSE_DELAY_MS = 0;
-export const DEFAULT_AUTO_TUCK_RETRACT_DELAY_MS = 500;
+/**
+ * How long a hover-revealed island stays out once the cursor is away, before it slides back:
+ * long enough to reach an island that sits lower on the screen.
+ */
+export const DEFAULT_AUTO_TUCK_RETRACT_DELAY_MS = 1500;
 // Tallest panel before the todo list and other long pages scroll. The default is the
 // height the todo page reached before this was a setting (six rows).
 export const DEFAULT_MAX_PANEL_HEIGHT = 490;
