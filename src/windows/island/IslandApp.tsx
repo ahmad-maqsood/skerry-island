@@ -173,11 +173,17 @@ export function IslandApp() {
     else holdTuck();
   }, [dismissPreview, holdTuck, idleTucks, minimizeIsland, minimizeToEdge, settings.minimizeAction]);
 
-  // The shortcut always holds it at the edge until clicked, whatever the minimize button does.
-  const minimizeUntilClicked = useCallback(() => {
+  // The shortcut brings a tucked island out, however it was tucked. Otherwise it holds the island
+  // at the edge (until clicked or pressed again), whatever the minimize button does.
+  const { releaseHold } = navigation;
+  const toggleMinimize = useCallback(() => {
+    if (isTucked) {
+      releaseHold();
+      return;
+    }
     dismissPreview();
     holdTuck();
-  }, [dismissPreview, holdTuck]);
+  }, [dismissPreview, holdTuck, isTucked, releaseHold]);
 
   const hoverTucked = useIslandHover({
     settings,
@@ -192,7 +198,7 @@ export function IslandApp() {
     clipboardHistory.settings.shortcut,
     toggleClipboardHistory,
     collapseIsland,
-    minimizeUntilClicked,
+    toggleMinimize,
   );
 
   useCtrlWheelPages({

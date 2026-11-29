@@ -309,8 +309,8 @@ pub(crate) fn hide_island(app: &AppHandle) {
 // Mirrored in src/features/hide-shortcut/api.ts.
 const MINIMIZE_SHORTCUT_EVENT: &str = "island-minimize-shortcut";
 
-/// The minimize shortcut: asks the front end to tuck the island to the edge until it is clicked.
-/// An island hidden in the tray is shown first, so there is something to click. Showing does not
+/// The minimize shortcut: asks the front end to tuck the island to the edge, or to bring a tucked
+/// one back. An island hidden in the tray is shown first, so there is something to see. Showing does not
 /// take the focus, so typing carries on in the app in front.
 pub(crate) fn minimize_by_shortcut(app: &AppHandle) {
     let window = match main_window(app) {
