@@ -6,10 +6,13 @@ import { getBrightness, getSystemVolume } from "../../features/quick-controls/ap
 import { brightnessToPercent, volumeToPercent } from "../../features/quick-controls/quickControls";
 import type { Translations } from "../../i18n/types";
 
-/** The volume read is a short audio call, so it is looked at often enough to follow a key held down. */
-const VOLUME_POLL_MS = 400;
-/** The brightness read is a quick query on an open WMI connection, so it keeps up like the volume. */
-const BRIGHTNESS_POLL_MS = 400;
+/**
+ * The volume read is a short audio call, so it is looked at often enough to follow a key held down;
+ * the bar glides between readings (useGlidingLevel), so these only set how soon it starts moving.
+ */
+const VOLUME_POLL_MS = 150;
+/** The brightness read is a quick query on an open WMI connection; a little slower than the volume. */
+const BRIGHTNESS_POLL_MS = 200;
 /** Adaptive brightness nudges the panel by a point or two; only a real step is announced. */
 const BRIGHTNESS_MIN_STEP = 2;
 

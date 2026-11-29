@@ -1,31 +1,45 @@
-/* The volume and brightness pop-up: icon, bar, number. It sits in the one-line preview row. */
+/* The volume and brightness pop-up: icon tile, bar, number. It sits in the one-line preview row. */
 .island-level__icon {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   color: var(--color-fg-strong);
+  background: var(--color-white-a12);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-white-a08);
+}
+
+/* The sun takes the warning colour, the speaker stays neutral. */
+.island-level__icon[data-kind="brightness"] {
+  color: var(--color-warning);
 }
 
 .island-level__track {
   position: relative;
   flex: 1 1 auto;
   min-width: 24px;
-  height: 5px;
+  height: 6px;
   overflow: hidden;
   background: var(--color-white-a16);
   border-radius: var(--radius-pill);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 18%);
 }
 
-/* Scaled rather than resized: the bar's step is a compositor transform, with no layout per frame. */
+/* Scaled rather than resized, and moved by useGlidingLevel on animation frames: no layout per frame,
+   and no CSS transition to fight the glide. */
 .island-level__fill {
   position: absolute;
   inset: 0;
-  background: var(--color-fg-strong);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-fg-strong) 78%, transparent), var(--color-fg-strong));
   border-radius: inherit;
   transform-origin: left center;
-  transition: transform 140ms cubic-bezier(.2, .75, .25, 1);
+  will-change: transform;
+}
+
+.island-level__fill[data-kind="brightness"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-warning) 70%, transparent), var(--color-warning));
 }
 
 .island-level__value {
@@ -35,4 +49,46 @@
   font-size: calc(12px * var(--island-font-scale, 1));
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+/* A level pop-up enters faster and lighter than a message: the user is looking at what they pressed. */
+.island__summary-row--animated.island-level-row {
+  animation-duration: 300ms;
+}
+
+.island__summary-row--animated.island-level-row > .island-level__icon {
+  animation: islandLevelIconEnter 340ms cubic-bezier(.2, .85, .25, 1.25) backwards;
+}
+
+.island__summary-row--animated.island-level-row > .island-level__track {
+  transform-origin: left center;
+  animation: islandLevelTrackEnter 320ms cubic-bezier(.2, .75, .25, 1) 40ms backwards;
+}
+
+.island__summary-row--animated.island-level-row > .island-level__value {
+  animation: islandLevelValueEnter 260ms cubic-bezier(.2, .75, .25, 1) 80ms backwards;
+}
+
+@keyframes islandLevelIconEnter {
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes islandLevelTrackEnter {
+  from { opacity: 0; transform: scaleX(.7); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes islandLevelValueEnter {
+  from { opacity: 0; transform: translateX(4px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island__summary-row--animated.island-level-row,
+  .island__summary-row--animated.island-level-row > .island-level__icon,
+  .island__summary-row--animated.island-level-row > .island-level__track,
+  .island__summary-row--animated.island-level-row > .island-level__value {
+    animation: none;
+  }
 }
