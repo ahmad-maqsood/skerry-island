@@ -46,7 +46,7 @@ function Harness() {
       openedAt = performance.now();
       navigation.openIslandPage("todo");
     },
-    blocked: false,
+    blocked: navigation.isHeld,
     retractsAfterPeek: navigation.retractsAfterPeek,
     resumePeek: navigation.resumePeek,
   });
