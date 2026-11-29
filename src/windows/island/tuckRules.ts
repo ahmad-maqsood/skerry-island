@@ -17,7 +17,7 @@ export type TuckState = {
   hasMessagePreview: boolean;
   /** A settings preview drives the island; nothing else moves it meanwhile. */
   isPreviewing: boolean;
-  /** Game mode is holding the island back (quiet) or tucked (tuck). */
+  /** Game mode is holding the island back (quiet). */
   gameHolds: boolean;
 };
 
