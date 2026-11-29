@@ -3,7 +3,7 @@ import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import type { ReactNode } from "react";
 
-/** Settings → General → System: start with Windows and where settings open. */
+/** Settings → General → Startup & language: start with Windows and where settings open. */
 export function BehaviorSettingsSection({
   launchAtStartup,
   launchAtStartupError,

@@ -29,7 +29,7 @@ function timerPillWidth(text: string, fontScale: number) {
 /**
  * What the collapsed island shows: the lyric
  * line while a song plays (`lyricsPlaying`), or for todos the active (or rotating) todo title,
- * otherwise the pending count; whichever comes first in Settings → Appearance → Collapsed island
+ * otherwise the pending count; whichever comes first in Settings → Collapsed island
  * of those that have something to show (`collapsedItem`); a todo only claims its rank once one is
  * started (pickCollapsedItem). Also the width that needs, with room
  * for the song's cover beside the lyric line when `coverWanted`.
@@ -43,7 +43,7 @@ export function useCollapsedTodo(
 ) {
   const t = useTranslation();
   const clockWeather = useClockWeather();
-  // Dragged off the island in Settings → Appearance, they take no room and fetch nothing.
+  // Dragged off the island in Settings → Collapsed island, they take no room and fetch nothing.
   // The pixel cat walks where the clock would be: no time, and a wider island for it to walk in.
   const catOn = usePixelCatShown(lyricsPlaying);
   const clockOn = !catOn && clockWeather.settings.showClock && !settings.collapsedHidden.includes("clock");

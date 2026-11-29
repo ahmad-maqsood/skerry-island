@@ -6,9 +6,9 @@ import { TUCK_EDGE_HEIGHT } from "./settingsLimits";
 import type { IslandSettings, TuckStyle } from "./types";
 
 /**
- * Appearance → Tuck to the edge: how the tucked island looks (its rim, a short line, or nothing)
- * and how much of it the rim leaves showing. On the appearance page since 2026-11-19: it changes
- * how the island looks, not when it tucks. Clicking "tuck to the top" tucks it too, so it is
+ * Behavior → Tucked appearance: how the tucked island looks (its rim, a short line, or nothing)
+ * and how much of it the rim leaves showing. It sits under the tuck group so that everything about
+ * tucking is on one page. It is still an appearance setting, so presets and reset include it. Clicking "tuck to the top" tucks it too, so it is
  * offered with auto-tuck off. Each change shows the island tucked.
  */
 export function TuckLookRows({ settings, onSettingsChange, onPreviewTuck }: {

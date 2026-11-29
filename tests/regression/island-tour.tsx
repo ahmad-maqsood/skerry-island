@@ -329,7 +329,7 @@ if (!automated) {
     const tall = panel().offsetHeight;
     check(short >= 340 && short <= tall && tall <= 560 && (short < tall || short === 560),
       `Settings page height follows its content and scrolls past the 560px cap (todos ${short}px, messages ${tall}px)`);
-    // Appearance → Collapsed island: items in order, moved with the arrow keys on a handle.
+    // Appearance holds the page buttons; Collapsed island → Island display priority moves with the arrow keys on a handle.
     await click(".settings-sidebar__item[data-category='appearance']");
     const capsule = document.querySelector<HTMLButtonElement>('[aria-label="Page buttons"] button:first-child')!;
     check(capsule.getAttribute("aria-pressed") === "true" && document.querySelectorAll(".dot-button--capsule").length >= 6, `Saved pill page buttons remain pills (including messages) (${document.querySelectorAll(".dot-button--capsule").length} pills, pressed=${capsule.getAttribute("aria-pressed")})`);
@@ -337,14 +337,15 @@ if (!automated) {
     const savedStyle = JSON.parse(localStorage.getItem("skerry-settings") ?? "{}").pageButtonStyle;
     check(document.querySelectorAll(".dot-button--icon svg").length >= 6 && savedStyle === "icon", `Page buttons switch to icons, and the preview and saved setting follow (${document.querySelectorAll(".dot-button--icon svg").length} icons, ${savedStyle})`);
     await click('[aria-label="Page buttons"] button:first-child');
+    await click(".settings-sidebar__item[data-category='collapsed']");
     const priority = () => [...document.querySelectorAll<HTMLElement>(".reorder-list__item")].map((item) => item.dataset.reorderId);
-    check(priority().join() === "lyrics,todo", "Appearance page lists collapsed display order: lyrics, todos");
+    check(priority().join() === "lyrics,todo", "Collapsed island page lists collapsed display order: lyrics, todos");
     await act(async () => {
       document.querySelector<HTMLElement>(".reorder-list__handle")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     });
     const savedPriority = JSON.parse(localStorage.getItem("skerry-settings") ?? "{}").collapsedPriority as string[] | undefined;
     check(priority().join() === "todo,lyrics" && savedPriority?.join() === "todo,lyrics", "Adjusts order with arrow keys and persists");
-    // Appearance → On the island: the music waveform moved left of the pulse and the text sits on
+    // Collapsed island → On the island: the music waveform moved left of the pulse and the text sits on
     // the collapsed island's left.
     const barOrder = () => [...document.querySelectorAll<HTMLElement>(".island__collapsed > *")].map((element) => element.classList[0]).join();
     for (let step = 0; step < 4; step++) {
@@ -358,7 +359,7 @@ if (!automated) {
       : "music-wave-button,island__light,island__text-slot";
     check(savedLayout?.join() === "music,pulse,text,shelf,clock,weather,system" && barOrder().startsWith(expectedVisibleOrder),
       `Island arrangement: the music waveform moves left of the text when playing, and remaining slots keep their order (${barOrder()})`);
-    await click(".settings-sidebar__item[data-category='general']");
+    await click(".settings-sidebar__item[data-category='behavior']");
     const lockSwitch = () => [...document.querySelectorAll<HTMLElement>(".settings-row")]
       .find((row) => row.querySelector(".settings-row__title")?.textContent === "Lock island position")!.querySelector<HTMLInputElement>("[role='switch']")!;
     await act(async () => { lockSwitch().click(); });
@@ -382,7 +383,7 @@ if (!automated) {
     await click(".island__open-button");
     check(island().classList.contains("island--expanded"), "Locked position can still be clicked to expand island");
     await click(".island-settings-button");
-    await click(".settings-sidebar__item[data-category='general']");
+    await click(".settings-sidebar__item[data-category='behavior']");
     await act(async () => { lockSwitch().click(); });
     check(interaction.positionLocked === false, "Unlocking syncs to native window");
     await click(".island__collapse-target");

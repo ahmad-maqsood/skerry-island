@@ -103,38 +103,15 @@ if (!automated) {
       check(!panel.querySelector("input[type=number]"), `${category}: no native number inputs`);
       // Settings stay short: a handful of rows per page (Messages lists mailboxes, so it is left out).
       const rowCount = panel.querySelectorAll(".settings-row").length;
-      // Appearance: 9 -> 12 on 2026-11-13 for island font size (+1) and notch auto-width/height (+2).
-      // 12 -> 13: 2026-11-13 Color presets row (+1) requested by the boss; auto-width initially hides the manual width row.
-      // General 11 -> 14: the three independent keep-visible switches requested 2026-11-13.
-      // Appearance +1: optional top-edge curves (2026-11-13); the size row is hidden by default.
-      // Appearance 14 -> 16: the colour scheme and the material the owner asked for on 2026-11-14
-      // (the glass strength row shows only with a glass).
       checkSearchIndex(category, panel, check);
       await checkGroups(category, panel, check);
       if (category === "todos") {
         await checkTodoRotation(panel, check);
         await checkTodoFileSync(panel, check);
       }
-      // Appearance 16 -> 19: the page text colour row and the whole-look presets (empty state + name row).
-      // General: v3.2.6 adds Ctrl + wheel and game mode's "still show notifications"; appearance +3 open and collapsed corners; clipboard +1 storage folder.
-      // 2026-11-19: the tucked look (+1) moves from general (16 -> 15) to appearance (22 -> 23).
-      // Clock & Weather became built-in appearance settings (+5, 24 -> 29).
-      // Clipboard 9 -> 12: pause recording, keep-history-for and the image cache budget joined the "What's saved" group (still 5 rows, the per-group limit in docs/design/settings.md).
-      // Clipboard 12 -> 13: the file shelf group gained "Show the file count" (hides the shelf icon from the collapsed island).
-      // System 8 -> 9: the system monitor page (sampling, collapsed chip and visible cards) has nine rows.
-      // Appearance 29 -> 30: Clock & Weather now has six rows (time format, seconds and the hover date chip join the two switches and the city).
-      // General: 14 existing rows + 7 Island tabs switches; the tabs are intentionally one row each.
-      // System 9 -> 11: the WiFi and quick-controls cards and the privacy indicator joined the page.
-      // General 21 -> 22: 2026-11-23 the Distance from top row joined the Position group.
-      // General 22 -> 23: 2026-11-27 the Always display island row opened the Tuck to the edge group.
-      // General 23 -> 24: the Always display island on the desktop row.
-      // General 24 -> 25: the Show minimize button row.
-      // Appearance 30 -> 31: the Pixel cat switch.
-      // Appearance 31 -> 32: the Pixel cat group's second switch, for the cat in the open island.
-      // General 25 -> 26: the Minimize shortcut switch.
-      // Appearance 33: the island design row (notch or pill).
-      // General 26 -> 25: the Always display island row is gone.
-      const maxRows = category === "general" ? 25 : category === "appearance" ? 33 : category === "clipboard" ? 13 : category === "system" ? 11 : category === "todos" ? 9 : 8;
+      // Per-page limits since the regrouping that added the Behavior and Collapsed island pages.
+      const rowLimits: Record<string, number> = { general: 13, behavior: 19, appearance: 26, collapsed: 12, clipboard: 13, system: 11, todos: 9 };
+      const maxRows = rowLimits[category] ?? 8;
       if (category === "appearance") {
         const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("Top edge curves"))!;
         const toggle = row.querySelector<HTMLInputElement>("[role='switch']")!;
@@ -152,7 +129,7 @@ if (!automated) {
         await act(async () => toggle.click());
         check(!size(), "Disabling curves hides the slider again");
       }
-      if (category === "general") await checkGeneralControls(panel, check, type);
+      if (category === "behavior") await checkGeneralControls(panel, check, type);
       if (category === "messages") {
         await checkMessagePreview(panel, check);
       }
@@ -184,10 +161,11 @@ if (!automated) {
     await act(async () => materialButton("Midnight")!.click());
     check(document.querySelectorAll("[title]").length === 0, "No hover tooltips anywhere in Settings");
 
+    await openPage("behavior");
+    const behaviorTitles = [...document.querySelectorAll<HTMLElement>(".editor-panel .settings-row__title")].map((title) => title.textContent);
+    check(behaviorTitles.includes("Open the island by") && behaviorTitles.includes("Tuck to the edge when idle") && !behaviorTitles.includes("Hover over the hidden island") && !behaviorTitles.includes("Show on"),
+      "Behavior keeps opening and tucking; hover timings and the monitor are gone");
     await openPage("general");
-    const generalTitles = [...document.querySelectorAll<HTMLElement>(".editor-panel .settings-row__title")].map((title) => title.textContent);
-    check(generalTitles.includes("Open the island by") && generalTitles.includes("Tuck to the edge when idle") && !generalTitles.includes("Hover over the hidden island") && !generalTitles.includes("Show on"),
-      "General keeps opening and tucking; hover timings, the monitor and game mode are gone");
     const detachedRow = [...document.querySelectorAll<HTMLElement>(".settings-row")].find((row) => row.querySelector(".settings-row__title")?.textContent === "Separate settings window");
     const detachedSwitch = detachedRow?.querySelector<HTMLInputElement>("[role='switch']");
     check(detachedSwitch?.checked && !commands.includes("dock_settings_window"), "Settings start in a separate window by default");
@@ -198,12 +176,13 @@ if (!automated) {
     await act(async () => { detachedSwitch!.click(); });
     check(localStorage.getItem("skerry-detached-settings") === "true" && detachedSwitch!.checked,
       "Choosing the separate window is saved on its own");
+    await openPage("behavior");
     const lockRow = [...document.querySelectorAll<HTMLElement>(".settings-row")].find((row) => row.querySelector(".settings-row__title")?.textContent === "Lock island position");
     const lockSwitch = lockRow?.querySelector<HTMLInputElement>("[role='switch']");
     check(lockSwitch && !lockSwitch.checked, "The island position is unlocked by default");
     await act(async () => { lockSwitch!.click(); });
     await openPage("appearance");
-    await openPage("general");
+    await openPage("behavior");
     check((JSON.parse(localStorage.getItem("skerry-settings") ?? "{}") as { positionLocked?: boolean }).positionLocked === true
       && [...document.querySelectorAll<HTMLElement>(".settings-row")].find((row) => row.textContent?.includes("Lock island position"))?.querySelector<HTMLInputElement>("[role='switch']")?.checked,
       "Locking the position is saved and stays on after changing pages");

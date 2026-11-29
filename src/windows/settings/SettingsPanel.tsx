@@ -13,6 +13,8 @@ import { SETTINGS_FOCUS_STORAGE_KEY, takeFocusRequest, requestPanelPreview } fro
 import { TodosSettingsPage } from "./TodosSettingsPage";
 import { TranslationSettingsPage } from "./TranslationSettingsPage";
 import { AdvancedSettingsPage } from "./AdvancedSettingsPage";
+import { IslandBehaviorPage } from "./IslandBehaviorPage";
+import { CollapsedIslandPage } from "./CollapsedIslandPage";
 import { AboutSettingsPage } from "./AboutSettingsPage";
 import { ChangelogSettingsPage } from "./ChangelogSettingsPage";
 import { SettingsErrorBoundary } from "./SettingsErrorBoundary";
@@ -126,6 +128,8 @@ export function SettingsPanel({
             onDetachedSettingsChange={onDetachedChange}
           />
         )}
+        {category === "behavior" && <IslandBehaviorPage settings={settings} onSettingsChange={setSettings} />}
+        {category === "collapsed" && <CollapsedIslandPage settings={settings} onSettingsChange={setSettings} />}
         {category === "appearance" && (
           <AppearanceSettingsPage settings={settings} onSettingsChange={setSettings} />
         )}

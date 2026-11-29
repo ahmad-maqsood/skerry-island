@@ -180,7 +180,7 @@ Clock uses fixed tabular digit widths, updating on the minute in leaf components
 
 - A small round dot in the collapsed bar's flow, just before the minimize button, not an arrangeable slot: orange with a microphone while an app is using the microphone, green with a camera for the camera, both side by side when both are in use. It is not drawn when neither is, when the island is expanded or tucked, or when switched off.
 - Hover shows a sentence ("An app is using your microphone"); it is also the `role="status"` label. It never takes pointer events.
-- Switched on by default under Settings → System → Privacy, independent of the System module's own switch, since the dot belongs to the collapsed island.
+- Switched on by default under Settings → Collapsed island → Privacy, independent of the System module's own switch, since the dot belongs to the collapsed island.
 
 ## Quick controls (System page)
 

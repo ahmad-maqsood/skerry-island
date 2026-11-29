@@ -3,7 +3,7 @@ import type { CollapsedItem } from "../../features/appearance/types";
 /**
  * Whether the collapsed bar is quiet enough for the clock to take its centre: no song playing, and
  * the text showing at most the app's name or the todo count. A lyric line or a task's title needs
- * the room, so the clock then sits where Settings → Appearance put it. (A pop-up hides it.)
+ * the room, so the clock then sits where Settings → Collapsed island put it. (A pop-up hides it.)
  */
 export function wantsCentredClock({ musicPlaying, collapsedItem, taskTitle }: {
   musicPlaying: boolean;

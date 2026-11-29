@@ -195,7 +195,7 @@
   margin: 0 -8px;
 }
 
-/* The status light is its own slot (Settings → Appearance → On the island): it opens the last page
+/* The status light is its own slot (Settings → Collapsed island → On the island): it opens the last page
    (or the message being previewed). A few pixels round the 9px light keep it easy to hit. */
 .island__light {
   flex: 0 0 auto;

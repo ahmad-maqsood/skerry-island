@@ -96,6 +96,9 @@ export function MessagesSettingsPage({
           }
         />
         <NoticeRows settings={settings} onSettingsChange={onSettingsChange} />
+      </SettingsGroup>
+
+      <SettingsGroup title={labels.contentPopupsTitle}>
         <SettingsToggleRow
           title={labels.popupClipboard}
           description={labels.popupClipboardHint}
@@ -108,6 +111,9 @@ export function MessagesSettingsPage({
           checked={settings.musicPopup}
           onChange={(musicPopup) => onSettingsChange({ ...settings, musicPopup })}
         />
+      </SettingsGroup>
+
+      <SettingsGroup title={labels.devicePopupsTitle}>
         <SettingsToggleRow
           title={labels.popupCharger}
           description={labels.popupChargerHint}

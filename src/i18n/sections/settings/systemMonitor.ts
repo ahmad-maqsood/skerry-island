@@ -43,7 +43,7 @@ export const en: SettingsSystemMonitorText = {
   unitBytes: "Bytes/s",
   unitBits: "Bits/s",
   collapsedGroup: "Collapsed Island",
-  collapsedHint: "The collapsed CPU chip can also be dragged or arranged under Appearance → Layout.",
+  collapsedHint: "The collapsed CPU chip can also be dragged or arranged under Collapsed island → On the island.",
   showCollapsedChip: "Show in Collapsed Island",
   showCollapsedChipDesc: "Display live CPU usage when the island is collapsed.",
   chipStyle: "Display Style",

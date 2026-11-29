@@ -44,7 +44,7 @@ export function pixelCatWidth(width: number, minimum = 0) {
 
 /**
  * The cat takes the clock's place on the bar, so the clock's slot has to stay on the island even
- * when Settings → Appearance moved the clock off it.
+ * when Settings → Collapsed island moved the clock off it.
  */
 export function slotsHiddenWithCat<T extends string>(hidden: readonly T[], catOn: boolean): readonly T[] {
   return catOn ? hidden.filter((slot) => slot !== "clock") : hidden;

@@ -12,7 +12,11 @@ export type SettingsCategoriesText = {
     features: string;
   };
   general: string;
+  /** How the island opens, moves, tucks away and behaves in games. */
+  behavior: string;
   appearance: string;
+  /** What the collapsed island shows. */
+  collapsed: string;
   shortcuts: string;
   /** QQ, WeChat and Mail on one page. */
   messages: string;
@@ -47,7 +51,9 @@ export const en: SettingsCategoriesText = {
     features: "Features",
   },
   general: "General",
+  behavior: "Behavior",
   appearance: "Appearance",
+  collapsed: "Collapsed island",
   shortcuts: "Shortcuts",
   messages: "Notifications",
   mail: "Mail",

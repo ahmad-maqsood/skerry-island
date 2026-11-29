@@ -1,7 +1,9 @@
 /** Plugins always has an entry; its page follows the release flag. */
 const ALL_SETTINGS_CATEGORIES = [
   "general",
+  "behavior",
   "appearance",
+  "collapsed",
   "todos",
   "music",
   "translation",
@@ -20,12 +22,12 @@ export const SETTINGS_CATEGORIES = ALL_SETTINGS_CATEGORIES;
 export type SettingsGroup = "basics" | "features";
 
 /**
- * Sidebar sections: app-wide settings, one page per module (QQ, WeChat and Mail share Messages,
+ * Sidebar sections: app-wide settings (startup, behavior, looks, the collapsed island), one page per module (QQ, WeChat and Mail share Messages,
  * the file shelf shares Clipboard). A null label sets Plugins, Changelog and About apart as the last group
  * of the list.
  */
 export const SETTINGS_GROUPS: readonly { label: SettingsGroup | null; categories: readonly SettingsCategory[] }[] = [
-  { label: "basics", categories: ["general", "appearance"] },
+  { label: "basics", categories: ["general", "behavior", "appearance", "collapsed"] },
   { label: "features", categories: ["todos", "music", "translation", "clipboard", "messages", "system", "advanced"] },
   { label: null, categories: ["plugins", "changelog", "about"] },
 ];

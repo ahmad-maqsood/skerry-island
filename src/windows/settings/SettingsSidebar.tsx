@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Activity, ClipboardList, FlaskConical, Info, Languages, ListTodo, MessageCircle, Music, Palette, Puzzle, ScrollText, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { Activity, ClipboardList, FlaskConical, Info, Languages, ListTodo, MessageCircle, MousePointerClick, Music, Palette, PanelTop, Puzzle, ScrollText, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { SETTINGS_GROUPS, type SettingsCategory } from "./categories";
 import { SettingsSearch } from "./SettingsSearch";
@@ -8,7 +8,9 @@ import "./SettingsSidebar.css";
 
 const CATEGORY_ICONS: Record<SettingsCategory, LucideIcon> = {
   general: SlidersHorizontal,
+  behavior: MousePointerClick,
   appearance: Palette,
+  collapsed: PanelTop,
   messages: MessageCircle,
   todos: ListTodo,
   music: Music,

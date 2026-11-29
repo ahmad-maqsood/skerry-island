@@ -54,8 +54,8 @@ export function ExpandRows({ settings, onSettingsChange }: RowsProps) {
 }
 
 /**
- * Whether and (B) how soon the collapsed island tucks to the top edge. How it looks tucked is on
- * the appearance page (TuckLookRows.tsx, 2026-11-19).
+ * Whether and (B) how soon the collapsed island tucks to the top edge. How it looks tucked is the
+ * group below on the same page (TuckLookRows.tsx).
  */
 export function TuckRows({ settings, onSettingsChange }: RowsProps) {
   const t = useTranslation();

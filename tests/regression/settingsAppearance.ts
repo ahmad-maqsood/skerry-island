@@ -188,7 +188,8 @@ export async function checkAppearance(check: (condition: unknown, message: strin
     const storedSettings = () => JSON.parse(localStorage.getItem("skerry-settings") ?? "{}") as Partial<typeof DEFAULT_SETTINGS>;
     check(!document.querySelector(".appearance-reset"), "Reset appearance is not offered outside the appearance page");
     await openPage("appearance");
-    await checkCollapsedLayout(check);
+    await checkCollapsedLayout(check, openPage);
+    await openPage("appearance");
     await checkColorInputs(check);
     const colorsBeforeReset = storedColors();
     // Expanded size: a slider from 0.85x to 1.2x, stored as the scale once the thumb is let go,

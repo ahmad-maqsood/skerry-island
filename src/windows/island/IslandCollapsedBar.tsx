@@ -55,11 +55,11 @@ type IslandCollapsedBarProps = {
   todoTimer?: TodoTimer | null;
   todoRotation?: TodoRotationDisplay | null;
   collapsedTodoCount: number | null;
-  /** Which of the lyric line and a todo the text shows (Settings → Appearance), if any. */
+  /** Which of the lyric line and a todo the text shows (Settings → Collapsed island), if any. */
   collapsedItem: CollapsedItem | null;
   /** The pill design with nothing going on: the bar keeps only a little (pillIdle.ts). */
   idlePill?: boolean;
-  /** Where the text and each status icon sit, left to right (Settings → Appearance). */
+  /** Where the text and each status icon sit, left to right (Settings → Collapsed island). */
   collapsedLayout: readonly CollapsedSlot[];
   /** The playing song's cover, or null when it is not shown. */
   collapsedCover: string | null;
@@ -73,7 +73,7 @@ type IslandCollapsedBarProps = {
   /** Opens the island on its first page; a click on the bar itself, not on a button for one page. */
   onExpand: () => void;
   onWindowDragStart: () => void;
-  /** Null hides the minimize button (Settings → General → "Show minimize button"). */
+  /** Null hides the minimize button (Settings → Behavior → "Show minimize button"). */
   onMinimize: (() => void) | null;
 };
 
@@ -154,7 +154,7 @@ export function IslandCollapsedBar({
     </div>
   );
 
-  // The text and the status icons, placed in the order Settings → Appearance arranged.
+  // The text and the status icons, placed in the order Settings → Collapsed island arranged.
   const slots: Record<CollapsedSlot, ReactNode> = {
     // The status light always expands the island, even while a notification is previewed; the
     // preview text beside it is what opens the notification's app.

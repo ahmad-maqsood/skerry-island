@@ -14,7 +14,7 @@ export function isCollapsedFocused({
 }: {
   hasPreview: boolean;
   todoTimer: TodoTimer | null;
-  /** The todo is what the text shows now (its title is set and Settings → Appearance picked it). */
+  /** The todo is what the text shows now (its title is set and Settings → Collapsed island picked it). */
   showsTodo: boolean;
   layout: readonly CollapsedSlot[];
 }): boolean {
