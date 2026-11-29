@@ -15,7 +15,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changelogEntries, CHANGELOG_LIMIT } from "./changelog-json.mjs";
 import { msiNames, msiVersion } from "./msi-version.mjs";
-import { changesFor, descriptionMarkdown } from "./release-notes.mjs";
+import { changesForRelease, descriptionMarkdown } from "./release-notes.mjs";
 
 const CONFIG = "src-tauri/tauri.conf.json";
 const OVERLAY = "src-tauri/tauri.release.conf.json";
@@ -85,7 +85,7 @@ export function parseReleaseArgs(args) {
   return { baseUrl, upload, nsisOnly };
 }
 
-export function runRelease() {
+export async function runRelease() {
   let options;
   try {
     options = parseReleaseArgs(process.argv.slice(2));
@@ -108,9 +108,11 @@ export function runRelease() {
   }
 
   const tag = `v${version}`;
-  // What's new: docs/releases/vX.Y.Z.md if someone wrote it, otherwise the commits since the last
-  // release. It is the update dialog's notes (latest.json) and the top of the release description.
-  const { changes, previous } = nsisOnly ? { changes: "", previous: null } : changesFor(tag);
+  // What's new: docs/releases/vX.Y.Z.md if someone wrote it, otherwise a plain-language summary
+  // written by the AI (when GEMINI_API_KEY is set), otherwise the commits since the last release.
+  // It is asked for here, before the long build, so a problem shows up early. It is the update
+  // dialog's notes (latest.json) and the top of the release description.
+  const { changes, previous } = nsisOnly ? { changes: "", previous: null } : await changesForRelease(tag);
   const changesFile = `${RELEASE_DIR}/release-changes.md`;
   const descriptionFile = `${RELEASE_DIR}/release-notes.md`;
 
@@ -246,5 +248,5 @@ export function runRelease() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  runRelease();
+  runRelease().catch((error) => fail(error.message));
 }

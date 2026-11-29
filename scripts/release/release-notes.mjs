@@ -1,17 +1,27 @@
-// Writes the description of a GitHub release from what is already in the repository: the commits
-// since the previous release (grouped into Added / Fixed / Changed), the installers with their
-// SHA-256 checksums, how to verify them, and a link to the full comparison. release.mjs uses it
-// when publishing; run it by hand to preview a description:
+// Writes the description of a GitHub release from what is already in the repository: what's new
+// since the previous release, the installers with their SHA-256 checksums, how to verify them,
+// and a link to the full comparison. release.mjs uses it when publishing; run it by hand to
+// preview a description:
 //
-//   node scripts/release/release-notes.mjs [--tag v0.1.0] [--out notes.md]
+//   node scripts/release/release-notes.mjs [--tag v0.1.0] [--since v0.1.0|latest] [--out notes.md]
+//                                          [--no-ai] [--require-ai]
 //
-// A hand-written docs/releases/vX.Y.Z.md still wins for the "What's new" part.
+// "What's new" comes from, in this order:
+//   1. a hand-written docs/releases/vX.Y.Z.md, which always wins;
+//   2. a plain-language summary written by the Gemini API (ai-notes.mjs), when GEMINI_API_KEY is set;
+//   3. the commit subjects grouped into Added / Fixed / Changed / Maintenance, when there is no key
+//      or the AI step fails. A release is never stopped by the AI step.
+// --since sets the release to compare with ("latest" is the newest stable tag). --no-ai skips step 2;
+// --require-ai fails unless the notes were written by the AI (to test the key).
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { generateChanges } from "./ai-notes.mjs";
 
 const REPO = process.env.GITHUB_REPOSITORY ?? "ahmad-maqsood/skerry-island";
+/** Said when the AI finds nothing a person using the app would notice. */
+const NOTHING_NOTICEABLE = "Small behind-the-scenes improvements to keep Skerry running smoothly.";
 /** The most commits listed when there is no earlier release to start from. */
 const FIRST_RELEASE_LIMIT = 50;
 
@@ -41,6 +51,11 @@ export function previousTag(tag, tags) {
     .filter((other) => parseVersion(other) && other !== tag && compareVersions(other, tag) < 0 && (prerelease || !parseVersion(other)[3]))
     .sort(compareVersions)
     .at(-1) ?? null;
+}
+
+/** The newest release that is not a pre-release; null when there is none. */
+export function latestStableTag(tags) {
+  return tags.filter((tag) => parseVersion(tag) && !parseVersion(tag)[3]).sort(compareVersions).at(-1) ?? null;
 }
 
 const MAINTENANCE = /^(docs?|chore|ci|build|test|tests|style|refactor|perf)(\([^)]*\))?!?:\s*/i;
@@ -124,25 +139,72 @@ function git(args) {
   return result.status === 0 ? result.stdout.trim() : "";
 }
 
-/** The "What's new" text for a tag: the hand-written file if there is one, else the git history. */
-export function changesFor(tag, { notesFile = `docs/releases/${tag}.md`, repo = REPO } = {}) {
-  if (existsSync(notesFile)) return { changes: readFileSync(notesFile, "utf8").trim(), previous: previousTag(tag, tagList()) };
-  const previous = previousTag(tag, tagList());
-  const range = previous ? [`${previous}..HEAD`] : ["-n", String(FIRST_RELEASE_LIMIT), "HEAD"];
-  const lines = git(["log", "--no-merges", "--format=%h%x09%s", ...range]).split("\n").filter(Boolean);
-  return { changes: changesMarkdown(lines, repo), previous };
+/** The git log arguments for the commits of a release: everything after `previous`, or the latest ones. */
+export function commitRange(previous) {
+  return previous ? [`${previous}..HEAD`] : ["-n", String(FIRST_RELEASE_LIMIT), "HEAD"];
+}
+
+/**
+ * The "What's new" text for a tag without the AI: the hand-written file if there is one, else the
+ * git history grouped by kind. `source` says which ("file" or "commits"). `previous` overrides the
+ * release to compare with.
+ */
+export function changesFor(tag, { notesFile = `docs/releases/${tag}.md`, repo = REPO, previous: since } = {}) {
+  const previous = since === undefined ? previousTag(tag, tagList()) : since;
+  if (existsSync(notesFile)) return { changes: readFileSync(notesFile, "utf8").trim(), previous, source: "file" };
+  const lines = git(["log", "--no-merges", "--format=%h%x09%s", ...commitRange(previous)]).split("\n").filter(Boolean);
+  return { changes: changesMarkdown(lines, repo), previous, source: "commits" };
+}
+
+/** A warning that shows up as an annotation on a GitHub Actions run, and as plain text elsewhere. */
+function warn(message) {
+  console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "Warning: "}${message}`);
+}
+
+/**
+ * The "What's new" text for a release: a hand-written file, else the AI's plain-language summary,
+ * else the commit list (see the top of this file). `source` is "file", "ai" or "commits". Nothing
+ * here throws because of the AI: a missing key or a failed request leaves the commit list in place.
+ * `base` and `generate` can be replaced (for tests).
+ */
+export async function changesForRelease(tag, { env = process.env, previous, base = changesFor(tag, { previous }), generate = generateChanges } = {}) {
+  if (base.source === "file" || env.RELEASE_NOTES_AI?.toLowerCase() === "off") return base;
+  if (!env.GEMINI_API_KEY?.trim()) {
+    warn("GEMINI_API_KEY is not set, so the release description lists the raw commits. Add the secret to get plain-language notes.");
+    return base;
+  }
+  try {
+    const written = await generate({ range: commitRange(base.previous), version: tag.replace(/^v/, ""), previous: base.previous, env });
+    return { ...base, changes: written || NOTHING_NOTICEABLE, source: "ai" };
+  } catch (error) {
+    warn(`The AI release notes failed (${error.message}), so the release description lists the raw commits instead.`);
+    return base;
+  }
 }
 
 function tagList() {
   return git(["tag", "--list", "v*"]).split("\n").filter(Boolean);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
+async function main(args) {
   const option = (name) => args[args.indexOf(name) + 1];
   const tag = args.includes("--tag") ? option("--tag") : `v${JSON.parse(readFileSync("package.json", "utf8")).version}`;
-  const { changes, previous } = changesFor(tag);
-  const text = descriptionMarkdown({ tag, changes, previous });
+  const since = args.includes("--since") ? option("--since") : undefined;
+  const previous = since === "latest" ? latestStableTag(tagList()) : since;
+  const env = args.includes("--no-ai") ? { ...process.env, RELEASE_NOTES_AI: "off" } : process.env;
+  const { changes, previous: compared, source } = await changesForRelease(tag, { env, previous });
+  if (args.includes("--require-ai") && source !== "ai") {
+    throw new Error(source === "file" ? `docs/releases/${tag}.md exists, so the AI is not used for ${tag}.` : "The release notes were not written by the AI; see the warning above.");
+  }
+  console.error(`What's new written from: ${source === "ai" ? "the AI summary" : source === "file" ? `docs/releases/${tag}.md` : "the commit list"}.`);
+  const text = descriptionMarkdown({ tag, changes, previous: compared });
   if (args.includes("--out")) writeFileSync(option("--out"), text);
   else process.stdout.write(text);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch((error) => {
+    console.error(`\n✗ ${error.message}`);
+    process.exit(1);
+  });
 }

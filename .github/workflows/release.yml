@@ -11,9 +11,13 @@ name: Release
 #   publish ticked:   the full release: runs the frontend checks, builds and signs both the NSIS and
 #                     MSI installers, then publishes a GitHub release that in-app updates pick up.
 #                     The release description is written for you (scripts/release/release-notes.mjs):
-#                     what changed since the last release, the installers with their checksums, and
-#                     a changelog link. Put your own text in docs/releases/vX.Y.Z.md to replace the
-#                     "What's new" part.
+#                     what changed since the last release in plain words, the installers with their
+#                     checksums, and a changelog link. The "What's new" part is written by the Gemini
+#                     API using the secret GEMINI_API_KEY; without that secret (or if the API fails) it
+#                     is a list of the commits instead, and the release still goes out. Put your own
+#                     text in docs/releases/vX.Y.Z.md to replace the "What's new" part.
+#   preview_notes:    only writes the release description and shows it in the run summary. Nothing is
+#                     built, tagged or published. Use it to check GEMINI_API_KEY and the wording.
 # Clippy and the Rust tests are not repeated here: CI runs them on every push to main.
 # The version comes from package.json, src-tauri/Cargo.toml and src-tauri/tauri.conf.json
 # (they must match). The "version" input above sets all of them; pnpm bump does the same locally.
@@ -30,14 +34,67 @@ on:
         description: "Publish a GitHub release (leave unticked to only build)"
         type: boolean
         default: false
+      preview_notes:
+        description: "Only preview the AI-written release description (no build, no release)"
+        type: boolean
+        default: false
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
+  # Writes the description the next release would get and shows it in the run summary. It needs
+  # only Node, so it takes a minute instead of the half hour a build takes.
+  preview-notes:
+    name: Preview the release description
+    if: ${{ inputs.preview_notes }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Check the Gemini secret exists
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "::error::Missing secret: GEMINI_API_KEY"
+            echo "::error::Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      # Compares the latest commit with the newest stable release, as the next release would.
+      # --require-ai makes the run fail (instead of quietly listing commits) when the AI cannot be used.
+      - name: Write the release description
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: node scripts/release/release-notes.mjs --since latest --require-ai --out "$RUNNER_TEMP/release-notes.md"
+
+      - name: Show it in the run summary
+        shell: bash
+        run: |
+          {
+            echo "### Release description preview"
+            echo "This is what the next release would say, compared with the newest stable release. Nothing was published."
+            echo
+            cat "$RUNNER_TEMP/release-notes.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   release:
     name: Build and release
+    if: ${{ !inputs.preview_notes }}
     runs-on: windows-latest
     timeout-minutes: 60
     permissions:
@@ -126,6 +183,9 @@ jobs:
         run: node scripts/release/release.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: writes the release description in plain words (see the top of this file).
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
 
       - name: Build and sign a trial installer
         if: ${{ !inputs.publish }}
