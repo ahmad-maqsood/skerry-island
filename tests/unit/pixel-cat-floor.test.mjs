@@ -17,7 +17,7 @@ test("the cat in the open island has its own switch, on unless it was switched o
     assert.equal(normalizePixelCatSettings(value).expanded, true);
   }
   assert.equal(normalizePixelCatSettings({ expanded: false }).expanded, false);
-  assert.deepEqual(normalizePixelCatSettings({ enabled: true, expanded: false }), { enabled: true, expanded: false });
+  assert.deepEqual(normalizePixelCatSettings({ enabled: true, expanded: false }), { enabled: true, expanded: false, stillWithSystem: false });
 });
 
 test("the floor cat does not depend on the bar's cat, the clock or a song playing", () => {

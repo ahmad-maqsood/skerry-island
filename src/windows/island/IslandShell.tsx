@@ -54,7 +54,6 @@ type IslandShellProps = {
   /** Moved away from its default place by a drag or the margin; a floating shape floats without that. */
   isDetached: boolean;
   islandShape?: IslandShape;
-  showTitle: boolean;
   showCollapsedText: boolean;
   collapsedTaskTitle: string | null;
   todoTimer?: TodoTimer | null;
@@ -84,8 +83,7 @@ type IslandShellProps = {
   onWindowDragStart: () => void;
   onCollapse: () => void;
   onResetPosition: () => void;
-  minimizesToTray: boolean;
-  /** Null with "always display island" on, which hides the minimize buttons. */
+  /** Null with "Show minimize button" off, which hides the minimize buttons. */
   onMinimize: (() => void) | null;
   /** Null while translation is switched off, which hides its button. */
   onOpenTranslator: (() => void) | null;
@@ -117,7 +115,6 @@ export function IslandShell({
   positionLocked,
   isDetached,
   islandShape = "notch",
-  showTitle,
   showCollapsedText,
   collapsedTaskTitle,
   todoTimer = null,
@@ -139,7 +136,6 @@ export function IslandShell({
   onWindowDragStart,
   onCollapse,
   onResetPosition,
-  minimizesToTray,
   onMinimize,
   onOpenTranslator,
   onOpenSettings,
@@ -178,7 +174,7 @@ export function IslandShell({
     tuckMorphClass,
     topEdgeShoulders && !floating ? "island--shoulders" : "",
     glass ? `island--glass-${nativeGlassState}` : "",
-    showTitle ? "" : "island--title-hidden",
+    "island--title-hidden",
     notice && !isExpanded ? "island--notice" : "",
   ]
     .filter(Boolean)
@@ -234,7 +230,6 @@ export function IslandShell({
           isTucked={isTucked}
           peekedForMessage={peekedForMessage}
           positionLocked={positionLocked}
-          showTitle={showTitle}
           showCollapsedText={showCollapsedText}
           collapsedLabel={collapsedLabel}
           collapsedTaskTitle={collapsedTaskTitle}
@@ -252,7 +247,6 @@ export function IslandShell({
           onOpenPage={onOpenPage}
           onExpand={onExpand}
           onWindowDragStart={onWindowDragStart}
-          minimizesToTray={minimizesToTray}
           onMinimize={onMinimize}
         />
 
@@ -270,7 +264,6 @@ export function IslandShell({
             pageOrder={pageOrder}
             pageButtonStyle={pageButtonStyle}
             onPageOrderChange={onPageOrderChange}
-            showTitle={showTitle}
             isDetached={isDetached}
             notificationCount={notificationCount}
             onPageChange={onPageChange}
@@ -279,7 +272,6 @@ export function IslandShell({
             onOpenMessages={onOpenMessages}
             onOpenTranslator={onOpenTranslator}
             onResetPosition={onResetPosition}
-            minimizesToTray={minimizesToTray}
             onMinimize={onMinimize}
             pageActions={pageActions}
           />

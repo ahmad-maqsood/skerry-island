@@ -42,7 +42,7 @@ pub(super) const MIN_COLLAPSED_CORNER_RADIUS: f64 = 0.0;
 pub(super) const MAX_COLLAPSED_CORNER_RADIUS: f64 = 40.0;
 pub(super) const STAGE_WINDOW_PADDING_Y: f64 = 24.0;
 /// The strip of the island left on screen by the "edge" tuck: 10px by default, set in
-/// Settings → General (tuckEdgeHeight, src/features/appearance/settingsLimits.ts TUCK_EDGE_HEIGHT).
+/// Settings → Behavior (tuckEdgeHeight, src/features/appearance/settingsLimits.ts TUCK_EDGE_HEIGHT).
 pub(super) const TUCKED_VISIBLE_EDGE_HEIGHT: f64 = 10.0;
 pub(super) const MIN_TUCKED_EDGE_HEIGHT: f64 = 3.0;
 pub(super) const MAX_TUCKED_EDGE_HEIGHT: f64 = 20.0;

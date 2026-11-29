@@ -1,4 +1,4 @@
-// General page: numeric delays and keep-visible choices (the tucked look is under appearance).
+// Behavior page: numeric delays and keep-visible choices.
 import { act } from "react";
 import { checkKeepVisible } from "./settingsKeepVisible";
 
@@ -13,8 +13,8 @@ export async function checkGeneralControls(
   const timers = [...panel.querySelectorAll<HTMLInputElement>("input[role='spinbutton']")].filter((input) => labelOf(input) !== "Distance from top");
   const labels = timers.map(labelOf);
   check(timers.length === 2 && timers.every((input) => input.value === "30"),
-    `general: the collapse and tuck delays are two number fields at 30 s (${timers.map((input) => input.value).join(", ")})`);
-  check(labels.length === 2 && labels.every(Boolean) && labels[0] !== labels[1], `general: the two delays have different labels (${labels.join(" / ")})`);
+    `behavior: the collapse and tuck delays are two number fields at 30 s (${timers.map((input) => input.value).join(", ")})`);
+  check(labels.length === 2 && labels.every(Boolean) && labels[0] !== labels[1], `behavior: the two delays have different labels (${labels.join(" / ")})`);
   const first = timers[0];
   const plus = first.parentElement!.querySelector<HTMLButtonElement>("button:last-child")!;
   await act(async () => plus.click());
@@ -24,5 +24,4 @@ export async function checkGeneralControls(
   check(first.value === "600" && plus.disabled, `Blur clamps to max and disables Plus (${first.value}, ${plus.disabled}, connected=${first.isConnected})`);
   await type(first, "30");
   await act(async () => { first.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); });
-  check(!panel.querySelector("[role='group'][aria-label='Tucked look']"), "general: the tucked look is on the appearance page, not here");
 }

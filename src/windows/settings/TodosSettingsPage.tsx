@@ -9,6 +9,7 @@ import type { IslandSettings } from "../../features/appearance/types";
 import { SavePathSettingsSection } from "../../features/todos/SavePathSettingsSection";
 import type { useSaveDirectorySetting } from "../../features/todos/useSaveDirectorySetting";
 import { useTranslation } from "../../i18n";
+import { forgetPillExtra } from "../../lib/pillExtraMemory";
 import { ModuleSwitchSection } from "./ModuleSwitchSection";
 
 /** Settings → Todos: the module switch, the list, the focus timer, the collapsed island, and where todos are saved. */
@@ -72,7 +73,7 @@ export function TodosSettingsPage({
       <SettingsGroup title={t.settings.todo.collapsedTitle}>
         <SettingsToggleRow title={t.settings.todo.showTodoCount} description={t.settings.todo.showTodoCountDescription}
           checked={settings.showIdleTodoCount}
-          onChange={(showIdleTodoCount) => onSettingsChange({ ...settings, showIdleTodoCount })} />
+          onChange={(showIdleTodoCount) => { forgetPillExtra("todoCount"); onSettingsChange({ ...settings, showIdleTodoCount }); }} />
         <SettingsToggleRow title={t.settings.todo.rotateTodos} checked={settings.rotateTodos}
           onChange={(rotateTodos) => onSettingsChange({ ...settings, rotateTodos })} />
         {settings.rotateTodos && <>

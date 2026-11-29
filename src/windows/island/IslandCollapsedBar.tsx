@@ -49,18 +49,17 @@ type IslandCollapsedBarProps = {
   /** Slid out by a pop-up and due straight back: the ordinary content stays out until it has tucked. */
   peekedForMessage?: boolean;
   positionLocked: boolean;
-  showTitle: boolean;
   showCollapsedText: boolean;
   collapsedLabel: string;
   collapsedTaskTitle: string | null;
   todoTimer?: TodoTimer | null;
   todoRotation?: TodoRotationDisplay | null;
   collapsedTodoCount: number | null;
-  /** Which of the lyric line and a todo the text shows (Settings → Appearance), if any. */
+  /** Which of the lyric line and a todo the text shows (Settings → Collapsed island), if any. */
   collapsedItem: CollapsedItem | null;
   /** The pill design with nothing going on: the bar keeps only a little (pillIdle.ts). */
   idlePill?: boolean;
-  /** Where the text and each status icon sit, left to right (Settings → Appearance). */
+  /** Where the text and each status icon sit, left to right (Settings → Collapsed island). */
   collapsedLayout: readonly CollapsedSlot[];
   /** The playing song's cover, or null when it is not shown. */
   collapsedCover: string | null;
@@ -74,9 +73,7 @@ type IslandCollapsedBarProps = {
   /** Opens the island on its first page; a click on the bar itself, not on a button for one page. */
   onExpand: () => void;
   onWindowDragStart: () => void;
-  /** False when the minimize button tucks the island to the top edge instead of the tray. */
-  minimizesToTray: boolean;
-  /** Null hides the minimize button (Settings → General → "Show minimize button"). */
+  /** Null hides the minimize button (Settings → Behavior → "Show minimize button"). */
   onMinimize: (() => void) | null;
 };
 
@@ -89,7 +86,6 @@ export function IslandCollapsedBar({
   isTucked,
   peekedForMessage = false,
   positionLocked,
-  showTitle,
   showCollapsedText,
   collapsedLabel,
   collapsedTaskTitle,
@@ -107,7 +103,6 @@ export function IslandCollapsedBar({
   onOpenPage,
   onExpand,
   onWindowDragStart,
-  minimizesToTray,
   onMinimize,
 }: IslandCollapsedBarProps) {
   const t = useTranslation();
@@ -154,12 +149,12 @@ export function IslandCollapsedBar({
   if (noticeReader && preview && !isExpanded && !isTucked) return (
     <div className="island__collapsed island__collapsed--notice">
       <MessageNoticeReader preview={preview} scrolls={noticeReader.scrolls} onMinimize={onMinimize}
-        minimizeLabel={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
+        minimizeLabel={t.island.tuckToTop}
         drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }} />
     </div>
   );
 
-  // The text and the status icons, placed in the order Settings → Appearance arranged.
+  // The text and the status icons, placed in the order Settings → Collapsed island arranged.
   const slots: Record<CollapsedSlot, ReactNode> = {
     // The status light always expands the island, even while a notification is previewed; the
     // preview text beside it is what opens the notification's app.
@@ -221,15 +216,11 @@ export function IslandCollapsedBar({
           {/* The new-song popup already shows the cover as its icon, so the bar's own cover waits until it is gone. */}
           {collapsedCover && preview?.kind !== "music" && !previewLeaving && <img className="collapsed-cover" src={collapsedCover} alt="" draggable={false} />}
           <CollapsedMessageContent preview={preview} enabled={!isExpanded && !isTucked} holdIdle={previewLeaving}>
-            {showCollapsedText && showTitle && (
-              <span className="island__brand">Skerry</span>
-            )}
             {showCollapsedText && collapsedItem === "lyrics" && (
               <CollapsedLyric mediaState={mediaState} lyricsSettings={lyricsSettings} active={!isExpanded} />
             )}
             {showCollapsedText && collapsedItem === "todo" && collapsedTaskTitle && (todoTimer && !todoRotation ? (
               <span className={`island__active-task island__active-task--timed${isTodoTimerEndingSoon(todoTimer) ? " island__active-task--ending" : ""}`} key={collapsedTaskTitle}>
-                {showTitle ? "· " : ""}
                 <>
                   <span className="island__active-task-title">{collapsedTaskTitle}</span>
                   <span className="island__timer-pill">
@@ -237,10 +228,9 @@ export function IslandCollapsedBar({
                   </span>
                 </>
               </span>
-            ) : <CollapsedTodoContent title={collapsedTaskTitle} prefix={showTitle ? "· " : ""} rotation={todoRotation} />)}
+            ) : <CollapsedTodoContent title={collapsedTaskTitle} rotation={todoRotation} />)}
             {showCollapsedText && collapsedItem === "todo" && !collapsedTaskTitle && collapsedTodoCount !== null && (
               <span className="island__todo-count">
-                {showTitle ? "· " : ""}
                 {t.island.pendingTodos(collapsedTodoCount)}
               </span>
             )}
@@ -303,8 +293,8 @@ export function IslandCollapsedBar({
         <button
           className="minimize-dot island-collapsed-minimize"
           type="button"
-          aria-label={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
-          title={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
+          aria-label={t.island.tuckToTop}
+          title={t.island.tuckToTop}
           onClick={(event) => {
             event.stopPropagation();
             onMinimize();

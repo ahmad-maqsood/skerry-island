@@ -22,7 +22,7 @@ export function FloorToy({ toy }: { toy: ToyFrame }) {
     toy.leaving ? "floor-toy--leaving" : "",
   ].filter(Boolean).join(" ");
   return (
-    <div className={classes} style={{ translate: `${toy.x}px 0`, transitionDuration: `${toy.moveMs}ms` }}>
+    <div className={classes} style={{ translate: `${toy.x}px 0`, transitionDuration: `${toy.moveMs}ms`, "--floor-toy-move-ms": `${toy.moveMs}ms` } as CSSProperties}>
       <div className="floor-toy__lift">
         <div className="floor-toy__art" style={{ transform: `scaleX(${toy.facing})` }}>
           <svg width={first[0].length * PIXEL_SIZE} height={first.length * PIXEL_SIZE}

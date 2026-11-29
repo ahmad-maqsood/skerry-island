@@ -10,7 +10,10 @@ import { TODO_ROTATION_SECONDS, TODO_SCROLL_SPEED, MESSAGE_PREVIEW_SECONDS, MESS
 
 /** Todos, tucking and opening, module switches, the file shelf and lyrics. */
 export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null | undefined) {
-  const autoTuck = typeof settings?.autoTuck === "boolean" ? settings.autoTuck : DEFAULT_SETTINGS.autoTuck;
+  const savedAutoTuck = typeof settings?.autoTuck === "boolean" ? settings.autoTuck : DEFAULT_SETTINGS.autoTuck;
+  // "Always display island" is gone (2026-11-29): it did what idle tucking off does, so a record
+  // that had it on loads with idle tucking off.
+  const autoTuck = savedAutoTuck && settings?.alwaysShowIsland !== true;
   return {
     positionLocked: settings?.positionLocked === true,
     rotateTodos: settings?.rotateTodos === true,
@@ -52,8 +55,6 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     todoReorderVersion: 1,
     enableTodoReorder: settings?.todoReorderVersion === 1
       && typeof settings.enableTodoReorder === "boolean" ? settings.enableTodoReorder : true,
-    // New: off unless switched on.
-    alwaysShowIsland: settings?.alwaysShowIsland === true,
     // On unless switched off.
     alwaysShowOnDesktop: settings?.alwaysShowOnDesktop !== false,
     // Saved before this was a setting: "Always display island" removed the button, so it stays
@@ -65,13 +66,13 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     tuckEdgeHeight: wholeSeconds(settings?.tuckEdgeHeight, TUCK_EDGE_HEIGHT, TUCK_EDGE_HEIGHT.default),
     // Saved before this was a setting: an open panel closed only when the island tucked after
     // idling, so it keeps closing after that delay, or never with tucking off.
-    autoCollapseSeconds: wholeSeconds(settings?.autoCollapseSeconds, AUTO_COLLAPSE_SECONDS, autoTuck ? AUTO_COLLAPSE_SECONDS.default : 0),
+    autoCollapseSeconds: wholeSeconds(settings?.autoCollapseSeconds, AUTO_COLLAPSE_SECONDS, savedAutoTuck ? AUTO_COLLAPSE_SECONDS.default : 0),
     tuckDelaySeconds: wholeSeconds(settings?.tuckDelaySeconds, TUCK_DELAY_SECONDS, TUCK_DELAY_SECONDS.default),
     // Game mode: on unless turned off. Tucking while full screen stays at its default (off).
     gameDoNotDisturb: settings?.gameDoNotDisturb !== false,
     // New in 3.2.6 and off unless switched on.
     ctrlWheelPages: settings?.ctrlWheelPages === true,
-    // Back in Settings → General → Position (2026-11-23): whole pixels under the top of the screen.
+    // Back in Settings → Behavior → Position (2026-11-23): whole pixels under the top of the screen.
     marginY: typeof settings?.marginY === "number" && Number.isFinite(settings.marginY)
       ? clamp(Math.round(settings.marginY), MARGIN_Y.min, MARGIN_Y.max) : MARGIN_Y.default,
     expandTrigger: settings?.expandTrigger === "hover" ? "hover" : "click",

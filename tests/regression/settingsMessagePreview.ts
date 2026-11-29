@@ -1,7 +1,7 @@
 import { act } from "react";
 
 export async function checkMessagePreview(panel: Element, check: (value: unknown, text: string) => void) {
-  const group = [...panel.querySelectorAll(".settings-group")].find(node => node.querySelector("h2")?.textContent === "Island notifications")!;
+  const group = [...panel.querySelectorAll(".settings-group")].find(node => node.querySelector("h2")?.textContent === "Pop-up timing & size")!;
   const slider = group.querySelector<HTMLInputElement>("input[type=range]")!;
   check(slider.min === "3" && slider.max === "30" && slider.value === "5", "messages: preview duration defaults to five seconds within 3–30");
   await act(async () => {

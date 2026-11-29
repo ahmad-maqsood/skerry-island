@@ -16,8 +16,8 @@ export type SettingsExpandText = {
   tuckStyles: { edge: string; line: string; hidden: string };
   /** How much of the island the "edge" tuck leaves on screen. */
   tuckEdgeHeight: string;
-  /** General → Tuck: the tucked look is set on the appearance page. */
-  tuckLookHint: string;
+  /** The group of the tucked look, under the tuck group on the Behavior page. */
+  tuckLookTitle: string;
   /** Unit after the number fields. */
   secondsUnit: string;
   /** Ctrl + mouse wheel over the open island switches its page. */
@@ -39,7 +39,7 @@ export const en: SettingsExpandText = {
   tuckStyle: "Tucked look",
   tuckStyles: { edge: "Edge", line: "Line", hidden: "Hidden" },
   tuckEdgeHeight: "Visible edge",
-  tuckLookHint: "How the tucked island looks is under Appearance → Tuck to the edge.",
+  tuckLookTitle: "Tucked appearance",
   secondsUnit: "s",
   ctrlWheel: "Ctrl + wheel switches pages",
   ctrlWheelHint: "On the open island, hold Ctrl and turn the mouse wheel to go to the previous or next page in the header's order.",

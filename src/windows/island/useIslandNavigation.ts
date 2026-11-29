@@ -1,156 +1,58 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { IslandMode, IslandPage } from "./types";
 import type { PreviewSnapshot } from "./panelPreviewPlan";
 import { openDetachedClipboardHistory } from "../clipboard/api";
 import { showClipboardHistoryIsland } from "../../features/clipboard/api";
 import { loadLastPage, saveLastPage } from "./lastPage";
+import { initialNavigationState, navigationReducer } from "./navigationState";
 
-/** Collapsed / expanded / tucked mode and the open page of the island. */
+/**
+ * Collapsed / expanded / tucked mode and the open page of the island. The state and what each
+ * action does to it are in navigationState.ts; these are the callbacks the island calls.
+ */
 export function useIslandNavigation() {
-  const [mode, setMode] = useState<IslandMode>("collapsed");
-  const [isTucked, setIsTucked] = useState(false);
+  const [state, dispatch] = useReducer(navigationReducer, undefined, () => initialNavigationState(loadLastPage()));
+  const { mode, page, tucked, held, peek, peekRetractDelayMs, messagePeek, automatic } = state;
   const [isPreviewing, setIsPreviewing] = useState(false);
-  // Tucked by the minimize button: hovering only peeks the island out, and it slides
-  // back once the cursor leaves. A click (or anything else that reveals it) ends this.
-  const [isPeekTuck, setIsPeekTuck] = useState(false);
-  // Tucked and held there: only a click on the tucked island brings it out. Hovering and
-  // everything automatic (a message, the clear desktop, a timer) leave it where it is. The ref
-  // lets the callbacks below see it without changing identity.
-  const [isHeld, setIsHeld] = useState(false);
-  const heldRef = useRef(false);
-  const setHeld = useCallback((held: boolean) => {
-    heldRef.current = held;
-    setIsHeld(held);
-  }, []);
-  // How long a peeking island waits after the cursor leaves; null keeps the minimize default.
-  const [peekRetractDelayMs, setPeekRetractDelayMs] = useState<number | null>(null);
-  // Slid out by a pop-up (not by the cursor) and due to slide straight back; see tuckRules.ts.
-  const [messagePeek, setMessagePeek] = useState(false);
-  // The current tuck came from the idle timer: "stay visible while…" may undo it (tuckRules.ts).
-  const [tuckedAutomatically, setTuckedAutomatically] = useState(false);
-  const [page, setPage] = useState<IslandPage>(loadLastPage);
   useEffect(() => saveLastPage(page), [page]);
   const clipboardShortcutToggleAt = useRef(0);
-  const applyPreviewState = useCallback((snapshot: PreviewSnapshot) => {
-    setMode(snapshot.mode);
-    setPage(snapshot.page);
-    setIsTucked(snapshot.isTucked);
-    setIsPeekTuck(snapshot.retractsAfterPeek);
-    setPeekRetractDelayMs(snapshot.peekRetractDelayMs);
-    setHeld(snapshot.isHeld ?? false);
-    setMessagePeek(false);
-  }, [setHeld]);
 
-  const setIslandMode = useCallback((nextMode: IslandMode) => {
-    setHeld(false);
-    setMode(nextMode);
-    setIsTucked(false);
-    setIsPeekTuck(false);
-    setTuckedAutomatically(false);
-    setMessagePeek(false);
-  }, [setHeld]);
-
-  // Keeps a peek: a panel opened from a peeking island closes, and the island slides
-  // back once the cursor leaves (useTuckPeek).
-  const collapseIsland = useCallback(() => {
-    if (heldRef.current) return;
-    setMode("collapsed");
-    setIsTucked(false);
-  }, []);
-
-  const tuckIsland = useCallback(() => {
-    setIslandMode("collapsed");
-    setIsTucked(true);
-  }, [setIslandMode]);
-
-  const minimizeToEdge = useCallback(() => {
-    setIslandMode("collapsed");
-    setIsTucked(true);
-    setIsPeekTuck(true);
-    setPeekRetractDelayMs(null);
-  }, [setIslandMode]);
-
+  const applyPreviewState = useCallback((snapshot: PreviewSnapshot) => dispatch({ type: "restore", snapshot }), []);
+  const setIslandMode = useCallback((nextMode: IslandMode) => dispatch({ type: "setMode", mode: nextMode }), []);
+  const setPage = useCallback((nextPage: IslandPage) => dispatch({ type: "setPage", page: nextPage }), []);
+  const collapseIsland = useCallback(() => dispatch({ type: "collapse" }), []);
+  const tuckIsland = useCallback(() => dispatch({ type: "tuck" }), []);
+  const minimizeToEdge = useCallback(() => dispatch({ type: "minimize" }), []);
   /** Tucks to the edge until the tucked island is clicked (releaseHold). */
-  const holdTuck = useCallback(() => {
-    setIslandMode("collapsed");
-    setIsTucked(true);
-    setHeld(true);
-  }, [setHeld, setIslandMode]);
-
+  const holdTuck = useCallback(() => dispatch({ type: "hold" }), []);
   /**
    * Tucks after idling. Given a delay, hovering only peeks the island out and it slides
    * back that long after the cursor leaves, like a minimized one; null leaves it out.
    */
-  const idleTuck = useCallback((retractDelayMs: number | null) => {
-    setIslandMode("collapsed");
-    setIsTucked(true);
-    setIsPeekTuck(retractDelayMs !== null);
-    setPeekRetractDelayMs(retractDelayMs);
-    setTuckedAutomatically(true);
-  }, [setIslandMode]);
-
-  const revealIsland = useCallback(() => {
-    if (heldRef.current) return;
-    setIsTucked(false);
-    setIsPeekTuck(false);
-    setTuckedAutomatically(false);
-    setMessagePeek(false);
-  }, []);
-
+  const idleTuck = useCallback((retractDelayMs: number | null) => dispatch({ type: "idleTuck", retractDelayMs }), []);
+  const revealIsland = useCallback(() => dispatch({ type: "reveal" }), []);
   /**
    * Slides out for a message preview and back once it has gone (useIslandTucking holds the
    * peek while the preview shows), so a line pops into the island and returns to a line.
    */
-  const revealForMessage = useCallback(() => {
-    if (heldRef.current) return;
-    setIsTucked(false);
-    setIsPeekTuck(true);
-    setMessagePeek(true);
-  }, []);
-
+  const revealForMessage = useCallback(() => dispatch({ type: "revealForMessage" }), []);
   /** A click on a held island: it comes out and stays until it is tucked again. */
-  const releaseHold = useCallback(() => {
-    setHeld(false);
-    revealIsland();
-  }, [revealIsland, setHeld]);
-
+  const releaseHold = useCallback(() => dispatch({ type: "releaseHold" }), []);
   /** The pop-up's peek is over, or the cursor took it over: the island shows its ordinary content again. */
-  const settleMessagePeek = useCallback(() => {
-    setMessagePeek(false);
-  }, []);
-
+  const settleMessagePeek = useCallback(() => dispatch({ type: "settleMessagePeek" }), []);
   /** Slides out under the cursor; a minimized island slides back when it leaves. */
-  const peekIsland = useCallback(() => {
-    if (heldRef.current) return;
-    setIsTucked(false);
-    setMessagePeek(false);
-  }, []);
-
-  const endPeek = useCallback(() => {
-    setMode("collapsed");
-    setIsTucked(true);
-  }, []);
-
+  const peekIsland = useCallback(() => dispatch({ type: "peek" }), []);
+  const endPeek = useCallback(() => dispatch({ type: "endPeek" }), []);
   /** After opening a page from a peeking island: it still slides back once the cursor leaves. */
-  const resumePeek = useCallback(() => {
-    setIsPeekTuck(true);
-  }, []);
+  const resumePeek = useCallback(() => dispatch({ type: "resumePeek" }), []);
 
   const openIslandPage = useCallback((nextPage: IslandPage) => {
     if (nextPage === "clipboard" && openDetachedClipboardHistory()) return;
-    setHeld(false);
-    setPage(nextPage);
-    setMode("expanded");
-    setIsTucked(false);
-    setIsPeekTuck(false);
-    setTuckedAutomatically(false);
-    setMessagePeek(false);
-  }, [setHeld]);
+    dispatch({ type: "openPage", page: nextPage });
+  }, []);
 
   /** For pages that open by themselves (a todo timer running out): a held island stays tucked. */
-  const openIslandPageForAlert = useCallback((nextPage: IslandPage) => {
-    if (!heldRef.current) openIslandPage(nextPage);
-  }, [openIslandPage]);
+  const openIslandPageForAlert = useCallback((nextPage: IslandPage) => dispatch({ type: "openPageForAlert", page: nextPage }), []);
 
   const openClipboardHistory = useCallback(() => {
     openIslandPage("clipboard");
@@ -179,15 +81,15 @@ export function useIslandNavigation() {
   return {
     isPreviewing, setIsPreviewing, applyPreviewState,
     mode,
-    isTucked,
-    isHeld,
-    isPeeking: isPeekTuck && !isTucked,
+    isTucked: tucked,
+    isHeld: held,
+    isPeeking: peek && !tucked,
     /** Tucked such that hovering only peeks it out (minimized, or idle-tucked with retract). */
-    retractsAfterPeek: isPeekTuck,
+    retractsAfterPeek: peek,
     messagePeek,
     settleMessagePeek,
     peekRetractDelayMs,
-    tuckedAutomatically,
+    tuckedAutomatically: automatic,
     page,
     setPage,
     collapseIsland,

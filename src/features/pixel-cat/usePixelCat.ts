@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { PIXEL_CAT_KEY, loadPixelCatSettings, savePixelCatSettings } from "./storage";
-import { floorCatShown, pixelCatShown, type PixelCatSettings } from "./model";
+import { catStaysStill, floorCatShown, pixelCatShown, type PixelCatSettings } from "./model";
 
 // Shared by the island and the settings window: both read the same localStorage key, and the
 // island rereads it when the other window changes it.
@@ -9,7 +9,8 @@ const listeners = new Set<() => void>();
 const snapshot = () => current ??= loadPixelCatSettings();
 function reread() {
   const next = loadPixelCatSettings();
-  if (current && current.enabled === next.enabled && current.expanded === next.expanded) return;
+  if (current && current.enabled === next.enabled && current.expanded === next.expanded
+    && current.stillWithSystem === next.stillWithSystem) return;
   current = next;
   listeners.forEach((listener) => listener());
 }
@@ -47,6 +48,20 @@ export function usePixelCatShown(songPlaying: boolean) {
 /** Whether the cat walks the floor of the open island. */
 export function usePixelCatExpanded() {
   return floorCatShown(usePixelCat().settings);
+}
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+function subscribeMotion(listener: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+const reducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
+
+/** Whether the cats hold still now; follows the setting and Windows as either changes. */
+export function usePixelCatStill() {
+  const reduced = useSyncExternalStore(subscribeMotion, reducedMotion, reducedMotion);
+  return catStaysStill(usePixelCat().settings, reduced);
 }
 
 export function setPixelCatSettings(settings: PixelCatSettings) {

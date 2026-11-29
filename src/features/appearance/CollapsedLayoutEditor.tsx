@@ -29,18 +29,15 @@ function slotsOn(settings: IslandSettings): Record<CollapsedSlot, boolean> {
 }
 
 /**
- * Appearance → On the island: a collapsed island to arrange by hand. Hold the light, the text or a
+ * Collapsed island → On the island: a collapsed island to arrange by hand. Hold the light, the text or a
  * status icon and drag it left or right (or press the arrow keys on it); icons left of the text sit
  * on the island's left. Dropped in the box below the island, a slot is taken off the island
  * (user request 2026-11-19), and dragged back it returns where it is dropped.
  */
 export function CollapsedLayoutEditor({
-  children,
   settings,
   onSettingsChange,
 }: {
-  /** More rows of the same group, after the editor (Appearance puts the page buttons here). */
-  children?: ReactNode;
   settings: IslandSettings;
   onSettingsChange: (settings: IslandSettings) => void;
 }) {
@@ -152,7 +149,6 @@ export function CollapsedLayoutEditor({
           </div>
         )}
       </div>
-      {children}
     </SettingsGroup>
   );
 }

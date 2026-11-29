@@ -20,7 +20,7 @@
   pointer-events: none;
 }
 
-/* Reduced motion: the cat sits still in the middle of the floor (useFloorCat.ts). */
+/* Held still, the cat sits in the middle of the floor (useFloorCat.ts). */
 .floor-cat--still {
   justify-content: center;
 }
@@ -165,13 +165,30 @@
   50% { rotate: 14deg; translate: 1px 1px; }
 }
 
-/* Reduced motion: the cat does not walk at all (useFloorCat.ts), and nothing else moves. */
+/* Reduced motion, as for the bar's cat (PixelCat.css): still only when asked to follow Windows,
+   otherwise the walk, the toys and their exits get back the durations base.css takes away. */
 @media (prefers-reduced-motion: reduce) {
-  .floor-cat * {
+  .floor-cat--still * {
     animation: none;
   }
 
-  .floor-cat .pixel-cat__walker {
+  .floor-cat--still .pixel-cat__walker {
     transition: none;
+  }
+
+  .floor-cat:not(.floor-cat--still) .pixel-cat__walker {
+    transition-duration: var(--pixel-cat-move-ms) !important;
+  }
+
+  .floor-cat:not(.floor-cat--still) .floor-toy {
+    transition-duration: var(--floor-toy-move-ms) !important;
+  }
+
+  .floor-cat:not(.floor-cat--still) .floor-toy__lift {
+    transition-duration: 700ms !important;
+  }
+
+  .floor-cat:not(.floor-cat--still) :is(.floor-toy--mouse, .floor-toy--dot).floor-toy--leaving .floor-toy__lift {
+    transition-duration: 320ms !important;
   }
 }

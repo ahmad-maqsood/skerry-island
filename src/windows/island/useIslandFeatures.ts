@@ -30,7 +30,7 @@ export function useIslandFeatures({
       clipboard: clipboardEnabled,
       shelf: settings.shelfEnabled,
       qq: systemNotificationsEnabled,
-      translation: settings.translationEnabled && settings.translationTarget === "island",
+      translation: settings.translationEnabled,
       system: settings.systemMonitorEnabled,
     }),
     [
@@ -40,7 +40,6 @@ export function useIslandFeatures({
       settings.systemMonitorEnabled,
       settings.todoEnabled,
       settings.translationEnabled,
-      settings.translationTarget,
       systemNotificationsEnabled,
     ],
   );

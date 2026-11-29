@@ -81,7 +81,6 @@ export const APPEARANCE_SETTING_KEYS = [
   "pulseBrightness",
   "islandBackgroundColor",
   "todoBackgroundColor",
-  "showTitle",
   "showCollapsedText",
 ] as const satisfies readonly (keyof IslandSettings)[];
 

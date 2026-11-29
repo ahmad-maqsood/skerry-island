@@ -5,6 +5,7 @@ import {
   FIRST_LAUNCH_PIXEL_CAT,
   PIXEL_CAT_LANE_WIDTH,
   normalizePixelCatSettings,
+  catStaysStill,
   pixelCatShown,
   pixelCatWidth,
   slotsHiddenWithCat,
@@ -16,22 +17,31 @@ import {
 
 test("the pixel cat on the bar is off unless it was switched on", () => {
   for (const value of [undefined, null, [], "bad", 1, {}, { enabled: "true" }, { enabled: 1 }]) {
-    assert.deepEqual(normalizePixelCatSettings(value), { enabled: false, expanded: true });
+    assert.deepEqual(normalizePixelCatSettings(value), { enabled: false, expanded: true, stillWithSystem: false });
   }
-  assert.deepEqual(normalizePixelCatSettings({ enabled: true }), { enabled: true, expanded: true });
+  assert.deepEqual(normalizePixelCatSettings({ enabled: true }), { enabled: true, expanded: true, stillWithSystem: false });
+});
+
+test("Windows turning animations off stops the cat only when it was asked to follow", () => {
+  const moving = normalizePixelCatSettings({ enabled: true });
+  assert.equal(catStaysStill(moving, true), false);
+  assert.equal(catStaysStill(moving, false), false);
+  const following = normalizePixelCatSettings({ enabled: true, stillWithSystem: true });
+  assert.equal(catStaysStill(following, true), true);
+  assert.equal(catStaysStill(following, false), false);
 });
 
 test("the cat is never on the island while a song plays, whatever an older version saved", () => {
   const on = normalizePixelCatSettings({ enabled: true });
-  assert.deepEqual(on, { enabled: true, expanded: true });
+  assert.deepEqual(on, { enabled: true, expanded: true, stillWithSystem: false });
   assert.equal(pixelCatShown(on, false), true);
   assert.equal(pixelCatShown(on, true), false);
   assert.equal(pixelCatShown({ enabled: false, expanded: true }, false), false);
 });
 
 test("a fresh install starts with the cat on, and a missing key on an older install stays off", () => {
-  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, expanded: true });
-  assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false, expanded: true });
+  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, expanded: true, stillWithSystem: false });
+  assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false, expanded: true, stillWithSystem: false });
 });
 
 test("the cat's lane widens the island within what the window accepts", () => {

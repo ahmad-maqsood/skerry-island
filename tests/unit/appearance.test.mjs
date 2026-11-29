@@ -102,24 +102,18 @@ test("options no longer in Settings load as their defaults, whatever was saved",
     maxPanelHeight: 320,
     pulseBrightness: 140,
     todoBackgroundColor: "#ffeeaa",
-    showTitle: true,
     showCollapsedText: false,
     enableTodoReorder: true,
     autoTuckSeconds: 90,
-    autoTuckRetract: false,
-    autoTuckRetractDelayMs: 2_000,
     revealOnMessage: false,
     hoverExpandDelayMs: 600,
     hoverCollapseDelayMs: 900,
-    minimizeAction: "tray",
     tuckedHoverAction: "expand",
-    translationTarget: "window",
     shelfExpandOnDrop: false,
     shelfRemoveMissing: false,
     shelfRemoveAfterDragOut: false,
     shelfMaxItems: 20,
     shelfDoubleClick: "reveal",
-    gameAutoTuck: true,
   };
   const normalized = normalizeSettings(saved);
   for (const key of Object.keys(saved)) assert.deepEqual(normalized[key], DEFAULT_SETTINGS[key], key);
@@ -224,8 +218,8 @@ test("taking the appearance from other settings keeps todo and tuck behavior", (
   assert.deepEqual(withAppearanceFrom(DEFAULT_SETTINGS, DEFAULT_SETTINGS), DEFAULT_SETTINGS);
 });
 
-test("the material defaults to midnight; the old liquid glass mode carries over", () => {
-  assert.equal(DEFAULT_SETTINGS.material, "midnight");
+test("a new install is a pill in onyx; a saved record without a material stays midnight", () => {
+  assert.deepEqual([DEFAULT_SETTINGS.islandShape, DEFAULT_SETTINGS.material], ["pill", "onyx"]);
   assert.equal(normalizeSettings({ appearanceMode: "liquidGlass" }).material, "liquidGlass");
   assert.equal(normalizeSettings({ appearanceMode: "classic" }).material, "midnight");
   for (const material of ["midnight", "graphite", "frostedGlass", "aurora", "prism"]) {

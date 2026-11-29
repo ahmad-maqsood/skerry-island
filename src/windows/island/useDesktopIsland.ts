@@ -5,10 +5,10 @@ import { desktopAction } from "./tuckRules";
 import type { IslandMode } from "./types";
 
 type DesktopIslandOptions = {
-  settings: Pick<IslandSettings, "alwaysShowOnDesktop" | "autoTuck" | "alwaysShowIsland">;
+  settings: Pick<IslandSettings, "alwaysShowOnDesktop" | "autoTuck">;
   mode: IslandMode;
   isTucked: boolean;
-  /** Game mode holds the island back or tucked it; the desktop does not undo that. */
+  /** Game mode holds the island back; the desktop does not undo that. */
   gameHolds: boolean;
   /** Tucks the collapsed island the way the idle timer does. */
   tuckForWindow: () => void;
@@ -18,11 +18,12 @@ type DesktopIslandOptions = {
 /**
  * "Always display island on the desktop": while no app window is open the island sits out in its
  * collapsed form (and one that was tucked comes out); when a window opens, even a small one, it
- * tucks, if "Tuck to the edge when idle" is on. Returns whether the desktop is clear, which also
- * holds the idle tuck off (keepVisible). Does nothing while the island is always displayed.
+ * tucks. Only while "Tuck to the edge when idle" is on. Returns whether the desktop is clear, which also
+ * holds the idle tuck off (keepVisible).
  */
 export function useDesktopIsland({ settings, mode, isTucked, gameHolds, tuckForWindow, revealIsland }: DesktopIslandOptions) {
-  const watching = settings.alwaysShowOnDesktop && !settings.alwaysShowIsland;
+  // It belongs to idle tucking: with that off the island is out anyway, bar a minimize, which holds.
+  const watching = settings.alwaysShowOnDesktop && settings.autoTuck;
   const desktopClear = useDesktopClear(watching);
   const { autoTuck } = settings;
   const latest = useRef({ mode, isTucked, gameHolds, autoTuck });

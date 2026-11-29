@@ -29,10 +29,10 @@ export async function checkSettingsSearch({ check, openPage, type }: Helpers) {
   "While searching, the results take the page list's place and the count is announced");
 
   const cat = results().find((button) => label(button) === "Show a pixel cat on the island")!;
-  check(cat.querySelector(".settings-search__where")?.textContent === "Appearance › Pixel cat", "A result says which page and group it is on");
+  check(cat.querySelector(".settings-search__where")?.textContent === "Collapsed island › Pixel cat", "A result says which page and group it is on");
   await act(async () => cat.click());
   await wait(60);
-  check(openCategory() === "appearance" && input().value === "" && document.querySelectorAll(".settings-sidebar__item[data-category]").length > 0,
+  check(openCategory() === "collapsed" && input().value === "" && document.querySelectorAll(".settings-sidebar__item[data-category]").length > 0,
     "Picking a result opens its page, clears the box and brings the page list back");
   const found = document.querySelector<HTMLElement>(".settings-row.settings-found");
   check(found?.querySelector(".settings-row__title")?.textContent === "Show a pixel cat on the island",
@@ -59,7 +59,7 @@ export async function checkSettingsSearch({ check, openPage, type }: Helpers) {
   await act(async () => hidden!.click());
   await wait(60);
   const marked = document.querySelector(".settings-found .settings-row__title")?.textContent;
-  check(openCategory() === "appearance" && (marked === undefined || marked === "Weather location"),
+  check(openCategory() === "collapsed" && (marked === undefined || marked === "Weather location"),
     "Opening it lands on the page, marking the row only when it is on screen");
 
   await type(input(), "zzzzzz");

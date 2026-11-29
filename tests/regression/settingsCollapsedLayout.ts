@@ -2,14 +2,17 @@ import { act } from "react";
 
 const saved = () => JSON.parse(localStorage.getItem("skerry-settings") ?? "{}") as { collapsedLayout?: string[]; collapsedHidden?: string[] };
 
-export async function checkCollapsedLayout(check: (condition: unknown, message: string) => void) {
+export async function checkCollapsedLayout(check: (condition: unknown, message: string) => void, openPage: (category: string) => Promise<void>) {
+  // The drawing is on the appearance page and the editor on the collapsed island page: read one, then the other.
+  const names = ["--preview-fill", "--preview-text", "--preview-corner-shape", "--preview-radius-collapsed-px", "--preview-font-scale", "--preview-collapsed-scale"];
+  const drawing = getComputedStyle(document.querySelector<HTMLElement>("figure.island-preview")!);
+  const drawn = names.map((name) => drawing.getPropertyValue(name));
+  await openPage("collapsed");
   const island = () => document.querySelector<HTMLElement>(".collapsed-layout__island")!;
   const box = () => document.querySelector<HTMLElement>(".collapsed-layout__hidden")!;
-  const preview = document.querySelector<HTMLElement>("figure.island-preview")!;
   const editor = island().parentElement!;
-  for (const name of ["--preview-fill", "--preview-text", "--preview-corner-shape", "--preview-radius-collapsed-px", "--preview-font-scale", "--preview-collapsed-scale"]) {
-    check(getComputedStyle(editor).getPropertyValue(name) === getComputedStyle(preview).getPropertyValue(name),
-      `Layout editor shares the appearance drawing's ${name}`);
+  for (const [index, name] of names.entries()) {
+    check(getComputedStyle(editor).getPropertyValue(name) === drawn[index], `Layout editor shares the appearance drawing's ${name}`);
   }
   // Clock & Weather is built in: its two slots are always draggable, plugin installed or not.
   check(island().querySelectorAll(".collapsed-layout__slot--clock, .collapsed-layout__slot--weather").length === 2,

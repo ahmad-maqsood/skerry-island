@@ -1,7 +1,7 @@
 // First-launch settings, and what older versions showed for fields they did not have yet.
 import { DEFAULT_LYRICS_SETTINGS } from "../media/lyrics/lyricsSettings.ts";
 import {
-  DEFAULT_AUTO_TUCK_RETRACT_DELAY_MS, DEFAULT_CLIPBOARD_VISIBLE_ROWS, DEFAULT_HOVER_COLLAPSE_DELAY_MS,
+  DEFAULT_CLIPBOARD_VISIBLE_ROWS, DEFAULT_HOVER_COLLAPSE_DELAY_MS,
   DEFAULT_HOVER_EXPAND_DELAY_MS, DEFAULT_ISLAND_CORNER_RADIUS, DEFAULT_MAX_PANEL_HEIGHT, DEFAULT_SHELF_ITEMS, DEFAULT_TASK_TEXT_COLOR,
   AUTO_COLLAPSE_SECONDS, COLLAPSED_ITEMS, COLLAPSED_SLOTS, PAGE_DOTS, TUCK_DELAY_SECONDS, DEFAULT_AUTO_COPY_OTP, GLASS_BLUR, TUCK_EDGE_HEIGHT,
   TODO_VISIBLE_ROWS, COLLAPSED_CORNER_RADIUS, COLLAPSED_HEIGHT, COLLAPSED_PADDING, COLLAPSED_WIDTH, ISLAND_FONT_PERCENT, MARGIN_Y,
@@ -15,7 +15,7 @@ import type { IslandSettings } from "./types";
 // versions did, so upgrading never flips them.
 export const DEFAULT_SETTINGS: IslandSettings = {
   topEdgeLayoutVersion: 1,
-  material: "midnight",
+  material: "onyx",
   colorScheme: "dark",
   fontFamily: "system",
   islandFontPercent: ISLAND_FONT_PERCENT.default,
@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   islandCornerRadius: DEFAULT_ISLAND_CORNER_RADIUS,
   collapsedCornerRadius: COLLAPSED_CORNER_RADIUS.default,
   islandCornerShape: "squircle",
-  islandShape: "notch",
+  islandShape: "pill",
   materialBeforePill: "midnight",
   // Optional top-edge shoulders.
   topEdgeShoulders: false,
@@ -47,9 +47,9 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   pulseBrightness: 100,
   islandBackgroundColor: "#2F2F37",
   todoBackgroundColor: "#ffffff",
-  showTitle: false,
   showCollapsedText: true,
-  showIdleTodoCount: true,
+  // Off to match the pill design, which starts without extras (pillExtras.ts).
+  showIdleTodoCount: false,
   carryOverIncompleteTodos: true,
   enableTodoReorder: true,
   todoReorderVersion: 1,
@@ -71,7 +71,6 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   gameNoticeSeconds: GAME_NOTICE_SECONDS.default,
   todoTimerReminder: false,
   todoTimerReminderSound: false,
-  alwaysShowIsland: false,
   alwaysShowOnDesktop: true,
   showMinimizeButton: true,
   autoTuck: true,
@@ -79,8 +78,6 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   tuckEdgeHeight: TUCK_EDGE_HEIGHT.default,
   tuckDelaySeconds: TUCK_DELAY_SECONDS.default,
   autoCollapseSeconds: AUTO_COLLAPSE_SECONDS.default,
-  autoTuckRetract: true,
-  autoTuckRetractDelayMs: DEFAULT_AUTO_TUCK_RETRACT_DELAY_MS,
   revealOnMessage: true,
   clipboardPopup: true,
   musicPopup: true,
@@ -93,7 +90,6 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   expandTrigger: "hover",
   hoverExpandDelayMs: DEFAULT_HOVER_EXPAND_DELAY_MS,
   hoverCollapseDelayMs: DEFAULT_HOVER_COLLAPSE_DELAY_MS,
-  minimizeAction: "tuck",
   tuckedHoverAction: "reveal",
   // Selected activities can pause automatic tucking; each is opt-in.
   keepVisibleWhileLyrics: false,
@@ -108,18 +104,16 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   pageOrder: [...PAGE_DOTS],
   shelfEnabled: true,
   translationEnabled: true,
-  translationTarget: "island",
   shelfExpandOnDrop: true,
   shelfAutoCleanupDays: 0,
   shelfRemoveMissing: true,
   shelfRemoveAfterDragOut: false,
   shelfMaxItems: DEFAULT_SHELF_ITEMS,
   shelfDoubleClick: "open",
-  shelfShowCount: true,
+  shelfShowCount: false,
   ...DEFAULT_LYRICS_SETTINGS,
   autoCopyOtp: DEFAULT_AUTO_COPY_OTP,
   gameDoNotDisturb: true,
-  gameAutoTuck: false,
   ctrlWheelPages: false,
   // Clipboard: keep the original four-row island height on first launch.
   clipboardVisibleRows: DEFAULT_CLIPBOARD_VISIBLE_ROWS,

@@ -54,8 +54,8 @@ export function ExpandRows({ settings, onSettingsChange }: RowsProps) {
 }
 
 /**
- * Whether and (B) how soon the collapsed island tucks to the top edge. How it looks tucked is on
- * the appearance page (TuckLookRows.tsx, 2026-11-19).
+ * Whether and (B) how soon the collapsed island tucks to the top edge. How it looks tucked is the
+ * group below on the same page (TuckLookRows.tsx).
  */
 export function TuckRows({ settings, onSettingsChange }: RowsProps) {
   const t = useTranslation();
@@ -64,36 +64,28 @@ export function TuckRows({ settings, onSettingsChange }: RowsProps) {
   return (
     <>
       <SettingsToggleRow
-        title={t.settings.layout.alwaysShowIsland}
-        description={t.settings.layout.alwaysShowIslandHint}
-        checked={settings.alwaysShowIsland}
-        onChange={(alwaysShowIsland) => update({ alwaysShowIsland })}
+        title={t.settings.layout.showMinimizeButton}
+        description={t.settings.layout.showMinimizeButtonHint}
+        checked={settings.showMinimizeButton}
+        onChange={(showMinimizeButton) => update({ showMinimizeButton })}
       />
-      {/* It brings the island out on a clear desktop even with idle tucking off; moot while the island is always displayed. */}
-      {settings.alwaysShowIsland ? null : (
+      <SettingsToggleRow
+        title={t.settings.layout.autoTuck}
+        description={t.settings.layout.autoTuckHint}
+        checked={settings.autoTuck}
+        onChange={(autoTuck) => update({ autoTuck })}
+      />
+      {/* Both only matter while the island tucks by itself. */}
+      {settings.autoTuck && (
         <SettingsToggleRow
+          indent
           title={t.settings.layout.alwaysShowOnDesktop}
           description={t.settings.layout.alwaysShowOnDesktopHint}
           checked={settings.alwaysShowOnDesktop}
           onChange={(alwaysShowOnDesktop) => update({ alwaysShowOnDesktop })}
         />
       )}
-      <SettingsToggleRow
-        title={t.settings.layout.showMinimizeButton}
-        description={t.settings.layout.showMinimizeButtonHint}
-        checked={settings.showMinimizeButton}
-        onChange={(showMinimizeButton) => update({ showMinimizeButton })}
-      />
-      {/* Idle tucking never runs while the island is always displayed (idleCollapse.ts), so its rows step aside. */}
-      {settings.alwaysShowIsland ? null : (
-        <SettingsToggleRow
-          title={t.settings.layout.autoTuck}
-          description={t.settings.layout.autoTuckHint}
-          checked={settings.autoTuck}
-          onChange={(autoTuck) => update({ autoTuck })}
-        />
-      )}
-      {settings.autoTuck && !settings.alwaysShowIsland ? (
+      {settings.autoTuck ? (
         <SettingsNumberRow
           title={expand.tuckDelay}
           description={expand.tuckDelayHint}

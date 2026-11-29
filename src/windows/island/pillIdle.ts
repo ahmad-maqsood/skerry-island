@@ -12,10 +12,11 @@ export const MIN_PILL_PREVIEW_WIDTH = 280;
 
 /**
  * Whether the pill has nothing going on: no song playing, no message or pop-up, no timer, and no
- * todo whose title the bar is showing. A todo count, the weather or files on the shelf are not
- * something happening. A manual width (Appearance → Size) is the user's own, so it never shrinks.
+ * text to show (a todo's title, or the todo count, a switch the user turned on). The weather, the
+ * CPU usage and the shelf count do not need the text: the idle pill widens just enough for them. A manual width (Appearance → Size) is the user's own, so it
+ * never shrinks.
  */
-export function isIdlePill({ pill, autoWidth, songPlaying, hasPreview, hasTimer, collapsedItem, taskTitle }: {
+export function isIdlePill({ pill, autoWidth, songPlaying, hasPreview, hasTimer, collapsedItem, taskTitle, todoCountShown = false }: {
   pill: boolean;
   autoWidth: boolean;
   songPlaying: boolean;
@@ -23,17 +24,18 @@ export function isIdlePill({ pill, autoWidth, songPlaying, hasPreview, hasTimer,
   hasTimer: boolean;
   collapsedItem: CollapsedItem | null;
   taskTitle: string | null;
+  todoCountShown?: boolean;
 }) {
   return pill && autoWidth && !songPlaying && !hasPreview && !hasTimer
-    && !(collapsedItem === "todo" && taskTitle !== null);
+    && !(collapsedItem === "todo" && (taskTitle !== null || todoCountShown));
 }
 
 /**
- * What stays on the idle pill, in the user's order: the time (or the pixel cat in its place) and
- * the status light. Beside the cat the light goes too, as the cat already makes the pill wider.
- * The text slot stays in the list, hidden by IslandPill.css, so a message arriving finds it ready.
+ * What is on the idle pill, in the user's order: whatever is switched on (a switched-off item draws
+ * nothing). Beside the cat the status light goes, as the cat already makes the pill wider. The
+ * text slot stays in the list, hidden by IslandPill.css, so a message arriving finds it ready.
  */
 export function idlePillSlots(layout: readonly CollapsedSlot[], catOn: boolean): readonly CollapsedSlot[] {
   const catShown = catOn && layout.includes("clock");
-  return layout.filter((slot) => slot === "text" || slot === "clock" || (slot === "pulse" && !catShown));
+  return catShown ? layout.filter((slot) => slot !== "pulse") : layout;
 }

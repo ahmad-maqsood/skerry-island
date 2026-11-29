@@ -58,10 +58,10 @@ function Fixture() {
   return <>
     <IslandHeader isExpanded={expanded} page={page} features={{ todo: true, music: true, clipboard: true, shelf: true,
       translation: true, qq: true, system: false }} pageOrder={["todo", "music", "clipboard", "shelf", "translation"]}
-      pageButtonStyle={style} onPageOrderChange={() => {}} showTitle={false} isDetached={false}
+      pageButtonStyle={style} onPageOrderChange={() => {}} isDetached={false}
       notificationCount={0} onPageChange={changePage} onCollapse={() => changeExpanded(false)}
       onOpenSettings={() => {}} onOpenMessages={() => {}} onOpenTranslator={() => {}} onResetPosition={() => {}}
-      minimizesToTray={false} onMinimize={() => {}} />
+      onMinimize={() => {}} />
     {page === "todo" && visibleTodo && <div className="todo-item"><span /><span>New version detected</span><UpdateTodoAction /></div>}
   </>;
 }

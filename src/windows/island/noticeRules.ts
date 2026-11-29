@@ -6,7 +6,7 @@ type NoticeSettings = Pick<IslandSettings, "messagePreviewSeconds" | "messageAut
 type ExpandSettings = Pick<IslandSettings, "messageAutoExpand" | "messageExpandApps" | "messageExpandClipboard" | "messageExpandMusic" | "messageExpandCharger">;
 
 /**
- * Whether a preview grows with its text (Settings → Messages → Expand long messages): the switch is
+ * Whether a preview grows with its text (Settings → Notifications → Expand long messages): the switch is
  * on and so is the one for its kind. No kind is a notification from an app, and a plugin's pop-up
  * follows the same switch; the island's own pop-ups (a copied text, a new song, the charger) each
  * have a switch of their own.

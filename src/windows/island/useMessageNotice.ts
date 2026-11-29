@@ -11,7 +11,7 @@ import type { IslandNotice } from "./useIslandWindow";
 type MessageNoticeOptions = { mode: IslandMode; isTucked: boolean; quiet: boolean; collapsedIslandWidth: number };
 
 /**
- * The adaptive message preview (Settings → Messages): the size the collapsed island grows to for
+ * The adaptive message preview (Settings → Notifications): the size the collapsed island grows to for
  * the preview showing, null while it fits one line or the setting is off; and what the native
  * window needs to know of it (its hit area, and passing clicks through in game mode).
  */

@@ -5,6 +5,7 @@ import { getColorSetting } from "../../utils/color.ts";
 import { colorsFrom, normalizeColorPalette, type ColorPalette } from "./colorPalette.ts";
 import { refreshColors } from "./colorRefresh.ts";
 import { normalizeColorPresets, type ColorPreset } from "./colorPresets.ts";
+import { PILL_TURNED_OFF_KEY } from "./pillExtras.ts";
 
 export const STORAGE_KEY = "skerry-settings";
 export const COLLAPSED_TEXT_DEFAULT_MIGRATION_KEY =
@@ -21,6 +22,8 @@ export function loadSettings(): IslandSettings {
   const hasArchive = !!parsed && typeof parsed === "object" && !Array.isArray(parsed);
   const saved = hasArchive ? parsed as Partial<IslandSettings> & { margin?: number } : null;
   let settings = saved ? normalizeSettings(saved) : DEFAULT_SETTINGS;
+  // A new install starts on the pill with the counts off: switching to the notch brings them back.
+  if (!saved && readString(PILL_TURNED_OFF_KEY) === null) writeJson(PILL_TURNED_OFF_KEY, ["todoCount", "shelfCount"]);
   const migrateCollapsedText = readString(COLLAPSED_TEXT_DEFAULT_MIGRATION_KEY) !== "1";
   if (migrateCollapsedText) {
     settings = { ...settings, showCollapsedText: true };

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DEFAULT_AUTO_TUCK_RETRACT_DELAY_MS as AUTO_TUCK_RETRACT_DELAY_MS } from "../../features/appearance/settingsLimits";
 import type { IslandSettings } from "../../features/appearance/types";
 import { listenIslandHover } from "./api";
 import { idlePlan } from "./idleCollapse";
@@ -17,7 +18,7 @@ type IslandTuckingOptions = {
   hasMessagePreview: boolean;
   /** What "Stay visible while…" looks at (keepVisible.ts). */
   activity: Parameters<typeof keepIslandVisible>[1];
-  /** Game mode holds the island back or tucked it; keep-visible does not undo that. */
+  /** Game mode holds the island back; keep-visible does not undo that. */
   gameHolds: boolean;
 };
 
@@ -32,8 +33,8 @@ export function useIslandTucking({ settings, navigation, hasMessagePreview, acti
   const keepForActivity = useKeepVisible(settings, activity);
   // A window opening tucks the island the way idling does: a peek slides it back, if that is on.
   const tuckWhenIdle = useCallback(
-    () => idleTuck(settings.autoTuckRetract ? settings.autoTuckRetractDelayMs : null),
-    [idleTuck, settings.autoTuckRetract, settings.autoTuckRetractDelayMs],
+    () => idleTuck(AUTO_TUCK_RETRACT_DELAY_MS),
+    [idleTuck],
   );
   // While no window is open the island stays out in its collapsed form; see useDesktopIsland.
   const onDesktop = useDesktopIsland({ settings, mode, isTucked, gameHolds, tuckForWindow: tuckWhenIdle, revealIsland });
@@ -41,7 +42,7 @@ export function useIslandTucking({ settings, navigation, hasMessagePreview, acti
   const tuckState = {
     isTucked, isPeeking, tuckedAutomatically, keepVisible, hasMessagePreview, isPreviewing: navigation.isPreviewing, gameHolds,
   };
-  useRevealOnTuckingOff(settings.autoTuck && !settings.alwaysShowIsland, tuckState, revealIsland);
+  useRevealOnTuckingOff(settings.autoTuck, tuckState, revealIsland);
   const settlesMessagePeek = messagePeekSettles({ ...tuckState, messagePeek, isHovering });
   useEffect(() => {
     if (settlesMessagePeek) settleMessagePeek();

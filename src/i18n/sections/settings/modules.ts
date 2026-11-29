@@ -37,7 +37,7 @@ export const en: SettingsModulesText = {
   tabMusic: "Music",
   tabClipboard: "Clipboard history",
   tabShelf: "File shelf",
-  tabMessages: "Messages",
+  tabMessages: "Notifications",
   tabTranslation: "Quick translation",
   tabSystem: "System monitor",
 };

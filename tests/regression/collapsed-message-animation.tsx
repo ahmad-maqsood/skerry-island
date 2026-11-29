@@ -71,7 +71,6 @@ function Fixture() {
         topEdgeShoulders={false}
         positionLocked={false}
         isDetached={true}
-        showTitle={true}
         showCollapsedText={true}
         collapsedTaskTitle="Todo task"
         collapsedTodoCount={null}
@@ -94,7 +93,6 @@ function Fixture() {
         onWindowDragStart={() => {}}
         onCollapse={() => setMode("collapsed")}
         onResetPosition={() => {}}
-        minimizesToTray
         onMinimize={() => {}}
         onOpenSettings={() => {}}
         onOpenTranslator={() => {}}

@@ -9,7 +9,7 @@ import type { CollapsedItem, IslandSettings } from "./types";
 const ICONS = { lyrics: MicVocal, todo: ListTodo } as const;
 
 /**
- * Appearance → Collapsed island: the order in which the lyric line and a todo
+ * Collapsed island → Island display priority: the order in which the lyric line and a todo
  * claim the collapsed island's text (drag a row, or use the arrow keys on its handle), and
  * whether the playing song's cover shows there.
  */

@@ -9,6 +9,7 @@ import { loadSystemSettings, saveSystemSettings, SYSTEM_SETTINGS_KEY } from "./s
 import type { SystemSettings, SystemSnapshot } from "./types.ts";
 
 const MAX_HISTORY_POINTS = 60;
+const SAVED_EVENT = "skerry-system-settings-saved";
 
 function appendHistory(prev: number[], nextVal: number): number[] {
   const next = [...prev, nextVal];
@@ -31,8 +32,14 @@ export function useSystemMonitor(active: boolean) {
         setSettingsState(loadSystemSettings());
       }
     };
+    // The storage event only reaches other windows: this one covers the other users in this window.
+    const reload = () => setSettingsState(loadSystemSettings());
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener(SAVED_EVENT, reload);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(SAVED_EVENT, reload);
+    };
   }, []);
 
   const updateSettings = useCallback(
@@ -40,6 +47,8 @@ export function useSystemMonitor(active: boolean) {
       setSettingsState((prev) => {
         const next = typeof updater === "function" ? updater(prev) : { ...prev, ...updater };
         saveSystemSettings(next);
+        // After this update, so no other component is set while React is running it.
+        queueMicrotask(() => window.dispatchEvent(new Event(SAVED_EVENT)));
         return next;
       });
     },

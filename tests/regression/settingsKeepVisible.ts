@@ -7,16 +7,16 @@ export async function checkKeepVisible(panel: Element, check: (condition: unknow
     .filter((input) => titles.includes(input.labels?.[0]?.textContent ?? ""));
   const group = () => keepRows().length > 0 || null;
   const toggles = keepRows;
-  check(toggles().length === 2 && toggles().every((toggle) => !toggle.checked), "general: two independent keep-visible switches default off");
+  check(toggles().length === 2 && toggles().every((toggle) => !toggle.checked), "behavior: two independent keep-visible switches default off");
   await act(async () => toggles()[0].click());
   const saved = JSON.parse(localStorage.getItem("skerry-settings")!);
   check(saved.keepVisibleWhileLyrics && !saved.keepVisibleWhileTodoRunning,
-    "general: lyrics switch saves without enabling the other activities");
+    "behavior: lyrics switch saves without enabling the other activities");
   const autoTuck = [...panel.querySelectorAll<HTMLInputElement>("input[role=switch]")]
     .find((input) => input.labels?.[0]?.textContent === "Tuck to the edge when idle")!;
-  check(autoTuck, "general: auto-tuck dependency exists");
+  check(autoTuck, "behavior: auto-tuck dependency exists");
   await act(async () => autoTuck.click());
-  check(!group(), "general: the keep-visible group hides when auto-tuck is off");
+  check(!group(), "behavior: the keep-visible group hides when auto-tuck is off");
   await act(async () => autoTuck.click());
-  check(toggles()[0].checked, "general: toggling auto-tuck preserves the activity choices");
+  check(toggles()[0].checked, "behavior: toggling auto-tuck preserves the activity choices");
 }

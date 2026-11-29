@@ -1,5 +1,8 @@
 export type SettingsMessageSourcesText = {
+  /** The three pop-up groups: how long and how big; copied text and songs; devices and levels. */
   previewTitle: string;
+  contentPopupsTitle: string;
+  devicePopupsTitle: string;
   previewSeconds: string;
   autoExpand: string;
   autoExpandHint: string;
@@ -48,7 +51,9 @@ export type SettingsMessageSourcesText = {
 
 
 export const en: SettingsMessageSourcesText = {
-  previewTitle: "Island notifications",
+  previewTitle: "Pop-up timing & size",
+  contentPopupsTitle: "Clipboard & music pop-ups",
+  devicePopupsTitle: "Device pop-ups",
   previewSeconds: "Display duration",
   autoExpand: "Expand long messages",
   autoExpandHint: "A longer notification grows the island with its text, so you can read and copy it right there; past the limit it scrolls.",

@@ -14,25 +14,22 @@ const LOOK_MS = 120;
 const STILL_PX = 3;
 
 const START: CatFrame = { pose: "sit", x: 0, moveMs: 0, facing: 1, prop: null };
-const REDUCED: CatFrame = { ...START, x: TRAVEL / 2 };
-
-/** Whether Windows asks for less motion: the cat then sits still instead of walking. */
-export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STILL: CatFrame = { ...START, x: TRAVEL / 2 };
 
 /**
  * Runs the cat: its routine, until the cursor is over the collapsed bar around `laneRef`; then it
  * watches, chases and plays with the cursor, and goes back to its routine once the cursor leaves.
- * Nothing runs while `active` is false or with reduced motion.
+ * Nothing runs while `active` is false or while `still` holds the cat in the middle of its lane.
  */
-export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: boolean): CatFrame {
-  const [frame, setFrame] = useState<CatFrame>(() => (prefersReducedMotion() ? REDUCED : START));
+export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: boolean, still: boolean): CatFrame {
+  const [frame, setFrame] = useState<CatFrame>(START);
   // The move under way, to tell where the cat is when something interrupts it.
   const motion = useRef({ from: START.x, frame: START, startedAt: 0 });
   const step = useRef(0);
 
   useEffect(() => {
     const lane = laneRef.current;
-    if (!active || !lane || prefersReducedMotion()) return;
+    if (!active || !lane || still) return;
     const bar = lane.parentElement ?? lane;
     let routineTimer = 0;
     let lookTimer = 0;
@@ -137,7 +134,7 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
       window.clearInterval(lookTimer);
       show(stop());
     };
-  }, [active, laneRef]);
+  }, [active, laneRef, still]);
 
-  return frame;
+  return still ? STILL : frame;
 }
