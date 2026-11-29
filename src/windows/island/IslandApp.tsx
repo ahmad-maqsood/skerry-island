@@ -173,6 +173,12 @@ export function IslandApp() {
     else holdTuck();
   }, [dismissPreview, holdTuck, idleTucks, minimizeIsland, minimizeToEdge, settings.minimizeAction]);
 
+  // The shortcut always holds it at the edge until clicked, whatever the minimize button does.
+  const minimizeUntilClicked = useCallback(() => {
+    dismissPreview();
+    holdTuck();
+  }, [dismissPreview, holdTuck]);
+
   const hoverTucked = useIslandHover({
     settings,
     navigation,
@@ -186,6 +192,7 @@ export function IslandApp() {
     clipboardHistory.settings.shortcut,
     toggleClipboardHistory,
     collapseIsland,
+    minimizeUntilClicked,
   );
 
   useCtrlWheelPages({

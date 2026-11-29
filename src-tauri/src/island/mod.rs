@@ -306,18 +306,27 @@ pub(crate) fn hide_island(app: &AppHandle) {
     }
 }
 
-/// The hide shortcut: hides a visible island, shows a hidden one. Showing does not take the
-/// focus, so typing carries on in the app in front.
-pub(crate) fn toggle_island(app: &AppHandle) {
-    let visible = main_window(app).and_then(|window| window.is_visible().map_err(|error| error.to_string()));
-    match visible {
-        Ok(true) => hide_island(app),
-        Ok(false) => {
-            if let Err(error) = show_island_window(app, false) {
-                eprintln!("failed to show the island: {error}");
-            }
+// Mirrored in src/features/hide-shortcut/api.ts.
+const MINIMIZE_SHORTCUT_EVENT: &str = "island-minimize-shortcut";
+
+/// The minimize shortcut: asks the front end to tuck the island to the edge until it is clicked.
+/// An island hidden in the tray is shown first, so there is something to click. Showing does not
+/// take the focus, so typing carries on in the app in front.
+pub(crate) fn minimize_by_shortcut(app: &AppHandle) {
+    let window = match main_window(app) {
+        Ok(window) => window,
+        Err(error) => {
+            eprintln!("failed to minimize the island: {error}");
+            return;
         }
-        Err(error) => eprintln!("failed to toggle the island: {error}"),
+    };
+    if !window.is_visible().unwrap_or(false) {
+        if let Err(error) = show_island_window(app, false) {
+            eprintln!("failed to show the island: {error}");
+        }
+    }
+    if let Err(error) = window.emit(MINIMIZE_SHORTCUT_EVENT, ()) {
+        eprintln!("failed to minimize the island: {error}");
     }
 }
 

@@ -29,5 +29,6 @@ export function shouldRestorePreview(target: PreviewSnapshot, current: PreviewSn
   blocked: boolean;
 }) {
   return !activity.hovering && !activity.interacted && !activity.blocked
+    && (current.isHeld ?? false) === (target.isHeld ?? false)
     && current.mode === target.mode && current.isTucked === target.isTucked && current.page === target.page;
 }

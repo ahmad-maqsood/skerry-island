@@ -9,7 +9,7 @@ import { useTranslation } from "../../i18n";
 import { findShortcutOwner } from "./shortcutConflicts";
 import { useSettingsShortcutOwners } from "./useSettingsShortcutOwners";
 
-/** Settings → General → Hide the island: right under tucking, for when the island never tucks away. */
+/** Settings → General → Minimize the island: right under tucking, for when the island never tucks away. */
 export function HideShortcutGroup({ settings }: { settings: IslandSettings }) {
   const t = useTranslation();
   const [hide, updateHide] = useHideShortcut();
