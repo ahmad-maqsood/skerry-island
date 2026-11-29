@@ -1,5 +1,7 @@
 export type SettingsLiveWallpaperText = {
   title: string;
+  /** Beside the folded group's title while something in it is switched on. */
+  badgeOn: string;
   enable: string;
   enableHint: string;
   video: string;
@@ -28,6 +30,7 @@ export type SettingsLiveWallpaperText = {
 
 export const en: SettingsLiveWallpaperText = {
   title: "Live wallpaper",
+  badgeOn: "On",
   enable: "Enable live wallpaper",
   enableHint: "Plays a muted, looping video behind your desktop icons. It pauses while maximized, full-screen or side-by-side windows hide the desktop, then carries on from the same point. Playing video uses extra power; switched off, it uses none.",
   video: "Wallpaper video",

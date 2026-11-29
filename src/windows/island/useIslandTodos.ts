@@ -25,7 +25,7 @@ function playSound(source: string, label: string) {
 
 /** The todos. */
 export function useIslandTodos({ settings, navigation, quiet }: IslandTodosOptions) {
-  const { collapseIsland, openIslandPage, openIslandPageForAlert } = navigation;
+  const { collapseIsland, openIslandPageForAlert } = navigation;
   const [todoListHeight, setTodoListHeight] = useState<number | null>(null);
   const openSavePathSettings = useCallback(() => {
     openSettingsWindow("savePath");

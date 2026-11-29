@@ -1,5 +1,7 @@
 export type SettingsWidgetsText = {
   title: string;
+  /** Beside the folded group's title while something in it is switched on. */
+  badgeOn: string;
   clock: string;
   clockHint: string;
   footer: string;
@@ -17,6 +19,7 @@ export type SettingsWidgetsText = {
 
 export const en: SettingsWidgetsText = {
   title: "Widgets",
+  badgeOn: "On",
   clock: "Clock",
   clockHint: "The weekday, date and time on your desktop. Drag it anywhere.",
   clockSize: "Clock size",

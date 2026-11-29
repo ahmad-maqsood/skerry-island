@@ -29,7 +29,7 @@ export function LiveWallpaperSettingsSection() {
   const statusText = error ?? (!status ? "" : status.kind === "error" ? status.message : text.status[status.kind]);
 
   return (
-    <SettingsGroup title={text.title} footer={text.formats}>
+    <SettingsGroup title={text.title} footer={text.formats} collapsible badge={settings?.enabled ? text.badgeOn : undefined}>
       <SettingsToggleRow
         title={text.enable}
         description={<>{text.enableHint}<br /><span role="status">{statusText}</span></>}
