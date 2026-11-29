@@ -388,7 +388,9 @@ Skerry's CI/CD runs entirely on GitHub Actions. CI jobs run side by side, so a r
 - **Releases (`.github/workflows/release.yml`)**, started by hand with **Run workflow**:
   - **Publish unticked**: a quick trial that builds and signs only the NSIS installer and attaches it to the run.
   - **Publish ticked**: runs `pnpm check`, builds and signs the NSIS and MSI installers, generates `latest.json` and publishes the GitHub Release. Clippy and the Rust tests are not repeated; CI already ran them.
+  - **Preview notes ticked**: only writes the release description and shows it in the run summary; nothing is built or published.
   - Signing needs the repository secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and `TAURI_UPDATER_PUBKEY`; see [docs/updater.md](docs/updater.md).
+  - The release description is written in plain words by the Gemini API when the optional secret `GEMINI_API_KEY` is set; without it the release lists the commits instead. See [docs/updater.md](docs/updater.md).
   - The in-app updater queries `https://github.com/ahmad-maqsood/skerry-island/releases/latest/download/latest.json` and performs silent background downloads with idle auto-install.
 
 ---
