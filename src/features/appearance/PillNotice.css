@@ -1,4 +1,10 @@
-.pill-notice {
+/* It is rendered inside a settings card, whose rules for its rows (position: relative, and a hairline
+   between them; SettingsGroup.css) must not apply: hence the doubled class. */
+.pill-notice.pill-notice::before {
+  content: none;
+}
+
+.pill-notice.pill-notice {
   position: fixed;
   right: 0;
   bottom: 16px;
