@@ -131,7 +131,7 @@ if (!automated) {
       // General 24 -> 25: the Show minimize button row.
       // Appearance 30 -> 31: the Pixel cat switch.
       // Appearance 31 -> 32: the Pixel cat group's second switch, for the cat in the open island.
-      // General 25 -> 26: the Hide shortcut switch.
+      // General 25 -> 26: the Minimize shortcut switch.
       // Appearance 33: the island design row (notch or pill).
       const maxRows = category === "general" ? 26 : category === "appearance" ? 33 : category === "clipboard" ? 13 : category === "system" ? 11 : category === "todos" ? 9 : 8;
       if (category === "appearance") {
@@ -306,7 +306,10 @@ if (!automated) {
 
     // About: links section and quit button
     await openPage("about");
-    const linkCard = [...document.querySelectorAll<HTMLElement>(".settings-group__card")].find((card) => card.querySelector(".project-link"));
+    const identityCard = document.querySelector(".about-identity")?.closest(".settings-group__card");
+    const developer = identityCard?.querySelector<HTMLAnchorElement>("a.project-link");
+    check(developer?.href === "https://ahmad-maqsood.github.io/ahmad-maqsood/", "About links the developer's portfolio under the island's name");
+    const linkCard = [...document.querySelectorAll<HTMLElement>(".settings-group__card")].find((card) => card !== identityCard && card.querySelector(".project-link"));
     const linkTitles = [...(linkCard?.querySelectorAll<HTMLElement>(".project-link__copy strong") ?? [])].map((title) => title.textContent);
     check(linkTitles.length === 2, `About lists the repository and licence/credits links (${linkTitles.join()})`);
 

@@ -257,10 +257,13 @@ try {
   await choose("t2");
   await pick(25);
   await go();
-  await click(".window-actions > .icon-button:last-child");
+  await click(".island-header-minimize");
   check(document.querySelector(".island--tucked"), "Can tuck to edge during countdown");
   await advance(1_500_000);
-  check(document.querySelector(".island--expanded") && !document.querySelector(".island--tucked") && sounds === 3, "Emerges from edge and expands upon expiration, playing sound once");
+  // The minimize button holds the island at the edge: a timer running out still sounds, but does not pull it out.
+  check(document.querySelector(".island--tucked") && !document.querySelector(".island--expanded") && sounds === 3, "A held island stays at the edge upon expiration, playing sound once");
+  await click(".island");
+  await open();
   await click(".todo-timer-actions button:last-child");
   await open();
   await advance(1_500_000);

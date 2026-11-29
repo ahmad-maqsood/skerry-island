@@ -6,6 +6,8 @@ export type PreviewSnapshot = {
   page: IslandPage;
   isTucked: boolean;
   retractsAfterPeek: boolean;
+  /** Tucked until clicked (useIslandNavigation). */
+  isHeld?: boolean;
   peekRetractDelayMs: number | null;
 };
 
@@ -15,6 +17,7 @@ export function previewTarget(request: PanelPreviewMode, current: PreviewSnapsho
     mode: request === "expanded" ? "expanded" : "collapsed",
     isTucked: request === "tucked",
     retractsAfterPeek: false,
+    isHeld: false,
     peekRetractDelayMs: null,
   };
 }
@@ -26,5 +29,6 @@ export function shouldRestorePreview(target: PreviewSnapshot, current: PreviewSn
   blocked: boolean;
 }) {
   return !activity.hovering && !activity.interacted && !activity.blocked
+    && (current.isHeld ?? false) === (target.isHeld ?? false)
     && current.mode === target.mode && current.isTucked === target.isTucked && current.page === target.page;
 }

@@ -115,6 +115,15 @@
   animation: pixelCatNotice 300ms ease-out;
 }
 
+/* The "?" pops up the same way, then sways a little while the cat wonders. */
+.pixel-cat__question {
+  bottom: 0;
+  left: 0;
+  animation:
+    pixelCatNotice 300ms ease-out,
+    pixelCatWonder 1.4s ease-in-out 300ms infinite;
+}
+
 /* While the island is open or tucked nothing on the bar is seen, so the cat waits. */
 .pixel-cat--paused * {
   animation-play-state: paused;
@@ -148,6 +157,11 @@
 
 @keyframes pixelCatYarn {
   50% { translate: 2px 0; rotate: 90deg; }
+}
+
+@keyframes pixelCatWonder {
+  0%, 100% { rotate: -8deg; }
+  50% { rotate: 8deg; }
 }
 
 @keyframes pixelCatFirstFrame {

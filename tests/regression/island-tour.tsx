@@ -203,7 +203,13 @@ if (!automated) {
         Math.abs(parseFloat(getComputedStyle(title).fontSize) - 13 * fontPercent / 100) < 0.01,
       "Custom notch size is also sent to the native window, and text uses its own font size");
     }
-    const barItems = [...bar.querySelectorAll<HTMLElement>("button, .island__pulse")].map((item) => item.getBoundingClientRect()).filter((rect) => rect.width > 0);
+    const barItems = [...bar.querySelectorAll<HTMLElement>("button, .island__pulse")].map((item) => {
+      const rect = item.getBoundingClientRect();
+      // The minimize button is a wide hit area around a 9px dot (MinimizeDot.css): the dot is what must clear the corner.
+      if (!item.classList.contains("minimize-dot")) return rect;
+      const centre = rect.left + rect.width / 2;
+      return { left: centre - 4.5, right: centre + 4.5, width: 9 };
+    }).filter((rect) => rect.width > 0);
     // The pill's end items sit concentric with its round ends, so they come closer than the notch's.
     const clearance = query.has("pill") ? 5 : 10;
     check(barItems.every((rect) => rect.left >= collapsed.left + clearance && rect.right <= collapsed.right - clearance), "Collapsed island content maintains clearance from corner curves");

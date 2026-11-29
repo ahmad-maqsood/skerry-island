@@ -9,7 +9,7 @@ import type { useIslandNavigation } from "./useIslandNavigation";
 
 type IslandTodosOptions = {
   settings: IslandSettings;
-  navigation: Pick<ReturnType<typeof useIslandNavigation>, "collapseIsland" | "openIslandPage">;
+  navigation: Pick<ReturnType<typeof useIslandNavigation>, "collapseIsland" | "openIslandPage" | "openIslandPageForAlert">;
   quiet: boolean;
 };
 
@@ -25,7 +25,7 @@ function playSound(source: string, label: string) {
 
 /** The todos. */
 export function useIslandTodos({ settings, navigation, quiet }: IslandTodosOptions) {
-  const { collapseIsland, openIslandPage } = navigation;
+  const { collapseIsland, openIslandPageForAlert } = navigation;
   const [todoListHeight, setTodoListHeight] = useState<number | null>(null);
   const openSavePathSettings = useCallback(() => {
     openSettingsWindow("savePath");
@@ -35,9 +35,9 @@ export function useIslandTodos({ settings, navigation, quiet }: IslandTodosOptio
     // Same built-in asset and HTMLAudio playback as the other built-in sounds: this is an explicitly started todo timer.
     playSound(timerSound, "todo timer");
     void isIslandVisible().then((visible) => {
-      if (visible && settings.todoEnabled && !quiet) openIslandPage("todo");
+      if (visible && settings.todoEnabled && !quiet) openIslandPageForAlert("todo");
     }).catch((error: unknown) => console.error("Failed to check island visibility for a todo timer", error));
-  }, [openIslandPage, quiet, settings.todoEnabled]);
+  }, [openIslandPageForAlert, quiet, settings.todoEnabled]);
 
   // A round reaching its reminder before the end: the todo's text flashes and its time turns red
   // (TodoListItem, the collapsed bar); with the sound asked for (Settings → Todos), three chimes.

@@ -17,6 +17,8 @@ type FileShelfDropOptions = {
   collapseIsland: () => void;
   tuckIsland: () => void;
   minimizeToEdge: () => void;
+  isHeld: boolean;
+  holdTuck: () => void;
 };
 
 /**
@@ -52,7 +54,9 @@ export function useFileShelfDrop(options: FileShelfDropOptions) {
         setIsDropping(true);
         if (isShelfOpen) return;
         const previousPage = current.page;
-        restoreRef.current = current.isTucked
+        restoreRef.current = current.isHeld
+          ? current.holdTuck
+          : current.isTucked
           ? current.tuckIsland
           : current.isPeeking
             ? current.minimizeToEdge

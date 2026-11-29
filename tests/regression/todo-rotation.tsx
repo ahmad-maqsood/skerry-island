@@ -130,7 +130,7 @@ try {
   await wait(1200);
   check(current()?.dataset.rotatingTodoId === held, "expanded panels pause switching");
   await click(".island__collapse-target");
-  await click(".window-actions > .icon-button:last-child");
+  await click(".island-header-minimize");
   const tucked = current()?.dataset.rotatingTodoId;
   await wait(1200);
   check(document.querySelector(".island--tucked") && current()?.dataset.rotatingTodoId === tucked, "tucking pauses switching");

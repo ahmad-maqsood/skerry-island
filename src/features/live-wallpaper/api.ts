@@ -1,5 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { openUrl } from "@tauri-apps/plugin-opener";
 
 // Mirrors STATUS_EVENT in src-tauri/src/live_wallpaper/mod.rs.
 export const LIVE_WALLPAPER_STATUS_EVENT = "live-wallpaper-status";
@@ -20,6 +21,15 @@ export type LiveWallpaperStatus =
   | { kind: "error"; message: string };
 
 export type LiveWallpaperState = { settings: LiveWallpaperSettings; status: LiveWallpaperStatus };
+
+/** Live wallpapers to download, shown and opened from Settings. */
+export const LIVE_WALLPAPER_DOWNLOADS_URL = "https://archive.org/details/live-wallpapers_202611";
+
+/** Opens the download page: in the system browser in the app, in a new tab outside it. */
+export async function openLiveWallpaperDownloads() {
+  if (isTauri()) await openUrl(LIVE_WALLPAPER_DOWNLOADS_URL);
+  else window.open(LIVE_WALLPAPER_DOWNLOADS_URL, "_blank", "noopener,noreferrer");
+}
 
 export function getLiveWallpaper() {
   return invoke<LiveWallpaperState>("get_live_wallpaper");

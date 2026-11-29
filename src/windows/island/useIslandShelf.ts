@@ -5,7 +5,7 @@ import type { useIslandNavigation } from "./useIslandNavigation";
 
 /** The file shelf, and files dropped on the island going onto it. */
 export function useIslandShelf(settings: IslandSettings, navigation: ReturnType<typeof useIslandNavigation>) {
-  const { mode, page, isTucked, isPeeking, openIslandPage, setPage, collapseIsland, tuckIsland, minimizeToEdge } = navigation;
+  const { mode, page, isTucked, isPeeking, openIslandPage, setPage, collapseIsland, tuckIsland, minimizeToEdge, isHeld, holdTuck } = navigation;
   const fileShelf = useFileShelf(settings.shelfEnabled, {
     maxItems: settings.shelfMaxItems,
     maxAgeDays: settings.shelfAutoCleanupDays,
@@ -25,6 +25,8 @@ export function useIslandShelf(settings: IslandSettings, navigation: ReturnType<
     collapseIsland,
     tuckIsland,
     minimizeToEdge,
+    isHeld,
+    holdTuck,
   });
   return { fileShelf, isShelfDropping };
 }

@@ -1,11 +1,17 @@
 export type SettingsLiveWallpaperText = {
   title: string;
+  /** Beside the folded group's title while something in it is switched on. */
+  badgeOn: string;
   enable: string;
   enableHint: string;
   video: string;
   noVideo: string;
   choose: string;
   pickerTitle: string;
+  /** The row linking to wallpapers to download. */
+  downloads: string;
+  downloadsHint: string;
+  openDownloads: string;
   scaling: string;
   scalingHint: string;
   fill: string;
@@ -24,12 +30,16 @@ export type SettingsLiveWallpaperText = {
 
 export const en: SettingsLiveWallpaperText = {
   title: "Live wallpaper",
+  badgeOn: "On",
   enable: "Enable live wallpaper",
   enableHint: "Plays a muted, looping video behind your desktop icons. It pauses while maximized, full-screen or side-by-side windows hide the desktop, then carries on from the same point. Playing video uses extra power; switched off, it uses none.",
   video: "Wallpaper video",
   noVideo: "No video chosen",
   choose: "Choose video",
   pickerTitle: "Choose a wallpaper video",
+  downloads: "Get live wallpapers",
+  downloadsHint: "A few good ones to download. Save one, then select it with Choose video.",
+  openDownloads: "Open",
   scaling: "Scaling",
   scalingHint: "Fill covers the screen and may crop the edges. Fit shows the whole picture.",
   fill: "Fill",

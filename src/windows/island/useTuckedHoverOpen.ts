@@ -20,7 +20,7 @@ type TuckedHoverOptions = {
   onPeek: () => void;
   /** Opens the current page. */
   onOpen: () => void;
-  /** Game mode: the cursor on a tucked island does nothing at all. */
+  /** Game mode, or a held tuck: the cursor on a tucked island does nothing at all. */
   blocked: boolean;
   /** The island was tucked so that it slides back once the cursor leaves. */
   retractsAfterPeek: boolean;
@@ -40,6 +40,8 @@ export function useTuckedHoverOpen(options: TuckedHoverOptions) {
     window.clearTimeout(timerRef.current);
     if (!optionsRef.current.opensPanel) return;
     timerRef.current = window.setTimeout(() => {
+      // The island may have been held at the edge while this waited.
+      if (optionsRef.current.blocked) return;
       // The page sees the cursor before the native hover event arrives.
       if (!hoveringRef.current && !document.querySelector(".island:hover")) return;
       const { onOpen, retractsAfterPeek, resumePeek } = optionsRef.current;

@@ -1,6 +1,6 @@
 //! One look at the desktop behind a widget, through Desktop Duplication (win32/desktop_duplication.rs).
 //! The widget's own window is left out of the capture, so it never reads itself. Each look opens
-//! the duplication, reads two regions and lets go again: it runs every few seconds at most, and
+//! the duplication, reads the region behind the widget and lets go again: it runs every few seconds at most, and
 //! never holds one of the few duplications Windows allows per screen.
 
 use windows::Win32::Foundation::HWND;
@@ -35,11 +35,9 @@ pub(super) fn sample(window_handle: isize) -> Result<Option<Backdrop>, String> {
         }
     }
     let Some(behind) = behind else { return Ok(None) };
-    let monitor = duplication.monitor;
-    let screen = duplication.read_region(monitor).map_err(|error| error.to_string())?;
     // One that opened while the screen was being read may be in the picture.
     if open_windows::any_open_app_window_beside(handle) {
         return Ok(None);
     }
-    Ok(analyze(&behind.bgra, screen.as_ref().map_or(&[], |screen| screen.bgra.as_slice())))
+    Ok(analyze(&behind.bgra))
 }

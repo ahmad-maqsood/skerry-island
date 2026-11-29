@@ -4,15 +4,16 @@ import { useHideShortcutRegistration } from "../../features/hide-shortcut/useHid
 
 /**
  * The island's keys. In the window: the clipboard history shortcut toggles its page, Escape
- * collapses the island. Everywhere: the main window registers the hide shortcut.
+ * collapses the island. Everywhere: the main window registers the minimize shortcut.
  */
 export function useIslandKeyboard(
   clipboardShortcutEnabled: boolean,
   clipboardShortcut: string,
   onToggleClipboardHistory: () => void,
   onCollapse: () => void,
+  onMinimizeShortcut: () => void,
 ) {
-  useHideShortcutRegistration();
+  useHideShortcutRegistration(onMinimizeShortcut);
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (

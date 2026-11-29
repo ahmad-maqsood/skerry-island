@@ -72,6 +72,6 @@ export async function checkTodoReminders(actions: Actions, check: (condition: un
   for (const id of ["reminder", "second"]) { await choose(id); await pick(10); await go(); }
   await advance(5 * 60_000);
   check(document.querySelectorAll(".todo-item--ending").length === 2, "Multiple timers reaching threshold simultaneously enter warning state individually");
-  await click(".window-actions > .icon-button:last-child");
+  await click(".island-header-minimize");
   check(document.querySelector(".todo-rotation__row.island__active-task--ending .todo-countdown--warning"), "Todo rotation timer pill also displays red reminder state");
 }

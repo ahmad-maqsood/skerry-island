@@ -46,7 +46,7 @@ function Harness() {
       openedAt = performance.now();
       navigation.openIslandPage("todo");
     },
-    blocked: false,
+    blocked: navigation.isHeld,
     retractsAfterPeek: navigation.retractsAfterPeek,
     resumePeek: navigation.resumePeek,
   });
@@ -154,6 +154,22 @@ async function runChecks() {
     await wait(450);
     check(state() === "collapsed/tucked", "Island retracts to edge after message preview ends");
     check(document.querySelector(".island--tuck-line"), "Messages, hover, and manual tuck share thin line deformation state");
+
+    // A held tuck: hovering, messages and automatic reveals leave it; only the release brings it out.
+    await act(async () => setPreview(false));
+    await act(async () => island.holdTuck());
+    await arrive();
+    await wait(600);
+    check(state() === "collapsed/tucked" && island.isHeld, "Held at the edge: hovering neither reveals nor opens it");
+    await hover(false);
+    await act(async () => setPreview(true));
+    await act(async () => { island.revealIsland(); island.collapseIsland(); island.openIslandPageForAlert("todo"); });
+    await wait(100);
+    check(state() === "collapsed/tucked", "Held at the edge: messages and automatic reveals leave it tucked");
+    await act(async () => setPreview(false));
+    await act(async () => island.releaseHold());
+    await wait(450);
+    check(state() === "collapsed/out" && !island.isHeld && !island.retractsAfterPeek, "A click releases it, and it stays out");
 
     results.textContent = `${messages.join("\n")}\n\nAll ${messages.length} checks passed.`;
     results.dataset.result = "passed";

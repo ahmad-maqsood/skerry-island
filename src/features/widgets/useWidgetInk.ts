@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { listenWidgetMoved, sampleWidgetBackdrop, saveWidgetPosition } from "./api";
-import { customInk, FALLBACK_INK, pickInk, settleInk, type InkState, type WidgetInk } from "./clock/ink";
+import { pickInk, savedInk, settleInk, type InkState, type WidgetInk } from "./clock/ink";
 import { loadLastAutoColor, saveLastAutoColor } from "./clock/storage";
 
 /** A wallpaper video changes what is behind the widget, so it is looked at again now and then. */
@@ -10,10 +10,7 @@ const CONFIRM_AFTER_MS = 1500;
 /** After a drag stops, the place is kept and the new backdrop is read. */
 const SETTLE_MS = 500;
 
-const lastInk = () => {
-  const color = loadLastAutoColor();
-  return color ? customInk(color) : FALLBACK_INK;
-};
+const lastInk = () => savedInk(loadLastAutoColor());
 
 /**
  * The widget's automatic colour, chosen from what is behind it and kept up to date while `follow`
@@ -42,7 +39,7 @@ export function useWidgetInk(follow: boolean): WidgetInk {
           // Two looks must follow each other to agree.
           state = { ...state, pending: null };
         } else {
-          const next = pickInk(backdrop);
+          const next = pickInk(backdrop, takeNext ? undefined : state.shown);
           state = takeNext ? { shown: next, pending: null } : settleInk(state, next);
           takeNext = false;
           setInk(state.shown);

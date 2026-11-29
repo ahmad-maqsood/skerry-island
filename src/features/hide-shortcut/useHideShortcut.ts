@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { readJson, writeJson } from "../../lib/storage";
-import { setIslandHideShortcut } from "./api";
+import { listenIslandMinimizeShortcut, setIslandHideShortcut } from "./api";
 import { normalizeHideShortcut, type HideShortcutSettings } from "./model";
 
 const STORAGE_KEY = "skerry-hide-shortcut";
@@ -32,7 +32,20 @@ export function useHideShortcut() {
 }
 
 /** Owned by the main window, so the keys work without Settings ever being opened. */
-export function useHideShortcutRegistration() {
+export function useHideShortcutRegistration(onPressed: () => void) {
+  const onPressedRef = useRef(onPressed);
+  useEffect(() => { onPressedRef.current = onPressed; });
+  useEffect(() => {
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    void listenIslandMinimizeShortcut(() => onPressedRef.current())
+      .then((next) => {
+        if (cancelled) next();
+        else stop = next;
+      })
+      .catch((error) => console.error("Failed to listen for the minimize shortcut", error));
+    return () => { cancelled = true; stop?.(); };
+  }, []);
   const [{ enabled, shortcut }] = useHideShortcut();
   useEffect(() => {
     void setIslandHideShortcut(enabled, shortcut)

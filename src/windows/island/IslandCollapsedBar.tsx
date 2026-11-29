@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { Inbox, Minus } from "lucide-react";
+import { Inbox } from "lucide-react";
 import type { CollapsedItem, CollapsedSlot } from "../../features/appearance/types";
 import type { MediaState } from "../../features/media/api";
 import { CollapsedLyric } from "../../features/media/CollapsedLyric";
@@ -28,6 +28,7 @@ import { useLingeringFlag } from "./useLingeringFlag";
 import { useReleasedFlag } from "./useReleasedFlag";
 import { useWindowDragGesture } from "./useWindowDragGesture";
 import "./IslandCollapsedBar.css";
+import "../../components/MinimizeDot.css";
 
 /** How long a message preview takes to slide out of the text (CollapsedMessageContent's exit, 200ms, plus a beat). */
 const FOCUS_RELEASE_MS = 240;
@@ -300,16 +301,15 @@ export function IslandCollapsedBar({
       {/* Last on the bar, outside the arrangeable slots: tucks the island to the edge. */}
       {onMinimize && (
         <button
-          className="island-collapsed-minimize"
+          className="minimize-dot island-collapsed-minimize"
           type="button"
           aria-label={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
+          title={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
           onClick={(event) => {
             event.stopPropagation();
             onMinimize();
           }}
-        >
-          <Minus size={14} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
-        </button>
+        />
       )}
     </div>
   );

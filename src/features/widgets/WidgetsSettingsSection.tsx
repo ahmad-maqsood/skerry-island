@@ -11,7 +11,7 @@ export function WidgetsSettingsSection() {
   const { state, error, toggle } = useWidgets();
 
   return (
-    <SettingsGroup title={text.title} footer={text.footer}>
+    <SettingsGroup title={text.title} footer={text.footer} collapsible badge={state?.clock ? text.badgeOn : undefined}>
       <SettingsToggleRow
         title={text.clock}
         description={<>{text.clockHint}{error ? <><br /><span role="status">{error}</span></> : null}</>}

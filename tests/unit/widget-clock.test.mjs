@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { hasGlyph, layoutWord } from "../../src/features/widgets/clock/glyphs.ts";
 import { clockLines, msUntilNextMinute } from "../../src/features/widgets/clock/text.ts";
-import { contrastBetween, customInk, FALLBACK_INK, pickInk, settleInk } from "../../src/features/widgets/clock/ink.ts";
+import { customInk, FALLBACK_INK, pickInk, savedInk, settleInk } from "../../src/features/widgets/clock/ink.ts";
 import { DEFAULT_CLOCK_COLOR, normalizeClockColor } from "../../src/features/widgets/clock/storage.ts";
 
 const names = {
@@ -40,32 +40,40 @@ test("every letter of the seven weekdays has a glyph and the layout is gapped", 
   assert.equal(layoutWord("Q").glyphs.length, 0);
 });
 
-test("a red accent on a pale screen stays red, darkened only as far as needed", () => {
-  const ink = pickInk({ luminance: 0.85, average: [230, 228, 226], accent: [228, 30, 40] });
-  const [r, g, b] = [1, 3, 5].map((index) => parseInt(ink.color.slice(index, index + 2), 16));
-  assert.ok(r > g * 2 && r > b * 2, ink.color);
-  assert.ok(contrastBetween(0.2126 * ((r / 255) ** 2.2) + 0.7152 * ((g / 255) ** 2.2) + 0.0722 * ((b / 255) ** 2.2), 0.85) > 4);
+const paleBackdrop = { washesLight: 0.9, swallowsDark: 0.02 };
+const blackBackdrop = { washesLight: 0.2, swallowsDark: 0.8 };
+
+test("the ink is near-white, or near-black only on a clearly light backdrop", () => {
+  assert.equal(pickInk(paleBackdrop).color, "#141418");
+  assert.equal(pickInk(blackBackdrop).color, "#fafafc");
+  // Mostly bright with a sizeable dark part: black would vanish there.
+  assert.equal(pickInk({ washesLight: 0.7, swallowsDark: 0.3 }).color, "#fafafc");
+  // Mid tones lose neither ink badly, so the default stays.
+  assert.equal(pickInk({ washesLight: 0.1, swallowsDark: 0.1 }).color, "#fafafc");
 });
 
-test("a dark screen gets light ink and a pale one dark ink when there is no accent", () => {
-  assert.equal(pickInk({ luminance: 0.01, average: [5, 5, 8], accent: null }).color, "#fafafc");
-  assert.equal(pickInk({ luminance: 0.9, average: [240, 240, 240], accent: null }).color, "#141418");
-});
-
-test("an accent too close to the background is lightened or darkened until it reads", () => {
-  const dark = pickInk({ luminance: 0.02, average: [10, 10, 14], accent: [40, 10, 20] }).color;
-  assert.notEqual(dark, "#280a14");
-  assert.ok(parseInt(dark.slice(1, 3), 16) > 150, dark);
+test("dark ink on show is kept through a small change, so a video does not flicker", () => {
+  const near = { washesLight: 0.5, swallowsDark: 0.2 };
+  assert.equal(pickInk(near).color, "#fafafc");
+  assert.equal(pickInk(near, pickInk(paleBackdrop)).color, "#141418");
+  assert.equal(pickInk(blackBackdrop, pickInk(paleBackdrop)).color, "#fafafc");
 });
 
 test("no backdrop or a damaged one falls back to white ink", () => {
   assert.deepEqual(pickInk(null), FALLBACK_INK);
-  assert.deepEqual(pickInk({ luminance: Number.NaN, average: [0, 0, 0], accent: null }), FALLBACK_INK);
+  assert.deepEqual(pickInk({ washesLight: Number.NaN, swallowsDark: 0 }), FALLBACK_INK);
+});
+
+test("a saved tint from an older version reads as white ink", () => {
+  assert.deepEqual(savedInk("#c02020"), FALLBACK_INK);
+  assert.deepEqual(savedInk(null), FALLBACK_INK);
+  assert.equal(savedInk("#141418").color, "#141418");
 });
 
 test("a picked colour is drawn as picked, with a halo that contrasts with it", () => {
-  assert.deepEqual(customInk("#FFE08A"), { color: "#FFE08A", shadow: "0 1px 5px rgba(0, 0, 0, 0.45)" });
-  assert.deepEqual(customInk("#101030"), { color: "#101030", shadow: "0 1px 5px rgba(255, 255, 255, 0.35)" });
+  assert.equal(customInk("#FFE08A").color, "#FFE08A");
+  assert.match(customInk("#FFE08A").edge, /^rgba\(0, 0, 0/);
+  assert.match(customInk("#101030").edge, /^rgba\(255, 255, 255/);
 });
 
 test("the saved clock colour falls back to the default field by field", () => {
@@ -77,16 +85,15 @@ test("the saved clock colour falls back to the default field by field", () => {
   assert.deepEqual(normalizeClockColor({ mode: "neon", color: "#000000" }), { mode: "auto", color: "#000000" });
 });
 
-test("a new automatic colour is shown only when two looks in a row agree on it", () => {
-  const white = customInk("#FAFAFC");
-  const red = customInk("#C02020");
-  const blue = customInk("#2040C0");
-  const once = settleInk({ shown: white, pending: null }, red);
-  assert.deepEqual(once, { shown: white, pending: red });
-  assert.deepEqual(settleInk(once, red), { shown: red, pending: null });
-  // A video that has moved on starts the wait again; going back to the shown colour drops it.
-  assert.deepEqual(settleInk(once, blue), { shown: white, pending: blue });
-  assert.deepEqual(settleInk(once, white), { shown: white, pending: null });
+test("a change to dark ink waits for two looks in a row; light ink comes back at once", () => {
+  const light = pickInk(blackBackdrop);
+  const dark = pickInk(paleBackdrop);
+  const once = settleInk({ shown: light, pending: null }, dark);
+  assert.deepEqual(once, { shown: light, pending: dark });
+  assert.deepEqual(settleInk(once, dark), { shown: dark, pending: null });
+  // A video that has gone dark again drops the wait.
+  assert.deepEqual(settleInk(once, light), { shown: light, pending: null });
+  assert.deepEqual(settleInk({ shown: dark, pending: null }, light), { shown: light, pending: null });
 });
 
 test("a small drift keeps the colour on show", () => {

@@ -1,4 +1,5 @@
 /** Public pages linked from Settings → About. */
+export const DEVELOPER_PORTFOLIO_URL = "https://ahmad-maqsood.github.io/ahmad-maqsood/";
 export const PROJECT_REPO_URL = "https://github.com/ahmad-maqsood/skerry-island";
 export const PROJECT_ISSUES_URL = "https://github.com/ahmad-maqsood/skerry-island/issues";
 export const PROJECT_RELEASES_URL = "https://github.com/ahmad-maqsood/skerry-island/releases";

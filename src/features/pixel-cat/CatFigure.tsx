@@ -20,6 +20,7 @@ function Above({ prop }: { prop: CatProp }) {
   if (prop === "snores") return <div className="pixel-cat__above">{[0, 1].map((index) => <Prop key={index} name="snore" rows={PROPS.snore} />)}</div>;
   if (prop === "hearts") return <div className="pixel-cat__above">{[0, 1].map((index) => <Prop key={index} name="heart" rows={PROPS.heart} />)}</div>;
   if (prop === "notice") return <div className="pixel-cat__above"><Prop name="notice" rows={PROPS.notice} /></div>;
+  if (prop === "question") return <div className="pixel-cat__above"><Prop name="question" rows={PROPS.question} /></div>;
   return null;
 }
 

@@ -32,7 +32,7 @@
   overflow: visible;
   fill: var(--widget-ink);
   fill-rule: evenodd;
-  filter: drop-shadow(var(--widget-shadow));
+  filter: drop-shadow(0 0 1.5px var(--widget-edge)) drop-shadow(var(--widget-shadow));
   transition: fill 0.8s ease;
 }
 /* A picked colour should keep up with the picker as it is dragged. */
@@ -46,7 +46,7 @@
   line-height: 1.25;
   letter-spacing: 0.04em;
   word-spacing: 0.2em;
-  text-shadow: var(--widget-shadow);
+  text-shadow: 0 0 2px var(--widget-edge), var(--widget-shadow);
   white-space: nowrap;
 }
 .widget-clock__date {

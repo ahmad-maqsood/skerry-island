@@ -1,5 +1,6 @@
-//! The global shortcut that hides the island and brings it back, owned by a message-only window.
-//! It works while the island is hidden. Opening the app again also shows it (`tray::on_relaunch`).
+//! The global shortcut that minimizes the island, owned by a message-only window. It works while
+//! the island is hidden. The "hide" in the module and command names is from when it hid the
+//! island; they are kept as external contracts.
 
 use std::{sync::{Mutex, MutexGuard, PoisonError}, thread};
 use tauri::{AppHandle, Emitter};
@@ -171,8 +172,8 @@ fn pressed() {
     let Some(app) = state().app.clone() else { return };
     // Window changes run on the UI thread, as the tray's Show / Hide item does.
     let queued = app.clone();
-    if let Err(error) = app.run_on_main_thread(move || super::toggle_island(&queued)) {
-        eprintln!("failed to toggle the island: {error}");
+    if let Err(error) = app.run_on_main_thread(move || super::minimize_by_shortcut(&queued)) {
+        eprintln!("failed to minimize the island: {error}");
     }
 }
 

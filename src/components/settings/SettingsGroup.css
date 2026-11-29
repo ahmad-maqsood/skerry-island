@@ -60,3 +60,75 @@
 .settings-group__footer p {
   margin: 0;
 }
+
+/* A collapsible group is a card of its own: the title row is the summary, the rows open below it. */
+.settings-group--collapsible {
+  gap: 0;
+  background: var(--color-white-a04);
+  border: 1px solid var(--color-white-a06);
+  border-radius: var(--corner-xl);
+  corner-shape: var(--corner-shape);
+}
+
+.settings-group__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--corner-xl);
+  corner-shape: var(--corner-shape);
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-group__summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-group__summary:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.settings-group__summary .settings-group__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.settings-group__badge {
+  color: var(--color-text-subtle);
+  font-size: calc(12px * var(--island-font-scale, 1));
+}
+
+.settings-group__chevron {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--color-text-subtle);
+  border-bottom: 1.5px solid var(--color-text-subtle);
+  rotate: -45deg;
+  transition: rotate 160ms ease;
+}
+
+.settings-group__fold[open] > .settings-group__summary .settings-group__chevron {
+  rotate: 45deg;
+}
+
+.settings-group__fold-body {
+  display: grid;
+  gap: var(--space-md);
+  padding: 0 var(--space-md) var(--space-md);
+}
+
+.settings-group--collapsible .settings-group__card {
+  background: transparent;
+  border-color: var(--color-white-a06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-group__chevron {
+    transition: none;
+  }
+}

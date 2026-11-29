@@ -2,13 +2,14 @@ import { useCallback, type ReactNode } from "react";
 import { usePointerReorder } from "../../components/reorder/usePointerReorder";
 import { PAGE_ICONS } from "../../features/appearance/pageIcons";
 import type { PageButtonStyle, PageDot } from "../../features/appearance/types";
-import { Bell, Minus, RotateCcw, Settings } from "lucide-react";
+import { Bell, RotateCcw, Settings } from "lucide-react";
 import { useUpdatePending } from "../../features/updater/useUpdatePending";
 import { useTranslation } from "../../i18n";
 import { isPageEnabled, type IslandFeatures } from "./features";
 import type { IslandPage } from "./types";
 import "./IslandHeader.css";
 import "./IslandUpdateDot.css";
+import "../../components/MinimizeDot.css";
 
 type IslandHeaderProps = {
   isExpanded: boolean;
@@ -185,16 +186,15 @@ export function IslandHeader({
         )}
         {onMinimize && (
           <button
-            className="icon-button"
+            className="minimize-dot island-header-minimize"
             type="button"
             aria-label={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
+            title={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
             onClick={(event) => {
               event.stopPropagation();
               onMinimize();
             }}
-          >
-            <Minus size={16} strokeWidth={1.5} absoluteStrokeWidth />
-          </button>
+          />
         )}
       </div>
     </header>

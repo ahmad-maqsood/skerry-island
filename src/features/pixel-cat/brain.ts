@@ -20,9 +20,13 @@ export const REACH = 17;
 const RUN_GAP = 30;
 /** How long the cursor rests on the cat before the batting turns into a purr. */
 export const PET_AFTER_MS = 700;
+/** Petted this long, the purr turns into kneading. */
+export const KNEAD_AFTER_MS = 3200;
+/** px per second of a creeping stalk, slower than a walk. */
+export const STALK_SPEED = 9;
 
 export type Facing = 1 | -1;
-export type CatProp = "notice" | "hearts" | "snores" | "yarn" | "dust" | null;
+export type CatProp = "notice" | "question" | "hearts" | "snores" | "yarn" | "dust" | null;
 
 export type CatFrame = {
   pose: CatPose;
@@ -50,20 +54,26 @@ type Step = {
 export const ROUTINE: readonly Step[] = [
   { pose: "walk", to: 1 },
   { pose: "sit", ms: 2600 },
+  { pose: "scratch", ms: 2400 },
   { pose: "groom", ms: 3900 },
   { pose: "sit", ms: 1100, face: -1 },
-  { pose: "walk", to: 0.55 },
+  // Wonders about something up there, then creeps up on the yarn and pounces.
+  { pose: "lookup", ms: 1800, face: -1, prop: "question" },
+  { pose: "stalk", to: 0.55, speed: STALK_SPEED },
   { pose: "crouch", ms: 1560, face: -1, prop: "yarn" },
   { pose: "leap", to: 0.2, speed: 75 },
   { pose: "bat", ms: 2880, prop: "yarn" },
   { pose: "walk", to: 0 },
   { pose: "yawn", ms: 1600, face: 1 },
   { pose: "stretch", ms: 2000 },
-  { pose: "loaf", ms: 5000 },
+  { pose: "loaf", ms: 2200 },
+  { pose: "knead", ms: 3200, prop: "hearts" },
+  { pose: "loaf", ms: 1800 },
   { pose: "sleep", ms: 7000, prop: "snores" },
   { pose: "yawn", ms: 1600 },
   { pose: "sit", ms: 1500 },
-  // A sudden dash there and back.
+  // Startled by nothing at all, then a sudden dash there and back.
+  { pose: "arch", ms: 1100, prop: "notice" },
   { pose: "run", to: 1, speed: RUN_SPEED },
   { pose: "run", to: 0.1, speed: RUN_SPEED },
   { pose: "run", to: 0.7, speed: RUN_SPEED },
@@ -109,7 +119,8 @@ export function positionAt(from: number, to: number, moveMs: number, elapsedMs: 
 /**
  * How the cat answers the cursor at `cursorX` (lane px; it may be off either end), from where it
  * is: far away it runs over, nearer it walks, on the cat it swats at the cursor, and a cursor
- * resting there (`stillMs`) is petting, so it purrs. As far as it can go it sits and watches.
+ * resting there (`stillMs`) is petting, so it purrs, and after a while it kneads. As far as it can
+ * go it sits and watches.
  * `minX` is how far left of its lane it may follow (zero or less, see room.ts), `maxX` how far right.
  */
 export function cursorFrame(cursorX: number, x: number, facing: Facing, stillMs: number, minX = 0, maxX = TRAVEL): CatFrame {
@@ -117,6 +128,7 @@ export function cursorFrame(cursorX: number, x: number, facing: Facing, stillMs:
   const look: Facing = Math.abs(gap) < 3 ? facing : gap > 0 ? 1 : -1;
   const stay = { x, moveMs: 0, facing: look };
   if (Math.abs(gap) <= REACH) {
+    if (stillMs >= KNEAD_AFTER_MS) return { ...stay, pose: "knead", prop: "hearts" };
     return stillMs >= PET_AFTER_MS ? { ...stay, pose: "happy", prop: "hearts" } : { ...stay, pose: "bat", prop: null };
   }
   const target = Math.min(maxX, Math.max(minX, cursorX - CAT_WIDTH / 2));

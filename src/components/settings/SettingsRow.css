@@ -40,6 +40,8 @@ label.settings-row__title {
   color: var(--color-text-subtle);
   font-size: calc(12px * var(--island-font-scale, 1));
   line-height: 1.5;
+  /* A long address or path wraps rather than widening the row. */
+  overflow-wrap: anywhere;
 }
 
 .settings-row__control {
