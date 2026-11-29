@@ -30,7 +30,7 @@ src-tauri/src/
                              # com (COM / WinRT initialization guard), audio, ole (file drag-out), process / process_times, process_job (plugin process tree cleanup on exit), registry,
                              # notification_state (fullscreen application detection), shell_open (protocol opening without system error dialogs),
                              # task_switcher (keeps main window out of Alt+Tab), known_folder (known folders such as Downloads),
-                             # icon, process_env / process_tree / process_memory, file_version (exe file version), desktop_layer (windows behind the desktop icons), video_player (Media Foundation playback), std_handle (redirecting stderr, local time), uia_tabs / uia_list, caption_close, taskbar
+                             # icon, process_env / process_tree / process_memory, file_version (exe file version), desktop_layer (windows behind the desktop icons), bottom_window (holds desktop widgets under every app window), video_player (Media Foundation playback), std_handle (redirecting stderr, local time), uia_tabs / uia_list, caption_close, taskbar
 ```
 
 ## lib.rs and Module Organization
