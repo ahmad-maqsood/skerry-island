@@ -48,6 +48,7 @@ export function usePanelPreview(options: PreviewOptions) {
       const original = session.current?.original ?? {
         mode: navigation.mode, page: navigation.page, isTucked: navigation.isTucked,
         retractsAfterPeek: navigation.retractsAfterPeek, peekRetractDelayMs: navigation.peekRetractDelayMs,
+        isHeld: navigation.isHeld,
       };
       const target = previewTarget(request, navigation);
       session.current = { original, target };

@@ -89,6 +89,11 @@
   height: calc(6px * var(--island-collapsed-scale));
 }
 
+/* Held at the edge, only a click brings it out: say so with the pointer. */
+.island--held {
+  cursor: pointer;
+}
+
 .island--tuck-line::after,
 .island--tuck-hidden::after {
   box-shadow: none;

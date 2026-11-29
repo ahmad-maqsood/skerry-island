@@ -6,6 +6,8 @@ export type PreviewSnapshot = {
   page: IslandPage;
   isTucked: boolean;
   retractsAfterPeek: boolean;
+  /** Tucked until clicked (useIslandNavigation). */
+  isHeld?: boolean;
   peekRetractDelayMs: number | null;
 };
 
@@ -15,6 +17,7 @@ export function previewTarget(request: PanelPreviewMode, current: PreviewSnapsho
     mode: request === "expanded" ? "expanded" : "collapsed",
     isTucked: request === "tucked",
     retractsAfterPeek: false,
+    isHeld: false,
     peekRetractDelayMs: null,
   };
 }

@@ -20,7 +20,7 @@ type IslandHoverOptions = {
 /** Opening the island by hovering it, tucked or not, and the panel preview; returns the tucked island's hover handler. */
 export function useIslandHover({ settings, navigation, quiet, hasMessagePreview, expandIsland }: IslandHoverOptions) {
   const pickerOpen = useIslandPickerOpen();
-  const { mode, isTucked, isPeeking, collapseIsland, peekIsland, retractsAfterPeek, resumePeek } = navigation;
+  const { mode, isTucked, isHeld, isPeeking, collapseIsland, peekIsland, retractsAfterPeek, resumePeek } = navigation;
   useHoverExpand({
     enabled: settings.expandTrigger === "hover" && !quiet,
     delayMs: settings.hoverExpandDelayMs,
@@ -42,7 +42,7 @@ export function useIslandHover({ settings, navigation, quiet, hasMessagePreview,
     isPeeking: isPeeking && mode === "collapsed",
     onPeek: peekIsland,
     onOpen: expandIsland,
-    blocked: quiet,
+    blocked: quiet || isHeld,
     retractsAfterPeek,
     resumePeek,
   });

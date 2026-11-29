@@ -92,6 +92,8 @@ type IslandShellProps = {
   /** One line from the selection shortcut, shown on the collapsed island, or null. */
   onOpenSettings: () => void;
   onReveal: () => void;
+  /** Set while the tucked island is held at the edge: a click on it brings it out. */
+  onReleaseHold?: (() => void) | null;
   onPageChange: (page: IslandPage) => void;
   /** Buttons of the open page, first among the window actions. */
   pageActions?: ReactNode;
@@ -142,6 +144,7 @@ export function IslandShell({
   onOpenTranslator,
   onOpenSettings,
   onReveal,
+  onReleaseHold = null,
   onPageChange,
   pageActions,
   children,
@@ -171,6 +174,7 @@ export function IslandShell({
     floating ? "island--capsule" : "",
     islandShape === "pill" ? "island--pill" : "",
     isTucked ? "island--tucked" : "",
+    onReleaseHold ? "island--held" : "",
     tuckMorphClass,
     topEdgeShoulders && !floating ? "island--shoulders" : "",
     glass ? `island--glass-${nativeGlassState}` : "",
@@ -194,6 +198,10 @@ export function IslandShell({
       className={className}
       aria-label={collapsedLabel}
       onClick={(event) => {
+        if (onReleaseHold) {
+          onReleaseHold();
+          return;
+        }
         if (!isExpanded && event.target === event.currentTarget) {
           onExpand();
         }

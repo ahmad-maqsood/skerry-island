@@ -56,7 +56,7 @@ export function IslandApp() {
     const timer = window.setTimeout(() => void warmQuickControls(), 1500);
     return () => window.clearTimeout(timer);
   }, []);
-  const { mode, isTucked, messagePeek, page, setPage, collapseIsland, tuckIsland, revealIsland, minimizeToEdge, openIslandPage, toggleClipboardHistory } = navigation;
+  const { mode, isTucked, messagePeek, page, setPage, collapseIsland, tuckIsland, revealIsland, minimizeToEdge, holdTuck, openIslandPage, toggleClipboardHistory } = navigation;
   const [settings, setSettings] = useIslandSettings();
   const pixelCatSettings = usePixelCat().settings;
   const detachedSettings = useSettingsPresentation();
@@ -164,10 +164,14 @@ export function IslandApp() {
   });
 
   // Minimizing also sends away a pop-up showing (a copy, a song): it would slide the island back out.
+  // With idle tucking off, the island stays at the edge until clicked; otherwise a hover peeks it out.
+  const idleTucks = settings.autoTuck && !settings.alwaysShowIsland;
   const minimizeAndDismiss = useCallback(() => {
     dismissPreview();
-    if (settings.minimizeAction === "tray") minimizeIsland(); else minimizeToEdge();
-  }, [dismissPreview, minimizeIsland, minimizeToEdge, settings.minimizeAction]);
+    if (settings.minimizeAction === "tray") minimizeIsland();
+    else if (idleTucks) minimizeToEdge();
+    else holdTuck();
+  }, [dismissPreview, holdTuck, idleTucks, minimizeIsland, minimizeToEdge, settings.minimizeAction]);
 
   const hoverTucked = useIslandHover({
     settings,
@@ -247,6 +251,7 @@ export function IslandApp() {
         onOpenTranslator={settings.translationEnabled ? openTranslator : null}
         onOpenSettings={openSettings}
         onReveal={hoverTucked}
+        onReleaseHold={navigation.isHeld ? navigation.releaseHold : null}
         onPageChange={setPage}
       >
         <IslandPages
