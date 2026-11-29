@@ -14,8 +14,9 @@ export function useIslandNavigation() {
   // back once the cursor leaves. A click (or anything else that reveals it) ends this.
   const [isPeekTuck, setIsPeekTuck] = useState(false);
   // Tucked and held there: only a click on the tucked island brings it out. Hovering and
-  // everything automatic (a message, the clear desktop, a timer) leave it where it is. The ref
-  // lets the callbacks below see it without changing identity.
+  // everything automatic (the clear desktop, a timer) leave it where it is. A pop-up still slides
+  // it out, and it goes back to being held once the pop-up has gone. The ref lets the callbacks
+  // below see it without changing identity.
   const [isHeld, setIsHeld] = useState(false);
   const heldRef = useRef(false);
   const setHeld = useCallback((held: boolean) => {
@@ -82,6 +83,8 @@ export function useIslandNavigation() {
    * back that long after the cursor leaves, like a minimized one; null leaves it out.
    */
   const idleTuck = useCallback((retractDelayMs: number | null) => {
+    // A held island out for a pop-up goes back by itself; tucking it here would drop the hold.
+    if (heldRef.current) return;
     setIslandMode("collapsed");
     setIsTucked(true);
     setIsPeekTuck(retractDelayMs !== null);
@@ -102,7 +105,6 @@ export function useIslandNavigation() {
    * peek while the preview shows), so a line pops into the island and returns to a line.
    */
   const revealForMessage = useCallback(() => {
-    if (heldRef.current) return;
     setIsTucked(false);
     setIsPeekTuck(true);
     setMessagePeek(true);

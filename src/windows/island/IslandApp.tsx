@@ -258,7 +258,8 @@ export function IslandApp() {
         onOpenTranslator={settings.translationEnabled ? openTranslator : null}
         onOpenSettings={openSettings}
         onReveal={hoverTucked}
-        onReleaseHold={navigation.isHeld ? navigation.releaseHold : null}
+        // Only at the edge: out for a pop-up, a click does what it normally does (minimize included).
+        onReleaseHold={navigation.isHeld && isTucked ? navigation.releaseHold : null}
         onPageChange={setPage}
       >
         <IslandPages

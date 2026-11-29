@@ -25,7 +25,7 @@ export const en: SettingsShortcutsText = {
     enable: "Minimize shortcut",
     enableHint: (shortcut) => `Press ${shortcut} in any program to minimize the island to the top edge.`,
     keys: "Minimize the island",
-    footer: "Only a click on the tucked island brings it back. Hovering over it and pop-ups leave it there.",
+    footer: "Only a click on the tucked island brings it back. Hovering over it leaves it there; a pop-up slides it out and then back.",
   },
   globalHint: "These work in any program. Click a button, then press a new key combination; Esc cancels.",
   openTranslation: "Open quick translation",

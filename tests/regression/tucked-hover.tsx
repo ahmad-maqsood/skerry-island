@@ -155,7 +155,7 @@ async function runChecks() {
     check(state() === "collapsed/tucked", "Island retracts to edge after message preview ends");
     check(document.querySelector(".island--tuck-line"), "Messages, hover, and manual tuck share thin line deformation state");
 
-    // A held tuck: hovering, messages and automatic reveals leave it; only the release brings it out.
+    // A held tuck: hovering and automatic reveals leave it; a message slides it out and it goes back held.
     await act(async () => setPreview(false));
     await act(async () => island.holdTuck());
     await arrive();
@@ -163,10 +163,17 @@ async function runChecks() {
     check(state() === "collapsed/tucked" && island.isHeld, "Held at the edge: hovering neither reveals nor opens it");
     await hover(false);
     await act(async () => setPreview(true));
-    await act(async () => { island.revealIsland(); island.collapseIsland(); island.openIslandPageForAlert("todo"); });
+    await wait(450);
+    check(state() === "collapsed/out" && island.isHeld, "Held at the edge: a message slides it out");
+    await act(async () => { island.revealIsland(); island.collapseIsland(); island.idleTuck(null); island.openIslandPageForAlert("todo"); });
     await wait(100);
-    check(state() === "collapsed/tucked", "Held at the edge: messages and automatic reveals leave it tucked");
+    check(state() === "collapsed/out" && island.isHeld, "Out for a message: automatic actions keep the hold");
     await act(async () => setPreview(false));
+    await wait(450);
+    check(state() === "collapsed/tucked" && island.isHeld, "After the message it goes back, still held");
+    await act(async () => { island.revealIsland(); island.openIslandPageForAlert("todo"); });
+    await wait(100);
+    check(state() === "collapsed/tucked", "Held at the edge: automatic reveals leave it tucked");
     await act(async () => island.releaseHold());
     await wait(450);
     check(state() === "collapsed/out" && !island.isHeld && !island.retractsAfterPeek, "A click releases it, and it stays out");

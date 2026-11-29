@@ -22,7 +22,8 @@ export function useIslandHover({ settings, navigation, quiet, hasMessagePreview,
   const pickerOpen = useIslandPickerOpen();
   const { mode, isTucked, isHeld, isPeeking, collapseIsland, peekIsland, retractsAfterPeek, resumePeek } = navigation;
   useHoverExpand({
-    enabled: settings.expandTrigger === "hover" && !quiet,
+    // A held island out for a pop-up must not open (and drop the hold) because the cursor is there.
+    enabled: settings.expandTrigger === "hover" && !quiet && !isHeld,
     delayMs: settings.hoverExpandDelayMs,
     paused: hasMessagePreview,
     pickerOpen,
