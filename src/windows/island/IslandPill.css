@@ -1,7 +1,7 @@
 /*
  * The pill design's collapsed bar, laid out like a phone's island: items hug the two round ends,
  * concentric with them, the text sits in the middle, the song's cover is a small rounded tile and
- * the waveform is thin bars in one colour. Only the collapsed bar changes; the shape comes from
+ * the waveform is thin colourful bars. Only the collapsed bar changes; the shape comes from
  * islandShape.ts and the colours from the material. A message preview's reader keeps its own layout.
  */
 .island--pill .island__collapsed:not(.island__collapsed--notice) {
@@ -43,14 +43,9 @@
   gap: 2px;
 }
 
+/* Thinner bars; their colours and glow are MusicWaveButton.css's, as on the notch. */
 .island--pill .island__collapsed .music-wave-button span {
   width: 2.5px;
-  background: var(--island-pulse-color);
-  box-shadow: none;
-}
-
-.island--pill .island__collapsed .music-wave-button--idle span {
-  background: var(--text-3);
 }
 
 /* The focus ring follows the round ends. */
