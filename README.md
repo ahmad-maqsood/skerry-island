@@ -69,7 +69,8 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 - **Live PC Health**: Real-time CPU usage with sparklines, memory consumption, disk storage, and network speed cards on the island, plus volume and (on laptops) brightness sliders at the top of the System page.
 - **Microphone and Camera Indicator**: A small dot on the collapsed island while an app is using the microphone or camera (on by default, switchable under Settings -> System).
 - **Instant Translation**: Dedicated fast translation window (`Ctrl + Shift + F`) supporting free providers and custom OpenAI-compatible endpoints.
-- **Fluid Visual Styles**: Midnight (the default: deep ink-indigo with a violet-to-rose horizon glow), Graphite, Liquid Glass, Frosted Glass, Aurora, and Prism materials with adaptive dark and light themes.
+- **Fluid Visual Styles**: Midnight (the default: deep ink-indigo with a violet-to-rose horizon glow), Graphite, Liquid Glass, Frosted Glass, Aurora, Prism, and Onyx (solid black) materials with adaptive dark and light themes.
+- **Pill Design**: An optional phone-style floating island (Settings → Appearance → Island design) that switches to the Onyx theme with it.
 - **Settings Search**: Type in the box above the settings pages to jump to a page, group or setting.
 - **In-App Changelog**: Read the release notes under Settings -> Changelog.
 
@@ -387,7 +388,9 @@ Skerry's CI/CD runs entirely on GitHub Actions. CI jobs run side by side, so a r
 - **Releases (`.github/workflows/release.yml`)**, started by hand with **Run workflow**:
   - **Publish unticked**: a quick trial that builds and signs only the NSIS installer and attaches it to the run.
   - **Publish ticked**: runs `pnpm check`, builds and signs the NSIS and MSI installers, generates `latest.json` and publishes the GitHub Release. Clippy and the Rust tests are not repeated; CI already ran them.
+  - **Preview notes ticked**: only writes the release description and shows it in the run summary; nothing is built or published.
   - Signing needs the repository secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and `TAURI_UPDATER_PUBKEY`; see [docs/updater.md](docs/updater.md).
+  - The release description is written in plain words by the Gemini API when the optional secret `GEMINI_API_KEY` is set; without it the release lists the commits instead. See [docs/updater.md](docs/updater.md).
   - The in-app updater queries `https://github.com/ahmad-maqsood/skerry-island/releases/latest/download/latest.json` and performs silent background downloads with idle auto-install.
 
 ---

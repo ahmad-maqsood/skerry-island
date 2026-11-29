@@ -75,13 +75,13 @@ export function IslandApp() {
   // Never while a song plays: the song gets the bar.
   const pixelCatOn = pixelCatShown(pixelCatSettings, songPlaying);
   const cover = settings.collapsedShowCover && songPlaying ? media.mediaState.thumbnail : null;
-  const { collapsedTaskTitle, collapsedTodoCount, collapsedItem, collapsedIslandWidth, todoRotation, collapsedTimer } =
+  const { collapsedTaskTitle, collapsedTodoCount, collapsedItem, collapsedIslandWidth, todoRotation, collapsedTimer, idlePill } =
     useCollapsedTodo(
       settings.todoEnabled ? todos : NO_TODOS,
       settings.todoEnabled ? activeTodoId : null,
       settings.todoEnabled ? settings : { ...settings, showIdleTodoCount: false },
       mode !== "collapsed" || isTucked || !settings.showCollapsedText || hasMessagePreview,
-      { lyricsPlaying: songPlaying, coverWanted: Boolean(cover), timer: settings.todoEnabled ? timer : null,
+      { lyricsPlaying: songPlaying, hasPreview: hasMessagePreview, coverWanted: Boolean(cover), timer: settings.todoEnabled ? timer : null,
         activeIds: settings.todoEnabled ? activeTodoIds : [], timers: settings.todoEnabled ? timers : [] },
     );
   // The cover goes with the lyric line: when something ranked above lyrics is shown, it goes too.
@@ -227,6 +227,7 @@ export function IslandApp() {
         todoTimer={settings.todoEnabled ? collapsedTimer : null}
         collapsedTodoCount={collapsedTodoCount}
         collapsedItem={collapsedItem}
+        idlePill={idlePill}
         collapsedLayout={visibleCollapsedSlots(settings.collapsedLayout, slotsHiddenWithCat(settings.collapsedHidden, pixelCatOn))}
         collapsedCover={collapsedCover}
         lyricsSettings={settings}

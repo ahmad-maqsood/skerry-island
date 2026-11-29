@@ -2,6 +2,7 @@
 //! module; callers elsewhere use the safe functions it exposes.
 
 pub(crate) mod audio;
+pub(crate) mod bottom_window;
 pub(crate) mod clipboard;
 pub(crate) mod com;
 pub(crate) mod consent_store;

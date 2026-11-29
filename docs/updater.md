@@ -32,10 +32,14 @@ Either way the workflow checks the signing secrets first. Clippy and the Rust te
 
 The description of a published release is written automatically by `scripts/release/release-notes.mjs`; nobody edits it by hand:
 
-- **What's new**: the commits since the previous release tag, grouped into *Added*, *Fixed*, *Changed* and *Maintenance* (from the first word of the commit message, or a `feat:` / `fix:` / `docs:` / `chore:` prefix), each linking to its commit. Merge, version-bump and screenshot-refresh commits are left out. The same text is the notes the in-app update dialog shows (`latest.json`). A stable release covers everything since the last stable release; a pre-release since the last tag.
+- **What's new**: what changed since the previous release tag, in plain words for people who use the app. It is written by the Gemini API (`scripts/release/ai-notes.mjs`) from the commits and the start of what each one changed, under the headings *New*, *Improved* and *Fixed*, one short bullet per change. Tests, build tooling, documentation and code clean-ups are left out, and the AI is told not to guess. The same text is the notes the in-app update dialog shows (`latest.json`) and what Settings → Changelog shows. A stable release covers everything since the last stable release; a pre-release since the last tag.
+  - **Setup (once)**: create a key at <https://aistudio.google.com/apikey> and add it as a repository secret named `GEMINI_API_KEY` (Settings → Secrets and variables → Actions → New repository secret). The model is `gemini-3.1-flash-lite`; to use another one, add a repository *variable* (same page, Variables tab) named `GEMINI_MODEL`.
+  - **Never blocks a release**: with no key, or if the API fails after a few tries (or writes something the checks refuse), the release description lists the commits instead, grouped into *Added*, *Fixed*, *Changed* and *Maintenance* with a link to each commit, and the run shows a warning saying why. Merge, version-bump and screenshot-refresh commits are left out of that list.
+  - **Check it without releasing**: run the **Release** workflow with **Only preview the AI-written release description** ticked. It takes about a minute, builds nothing, and shows the text in the run summary; it fails if the key is missing or the AI cannot be used. Locally: `GEMINI_API_KEY=... node scripts/release/release-notes.mjs --since latest --require-ai`.
+  - **What is sent to Google**: the commit messages and short excerpts of the changed files' diffs. Lock files, images, `.env` files, keys and files with `secret` or `credential` in their name are never read. Setting `RELEASE_NOTES_AI=off` (or `--no-ai` locally) turns the AI off.
 - **Downloads**: the NSIS and MSI installers with their SHA-256 checksums, how to verify them, and a reminder that installed copies update themselves.
 - **Full changelog**: a link comparing the previous tag with this one.
-- To write the first part yourself, commit `docs/releases/vX.Y.Z.md` before releasing; its text replaces the generated list. Preview the description for the current version with `node scripts/release/release-notes.mjs`.
+- To write the first part yourself, commit `docs/releases/vX.Y.Z.md` before releasing; its text replaces the generated one and the AI is not asked. Preview the description for the current version with `node scripts/release/release-notes.mjs`.
 - The release workflow checks out the full history and tags so the commit list is complete.
 - **`changelog.json`**: the release history Settings → Changelog downloads (this release plus the earlier ones, up to 30). It avoids the API limit of 60 unsigned-in requests an hour per IP address; the app asks the API only if the download fails. It is written at release time, so a description edited afterwards shows in the app from the next release (or after re-uploading the file).
 
@@ -44,6 +48,9 @@ The description of a published release is written automatically by `scripts/rele
 - **Missing release secrets**:
   - The workflow will fail early with an error listing the missing secret name(s): `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, or `TAURI_UPDATER_PUBKEY`.
   - Fix: Navigate to **Settings** -> **Secrets and variables** -> **Actions** in your GitHub repository and add each required repository secret.
+- **The release description is a list of commits instead of plain notes**:
+  - The run shows a warning at the start of **Build, sign and publish**. `GEMINI_API_KEY is not set` means the secret is missing; anything else (a `403`, a `429`, `fetch failed`) is the API's answer: check the key, or try again later.
+  - Fix: add or replace the secret (see *The release description* above) and run the **Release** workflow with the preview option ticked to confirm.
 - **Workflow lacks write permissions (403 on git push or release create)**:
   - If publishing fails creating the release, ensure GitHub Actions has write access.
   - Fix: In repository **Settings** -> **Actions** -> **General** -> **Workflow permissions**, select **Read and write permissions**.

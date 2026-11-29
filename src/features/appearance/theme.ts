@@ -1,7 +1,7 @@
 // The colour scheme (Appearance → Style): which scheme is drawn, and the island's three colours in it.
 import { inkOn } from "../../utils/color.ts";
 import type { ColorPalette } from "./colorPalette.ts";
-import type { ColorScheme } from "./types";
+import type { ColorScheme, Material } from "./types";
 
 /** A scheme actually drawn: "system" resolves to one of these. */
 export type ResolvedScheme = "dark" | "light";
@@ -16,6 +16,8 @@ export const SCHEME_COLORS: Record<ResolvedScheme, ColorPalette> = {
   dark: { islandBackgroundColor: "#2F2F37", taskTextColor: "#FFFFFF", pulseColor: "#3AE489" },
   light: { islandBackgroundColor: "#F4F4F7", taskTextColor: "#1C1C22", pulseColor: "#12A155" },
 };
+
+const ONYX_COLORS = { islandBackgroundColor: "#000000", taskTextColor: "#FFFFFF" } as const;
 
 export function resolveColorScheme(scheme: ColorScheme, systemIsDark: boolean): ResolvedScheme {
   if (scheme === "system") return systemIsDark ? "dark" : "light";
@@ -37,7 +39,16 @@ export function toneOn(background: string): ResolvedScheme {
  * the text and the status light follow the background's tone, so a white island picked in the dark
  * scheme still gets dark, readable text.
  */
-export function resolveSchemeColors(settings: ColorPalette, scheme: ResolvedScheme): ColorPalette & { tone: ResolvedScheme } {
+export function resolveSchemeColors(
+  settings: ColorPalette & { material?: Material },
+  scheme: ResolvedScheme,
+): ColorPalette & { tone: ResolvedScheme } {
+  // Onyx is always black with white text, in every scheme. The user's own colours stay saved and
+  // come back with another material; their status light colour is used here too.
+  if (settings.material === "onyx") {
+    const pulseColor = followsScheme("pulseColor", settings.pulseColor) ? SCHEME_COLORS.dark.pulseColor : settings.pulseColor;
+    return { ...ONYX_COLORS, pulseColor, tone: "dark" };
+  }
   const islandBackgroundColor = followsScheme("islandBackgroundColor", settings.islandBackgroundColor)
     ? SCHEME_COLORS[scheme].islandBackgroundColor
     : settings.islandBackgroundColor;

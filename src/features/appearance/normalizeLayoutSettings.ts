@@ -3,8 +3,10 @@ import { clamp } from "../../utils/number.ts";
 import { getColorSetting } from "../../utils/color.ts";
 import { DEFAULT_SETTINGS } from "./settingsDefaults.ts";
 import { TODO_VISIBLE_ROWS, CLIPBOARD_VISIBLE_ROWS, COLLAPSED_CORNER_RADIUS, COLLAPSED_HEIGHT, COLLAPSED_PADDING, COLLAPSED_WIDTH, GLASS_BLUR, ISLAND_CORNER_RADIUS, ISLAND_FONT_PERCENT, MAX_COLLAPSED_SCALE, MIN_COLLAPSED_SCALE, TOP_EDGE_SHOULDER_SIZE, normalizeExpandedScale } from "./settingsLimits.ts";
-import { CAPSULE_SHAPE_ENABLED } from "./islandShape.ts";
+import { normalizeIslandShape } from "./islandShape.ts";
 import type { IslandSettings, LegacyIslandSettings, Material } from "./types";
+
+const MATERIALS = ["midnight", "graphite", "liquidGlass", "frostedGlass", "aurora", "prism", "onyx"] as const satisfies readonly Material[];
 
 function normalizeSize(value: unknown, limits: { min: number; max: number; default: number; step?: number }) {
   if (typeof value !== "number" || !Number.isFinite(value)) return limits.default;
@@ -15,10 +17,14 @@ function normalizeSize(value: unknown, limits: { min: number; max: number; defau
 /**
  * The saved material. "classic" (the old flat fill) reads as the default, Midnight; older versions saved liquid glass as `appearanceMode: "liquidGlass"`.
  */
+function isMaterial(value: unknown): value is Material {
+  return typeof value === "string" && (MATERIALS as readonly string[]).includes(value);
+}
+
 function normalizeMaterial(settings: LegacyIslandSettings | null | undefined): Material {
   const material: unknown = settings?.material;
   if (material === "classic") return DEFAULT_SETTINGS.material;
-  if (material === "midnight" || material === "graphite" || material === "liquidGlass" || material === "frostedGlass" || material === "aurora" || material === "prism") return material;
+  if (isMaterial(material)) return material;
   return settings?.appearanceMode === "liquidGlass" ? "liquidGlass" : DEFAULT_SETTINGS.material;
 }
 
@@ -55,7 +61,8 @@ export function normalizeLayoutSettings(settings: LegacyIslandSettings | null | 
       COLLAPSED_CORNER_RADIUS,
     ),
     islandCornerShape: settings?.islandCornerShape === "round" ? "round" : DEFAULT_SETTINGS.islandCornerShape,
-    islandShape: CAPSULE_SHAPE_ENABLED && settings?.islandShape === "capsule" ? "capsule" : DEFAULT_SETTINGS.islandShape,
+    islandShape: normalizeIslandShape(settings?.islandShape),
+    materialBeforePill: isMaterial(settings?.materialBeforePill) ? settings.materialBeforePill : DEFAULT_SETTINGS.materialBeforePill,
     opacity: clamp(Number(settings?.opacity ?? DEFAULT_SETTINGS.opacity), 50, 100),
     collapsedScale: clamp(Number(collapsedScale), MIN_COLLAPSED_SCALE, MAX_COLLAPSED_SCALE),
     collapsedAutoWidth: settings?.collapsedAutoWidth !== false,

@@ -1,4 +1,5 @@
 import { isGlass } from "../../features/appearance/settings";
+import { isFloatingShape } from "../../features/appearance/islandShape";
 import type { ReactNode } from "react";
 import type { CollapsedItem, CollapsedSlot, IslandShape, Material, PageButtonStyle, PageDot, TuckStyle } from "../../features/appearance/types";
 import type { MediaState } from "../../features/media/api";
@@ -25,6 +26,8 @@ import "./IslandGlass.css";
 import "./IslandGlassColour.css";
 import "./IslandGraphite.css";
 import "./IslandMidnight.css";
+import "./IslandOnyx.css";
+import "./IslandPill.css";
 import "./IslandTuckStyle.css";
 import { useTuckMorph } from "./useTuckMorph";
 
@@ -48,7 +51,7 @@ type IslandShellProps = {
   tuckStyle: TuckStyle;
   topEdgeShoulders: boolean;
   positionLocked: boolean;
-  /** Moved away from its default place by a drag or the margin; a capsule floats without that. */
+  /** Moved away from its default place by a drag or the margin; a floating shape floats without that. */
   isDetached: boolean;
   islandShape?: IslandShape;
   showTitle: boolean;
@@ -59,6 +62,8 @@ type IslandShellProps = {
   collapsedTodoCount: number | null;
   /** Which of the lyric line and a todo the collapsed island's text shows, if any. */
   collapsedItem: CollapsedItem | null;
+  /** The pill design with nothing going on (pillIdle.ts). */
+  idlePill?: boolean;
   collapsedLayout: readonly CollapsedSlot[];
   /** The playing song's cover for the collapsed island, or null when it is not shown. */
   collapsedCover: string | null;
@@ -117,6 +122,7 @@ export function IslandShell({
   todoRotation = null,
   collapsedTodoCount,
   collapsedItem,
+  idlePill = false,
   collapsedLayout,
   collapsedCover,
   lyricsSettings,
@@ -145,6 +151,7 @@ export function IslandShell({
   // Its own switch: the cat on the floor of the open island, whatever the collapsed bar shows.
   const floorCat = usePixelCatExpanded();
   const glass = isGlass(material);
+  const floating = isFloatingShape(islandShape);
   // Liquid glass and prism catch the pointer's light; aurora and prism draw a rim (and a streak) too.
   const tracksPointer = material === "liquidGlass" || material === "prism";
   const hasRim = glass && material !== "frostedGlass";
@@ -160,11 +167,12 @@ export function IslandShell({
     `island--${page}`,
     `island--material-${material}`,
     isPreparing && !isExpanded ? "island--preparing" : "",
-    isDetached || islandShape === "capsule" ? "island--detached" : "island--docked",
-    islandShape === "capsule" ? "island--capsule" : "",
+    isDetached || floating ? "island--detached" : "island--docked",
+    floating ? "island--capsule" : "",
+    islandShape === "pill" ? "island--pill" : "",
     isTucked ? "island--tucked" : "",
     tuckMorphClass,
-    topEdgeShoulders && islandShape !== "capsule" ? "island--shoulders" : "",
+    topEdgeShoulders && !floating ? "island--shoulders" : "",
     glass ? `island--glass-${nativeGlassState}` : "",
     showTitle ? "" : "island--title-hidden",
     notice && !isExpanded ? "island--notice" : "",
@@ -226,6 +234,7 @@ export function IslandShell({
           todoRotation={todoRotation}
           collapsedTodoCount={collapsedTodoCount}
           collapsedItem={collapsedItem}
+          idlePill={idlePill}
           collapsedLayout={collapsedLayout}
           collapsedCover={collapsedCover}
           lyricsSettings={lyricsSettings}

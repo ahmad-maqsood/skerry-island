@@ -48,6 +48,7 @@ export function MaterialRows({ settings, onSettingsChange }: RowsProps) {
     { value: "frostedGlass", label: text.frostedGlass },
     { value: "aurora", label: text.aurora },
     { value: "prism", label: text.prism },
+    { value: "onyx", label: text.onyx },
   ] as const;
   return (
     <>

@@ -1,7 +1,7 @@
 // pnpm dev, then open /tests/regression/island-tour.html. The whole island with believable data
 // behind a fake desktop, for looking at every page by eye: ?media=playing|paused|nocover|long|
 // nolyrics|none picks what the player reports (?lyrics=0 turns online lyrics off), ?empty=1 empties every list, ?lang=en switches the
-// interface, ?detached=1 floats the island below the top edge, ?capsule=1 picks the capsule shape. With ?test=1 it opens each page and
+// interface, ?detached=1 floats the island below the top edge, ?pill=1 picks the pill design. With ?test=1 it opens each page and
 // checks that nothing sticks out of the island's rounded shape.
 import { checkClockWeatherIsland, clockWeatherMock } from "./clockWeatherIsland";
 import { act, StrictMode } from "react";
@@ -12,7 +12,7 @@ import "../../src/styles/base.css";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
 import { trackIslandTopEdge } from "../../src/windows/island/topEdge";
 import { checkTuckMorph } from "./islandTourTuck";
-import { checkCollapsedShape } from "./islandTourShape";
+import { checkCollapsedShape, checkIdlePill } from "./islandTourShape";
 import { checkMaterial, checkTone } from "./islandTourTheme";
 import { TOUR_CLIPBOARD, TOUR_LRC, TOUR_SHELF, TOUR_TODOS, tourMediaState, type TourMedia } from "./islandTourMocks";
 
@@ -59,7 +59,7 @@ localStorage.setItem("skerry-settings", JSON.stringify({
   ...(query.get("bg") ? { islandBackgroundColor: `#${query.get("bg")}` } : {}),
   ...(query.get("material") ? { material: query.get("material") } : {}),
   topEdgeShoulders: query.has("shoulders"), topEdgeShoulderSize: 20,
-  ...(query.has("capsule") ? { islandShape: "capsule" } : {}),
+  ...(query.has("pill") ? { islandShape: "pill", material: "onyx", materialBeforePill: "midnight" } : {}),
   tuckStyle,
   // Capsules are what this tour's geometry checks look at; the default (icons) is covered below.
   pageButtonStyle: "capsule",
@@ -194,7 +194,8 @@ if (!automated) {
     const collapsedRadius = Number.parseFloat(getComputedStyle(island()).borderBottomLeftRadius);
     const expectedHeight = customNotch ? 32 : 38;
     checkShapeMotion(0.38);
-    checkCollapsedShape(query.has("capsule"), { island: island(), expectedHeight, interaction, check });
+    checkCollapsedShape(query.has("pill"), { island: island(), expectedHeight, interaction, check });
+    if (query.has("pill") && (media === "none" || empty)) checkIdlePill(island(), check);
     const bar = document.querySelector<HTMLElement>(".island__collapsed")!;
     if (customNotch) {
       const title = bar.querySelector<HTMLElement>(".island__active-task, .island__todo-count, .collapsed-lyric")!;
@@ -203,7 +204,9 @@ if (!automated) {
       "Custom notch size is also sent to the native window, and text uses its own font size");
     }
     const barItems = [...bar.querySelectorAll<HTMLElement>("button, .island__pulse")].map((item) => item.getBoundingClientRect()).filter((rect) => rect.width > 0);
-    check(barItems.every((rect) => rect.left >= collapsed.left + 10 && rect.right <= collapsed.right - 10), "Collapsed island content maintains clearance from corner curves");
+    // The pill's end items sit concentric with its round ends, so they come closer than the notch's.
+    const clearance = query.has("pill") ? 5 : 10;
+    check(barItems.every((rect) => rect.left >= collapsed.left + clearance && rect.right <= collapsed.right - clearance), "Collapsed island content maintains clearance from corner curves");
 
     if (query.has("update")) {
       check(document.querySelector(".dot-button--todo .island-update-dot") && document.querySelector(".island__collapsed .island-update-dot"),
@@ -217,7 +220,7 @@ if (!automated) {
         "After entering todos, the entry dot and the update button dot both stay until installed");
     }
     checkShapeMotion(0.56);
-    if (query.has("theme") || query.has("bg")) checkTone(check, query.get("theme") === "light" || (query.get("bg") ?? "").toUpperCase() === "FFFFFF");
+    if (query.has("theme") || query.has("bg")) checkTone(check, !query.has("pill") && (query.get("theme") === "light" || (query.get("bg") ?? "").toUpperCase() === "FFFFFF"));
     if (query.get("material")) checkMaterial(check, query.get("material")!);
     const panelMotion = getComputedStyle(panel());
     check(panelMotion.transitionProperty === "opacity, transform" && panelMotion.transitionDuration === "0.24s, 0.42s"
@@ -344,8 +347,11 @@ if (!automated) {
       });
     }
     const savedLayout = JSON.parse(localStorage.getItem("skerry-settings") ?? "{}").collapsedLayout as string[] | undefined;
-    check(savedLayout?.join() === "music,pulse,text,shelf,clock,weather,system" && barOrder().startsWith("music-wave-button,island__light,island__text-slot"),
-      `Island arrangement: the music waveform moves left of the text and the collapsed island follows (${barOrder()})`);
+    const expectedVisibleOrder = media === "none"
+      ? "island__light,island__text-slot"
+      : "music-wave-button,island__light,island__text-slot";
+    check(savedLayout?.join() === "music,pulse,text,shelf,clock,weather,system" && barOrder().startsWith(expectedVisibleOrder),
+      `Island arrangement: the music waveform moves left of the text when playing, and remaining slots keep their order (${barOrder()})`);
     await click(".settings-sidebar__item[data-category='general']");
     const lockSwitch = () => [...document.querySelectorAll<HTMLElement>(".settings-row")]
       .find((row) => row.querySelector(".settings-row__title")?.textContent === "Lock island position")!.querySelector<HTMLInputElement>("[role='switch']")!;
@@ -366,7 +372,7 @@ if (!automated) {
     };
     await dragIsland();
     await dragIsland(true);
-    check(windowDrags === 0 && (query.has("capsule") || !island().classList.contains("island--detached")), "When locked, normal and Ctrl dragging do not move or alter island top docking");
+    check(windowDrags === 0 && (query.has("pill") || !island().classList.contains("island--detached")), "When locked, normal and Ctrl dragging do not move or alter island top docking");
     await click(".island__open-button");
     check(island().classList.contains("island--expanded"), "Locked position can still be clicked to expand island");
     await click(".island-settings-button");

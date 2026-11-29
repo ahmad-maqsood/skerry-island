@@ -8,6 +8,8 @@ import { ColorSettingsSection } from "../../features/appearance/ColorSettingsSec
 import { AppearancePresetSection } from "../../features/appearance/AppearancePresetSection";
 import { IslandCornerRows } from "../../features/appearance/IslandCornerRows";
 import { IslandPreview } from "../../features/appearance/IslandPreview";
+import { isFloatingShape } from "../../features/appearance/islandShape";
+import { IslandShapeRow } from "../../features/appearance/IslandShapeRow";
 import {
   CollapsedScaleRow, ExpandedScaleRow, FontRows, MaterialRows, OpacityRow, PageButtonsRow, SchemeRow,
 } from "../../features/appearance/StyleRows";
@@ -53,6 +55,7 @@ export function AppearanceSettingsPage({
         islandFontPercent: fontSizePreview ?? settings.islandFontPercent,
       }} />
       <SettingsGroup title={text.themeTitle}>
+        <IslandShapeRow {...rows} />
         <SchemeRow {...rows} />
         <MaterialRows {...rows} />
         <OpacityRow {...rows} />
@@ -68,7 +71,7 @@ export function AppearanceSettingsPage({
       </SettingsGroup>
       <SettingsGroup title={text.cornersTitle}>
         <IslandCornerRows settings={settings} onChange={updateAppearance} />
-        {settings.islandShape !== "capsule" && <TopEdgeShoulderRows settings={settings} onChange={updateAppearance} />}
+        {!isFloatingShape(settings.islandShape) && <TopEdgeShoulderRows settings={settings} onChange={updateAppearance} />}
       </SettingsGroup>
       <CollapsedLayoutEditor {...rows}>
         <PageButtonsRow {...rows} />

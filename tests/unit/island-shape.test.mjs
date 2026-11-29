@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CAPSULE_SHAPE_ENABLED, CAPSULE_TOP_GAP, shapedSettings } from "../../src/features/appearance/islandShape.ts";
-import { normalizeSettings, withAppearanceFrom } from "../../src/features/appearance/settings.ts";
+import { CAPSULE_SHAPE_ENABLED, CAPSULE_TOP_GAP, shapedSettings, withIslandShape } from "../../src/features/appearance/islandShape.ts";
+import { isGlass, normalizeSettings, withAppearanceFrom } from "../../src/features/appearance/settings.ts";
+import { resolveSchemeColors } from "../../src/features/appearance/theme.ts";
 
 const capsule = (fields = {}) => ({ ...normalizeSettings(null), islandShape: "capsule", ...fields });
 
 test("saved settings without a shape keep the notch; a saved capsule only while it is offered", () => {
   assert.equal(normalizeSettings(null).islandShape, "notch");
-  assert.equal(normalizeSettings({ islandShape: "pill" }).islandShape, "notch");
+  assert.equal(normalizeSettings({ islandShape: "oval" }).islandShape, "notch");
+  assert.equal(normalizeSettings({ islandShape: "pill" }).islandShape, "pill");
   assert.equal(normalizeSettings({ islandShape: "capsule" }).islandShape, CAPSULE_SHAPE_ENABLED ? "capsule" : "notch");
 });
 
@@ -25,4 +27,32 @@ test("the capsule floats below the top edge as a full pill", () => {
 
 test("the shape travels with appearance presets", () => {
   assert.equal(withAppearanceFrom(normalizeSettings(null), capsule()).islandShape, "capsule");
+});
+
+test("the pill floats like the capsule and brings the Onyx theme with it", () => {
+  const before = { ...normalizeSettings(null), material: "aurora" };
+  const pill = withIslandShape(before, "pill");
+  assert.equal(pill.material, "onyx");
+  assert.equal(isGlass(pill.material), false);
+  assert.equal(shapedSettings(pill).marginY, CAPSULE_TOP_GAP);
+  assert.equal(shapedSettings(pill).collapsedCornerRadius, pill.collapsedHeight / 2);
+  assert.equal(normalizeSettings(pill).material, "onyx", "the theme survives a restart");
+  assert.equal(withIslandShape(pill, "notch").material, "aurora", "leaving brings the earlier material back");
+  assert.equal(withIslandShape(normalizeSettings(pill), "notch").material, "aurora", "also after a restart");
+});
+
+test("a material picked while on the pill is kept on leaving it", () => {
+  const pill = withIslandShape(normalizeSettings(null), "pill");
+  assert.equal(withIslandShape({ ...pill, material: "graphite" }, "notch").material, "graphite");
+  assert.equal(withIslandShape(pill, "pill"), pill, "choosing the same design changes nothing");
+});
+
+test("Onyx is black with white text in every scheme, and leaves the saved colours alone", () => {
+  const saved = { ...normalizeSettings(null), material: "onyx", islandBackgroundColor: "#AA3366", taskTextColor: "#101010" };
+  for (const scheme of ["dark", "light"]) {
+    const drawn = resolveSchemeColors(saved, scheme);
+    assert.deepEqual([drawn.islandBackgroundColor, drawn.taskTextColor, drawn.tone], ["#000000", "#FFFFFF", "dark"]);
+  }
+  assert.equal(saved.islandBackgroundColor, "#AA3366");
+  assert.equal(resolveSchemeColors({ ...saved, pulseColor: "#FF8800" }, "dark").pulseColor, "#FF8800");
 });

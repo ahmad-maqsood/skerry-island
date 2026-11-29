@@ -17,6 +17,7 @@ use std::{
 };
 
 use tauri::{AppHandle, Manager, PhysicalPosition, WebviewWindow, WebviewWindowBuilder};
+use windows::Win32::Foundation::HWND;
 
 use backdrop::Backdrop;
 use model::{reachable, Position, Settings, WidgetsState};
@@ -97,7 +98,17 @@ fn open_clock(app: &AppHandle) -> Result<(), String> {
     let excluded = window.hwnd().is_ok_and(|handle| crate::win32::desktop_duplication::exclude_from_capture(handle, true));
     CLOCK_EXCLUDED.store(excluded, Ordering::Relaxed);
     place(app, &window);
-    window.show().map_err(|error| error.to_string())
+    // Queued ahead of the show below: the subclass can only be installed on the window's thread.
+    let handle = window.hwnd().map_err(|error| error.to_string())?.0 as isize;
+    app.run_on_main_thread(move || {
+        if !crate::win32::bottom_window::hold_at_bottom(HWND(handle as *mut _)) {
+            eprintln!("widgets: could not hold the clock at the bottom of the window order");
+        }
+    })
+    .map_err(|error| error.to_string())?;
+    window.show().map_err(|error| error.to_string())?;
+    keep_at_bottom(app);
+    Ok(())
 }
 
 /// Keeps where the clock is now, for the next start.
