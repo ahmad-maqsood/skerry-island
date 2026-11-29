@@ -7,6 +7,9 @@ export type SettingsProjectText = {
   quit: string;
   quitHint: string;
   quitAction: string;
+  /** Under the island's name: who made it, linking to their portfolio. */
+  developer: string;
+  developerHint: string;
   repository: string;
   repositoryHint: string;
   licenseCredits: string;
@@ -61,6 +64,8 @@ export const en: SettingsProjectText = {
   quit: "Quit the island",
   quitHint: "Same as Quit in the tray menu; start it again from the Start menu or a desktop shortcut.",
   quitAction: "Quit",
+  developer: "Developed by Ahmad Maqsood",
+  developerHint: "View my portfolio",
   repository: "Source code repository",
   repositoryHint: "View source and releases on GitHub",
   licenseCredits: "Licence and credits",

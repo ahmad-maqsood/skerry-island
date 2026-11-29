@@ -427,6 +427,8 @@ For instructions on reporting security vulnerabilities, please refer to [SECURIT
 
 ## Licence and Credits
 
+Developed by [Ahmad Maqsood](https://ahmad-maqsood.github.io/ahmad-maqsood/).
+
 Skerry's main application is a modified derivative of [Fly Island](https://github.com/flyl1u/fly-island) and is distributed under [GNU GPL-3.0-only](LICENSE). The project-origin and modification history are recorded in [NOTICE.md](NOTICE.md).
 
 The optional plugin workspace crates under `plugins/` declare the MIT License; see [plugins/LICENSE-MIT](plugins/LICENSE-MIT). Third-party dependency license details and the current scope of the license inventory are explained in [NOTICE.md](NOTICE.md).
