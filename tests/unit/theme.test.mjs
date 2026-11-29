@@ -28,13 +28,23 @@ test("the default palette is the dark scheme's, and both schemes' colours follow
   assert.equal(followsScheme("islandBackgroundColor", "#FFFFFF"), false);
 });
 
+// The default material is Onyx, which is always black, so the scheme is checked on another one.
+const SCHEMED = { ...DEFAULT_SETTINGS, material: "midnight" };
+
 test("untouched colours take the drawn scheme's palette", () => {
-  assert.deepEqual(resolveSchemeColors(DEFAULT_SETTINGS, "light"), { ...SCHEME_COLORS.light, tone: "light" });
-  assert.deepEqual(resolveSchemeColors(DEFAULT_SETTINGS, "dark"), { ...SCHEME_COLORS.dark, tone: "dark" });
+  assert.deepEqual(resolveSchemeColors(SCHEMED, "light"), { ...SCHEME_COLORS.light, tone: "light" });
+  assert.deepEqual(resolveSchemeColors(SCHEMED, "dark"), { ...SCHEME_COLORS.dark, tone: "dark" });
+});
+
+test("the default Onyx material stays black with white text in every scheme", () => {
+  for (const scheme of ["dark", "light"]) {
+    assert.deepEqual(resolveSchemeColors(DEFAULT_SETTINGS, scheme),
+      { islandBackgroundColor: "#000000", taskTextColor: "#FFFFFF", pulseColor: SCHEME_COLORS.dark.pulseColor, tone: "dark" });
+  }
 });
 
 test("a white island picked in the dark scheme keeps white and gets dark text (the original report)", () => {
-  const colors = resolveSchemeColors({ ...DEFAULT_SETTINGS, islandBackgroundColor: "#FFFFFF" }, "dark");
+  const colors = resolveSchemeColors({ ...SCHEMED, islandBackgroundColor: "#FFFFFF" }, "dark");
   assert.equal(colors.islandBackgroundColor, "#FFFFFF");
   assert.equal(colors.tone, "light");
   assert.equal(colors.taskTextColor, SCHEME_COLORS.light.taskTextColor);

@@ -35,7 +35,7 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     const tuck = () => rowsOf(panel, "Tuck to the edge");
     check(titles(tuck()).join() === "Show minimize button,Tuck to the edge when idle,Always display island on the desktop,Tuck the collapsed island,Stay out while lyrics show,Stay out while a to-do is timed"
       && tuck().slice(2).every((row) => row.classList.contains("settings-row--indent")), "Behavior: the minimize button first, then auto-tuck with the desktop switch, its delay and when not to tuck indented under it");
-    check(titles(rowsOf(panel, "Position")).join() === "Distance from top,Back to the default position,Lock island position", "Behavior: the position rows come last");
+    check(titles(rowsOf(panel, "Position")).join() === "Distance from top,Back to the default position,Lock island position", "Behavior: the position group keeps its three rows in order");
     const lookRows = () => rowsOf(panel, "Tucked appearance");
     const looks = () => [...panel.querySelectorAll<HTMLButtonElement>("[role='group'][aria-label='Tucked look'] button")];
     check(titles(lookRows()).join() === "Tucked look" && looks().map((button) => button.textContent).join() === "Edge,Line,Hidden" && looks()[1].getAttribute("aria-pressed") === "true",
@@ -55,7 +55,7 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
   } else if (category === "clipboard") {
     check(titles(rowsOf(panel, "What's saved")).join() === "Pause recording,Record images,Max entries,Keep history for,Image cache budget", "Clipboard: what is recorded comes first");
     check(titles(rowsOf(panel, "Display & window"))[0] === "Visible rows", "Clipboard: how the list shows is its own group");
-  } else {
+  } else if (category === "appearance") {
     check(titles(rowsOf(panel, "Theme")).join() === "Island design,Color scheme,Material,Opacity,Page buttons", "Appearance: the theme holds the design, scheme, material, opacity and page buttons");
     check(titles(rowsOf(panel, "Text")).join() === "Font,Font size", "Appearance: the text group holds the font and its size");
     check(titles(rowsOf(panel, "Corners")).join() === "Open corners,Collapsed corners,Corner shape,Top edge curves", "Appearance: every corner setting is in one group");
