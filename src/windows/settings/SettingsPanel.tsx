@@ -19,6 +19,8 @@ import { SettingsErrorBoundary } from "./SettingsErrorBoundary";
 import { SystemSettingsPage } from "../../features/system-monitor/SystemSettingsPage.tsx";
 import { DEFAULT_SETTINGS, withAppearanceFrom } from "../../features/appearance/settings";
 import { ResetAppearanceButton } from "../../features/appearance/ResetAppearanceButton";
+import { showPillNotice } from "../../features/appearance/usePillNotice";
+import { usePillExtras } from "../../features/appearance/usePillExtras";
 import { withColorBackup } from "../../features/appearance/storage";
 import type { IslandSettings } from "../../features/appearance/types";
 import type { SystemNotificationsController } from "../../features/messages/system-notifications/useSystemNotifications";
@@ -93,11 +95,16 @@ export function SettingsPanel({
     return () => window.removeEventListener("storage", onRequest);
   }, [focusRequestedSection]);
 
+  const { apply: applyPillExtras } = usePillExtras();
+  // The default design is the pill, so a reset from another design switches the extras off too,
+  // as choosing it does, and says so.
   const resetAppearance = useCallback(() => {
-    const next = withColorBackup(settings, withAppearanceFrom(settings, DEFAULT_SETTINGS));
+    const reset = withColorBackup(settings, withAppearanceFrom(settings, DEFAULT_SETTINGS));
+    const { settings: next, turnedOff } = applyPillExtras(reset, settings.islandShape);
+    if (settings.islandShape !== "pill" && next.islandShape === "pill") showPillNotice(turnedOff);
     setSettings(next);
     if (next !== settings) requestPanelPreview("collapsed");
-  }, [settings, setSettings]);
+  }, [applyPillExtras, settings, setSettings]);
 
   return (
     <LayoutEditor

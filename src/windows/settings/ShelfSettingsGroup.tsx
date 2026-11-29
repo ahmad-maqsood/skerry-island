@@ -5,6 +5,7 @@ import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { SHELF_CLEANUP_DAYS } from "../../features/appearance/settings";
 import type { IslandSettings } from "../../features/appearance/types";
 import { useTranslation } from "../../i18n";
+import { forgetPillExtra } from "../../lib/pillExtraMemory";
 
 /**
  * The file shelf's group on the Clipboard page (it had a page of its own): its switch and when
@@ -34,7 +35,7 @@ export function ShelfSettingsGroup({
           title={labels.showCount}
           description={labels.showCountDescription}
           checked={settings.shelfShowCount}
-          onChange={(shelfShowCount) => update({ shelfShowCount })}
+          onChange={(shelfShowCount) => { forgetPillExtra("shelfCount"); update({ shelfShowCount }); }}
         />
       )}
       {settings.shelfEnabled && (

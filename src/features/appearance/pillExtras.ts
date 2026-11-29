@@ -9,7 +9,7 @@ export type PillExtra = (typeof PILL_EXTRAS)[number];
 export type PillExtraSwitches = Record<PillExtra, boolean>;
 
 /** The ones switched off by choosing the pill, remembered so that leaving it brings them back. */
-export const PILL_TURNED_OFF_KEY = "skerry-pill-turned-off";
+export { PILL_TURNED_OFF_KEY } from "../../lib/pillExtraMemory.ts";
 
 export function normalizePillExtras(value: unknown): PillExtra[] {
   return Array.isArray(value) ? PILL_EXTRAS.filter((extra) => value.includes(extra)) : [];

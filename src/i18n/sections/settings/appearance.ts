@@ -43,6 +43,7 @@ export type SettingsAppearanceText = {
   pillNotice: {
     title: string;
     body: (names: string) => string;
+    undo: string;
     dismiss: string;
     extras: Record<"weather" | "cpu" | "todoCount" | "shelfCount", string>;
   };
@@ -125,6 +126,7 @@ export const en: SettingsAppearanceText = {
   pillNotice: {
     title: "Some items were turned off",
     body: (names) => `For a cleaner pill, these were turned off: ${names}. Turn any of them back on and the pill will show it.`,
+    undo: "Turn them back on",
     dismiss: "Got it",
     extras: { weather: "weather", cpu: "CPU usage", todoCount: "todo count", shelfCount: "shelf file count" },
   },

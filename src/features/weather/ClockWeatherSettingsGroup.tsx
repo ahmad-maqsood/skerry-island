@@ -8,6 +8,7 @@ import { SettingsLinkButton } from "../../components/settings/SettingsLinkButton
 import { useLocale, useTranslation } from "../../i18n";
 import { searchWeatherCities } from "./api";
 import { setClockWeatherSettings, useClockWeather } from "./useClockWeather";
+import { forgetPillExtra } from "../../lib/pillExtraMemory";
 import type { ClockHourFormat, WeatherLocation } from "./model";
 import "./ClockWeatherSettingsGroup.css";
 
@@ -77,7 +78,7 @@ export function ClockWeatherSettingsGroup({ onClockShown }: { onClockShown?: () 
       <SettingsToggleRow
         title={t.showWeather}
         checked={settings.showWeather}
-        onChange={(showWeather) => setClockWeatherSettings({ ...settings, showWeather })}
+        onChange={(showWeather) => { forgetPillExtra("weather"); setClockWeatherSettings({ ...settings, showWeather }); }}
       />
       {settings.showWeather && (
         <SettingsRow

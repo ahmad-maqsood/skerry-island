@@ -9,6 +9,7 @@ import { usePrivacySettings } from "../privacy";
 import type { IslandSettings } from "../appearance/types.ts";
 import type { CollapsedChipStyle, NetworkSpeedUnit, RefreshIntervalChoice } from "./types.ts";
 import { useSystemMonitor } from "./useSystemMonitor.ts";
+import { forgetPillExtra } from "../../lib/pillExtraMemory.ts";
 
 export function SystemSettingsPage({
   islandSettings,
@@ -77,7 +78,7 @@ export function SystemSettingsPage({
               title={text.showCollapsedChip}
               description={text.showCollapsedChipDesc}
               checked={settings.showCollapsedChip}
-              onChange={(showCollapsedChip) => updateSettings({ showCollapsedChip })}
+              onChange={(showCollapsedChip) => { forgetPillExtra("cpu"); updateSettings({ showCollapsedChip }); }}
             />
 
             {settings.showCollapsedChip && (

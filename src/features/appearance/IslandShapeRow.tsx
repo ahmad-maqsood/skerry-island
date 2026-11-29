@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { SettingsChoice } from "../../components/settings/SettingsChoice";
 import { SettingsRow } from "../../components/settings/SettingsRow";
 import { useTranslation } from "../../i18n";
 import { CAPSULE_SHAPE_ENABLED, withIslandShape } from "./islandShape";
 import { PillNotice } from "./PillNotice";
-import type { PillExtra } from "./pillExtras";
 import type { IslandSettings, IslandShape } from "./types";
+import { dismissPillNotice, showPillNotice, usePillNotice } from "./usePillNotice";
 import { usePillExtras } from "./usePillExtras";
 
 type Props = {
@@ -17,13 +17,20 @@ type Props = {
 export function IslandShapeRow({ settings, onSettingsChange }: Props) {
   const text = useTranslation().settings.appearance;
   const shapes: IslandShape[] = CAPSULE_SHAPE_ENABLED ? ["notch", "pill", "capsule"] : ["notch", "pill"];
-  const applyExtras = usePillExtras();
-  const [turnedOff, setTurnedOff] = useState<PillExtra[]>([]);
+  const { apply, restore } = usePillExtras();
+  const turnedOff = usePillNotice();
+  // The pop-up belongs to this page: leaving it takes it away.
+  useEffect(() => dismissPillNotice, []);
   const choose = (shape: IslandShape) => {
     if (shape === settings.islandShape) return;
-    const result = applyExtras(withIslandShape(settings, shape), settings.islandShape);
-    setTurnedOff(shape === "pill" ? result.turnedOff : []);
+    const result = apply(withIslandShape(settings, shape), settings.islandShape);
+    if (shape === "pill") showPillNotice(result.turnedOff);
+    else dismissPillNotice();
     onSettingsChange(result.settings);
+  };
+  const undo = () => {
+    onSettingsChange(restore(settings, turnedOff));
+    dismissPillNotice();
   };
   return (
     <>
@@ -39,7 +46,7 @@ export function IslandShapeRow({ settings, onSettingsChange }: Props) {
           />
         }
       />
-      {turnedOff.length > 0 && <PillNotice turnedOff={turnedOff} onDismiss={() => setTurnedOff([])} />}
+      {turnedOff.length > 0 && <PillNotice turnedOff={turnedOff} onUndo={undo} onDismiss={dismissPillNotice} />}
     </>
   );
 }
