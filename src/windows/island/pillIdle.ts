@@ -12,12 +12,11 @@ export const MIN_PILL_PREVIEW_WIDTH = 280;
 
 /**
  * Whether the pill has nothing going on: no song playing, no message or pop-up, no timer, and no
- * text to show (a todo's title, the todo count or the app's name, the last two being switches the
- * user turned on). The weather, the CPU usage and the shelf count do not need the text: the idle
- * pill widens just enough for them. A manual width (Appearance → Size) is the user's own, so it
+ * text to show (a todo's title, or the todo count, a switch the user turned on). The weather, the
+ * CPU usage and the shelf count do not need the text: the idle pill widens just enough for them. A manual width (Appearance → Size) is the user's own, so it
  * never shrinks.
  */
-export function isIdlePill({ pill, autoWidth, songPlaying, hasPreview, hasTimer, collapsedItem, taskTitle, todoCountShown = false, titleShown = false }: {
+export function isIdlePill({ pill, autoWidth, songPlaying, hasPreview, hasTimer, collapsedItem, taskTitle, todoCountShown = false }: {
   pill: boolean;
   autoWidth: boolean;
   songPlaying: boolean;
@@ -26,9 +25,8 @@ export function isIdlePill({ pill, autoWidth, songPlaying, hasPreview, hasTimer,
   collapsedItem: CollapsedItem | null;
   taskTitle: string | null;
   todoCountShown?: boolean;
-  titleShown?: boolean;
 }) {
-  return pill && autoWidth && !songPlaying && !hasPreview && !hasTimer && !titleShown
+  return pill && autoWidth && !songPlaying && !hasPreview && !hasTimer
     && !(collapsedItem === "todo" && (taskTitle !== null || todoCountShown));
 }
 

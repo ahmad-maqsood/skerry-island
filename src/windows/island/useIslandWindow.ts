@@ -111,14 +111,6 @@ export function useIslandWindow({
     }
   }, []);
 
-  const minimizeIsland = useCallback(async () => {
-    try {
-      await islandApi.minimizeIsland();
-    } catch (error) {
-      console.error("Failed to minimize island", error);
-    }
-  }, []);
-
   const resetIslandPosition = useCallback(async () => {
     try {
       const nextSettings = { ...settings, marginY: DEFAULT_SETTINGS.marginY };
@@ -219,5 +211,5 @@ export function useIslandWindow({
     };
   }, [onCollapse, mode]);
 
-  return { isPositionDetached, nativeGlassState, minimizeIsland, startIslandDrag, resetIslandPosition };
+  return { isPositionDetached, nativeGlassState, startIslandDrag, resetIslandPosition };
 }

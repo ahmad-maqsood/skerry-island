@@ -19,7 +19,6 @@ type IslandHeaderProps = {
   pageOrder: PageDot[];
   pageButtonStyle: PageButtonStyle;
   onPageOrderChange: (order: PageDot[]) => void;
-  showTitle: boolean;
   isDetached: boolean;
   notificationCount: number;
   onPageChange: (page: IslandPage) => void;
@@ -30,7 +29,6 @@ type IslandHeaderProps = {
   onOpenTranslator: (() => void) | null;
   onResetPosition: () => void;
   /** False when minimizing tucks the island to the top edge instead. */
-  minimizesToTray: boolean;
   /** Null hides the minimize button ("Show minimize button" off). */
   onMinimize: (() => void) | null;
   /** Buttons of the open page, first among the window actions. */
@@ -47,7 +45,6 @@ export function IslandHeader({
   pageOrder,
   pageButtonStyle,
   onPageOrderChange,
-  showTitle,
   isDetached,
   notificationCount,
   onPageChange,
@@ -56,7 +53,6 @@ export function IslandHeader({
   onOpenMessages,
   onOpenTranslator,
   onResetPosition,
-  minimizesToTray,
   onMinimize,
   pageActions,
 }: IslandHeaderProps) {
@@ -82,13 +78,7 @@ export function IslandHeader({
   const { containerRef: dotsRef, itemProps: dotProps, draggingId: draggingDot, wasDragged: wasDotDragged } =
     usePointerReorder(dots, reorderDots, "x");
   return (
-    <header className={`island__header${showTitle ? "" : " island__header--no-title"}`}>
-      {showTitle && (
-        <div className="island__title">
-          <span>Skerry</span>
-        </div>
-      )}
-
+    <header className="island__header island__header--no-title">
       <div
         className="editor-dots"
         aria-label={t.island.editor}
@@ -188,8 +178,8 @@ export function IslandHeader({
           <button
             className="minimize-dot island-header-minimize"
             type="button"
-            aria-label={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
-            title={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
+            aria-label={t.island.tuckToTop}
+            title={t.island.tuckToTop}
             onClick={(event) => {
               event.stopPropagation();
               onMinimize();

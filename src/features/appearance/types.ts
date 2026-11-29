@@ -1,4 +1,3 @@
-export type TranslationTarget = "window" | "island";
 
 /**
  * The island's material: midnight (the default: a solid ink-indigo fill with a horizon glow along
@@ -26,8 +25,6 @@ export type IslandShape = "notch" | "pill" | "capsule";
 export type IslandMonitor = "primary" | "cursor" | "foreground";
 /** How the collapsed island opens: a click, or resting the pointer on it. */
 export type ExpandTrigger = "click" | "hover";
-/** What the expanded island's minimize button does: hide to the tray, or tuck to the top edge. */
-export type MinimizeAction = "tray" | "tuck";
 /** Retired: no longer in Settings, always loads as "reveal"; tucked hover now follows ExpandTrigger (tuckedHover.ts). */
 export type TuckedHoverAction = "reveal" | "expand";
 export type TuckStyle = "edge" | "line" | "hidden";
@@ -86,7 +83,6 @@ export type IslandSettings = {
   pulseBrightness: number;
   islandBackgroundColor: string;
   todoBackgroundColor: string;
-  showTitle: boolean;
   showCollapsedText: boolean;
   showIdleTodoCount: boolean;
   carryOverIncompleteTodos: boolean;
@@ -136,10 +132,6 @@ export type IslandSettings = {
   tuckDelaySeconds: number;
   /** (A) Seconds after the cursor leaves the open island before it collapses; 0 never (AUTO_COLLAPSE_SECONDS). */
   autoCollapseSeconds: number;
-  /** An island tucked after idling slides back once the cursor that brought it out leaves. */
-  autoTuckRetract: boolean;
-  /** How long (ms) it waits after the cursor leaves before sliding back. */
-  autoTuckRetractDelayMs: number;
   /** A tucked island slides back into view to show a new message preview. */
   revealOnMessage: boolean;
   /** The island pops out to show a text as it is copied (needs clipboard history on). */
@@ -163,7 +155,6 @@ export type IslandSettings = {
   hoverExpandDelayMs: number;
   /** Time (ms) a hover-opened panel stays open after the pointer leaves it. */
   hoverCollapseDelayMs: number;
-  minimizeAction: MinimizeAction;
   tuckedHoverAction: TuckedHoverAction;
   // Keep the collapsed island visible during selected activities (idle timer B only).
   keepVisibleWhileLyrics: boolean;
@@ -178,8 +169,6 @@ export type IslandSettings = {
   systemMonitorEnabled: boolean;
   /** Off hides the island's translate button and releases the global translation shortcut. */
   translationEnabled: boolean;
-  /** Where translation opens: its own window, or a page of the expanded island. */
-  translationTarget: TranslationTarget;
   /** Dragging files onto a collapsed or tucked island opens the shelf as a drop zone. */
   shelfExpandOnDrop: boolean;
   /** Days after which shelf entries leave the list (0 keeps them). */
@@ -218,8 +207,6 @@ export type IslandSettings = {
   pageOrder: PageDot[];
   /** While a full-screen app (game, video, slides) is in front: no hover opening or focus, no message pop-ups. */
   gameDoNotDisturb: boolean;
-  /** While a full-screen app is in front, the island tucks to the top edge and comes back after. */
-  gameAutoTuck: boolean;
   /** Ctrl + mouse wheel over the expanded island switches its page. */
   ctrlWheelPages: boolean;
   /** Clipboard: rows visible in the island before scrolling (3–8). */

@@ -8,7 +8,7 @@ type DesktopIslandOptions = {
   settings: Pick<IslandSettings, "alwaysShowOnDesktop" | "autoTuck">;
   mode: IslandMode;
   isTucked: boolean;
-  /** Game mode holds the island back or tucked it; the desktop does not undo that. */
+  /** Game mode holds the island back; the desktop does not undo that. */
   gameHolds: boolean;
   /** Tucks the collapsed island the way the idle timer does. */
   tuckForWindow: () => void;

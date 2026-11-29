@@ -11,32 +11,25 @@ function logError(error: unknown) {
 
 type GameModeActions = {
   mode: IslandMode;
-  isTucked: boolean;
   collapseIsland: () => void;
-  tuckIsland: () => void;
-  revealIsland: () => void;
 };
 
 /**
- * Game mode: watches for a full-screen app in the foreground while either game
- * setting is on, and returns what to hold back. When quiet starts, an open panel
- * closes (hover closing is held back too, so it would stay over the game). When the
- * app takes the island's screen, the island tucks, and comes back afterwards if it is
- * still tucked; revealing it by hand during the game keeps it out.
+ * Game mode: watches for a full-screen app in the foreground while game mode is on, and
+ * returns what to hold back. When quiet starts, an open panel closes (hover closing is
+ * held back too, so it would stay over the game).
  */
 export function useGameMode(
   settings: GameModeSettings,
-  { mode, isTucked, collapseIsland, tuckIsland, revealIsland }: GameModeActions,
+  { mode, collapseIsland }: GameModeActions,
 ): GameModeEffects {
-  const watching = settings.gameDoNotDisturb || settings.gameAutoTuck;
+  const watching = settings.gameDoNotDisturb;
   const [fullscreen, setFullscreen] = useState<FullscreenState>(NOT_FULLSCREEN);
   const effects = gameModeEffects(watching ? fullscreen : NOT_FULLSCREEN, settings);
-  const tuckedByGameRef = useRef(false);
-  const stateRef = useRef({ mode, isTucked });
+  const modeRef = useRef(mode);
   useEffect(() => {
-    stateRef.current = { mode, isTucked };
-    if (!isTucked) tuckedByGameRef.current = false;
-  }, [isTucked, mode]);
+    modeRef.current = mode;
+  }, [mode]);
 
   useEffect(() => {
     if (!watching) return;
@@ -58,25 +51,13 @@ export function useGameMode(
   }, [watching]);
 
   useEffect(() => {
-    if (effects.quiet && stateRef.current.mode === "expanded") collapseIsland();
+    if (effects.quiet && modeRef.current === "expanded") collapseIsland();
   }, [collapseIsland, effects.quiet]);
 
   // The native cursor loop reads this: a tucked island over a game is not hit at all.
   useEffect(() => {
     void setIslandGameQuiet(effects.quiet).catch(logError);
   }, [effects.quiet]);
-
-  useEffect(() => {
-    if (effects.tuck) {
-      if (!stateRef.current.isTucked) {
-        tuckIsland();
-        tuckedByGameRef.current = true;
-      }
-    } else if (tuckedByGameRef.current) {
-      tuckedByGameRef.current = false;
-      if (stateRef.current.isTucked) revealIsland();
-    }
-  }, [effects.tuck, revealIsland, tuckIsland]);
 
   return effects;
 }

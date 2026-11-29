@@ -101,10 +101,6 @@ export function showReadyIsland() {
   return invoke("show_ready_island");
 }
 
-export function minimizeIsland() {
-  return invoke("minimize_island");
-}
-
 /** Query only: a timer must never show a window the user hid to the tray. */
 export function isIslandVisible(): Promise<boolean> {
   return getCurrentWindow().isVisible();

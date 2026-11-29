@@ -5,7 +5,6 @@ export type IslandText = {
   openMusic: string;
   collapse: string;
   collapseIsland: string;
-  minimizeToTray: string;
   tuckToTop: string;
   resetPosition: string;
   resetPositionLabel: string;
@@ -32,7 +31,6 @@ export const en: IslandText = {
   openMusic: "Open music controls",
   collapse: "Collapse",
   collapseIsland: "Collapse island",
-  minimizeToTray: "Minimize to tray",
   tuckToTop: "Tuck to top edge",
   resetPosition: "Reset",
   resetPositionLabel: "Reset island to the top center of the primary screen",

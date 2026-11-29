@@ -34,16 +34,16 @@ test("game mode stops the island taking the focus but still lets it go", () => {
 
 const here = { active: true, onIslandMonitor: true };
 const elsewhere = { active: true, onIslandMonitor: false };
-const both = { gameDoNotDisturb: true, gameAutoTuck: true };
+const on = { gameDoNotDisturb: true };
 
 test("game mode only acts while a full-screen app is in front", () => {
-  assert.deepEqual(gameModeEffects({ active: false, onIslandMonitor: false }, both), { quiet: false, tuck: false });
-  assert.deepEqual(gameModeEffects(here, { gameDoNotDisturb: true, gameAutoTuck: false }), { quiet: true, tuck: false });
-  assert.deepEqual(gameModeEffects(here, { gameDoNotDisturb: false, gameAutoTuck: true }), { quiet: false, tuck: true });
+  assert.deepEqual(gameModeEffects({ active: false, onIslandMonitor: false }, on), { quiet: false });
+  assert.deepEqual(gameModeEffects(here, on), { quiet: true });
+  assert.deepEqual(gameModeEffects(here, { gameDoNotDisturb: false }), { quiet: false });
 });
 
-test("a game on another monitor keeps the island quiet but not tucked", () => {
-  assert.deepEqual(gameModeEffects(elsewhere, both), { quiet: true, tuck: false });
+test("a game on another monitor keeps the island quiet too", () => {
+  assert.deepEqual(gameModeEffects(elsewhere, on), { quiet: true });
 });
 
 test("hovering a tucked island opens it in one step only in hover mode, never in game mode", async () => {

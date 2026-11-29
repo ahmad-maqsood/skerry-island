@@ -8,7 +8,7 @@ test("the pill is idle until something happens", () => {
   assert.equal(isIdlePill(quiet), true);
   assert.equal(isIdlePill({ ...quiet, collapsedItem: "todo" }), true, "nothing to show for the todos");
   for (const busy of [{ songPlaying: true }, { hasPreview: true }, { hasTimer: true }, { collapsedItem: "todo", taskTitle: "Write report" },
-    { collapsedItem: "todo", todoCountShown: true }, { titleShown: true }]) {
+    { collapsedItem: "todo", todoCountShown: true }]) {
     assert.equal(isIdlePill({ ...quiet, ...busy }), false, JSON.stringify(busy));
   }
 });

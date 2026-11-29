@@ -94,7 +94,6 @@ export function useCollapsedTodo(
     pill: settings.islandShape === "pill", autoWidth: settings.collapsedAutoWidth, songPlaying: lyricsPlaying,
     hasPreview, hasTimer: Boolean(timers?.length || timer), collapsedItem, taskTitle: collapsedTaskTitle,
     todoCountShown: settings.showCollapsedText && collapsedTodoCount !== null,
-    titleShown: settings.showCollapsedText && settings.showTitle,
   });
   const statusWidth = useCollapsedStatusWidth(idlePill || clockOn || catOn || weather !== null,
     settings.islandFontPercent / 100, idlePill);
@@ -111,7 +110,7 @@ export function useCollapsedTodo(
       ? rotationTodos.reduce((widest, todo) => getCollapsedIslandWidth(todo.title, 0, fontScale) > getCollapsedIslandWidth(widest, 0, fontScale) ? todo.title : widest, "")
       : collapsedTaskTitle ?? (collapsedTodoCount !== null ? t.island.pendingTodos(collapsedTodoCount) : null);
     const itemText = collapsedItem === "lyrics" ? LYRICS_WIDTH_TEXT : collapsedItem === "todo" ? todoText : null;
-    const text = settings.showCollapsedText ? itemText ?? (settings.showTitle ? "Skerry" : "") : "";
+    const text = settings.showCollapsedText ? itemText ?? "" : "";
     // The automatic widths were set with 18px each side: more side space adds to the width, less
     // keeps it and gives the text the room.
     const sides = 2 * (settings.collapsedPadding - COLLAPSED_PADDING.default);
@@ -132,7 +131,7 @@ export function useCollapsedTodo(
       window.devicePixelRatio,
     );
   }, [collapsedItem, collapsedTaskTitle, collapsedTodoCount, coverWanted, settings.collapsedAutoWidth,
-    settings.collapsedPadding, settings.collapsedWidth, settings.islandFontPercent, settings.showCollapsedText, settings.showTitle, t, timer, timers, rotating, rotationTodos]);
+    settings.collapsedPadding, settings.collapsedWidth, settings.islandFontPercent, settings.showCollapsedText, t, timer, timers, rotating, rotationTodos]);
 
   const clockWeatherSized = clockWeatherWidth(
     baseIslandWidth,

@@ -49,7 +49,6 @@ type IslandCollapsedBarProps = {
   /** Slid out by a pop-up and due straight back: the ordinary content stays out until it has tucked. */
   peekedForMessage?: boolean;
   positionLocked: boolean;
-  showTitle: boolean;
   showCollapsedText: boolean;
   collapsedLabel: string;
   collapsedTaskTitle: string | null;
@@ -74,8 +73,6 @@ type IslandCollapsedBarProps = {
   /** Opens the island on its first page; a click on the bar itself, not on a button for one page. */
   onExpand: () => void;
   onWindowDragStart: () => void;
-  /** False when the minimize button tucks the island to the top edge instead of the tray. */
-  minimizesToTray: boolean;
   /** Null hides the minimize button (Settings → General → "Show minimize button"). */
   onMinimize: (() => void) | null;
 };
@@ -89,7 +86,6 @@ export function IslandCollapsedBar({
   isTucked,
   peekedForMessage = false,
   positionLocked,
-  showTitle,
   showCollapsedText,
   collapsedLabel,
   collapsedTaskTitle,
@@ -107,7 +103,6 @@ export function IslandCollapsedBar({
   onOpenPage,
   onExpand,
   onWindowDragStart,
-  minimizesToTray,
   onMinimize,
 }: IslandCollapsedBarProps) {
   const t = useTranslation();
@@ -154,7 +149,7 @@ export function IslandCollapsedBar({
   if (noticeReader && preview && !isExpanded && !isTucked) return (
     <div className="island__collapsed island__collapsed--notice">
       <MessageNoticeReader preview={preview} scrolls={noticeReader.scrolls} onMinimize={onMinimize}
-        minimizeLabel={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
+        minimizeLabel={t.island.tuckToTop}
         drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }} />
     </div>
   );
@@ -221,15 +216,11 @@ export function IslandCollapsedBar({
           {/* The new-song popup already shows the cover as its icon, so the bar's own cover waits until it is gone. */}
           {collapsedCover && preview?.kind !== "music" && !previewLeaving && <img className="collapsed-cover" src={collapsedCover} alt="" draggable={false} />}
           <CollapsedMessageContent preview={preview} enabled={!isExpanded && !isTucked} holdIdle={previewLeaving}>
-            {showCollapsedText && showTitle && (
-              <span className="island__brand">Skerry</span>
-            )}
             {showCollapsedText && collapsedItem === "lyrics" && (
               <CollapsedLyric mediaState={mediaState} lyricsSettings={lyricsSettings} active={!isExpanded} />
             )}
             {showCollapsedText && collapsedItem === "todo" && collapsedTaskTitle && (todoTimer && !todoRotation ? (
               <span className={`island__active-task island__active-task--timed${isTodoTimerEndingSoon(todoTimer) ? " island__active-task--ending" : ""}`} key={collapsedTaskTitle}>
-                {showTitle ? "· " : ""}
                 <>
                   <span className="island__active-task-title">{collapsedTaskTitle}</span>
                   <span className="island__timer-pill">
@@ -237,10 +228,9 @@ export function IslandCollapsedBar({
                   </span>
                 </>
               </span>
-            ) : <CollapsedTodoContent title={collapsedTaskTitle} prefix={showTitle ? "· " : ""} rotation={todoRotation} />)}
+            ) : <CollapsedTodoContent title={collapsedTaskTitle} rotation={todoRotation} />)}
             {showCollapsedText && collapsedItem === "todo" && !collapsedTaskTitle && collapsedTodoCount !== null && (
               <span className="island__todo-count">
-                {showTitle ? "· " : ""}
                 {t.island.pendingTodos(collapsedTodoCount)}
               </span>
             )}
@@ -303,8 +293,8 @@ export function IslandCollapsedBar({
         <button
           className="minimize-dot island-collapsed-minimize"
           type="button"
-          aria-label={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
-          title={minimizesToTray ? t.island.minimizeToTray : t.island.tuckToTop}
+          aria-label={t.island.tuckToTop}
+          title={t.island.tuckToTop}
           onClick={(event) => {
             event.stopPropagation();
             onMinimize();

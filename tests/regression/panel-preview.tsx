@@ -24,11 +24,11 @@ function Harness() {
   navigation = nav;
   setIdle = changeIdle;
   setMessage = changeMessage;
-  const settings = { ...DEFAULT_SETTINGS, autoTuck: idle, autoCollapseSeconds: 0, tuckDelaySeconds: 3, gameAutoTuck: true };
+  const settings = { ...DEFAULT_SETTINGS, autoTuck: idle, autoCollapseSeconds: 0, tuckDelaySeconds: 3 };
   const game = useGameMode(settings, nav);
   useIslandTucking({ settings, navigation: nav, hasMessagePreview: message,
     activity: { collapsedItem: null, songPlaying: false, activeTodoId: null, timer: null },
-    gameHolds: game.quiet || game.tuck });
+    gameHolds: game.quiet });
   usePanelPreview({ navigation: nav, quiet: game.quiet, hasMessagePreview: message });
   return <div className="island">{nav.mode}/{String(nav.isTucked)}/{String(nav.isPreviewing)}</div>;
 }
@@ -96,12 +96,12 @@ try {
 
   await fullscreen(true);
   await request("expanded");
-  check(state() === "collapsed/tucked" && !navigation.isPreviewing, "Game quiet blocks preview opening");
+  check(state() === "collapsed/out" && !navigation.isPreviewing, "Game quiet blocks preview opening");
   await fullscreen(false);
   await request("expanded");
   await fullscreen(true);
   await wait(2700);
-  check(state() === "collapsed/tucked" && !navigation.isPreviewing, "Game quiet starting mid-preview cancels its restoration");
+  check(state() === "collapsed/out" && !navigation.isPreviewing, "Game quiet starting mid-preview cancels its restoration");
   await fullscreen(false);
 
   await act(async () => navigation.openIslandPage("todo"));

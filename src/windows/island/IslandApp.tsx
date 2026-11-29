@@ -56,14 +56,14 @@ export function IslandApp() {
     const timer = window.setTimeout(() => void warmQuickControls(), 1500);
     return () => window.clearTimeout(timer);
   }, []);
-  const { mode, isTucked, messagePeek, page, setPage, collapseIsland, tuckIsland, revealIsland, minimizeToEdge, holdTuck, openIslandPage, toggleClipboardHistory } = navigation;
+  const { mode, isTucked, messagePeek, page, setPage, collapseIsland, minimizeToEdge, holdTuck, openIslandPage, toggleClipboardHistory } = navigation;
   const [settings, setSettings] = useIslandSettings();
   const pixelCatSettings = usePixelCat().settings;
   const detachedSettings = useSettingsPresentation();
   const { openSettings, changePresentation } = useSettingsNavigation(openIslandPage, setPage);
   const { settingsContentHeight, reportSettingsHeight } = useSettingsPageHeight();
   // Quiet while a full-screen app (usually a game) is in front, if game mode asks for it.
-  const game = useGameMode(settings, { mode, isTucked, collapseIsland, tuckIsland, revealIsland });
+  const game = useGameMode(settings, { mode, collapseIsland });
   const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet });
   useIdleUpdateInstall(mode === "collapsed", game.quiet);
   const { systemNotifications, preview, hasMessagePreview, dismissPreview, canPreviewMessages } = notices;
@@ -92,7 +92,7 @@ export function IslandApp() {
     navigation,
     hasMessagePreview,
     activity: { collapsedItem, songPlaying, activeTodoId, timer },
-    gameHolds: game.quiet || game.tuck,
+    gameHolds: game.quiet,
   });
 
   const openMessages = useCallback(() => openIslandPage("qq"), [openIslandPage]);
@@ -149,7 +149,6 @@ export function IslandApp() {
   const {
     isPositionDetached,
     nativeGlassState,
-    minimizeIsland,
     startIslandDrag,
     resetIslandPosition,
   } = useIslandWindow({
@@ -167,10 +166,9 @@ export function IslandApp() {
   // With idle tucking off, the island stays at the edge until clicked; otherwise a hover peeks it out.
   const minimizeAndDismiss = useCallback(() => {
     dismissPreview();
-    if (settings.minimizeAction === "tray") minimizeIsland();
-    else if (settings.autoTuck) minimizeToEdge();
+    if (settings.autoTuck) minimizeToEdge();
     else holdTuck();
-  }, [dismissPreview, holdTuck, minimizeIsland, minimizeToEdge, settings.autoTuck, settings.minimizeAction]);
+  }, [dismissPreview, holdTuck, minimizeToEdge, settings.autoTuck]);
 
   // The shortcut brings a tucked island out, however it was tucked. Otherwise it holds the island
   // at the edge (until clicked or pressed again), whatever the minimize button does.
@@ -210,7 +208,6 @@ export function IslandApp() {
 
   const { openTranslator } = useIslandTranslation(
     settings.translationEnabled,
-    features.translation,
     mode,
     page,
     openIslandPage,
@@ -236,7 +233,6 @@ export function IslandApp() {
         positionLocked={settings.positionLocked}
         isDetached={isPositionDetached || settings.marginY > 0}
         islandShape={settings.islandShape}
-        showTitle={settings.showTitle}
         showCollapsedText={settings.showCollapsedText}
         collapsedTaskTitle={collapsedTaskTitle}
         todoRotation={todoRotation}
@@ -258,7 +254,6 @@ export function IslandApp() {
         onWindowDragStart={startIslandDrag}
         onCollapse={collapseIsland}
         onResetPosition={resetIslandPosition}
-        minimizesToTray={settings.minimizeAction === "tray"}
         onMinimize={settings.showMinimizeButton ? minimizeAndDismiss : null}
         onOpenTranslator={settings.translationEnabled ? openTranslator : null}
         onOpenSettings={openSettings}
