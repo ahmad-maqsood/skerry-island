@@ -85,6 +85,35 @@
   animation: floorToyBob 620ms ease-in-out infinite;
 }
 
+/* The laser dot sits on the floor and glows; it winks out when it goes. */
+.floor-toy--dot {
+  bottom: 3px;
+}
+
+.floor-toy--dot .floor-toy__art {
+  filter: drop-shadow(0 0 2px var(--pixel-cat-nose));
+  animation: floorToyGlow 700ms ease-in-out infinite;
+}
+
+.floor-toy--dot.floor-toy--leaving .floor-toy__lift {
+  transform: scale(0.3);
+  transition-duration: 320ms;
+}
+
+/* The feather hangs above the floor and sways as it drifts; leaving, it floats up and away. */
+.floor-toy--feather {
+  bottom: 8px;
+}
+
+.floor-toy--feather .floor-toy__art {
+  transform-origin: 50% 0;
+  animation: floorToySway 1300ms ease-in-out infinite;
+}
+
+.floor-toy--feather.floor-toy--leaving .floor-toy__lift {
+  transform: translate(10px, -14px) rotate(20deg);
+}
+
 /* The ball rolls the way it travels. */
 .floor-toy--yarn.floor-toy--moving .floor-toy__art {
   animation: floorToySpin 420ms linear infinite;
@@ -125,6 +154,15 @@
 
 @keyframes floorToySpin {
   to { rotate: 360deg; }
+}
+
+@keyframes floorToyGlow {
+  50% { opacity: 0.55; scale: 1.25; }
+}
+
+@keyframes floorToySway {
+  0%, 100% { rotate: -14deg; translate: -1px 0; }
+  50% { rotate: 14deg; translate: 1px 1px; }
 }
 
 /* Reduced motion: the cat does not walk at all (useFloorCat.ts), and nothing else moves. */

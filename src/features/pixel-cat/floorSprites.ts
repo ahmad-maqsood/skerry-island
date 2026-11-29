@@ -2,7 +2,7 @@
 // letters as sprite.ts: `k` fur, `e` an eye, `p` pink). A toy is one picture, or two that swap.
 import { PROPS } from "./sprite.ts";
 
-export type ToyKind = "mouse" | "butterfly" | "yarn";
+export type ToyKind = "mouse" | "butterfly" | "yarn" | "dot" | "feather";
 
 export type ToyArt = {
   frames: readonly (readonly string[])[];
@@ -16,8 +16,16 @@ const MOUSE_TUCKED = ["....kk..", ".kkkkekp", "pkkkkkk.", "...kk..."] as const;
 const BUTTERFLY_UP = ["k...k", "kp.pk", ".kkk.", "..k.."] as const;
 const BUTTERFLY_DOWN = [".....", ".kkk.", "kp.pk", "k...k"] as const;
 
+/** A feather tilting one way, then the other, as it drifts. The quill is pink. */
+const FEATHER_LEFT = [".....k", "...kkk", "..kkk.", ".kkk..", "pk...."] as const;
+const FEATHER_RIGHT = ["k.....", "kkk...", ".kkk..", "..kkk.", "....kp"] as const;
+/** The red dot of a laser pointer: it is drawn in the cat's pink and glows in CSS. */
+const DOT = ["pp", "pp"] as const;
+
 export const TOYS: Record<ToyKind, ToyArt> = {
   mouse: { frames: [MOUSE_STRIDE, MOUSE_TUCKED], moveMs: 150, idleMs: 520 },
   butterfly: { frames: [BUTTERFLY_UP, BUTTERFLY_DOWN], moveMs: 220, idleMs: 300 },
   yarn: { frames: [PROPS.yarn] },
+  dot: { frames: [DOT] },
+  feather: { frames: [FEATHER_LEFT, FEATHER_RIGHT], moveMs: 260, idleMs: 900 },
 };

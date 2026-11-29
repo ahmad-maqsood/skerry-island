@@ -11,11 +11,13 @@ export const FLOOR_WALK_SPEED = 22;
 export const FLOOR_CHASE_SPEED = 120;
 export const FLOOR_POUNCE_SPEED = 210;
 export const FLOOR_ZOOM_SPEED = 190;
+/** Creeping up on something: slower than a stroll. */
+export const FLOOR_STALK_SPEED = 16;
 
 /** A toy's left edge sits this far beyond the cat's at the same share of the travel: just ahead of its nose. */
 const TOY_OFFSET = 18;
 /** px per second a toy moves unless its step says otherwise. */
-const TOY_SPEED: Record<ToyKind, number> = { mouse: 90, butterfly: 45, yarn: 100 };
+const TOY_SPEED: Record<ToyKind, number> = { mouse: 90, butterfly: 45, yarn: 100, dot: 240, feather: 30 };
 /** How long a toy takes to fade or flit away; the step that sends it off lasts at least this long. */
 export const TOY_LEAVE_MS = 800;
 /** A pounce's arc is a share of its length, within these heights in px. */
@@ -67,6 +69,7 @@ export const FLOOR_ROUTINE: readonly FloorStep[] = [
   // Strolls out and settles in.
   { pose: "walk", to: 0.3 },
   { pose: "sit", ms: 2400 },
+  { pose: "scratch", ms: 2400 },
   { pose: "groom", ms: 3600 },
   { pose: "sit", ms: 1000, face: 1 },
   // A butterfly drifts in: it watches, stalks it, pounces, and the butterfly flits away.
@@ -76,7 +79,8 @@ export const FLOOR_ROUTINE: readonly FloorStep[] = [
   { pose: "crouch", ms: 1560, face: 1, toy: { kind: "butterfly", at: 0.78 } },
   { pose: "leap", to: 0.73, speed: FLOOR_POUNCE_SPEED, toy: { kind: "butterfly", at: 0.8, leaving: true } },
   { pose: "sit", ms: 1800, face: 1 },
-  // High pounces across the floor, then a dash from end to end kicking up dust.
+  // High pounces across the floor, then startled by nothing at all and a dash from end to end
+  // kicking up dust.
   { pose: "walk", to: 0.15 },
   { pose: "crouch", ms: 1400, face: 1 },
   { pose: "leap", to: 0.55, speed: FLOOR_POUNCE_SPEED },
@@ -84,6 +88,7 @@ export const FLOOR_ROUTINE: readonly FloorStep[] = [
   { pose: "crouch", ms: 1000, face: 1 },
   { pose: "leap", to: 0.95, speed: FLOOR_POUNCE_SPEED },
   { pose: "sit", ms: 1100, face: -1 },
+  { pose: "arch", ms: 1000, prop: "notice" },
   { pose: "run", to: 0, speed: FLOOR_ZOOM_SPEED, prop: "dust" },
   { pose: "run", to: 0.85, speed: FLOOR_ZOOM_SPEED, prop: "dust" },
   { pose: "run", to: 0.3, speed: FLOOR_ZOOM_SPEED, prop: "dust" },
@@ -109,11 +114,36 @@ export const FLOOR_ROUTINE: readonly FloorStep[] = [
   { pose: "run", to: 0.74, speed: FLOOR_CHASE_SPEED, toy: { kind: "yarn", at: 0.8 } },
   { pose: "bat", ms: 1800, face: 1, toy: { kind: "yarn", at: 0.8 } },
   { pose: "happy", ms: 1700, face: 1, prop: "hearts", toy: { kind: "yarn", at: 0.8, leaving: true } },
-  // A long nap at the far end.
+  // A red dot skitters over the floor: the cat creeps up, pounces, chases it back and forth, and is
+  // left wondering where it went.
+  { pose: "walk", to: 0.1 },
+  { pose: "sit", ms: 1000, face: 1, toy: { kind: "dot", at: 0.5, appear: true } },
+  { pose: "alert", ms: 900, face: 1, prop: "notice", toy: { kind: "dot", at: 0.5 } },
+  { pose: "stalk", to: 0.22, speed: FLOOR_STALK_SPEED, toy: { kind: "dot", at: 0.5 } },
+  { pose: "crouch", ms: 1300, face: 1, toy: { kind: "dot", at: 0.5 } },
+  { pose: "leap", to: 0.46, speed: FLOOR_POUNCE_SPEED, toy: { kind: "dot", at: 0.8 } },
+  { pose: "run", to: 0.76, speed: FLOOR_CHASE_SPEED, toy: { kind: "dot", at: 0.3 } },
+  { pose: "alert", ms: 700, face: -1, prop: "notice", toy: { kind: "dot", at: 0.3 } },
+  { pose: "run", to: 0.36, speed: FLOOR_CHASE_SPEED, toy: { kind: "dot", at: 0.3 } },
+  { pose: "bat", ms: 1500, face: -1, toy: { kind: "dot", at: 0.3 } },
+  { pose: "lookup", ms: 1800, face: -1, prop: "question", toy: { kind: "dot", at: 0.3, leaving: true } },
+  { pose: "sit", ms: 1200, face: -1 },
+  // A feather drifts down: the cat watches it sway, creeps up, bats it away and purrs.
+  { pose: "walk", to: 0.25 },
+  { pose: "sit", ms: 900, face: 1, toy: { kind: "feather", at: 0.62, appear: true } },
+  { pose: "lookup", ms: 1600, face: 1, prop: "question", toy: { kind: "feather", at: 0.58, speed: 18 } },
+  { pose: "stalk", to: 0.35, speed: FLOOR_STALK_SPEED, toy: { kind: "feather", at: 0.55, speed: 12 } },
+  { pose: "crouch", ms: 1200, face: 1, toy: { kind: "feather", at: 0.55 } },
+  { pose: "leap", to: 0.52, speed: FLOOR_POUNCE_SPEED, toy: { kind: "feather", at: 0.55 } },
+  { pose: "bat", ms: 2000, face: 1, toy: { kind: "feather", at: 0.7, speed: 60 } },
+  { pose: "happy", ms: 1500, face: 1, prop: "hearts", toy: { kind: "feather", at: 0.7, leaving: true } },
+  // A long nap at the far end, after a little kneading.
   { pose: "walk", to: 0.1 },
   { pose: "yawn", ms: 1600, face: 1 },
   { pose: "stretch", ms: 2000 },
-  { pose: "loaf", ms: 5000 },
+  { pose: "loaf", ms: 2000 },
+  { pose: "knead", ms: 3200, prop: "hearts" },
+  { pose: "loaf", ms: 2200 },
   { pose: "sleep", ms: 8000, prop: "snores" },
   { pose: "yawn", ms: 1600 },
   { pose: "sit", ms: 1500 },

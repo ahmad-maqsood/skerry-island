@@ -11,7 +11,7 @@ import {
 } from "../../src/features/pixel-cat/model.ts";
 import { SPRITE_HEIGHT, SPRITE_WIDTH, POSES, PROPS, spriteRuns } from "../../src/features/pixel-cat/sprite.ts";
 import {
-  CAT_WIDTH, cursorFrame, homeFrame, PET_AFTER_MS, positionAt, RESUME_STEP, ROUTINE, routineFrame, TRAVEL,
+  CAT_WIDTH, cursorFrame, homeFrame, KNEAD_AFTER_MS, PET_AFTER_MS, positionAt, RESUME_STEP, ROUTINE, routineFrame, STALK_SPEED, TRAVEL, WALK_SPEED,
 } from "../../src/features/pixel-cat/brain.ts";
 
 test("the pixel cat on the bar is off unless it was switched on", () => {
@@ -104,16 +104,31 @@ test("the routine uses many poses, stays in its lane and moves only while moving
     assert.ok(holdMs > 0, `step ${index}`);
     assert.ok(frame.x >= 0 && frame.x <= TRAVEL);
     if (frame.moveMs > 0) {
-      assert.ok(["walk", "run", "leap"].includes(frame.pose), `step ${index}`);
+      assert.ok(["walk", "run", "leap", "stalk"].includes(frame.pose), `step ${index}`);
       assert.equal(frame.facing, frame.x > x ? 1 : -1, "a moving cat faces where it goes");
     }
     seen.add(frame.pose);
     ({ x, facing } = frame);
   }
-  for (const pose of ["walk", "run", "sit", "groom", "yawn", "bat", "loaf", "crouch", "leap", "stretch", "sleep"]) {
+  for (const pose of ["walk", "run", "sit", "groom", "yawn", "bat", "loaf", "crouch", "leap", "stretch", "sleep", "scratch", "knead", "arch", "stalk", "lookup"]) {
     assert.ok(seen.has(pose), pose);
   }
   assert.equal(ROUTINE[RESUME_STEP].pose, "sit");
+});
+
+test("the bar's cat creeps up on the yarn, wonders about something above and is startled before its dash", () => {
+  assert.ok(STALK_SPEED < WALK_SPEED);
+  const poses = ROUTINE.map((step) => step.pose);
+  assert.ok(poses.indexOf("lookup") < poses.indexOf("stalk") && poses.indexOf("stalk") < poses.indexOf("crouch"));
+  assert.equal(ROUTINE[poses.indexOf("lookup")].prop, "question");
+  assert.equal(ROUTINE[poses.indexOf("arch")].prop, "notice");
+  assert.equal(ROUTINE[poses.indexOf("arch") + 1].pose, "run", "the startled cat bolts");
+  assert.equal(ROUTINE[poses.indexOf("knead")].prop, "hearts");
+});
+
+test("a cursor resting on the cat makes it purr, and kneading after a long pet", () => {
+  assert.equal(cursorFrame(20, 0, 1, KNEAD_AFTER_MS - 1).pose, "happy");
+  assert.deepEqual(cursorFrame(20, 0, 1, KNEAD_AFTER_MS), { pose: "knead", x: 0, moveMs: 0, facing: 1, prop: "hearts" });
 });
 
 test("a move under way is found part of the way along", () => {

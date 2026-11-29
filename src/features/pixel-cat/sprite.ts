@@ -149,9 +149,43 @@ const roll = (legs: string) => [
 const ROLL_LEFT = roll(".k.k.k.k");
 const ROLL_RIGHT = roll("k.k.k.k.");
 
+/** Sitting with a hind leg up at the ear: it taps the ear, then the tail flicks. An itch. */
+const SCRATCH_EARS = ["..........k....k", "..........kk..kk"] as const;
+const SCRATCH_UP = [...SCRATCH_EARS, "........k.kkkkkk", "........k.keekkp", ".......kkkkkkkk.", ".......kkkkkkk..", ...SIT_TAIL_DOWN] as const;
+const SCRATCH_TAP = [...SCRATCH_EARS, "..........kkkkkk", "........kkkeekkp", ".......kkkkkkkk.", ".......kkkkkkk..", ...SIT_TAIL_UP] as const;
+
+/** The loaf with its eyes shut, the front paws pushing in turn: making biscuits. */
+const KNEAD_TOP = ["................", "................", "..........k....k", "..........kk..kk", "..........kkkkkk", SHUT_EYE, "...kkkkkkkkkkkk."] as const;
+const KNEAD_PUSH = [...KNEAD_TOP, "..kkkkkkkkkkkkk.", ".kkkkkkkkkkkkk.k"] as const;
+const KNEAD_REACH = [...KNEAD_TOP, "..kkkkkkkkkkkkkk", ".kkkkkkkkkkkkk.."] as const;
+
+/** Startled: the back up in a hump, the tail up, all four legs stiff. */
+const ARCH = [
+  ".k..............",
+  ".kk...kkkk......",
+  ".kkk.kkkkkk.k..k",
+  "..kkkkkkkkkkkkkk",
+  "..kkkkkkkkkkekkp",
+  "...kkkkkkkkkkk..",
+  "..k.k.......k.k.",
+  "..k.k.......k.k.",
+  "..k.k.......k.k.",
+] as const;
+
+/** Belly low, tail flat, creeping up on something: slower and lower than a walk. */
+const STALK_TOP = ["................", "................", "................", "..........k....k", "kk........kk..kk", ".kkkkkkkkkkkkkkk", "..kkkkkkkkkekkkp", "...kkkkkkkkkkkk."] as const;
+const STALK_STEP = [...STALK_TOP, "..k.k.......k.k."] as const;
+const STALK_TOGETHER = [...STALK_TOP, "...kk........kk."] as const;
+
+/** Sitting with the head tipped back and the nose up, watching something above. */
+const LOOK_HEAD = ["................", ".........k....k.", ".........kk..kkp", ".........kkekkk.", ".........kkkkkk.", ".......kkkkkkk.."] as const;
+const LOOK_TAIL_DOWN = [...LOOK_HEAD, ...SIT_TAIL_DOWN] as const;
+const LOOK_TAIL_UP = [...LOOK_HEAD, ...SIT_TAIL_UP] as const;
+
 export type CatPose =
   | "walk" | "run" | "sit" | "alert" | "groom" | "yawn" | "bat" | "happy"
-  | "loaf" | "crouch" | "leap" | "stretch" | "sleep" | "roll";
+  | "loaf" | "crouch" | "leap" | "stretch" | "sleep" | "roll"
+  | "scratch" | "knead" | "arch" | "stalk" | "lookup";
 
 export type PoseArt = {
   frames: readonly (readonly string[])[];
@@ -179,12 +213,20 @@ export const POSES: Record<CatPose, PoseArt> = {
   stretch: { frames: [STRETCH] },
   sleep: { frames: [SLEEP] },
   roll: { frames: [ROLL_LEFT, ROLL_RIGHT], frameMs: 420 },
+  scratch: { frames: [SCRATCH_UP, SCRATCH_TAP], frameMs: 300 },
+  knead: { frames: [KNEAD_PUSH, KNEAD_REACH], frameMs: 760 },
+  arch: { frames: [ARCH], blink: { x: 12, y: 4 } },
+  /** A moving pose, like walk: the cat creeps along in it. */
+  stalk: { frames: [STALK_STEP, STALK_TOGETHER], frameMs: 700, blink: { x: 11, y: 6 } },
+  lookup: { frames: [LOOK_TAIL_DOWN, LOOK_TAIL_UP], frameMs: 700, blink: { x: 11, y: 3 } },
 };
 
 const SNORE = ["kk.", ".k.", ".kk"] as const;
 const HEART = [".p.p.", "ppppp", ".ppp.", "..p.."] as const;
 const NOTICE = ["k", "k", "k", ".", "k"] as const;
 const YARN = [".pp.", "pkpp", "ppkp", ".pp."] as const;
+/** Over its head when it wonders about something. */
+const QUESTION = [".kk.", "k..k", "...k", "..k.", "....", "..k."] as const;
 /** A puff of dust kicked up behind a running cat. */
 const DUST = [".k.", "kkk", ".k."] as const;
 
@@ -213,4 +255,4 @@ export function spriteRuns(rows: readonly string[], firstRow = 0): PixelRun[] {
 }
 
 /** The small pictures beside the cat. */
-export const PROPS = { snore: SNORE, heart: HEART, notice: NOTICE, yarn: YARN, dust: DUST } as const;
+export const PROPS = { snore: SNORE, heart: HEART, notice: NOTICE, question: QUESTION, yarn: YARN, dust: DUST } as const;

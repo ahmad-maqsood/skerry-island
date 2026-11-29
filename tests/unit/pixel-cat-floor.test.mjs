@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { floorCatShown, normalizePixelCatSettings, pixelCatShown } from "../../src/features/pixel-cat/model.ts";
 import { PROPS, POSES, SPRITE_HEIGHT, SPRITE_WIDTH } from "../../src/features/pixel-cat/sprite.ts";
 import { TOYS } from "../../src/features/pixel-cat/floorSprites.ts";
-import { CAT_WIDTH, cursorFrame, TRAVEL } from "../../src/features/pixel-cat/brain.ts";
+import { CAT_WIDTH, cursorFrame, KNEAD_AFTER_MS, PET_AFTER_MS, TRAVEL } from "../../src/features/pixel-cat/brain.ts";
 import {
-  arcFor, FLOOR_RESUME_STEP, FLOOR_ROUTINE, FLOOR_START, floorCursorFrame, floorFrame, settleToy, TOY_LEAVE_MS,
+  arcFor, FLOOR_RESUME_STEP, FLOOR_ROUTINE, FLOOR_START, FLOOR_STALK_SPEED, FLOOR_WALK_SPEED, floorCursorFrame, floorFrame, settleToy,
+  TOY_LEAVE_MS,
 } from "../../src/features/pixel-cat/floorBrain.ts";
 
 /** About the width of the open island's floor between its corners, less the cat. */
@@ -54,7 +55,7 @@ test("the floor routine uses moving poses only to move and stays on the floor", 
     assert.ok(holdMs > 0, `step ${index}`);
     assert.ok(frame.x >= 0 && frame.x <= TRAVEL_PX, `step ${index}`);
     if (frame.moveMs > 0) {
-      assert.ok(["walk", "run", "leap"].includes(frame.pose), `step ${index}`);
+      assert.ok(["walk", "run", "leap", "stalk"].includes(frame.pose), `step ${index}`);
       assert.equal(frame.facing, frame.x > x ? 1 : -1, "a moving cat faces where it goes");
       assert.ok(holdMs >= frame.moveMs, "a step lasts as long as the cat's move");
     }
@@ -65,13 +66,14 @@ test("the floor routine uses moving poses only to move and stays on the floor", 
 
 test("the floor routine shows the poses and props the big space is for", () => {
   const poses = new Set(FLOOR_ROUTINE.map((step) => step.pose));
-  for (const pose of ["walk", "run", "sit", "groom", "yawn", "bat", "happy", "loaf", "crouch", "leap", "stretch", "sleep", "roll", "alert"]) {
+  for (const pose of ["walk", "run", "sit", "groom", "yawn", "bat", "happy", "loaf", "crouch", "leap", "stretch", "sleep", "roll", "alert",
+    "scratch", "knead", "arch", "stalk", "lookup"]) {
     assert.ok(poses.has(pose), pose);
   }
   const props = new Set(FLOOR_ROUTINE.map((step) => step.prop));
-  for (const prop of ["dust", "hearts", "snores", "notice"]) assert.ok(props.has(prop), prop);
+  for (const prop of ["dust", "hearts", "snores", "notice", "question"]) assert.ok(props.has(prop), prop);
   const toys = new Set(FLOOR_ROUTINE.flatMap((step) => (step.toy ? [step.toy.kind] : [])));
-  assert.deepEqual([...toys].sort(), ["butterfly", "mouse", "yarn"]);
+  assert.deepEqual([...toys].sort(), ["butterfly", "dot", "feather", "mouse", "yarn"]);
 });
 
 test("every toy scene opens with the toy appearing, names it in every step and ends with it leaving", () => {
@@ -98,11 +100,11 @@ test("every toy scene opens with the toy appearing, names it in every step and e
 });
 
 test("a toy appears where it is named, moves on from there and takes time to leave", () => {
-  const appear = floorFrame(5, 200, 1, TRAVEL_PX, null);
-  assert.equal(FLOOR_ROUTINE[5].toy.appear, true);
+  const first = FLOOR_ROUTINE.findIndex((step) => step.toy?.kind === "butterfly" && step.toy.appear);
+  const appear = floorFrame(first, 200, 1, TRAVEL_PX, null);
   assert.equal(appear.frame.toy.kind, "butterfly");
   assert.equal(appear.frame.toy.moveMs, 0, "it shows up in one go");
-  const drift = floorFrame(6, 200, 1, TRAVEL_PX, appear.frame.toy);
+  const drift = floorFrame(first + 1, 200, 1, TRAVEL_PX, appear.frame.toy);
   assert.ok(drift.frame.toy.moveMs > 0 && drift.frame.toy.x < appear.frame.toy.x);
   assert.equal(drift.frame.toy.facing, -1, "it faces where it goes");
   assert.ok(drift.holdMs >= drift.frame.toy.moveMs, "the step waits for the toy to arrive");
@@ -148,4 +150,33 @@ test("the cat answers the cursor over the whole floor, and the bar's lane is unc
   assert.equal(floorCursorFrame(10, 20, 1, 0, TRAVEL_PX, toy).toy, toy);
   // Without a range the bar's own travel still limits the cat, as before.
   assert.equal(cursorFrame(900, 0, 1, 0).x, TRAVEL);
+});
+
+test("the dot zips away faster than the cat can pounce, and the feather drifts slowly", () => {
+  const scene = (kind) => FLOOR_ROUTINE.map((step, index) => ({ step, index })).filter(({ step }) => step.toy?.kind === kind);
+  const dot = scene("dot");
+  const zip = dot.find(({ step }) => step.pose === "leap");
+  const at = floorFrame(zip.index - 1, 100, 1, TRAVEL_PX, floorFrame(zip.index - 2, 100, 1, TRAVEL_PX, null).frame.toy);
+  const pounce = floorFrame(zip.index, at.frame.x, 1, TRAVEL_PX, at.frame.toy);
+  assert.ok(pounce.frame.toy.moveMs > 0, "the dot moves while the cat pounces");
+  assert.ok(dot.some(({ step }) => step.pose === "lookup" && step.toy.leaving), "the cat looks up as the dot goes out");
+  const feather = scene("feather");
+  assert.ok(feather.length >= 5);
+  const drifting = feather.find(({ step }) => step.pose === "lookup");
+  const shown = floorFrame(feather[0].index, 100, 1, TRAVEL_PX, null).frame.toy;
+  const drift = floorFrame(drifting.index, 100, 1, TRAVEL_PX, shown);
+  assert.ok(drift.frame.toy.moveMs >= 500, "a feather takes its time");
+});
+
+test("a stalk creeps slower than a stroll, on the floor and on the bar", () => {
+  assert.ok(FLOOR_STALK_SPEED < FLOOR_WALK_SPEED);
+});
+
+test("the cat purrs under the cursor, and kneads once it has been petted a good while", () => {
+  const rest = (stillMs) => floorCursorFrame(100 + CAT_WIDTH / 2, 100, 1, stillMs, TRAVEL_PX, null);
+  assert.equal(rest(PET_AFTER_MS).pose, "happy");
+  assert.equal(rest(KNEAD_AFTER_MS - 1).pose, "happy");
+  assert.equal(rest(KNEAD_AFTER_MS).pose, "knead");
+  assert.equal(rest(KNEAD_AFTER_MS).prop, "hearts");
+  assert.equal(rest(KNEAD_AFTER_MS).moveMs, 0);
 });
