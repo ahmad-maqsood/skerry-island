@@ -70,7 +70,7 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 - **Microphone and Camera Indicator**: A small dot on the collapsed island while an app is using the microphone or camera (on by default, switchable under Settings -> System).
 - **Instant Translation**: Dedicated fast translation window (`Ctrl + Shift + F`) supporting free providers and custom OpenAI-compatible endpoints.
 - **Fluid Visual Styles**: Midnight (the default: deep ink-indigo with a violet-to-rose horizon glow), Graphite, Liquid Glass, Frosted Glass, Aurora, Prism, and Onyx (solid black) materials with adaptive dark and light themes.
-- **Pill Design**: An optional phone-style floating island (Settings → Appearance → Island design) that switches to the Onyx theme with it.
+- **Pill Design**: An optional phone-style floating island (Settings → Appearance → Island design) that switches to the Onyx theme with it. Choosing it turns off the extra items (weather, CPU usage, todo count, shelf count, app name) for a cleaner look; turn any back on and the pill shows it.
 - **Settings Search**: Type in the box above the settings pages to jump to a page, group or setting.
 - **In-App Changelog**: Read the release notes under Settings -> Changelog.
 

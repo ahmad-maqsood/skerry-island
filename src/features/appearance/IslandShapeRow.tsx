@@ -1,8 +1,12 @@
+import { useState } from "react";
 import { SettingsChoice } from "../../components/settings/SettingsChoice";
 import { SettingsRow } from "../../components/settings/SettingsRow";
 import { useTranslation } from "../../i18n";
 import { CAPSULE_SHAPE_ENABLED, withIslandShape } from "./islandShape";
+import { PillNotice } from "./PillNotice";
+import type { PillExtra } from "./pillExtras";
 import type { IslandSettings, IslandShape } from "./types";
+import { usePillExtras } from "./usePillExtras";
 
 type Props = {
   settings: IslandSettings;
@@ -13,18 +17,29 @@ type Props = {
 export function IslandShapeRow({ settings, onSettingsChange }: Props) {
   const text = useTranslation().settings.appearance;
   const shapes: IslandShape[] = CAPSULE_SHAPE_ENABLED ? ["notch", "pill", "capsule"] : ["notch", "pill"];
+  const applyExtras = usePillExtras();
+  const [turnedOff, setTurnedOff] = useState<PillExtra[]>([]);
+  const choose = (shape: IslandShape) => {
+    if (shape === settings.islandShape) return;
+    const result = applyExtras(withIslandShape(settings, shape), settings.islandShape);
+    setTurnedOff(shape === "pill" ? result.turnedOff : []);
+    onSettingsChange(result.settings);
+  };
   return (
-    <SettingsRow
-      title={text.islandShape}
-      description={text.islandShapeHint}
-      control={
-        <SettingsChoice<IslandShape>
-          value={settings.islandShape}
-          options={shapes.map((value) => ({ value, label: text.islandShapes[value] }))}
-          ariaLabel={text.islandShape}
-          onChange={(shape) => onSettingsChange(withIslandShape(settings, shape))}
-        />
-      }
-    />
+    <>
+      <SettingsRow
+        title={text.islandShape}
+        description={text.islandShapeHint}
+        control={
+          <SettingsChoice<IslandShape>
+            value={settings.islandShape}
+            options={shapes.map((value) => ({ value, label: text.islandShapes[value] }))}
+            ariaLabel={text.islandShape}
+            onChange={choose}
+          />
+        }
+      />
+      {turnedOff.length > 0 && <PillNotice turnedOff={turnedOff} onDismiss={() => setTurnedOff([])} />}
+    </>
   );
 }

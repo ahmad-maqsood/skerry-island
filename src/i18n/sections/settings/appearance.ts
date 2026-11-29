@@ -39,6 +39,13 @@ export type SettingsAppearanceText = {
   islandShape: string;
   islandShapeHint: string;
   islandShapes: { notch: string; pill: string; capsule: string };
+  /** The pop-up naming what choosing the pill switched off (pillExtras.ts). */
+  pillNotice: {
+    title: string;
+    body: (names: string) => string;
+    dismiss: string;
+    extras: Record<"weather" | "cpu" | "todoCount" | "shelfCount" | "title", string>;
+  };
   topEdgeShoulders: string;
   topEdgeShouldersHint: string;
   topEdgeShoulderSize: string;
@@ -113,8 +120,14 @@ export const en: SettingsAppearanceText = {
   capsules: "Capsules",
   icons: "Icons",
   islandShape: "Island design",
-  islandShapeHint: "Pill is a phone-style floating island, and switches the material to Onyx",
+  islandShapeHint: "Pill is a phone-style floating island. It switches the material to Onyx and turns off extra items",
   islandShapes: { notch: "Notch", pill: "Pill", capsule: "Capsule" },
+  pillNotice: {
+    title: "Some items were turned off",
+    body: (names) => `For a cleaner pill, these were turned off: ${names}. Turn any of them back on and the pill will show it.`,
+    dismiss: "Got it",
+    extras: { weather: "weather", cpu: "CPU usage", todoCount: "todo count", shelfCount: "shelf file count", title: "app name" },
+  },
   topEdgeShoulders: "Top edge curves",
   topEdgeShouldersHint: "At the top of the screen, the island's sides curve into the screen edge",
   topEdgeShoulderSize: "Curve size",

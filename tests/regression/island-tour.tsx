@@ -59,7 +59,7 @@ localStorage.setItem("skerry-settings", JSON.stringify({
   ...(query.get("bg") ? { islandBackgroundColor: `#${query.get("bg")}` } : {}),
   ...(query.get("material") ? { material: query.get("material") } : {}),
   topEdgeShoulders: query.has("shoulders"), topEdgeShoulderSize: 20,
-  ...(query.has("pill") ? { islandShape: "pill", material: "onyx", materialBeforePill: "midnight" } : {}),
+  ...(query.has("pill") ? { islandShape: "pill", material: "onyx", materialBeforePill: "midnight", showIdleTodoCount: false, shelfShowCount: false } : {}),
   tuckStyle,
   // Capsules are what this tour's geometry checks look at; the default (icons) is covered below.
   pageButtonStyle: "capsule",

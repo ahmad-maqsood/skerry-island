@@ -1,0 +1,34 @@
+.pill-notice {
+  position: fixed;
+  right: 0;
+  bottom: 16px;
+  left: 0;
+  z-index: 30;
+  width: min(340px, calc(100% - 32px));
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg) 14px;
+  background: var(--color-popover);
+  border: 1px solid var(--color-white-a10);
+  border-radius: var(--corner-xl);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  color: var(--color-text);
+  font-size: calc(12px * var(--island-font-scale, 1));
+  line-height: 1.5;
+}
+
+.pill-notice__title {
+  font-size: calc(13px * var(--island-font-scale, 1));
+  font-weight: 600;
+}
+
+.pill-notice__body {
+  margin: 0;
+}
+
+.pill-notice__actions {
+  display: flex;
+  justify-content: flex-end;
+}

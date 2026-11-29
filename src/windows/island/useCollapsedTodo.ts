@@ -93,6 +93,8 @@ export function useCollapsedTodo(
   const idlePill = isIdlePill({
     pill: settings.islandShape === "pill", autoWidth: settings.collapsedAutoWidth, songPlaying: lyricsPlaying,
     hasPreview, hasTimer: Boolean(timers?.length || timer), collapsedItem, taskTitle: collapsedTaskTitle,
+    todoCountShown: settings.showCollapsedText && collapsedTodoCount !== null,
+    titleShown: settings.showCollapsedText && settings.showTitle,
   });
   const statusWidth = useCollapsedStatusWidth(idlePill || clockOn || catOn || weather !== null,
     settings.islandFontPercent / 100, idlePill);
