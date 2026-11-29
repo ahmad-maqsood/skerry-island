@@ -6,18 +6,22 @@ export type TranslationTarget = "window" | "island";
  * on 2026-11-27), liquid glass (a nearly clear pane with lit edges),
  * frosted glass (a milky pane), aurora (a smoky pane lit from below by drifting northern-light
  * colour) or prism (a clear crystal pane with an iridescent film and a rim that splits the light).
+ * Onyx is a solid pure black, the theme the pill design switches to (islandShape.ts).
  * All the glasses are drawn in CSS over a clear window: nothing blurs the desktop behind them
  * (island/glass.rs).
  */
-export type Material = "midnight" | "graphite" | "liquidGlass" | "frostedGlass" | "aurora" | "prism";
+export type Material = "midnight" | "graphite" | "liquidGlass" | "frostedGlass" | "aurora" | "prism" | "onyx";
 /** Colour scheme of the island and the windows: dark, light, or whichever Windows uses. */
 export type ColorScheme = "dark" | "light" | "system";
 export type IslandFont = "system" | "pixel";
 export type PageButtonStyle = "capsule" | "icon";
 /** Shape of the island's corners: CSS `corner-shape: squircle`, or a circular arc. */
 export type IslandCornerShape = "squircle" | "round";
-/** Notch: flush with the top edge (the original look). Capsule: a floating pill below it (islandShape.ts). */
-export type IslandShape = "notch" | "capsule";
+/**
+ * Notch: flush with the top edge (the original look). Pill: a solid floating pill with a phone-style
+ * collapsed bar. Capsule: the earlier floating shape, not offered (islandShape.ts).
+ */
+export type IslandShape = "notch" | "pill" | "capsule";
 /** Which monitor the island sits on: the primary one, or it follows the pointer or the foreground window there. */
 export type IslandMonitor = "primary" | "cursor" | "foreground";
 /** How the collapsed island opens: a click, or resting the pointer on it. */
@@ -68,6 +72,8 @@ export type IslandSettings = {
   collapsedCornerRadius: number;
   islandCornerShape: IslandCornerShape;
   islandShape: IslandShape;
+  /** The material to go back to when the pill design is left (islandShape.ts). */
+  materialBeforePill: Material;
   // Optional concave corners where the island joins the screen top.
   topEdgeShoulders: boolean;
   topEdgeShoulderSize: number;

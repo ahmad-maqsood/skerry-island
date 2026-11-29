@@ -49,6 +49,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "general", group: "Game mode", title: "Notification duration", conditional: true },
   { page: "appearance", group: "Theme" },
   { page: "appearance", group: "Theme", title: "Color scheme" },
+  { page: "appearance", group: "Theme", title: "Island design" },
   { page: "appearance", group: "Theme", title: "Material" },
   { page: "appearance", group: "Theme", title: "Opacity" },
   { page: "appearance", group: "Colors" },

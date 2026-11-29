@@ -1,0 +1,64 @@
+/*
+ * The pill design's collapsed bar, laid out like a phone's island: items hug the two round ends,
+ * concentric with them, the text sits in the middle, the song's cover is a small rounded tile and
+ * the waveform is thin bars in one colour. Only the collapsed bar changes; the shape comes from
+ * islandShape.ts and the colours from the material. A message preview's reader keeps its own layout.
+ */
+.island--pill .island__collapsed:not(.island__collapsed--notice) {
+  /* The 26px end buttons then sit the same distance from the end as from the top and bottom. */
+  --pill-inset: max(4px, calc((var(--collapsed-island-height, 38px) - 26px) / 2));
+  gap: 10px;
+  padding: 0 var(--pill-inset);
+}
+
+/* The status light is only 9px: give it room so it does not crowd the round end. */
+.island--pill .island__collapsed > .island__light:first-child {
+  margin-left: 6px;
+}
+
+/* Not while the clock takes the middle (data-clock-wanted): the text then stays to its left. */
+.island--pill .island__collapsed:not([data-clock-wanted]) .island__open-button {
+  justify-content: center;
+  text-align: center;
+}
+
+.island--pill .island__collapsed :is(.island__brand, .island__todo-count, .island__active-task, .collapsed-lyric) {
+  letter-spacing: -0.01em;
+}
+
+.island--pill .collapsed-cover {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  corner-shape: round;
+  box-shadow: none;
+}
+
+.island--pill .island__collapsed .music-wave-button {
+  gap: 2px;
+}
+
+.island--pill .island__collapsed .music-wave-button span {
+  width: 2.5px;
+  background: var(--island-pulse-color);
+  box-shadow: none;
+}
+
+.island--pill .island__collapsed .music-wave-button--idle span {
+  background: var(--text-3);
+}
+
+.island--pill .island__collapsed .island-collapsed-minimize {
+  width: 26px;
+  height: 26px;
+  background: color-mix(in srgb, rgb(var(--island-ink-rgb)) 13%, transparent);
+}
+
+.island--pill .island__collapsed .island-collapsed-minimize:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, rgb(var(--island-ink-rgb)) 22%, transparent);
+}
+
+/* The focus ring follows the round ends. */
+.island--pill .island__open-button:focus-visible {
+  border-radius: var(--radius-pill);
+}

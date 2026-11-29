@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { inkOn } from "../../utils/color";
 import { cornerShapeCss } from "./cornerShape";
-import { shapedSettings } from "./islandShape";
+import { isFloatingShape, shapedSettings } from "./islandShape";
 import { COLLAPSED_WIDTH, glassTintAlpha, hexToRgba, isGlass, MAX_COLLAPSED_SCALE, MAX_EXPANDED_SCALE } from "./settings";
 import type { IslandSettings } from "./types";
 import { resolveSchemeColors, type ResolvedScheme } from "./theme";
@@ -37,7 +37,8 @@ export function islandPreviewStyle(settings: IslandSettings, scheme: ResolvedSch
     glass && "island-preview__island--glass",
     `island-preview__island--${settings.material}`,
     shaped.marginY > 0 && "island-preview__island--detached",
-    settings.islandShape === "capsule" && "island-preview__island--capsule",
+    isFloatingShape(settings.islandShape) && "island-preview__island--capsule",
+    settings.islandShape === "pill" && "island-preview__island--pill",
   ].filter(Boolean).join(" ");
   return { style, islandClass, tone: colors.tone };
 }

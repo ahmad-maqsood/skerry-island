@@ -3,10 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { DEFAULT_SETTINGS } from "../../features/appearance/settings";
 import type { IslandSettings } from "../../features/appearance/types";
-import { shapedSettings } from "../../features/appearance/islandShape";
+import { isFloatingShape, shapedSettings } from "../../features/appearance/islandShape";
 import * as islandApi from "./api";
 import { clearIslandPosition } from "./storage";
-import { setIslandTopEdgeCapsule } from "./topEdge";
+import { setIslandTopEdgeFloating } from "./topEdge";
 import { useIslandPosition } from "./useIslandPosition";
 import { useGlassCapture } from "./useGlassCapture";
 import { useNativeLayout } from "./useNativeLayout";
@@ -56,7 +56,7 @@ export function useIslandWindow({
       nextIsTucked: boolean,
       nextNotice: IslandNotice,
     ) => {
-      // The capsule floats below the top edge as a pill (islandShape.ts).
+      // A floating shape sits below the top edge as a pill (islandShape.ts).
       const shaped = shapedSettings(nextSettings);
       try {
         const glassState = await islandApi.setIslandInteraction({
@@ -135,7 +135,7 @@ export function useIslandWindow({
   useSettingsPositionReset(resetIslandPosition);
   // Before the native sync below, which sends the dragged position along with the new margin.
   useMarginReplacesDrag(settings.marginY, islandPositionRef, setIsPositionDetached);
-  useEffect(() => setIslandTopEdgeCapsule(settings.islandShape === "capsule"), [settings.islandShape]);
+  useEffect(() => setIslandTopEdgeFloating(isFloatingShape(settings.islandShape)), [settings.islandShape]);
 
   // One native call at a time, and only the latest state once it returns. A page that
   // measures its content several times in a few frames would otherwise queue each height as its

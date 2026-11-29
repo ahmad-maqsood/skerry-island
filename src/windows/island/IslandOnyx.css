@@ -1,0 +1,20 @@
+/*
+ * Onyx: solid, pure black, like the cut-out on a phone's screen. No gradient, glow or glass; only
+ * a soft shadow, and on the open island a hairline that parts it from a dark window behind it.
+ * It is the pill design's theme (islandShape.ts) and can be picked with any shape. The colours
+ * come from theme.ts, which draws Onyx black with white text in every scheme, so the open island's
+ * pages keep their layout and follow along through the dark tone.
+ */
+.island.island--material-onyx {
+  background: var(--island-fill, var(--island-background-color));
+}
+
+/* As with every material, the collapsed bar has no stroke. */
+.island.island--material-onyx.island--expanded {
+  --island-rim: rgba(255, 255, 255, 0.11);
+}
+
+/* The shadow goes for keyboard focus, which draws its own. */
+.island.island--material-onyx:not(:has(:focus-visible)) {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}

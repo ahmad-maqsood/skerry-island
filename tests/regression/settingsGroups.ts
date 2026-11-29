@@ -45,9 +45,8 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     check(titles(rowsOf(panel, "What's saved")).join() === "Pause recording,Record images,Max entries,Keep history for,Image cache budget", "Clipboard: what is recorded comes first");
     check(titles(rowsOf(panel, "Display & window"))[0] === "Visible rows", "Clipboard: how the list shows is its own group");
   } else {
-    check(titles(rowsOf(panel, "Theme")).join() === "Color scheme,Material,Opacity", "Appearance: the theme holds scheme, material and opacity");
+    check(titles(rowsOf(panel, "Theme")).join() === "Island design,Color scheme,Material,Opacity", "Appearance: the theme holds the design, scheme, material and opacity");
     check(titles(rowsOf(panel, "Text")).join() === "Font,Font size", "Appearance: the text group holds the font and its size");
-    // The island shape row joins the front of the corners group once the capsule ships (islandShape.ts).
     check(titles(rowsOf(panel, "Corners")).join() === "Open corners,Collapsed corners,Corner shape,Top edge curves", "Appearance: every corner setting is in one group");
     check(titles(rowsOf(panel, "On the island")).includes("Page buttons"), "Appearance: page buttons sit with the island's arrangement");
     const size = () => rowsOf(panel, "Size");

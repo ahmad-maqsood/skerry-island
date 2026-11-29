@@ -65,6 +65,12 @@
     0 10px 24px rgba(40, 30, 90, 0.16);
 }
 
+/* Onyx: solid black with a hairline rim (IslandOnyx.css). */
+.island-preview__island--onyx {
+  background: var(--preview-fill);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
 /* Graphite: the fill lifted toward slate, light from the top left and a cool glow below (IslandGraphite.css). */
 .island-preview__island--graphite {
   background:

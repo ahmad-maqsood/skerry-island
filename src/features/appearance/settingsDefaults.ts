@@ -36,6 +36,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   collapsedCornerRadius: COLLAPSED_CORNER_RADIUS.default,
   islandCornerShape: "squircle",
   islandShape: "notch",
+  materialBeforePill: "midnight",
   // Optional top-edge shoulders.
   topEdgeShoulders: false,
   topEdgeShoulderSize: 10,

@@ -5,7 +5,7 @@ export type SettingsAppearanceText = {
   collapsedDimensions: { autoWidth: string; width: string; height: string; padding: string; unit: string; hint: string };
   systemFont: string;
   pixelFont: string;
-  /** Material: midnight, graphite, liquid glass, frosted glass, aurora, or prism. */
+  /** Material: midnight, graphite, liquid glass, frosted glass, aurora, prism, or onyx. */
   material: string;
   midnight: string;
   graphite: string;
@@ -13,6 +13,7 @@ export type SettingsAppearanceText = {
   frostedGlass: string;
   aurora: string;
   prism: string;
+  onyx: string;
   glassStrength: string;
   /** How much the glass blurs the wallpaper behind it, and what it blurs. */
   glassBlur: string;
@@ -34,10 +35,10 @@ export type SettingsAppearanceText = {
   pageButtons: string;
   capsules: string;
   icons: string;
-  /** Notch (flush with the top edge) or capsule (a floating pill, islandShape.ts). */
+  /** Notch (flush with the top edge), pill (phone-style, with Onyx) or capsule (islandShape.ts). */
   islandShape: string;
   islandShapeHint: string;
-  islandShapes: { notch: string; capsule: string };
+  islandShapes: { notch: string; pill: string; capsule: string };
   topEdgeShoulders: string;
   topEdgeShouldersHint: string;
   topEdgeShoulderSize: string;
@@ -94,6 +95,7 @@ export const en: SettingsAppearanceText = {
   frostedGlass: "Frosted",
   aurora: "Aurora",
   prism: "Prism",
+  onyx: "Onyx",
   glassStrength: "Glass strength",
   glassBlur: "Background blur",
   glassBlurHint: "Blurs whatever is behind the island, live",
@@ -110,9 +112,9 @@ export const en: SettingsAppearanceText = {
   pageButtons: "Page buttons",
   capsules: "Capsules",
   icons: "Icons",
-  islandShape: "Island shape",
-  islandShapeHint: "The capsule floats just below the top of the screen and collapses to a full pill",
-  islandShapes: { notch: "Notch", capsule: "Capsule" },
+  islandShape: "Island design",
+  islandShapeHint: "Pill is a phone-style floating island, and switches the material to Onyx",
+  islandShapes: { notch: "Notch", pill: "Pill", capsule: "Capsule" },
   topEdgeShoulders: "Top edge curves",
   topEdgeShouldersHint: "At the top of the screen, the island's sides curve into the screen edge",
   topEdgeShoulderSize: "Curve size",
