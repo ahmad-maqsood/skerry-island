@@ -303,7 +303,7 @@ if (!automated) {
       [".dot-button--music", "Music"],
       [".dot-button--clipboard", "Clipboard"],
       [".dot-button--shelf", "File shelf"],
-      [".dot-button--messages", "Messages"],
+      [".dot-button--messages", "Notifications"],
       [".dot-button--translation", "Translation"],
       [".island-settings-button", "Settings"],
     ];

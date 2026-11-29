@@ -27,5 +27,5 @@ export const en: SettingsPluginsText = {
   enabled: "Enable", permissions: "Permissions", retry: "Refresh", save: "Save",
   developer: "Developer", developerMode: "Developer mode", develop: "Develop plugins", unavailable: "Couldn’t get the plugin list. The latest release may not include plugins yet.", index: "Plugin index", directory: "Local plugin folder", load: "Load", secret: "Enter to replace credential", loading: "Loading plugins…",
   status: { starting: "Starting", running: "Running", restarting: "Restarting", stopped: "Disabled", failed: "Failed to start" },
-  permission: { network: "Network", "read-home-files": "Local files", notifications: "Messages", quota: "Quota", sessions: "Sessions", "desktop-windows": "Desktop windows", "private-browser": "Private sign-in" },
+  permission: { network: "Network", "read-home-files": "Local files", notifications: "Notifications", quota: "Quota", sessions: "Sessions", "desktop-windows": "Desktop windows", "private-browser": "Private sign-in" },
 };

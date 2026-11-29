@@ -166,7 +166,7 @@ pub(crate) struct IslandWindowState {
     /// A physical point on the monitor the island followed the pointer or the foreground window
     /// to; `None` on the primary monitor. A dragged position (`custom_position`) comes first.
     pub(super) followed_monitor: Option<(i32, i32)>,
-    /// A message preview grown with its text (Settings → Messages → adaptive previews), before
+    /// A message preview grown with its text (Settings → Notifications → adaptive previews), before
     /// scale; it stands in for the collapsed size while shown. `None` keeps the collapsed size.
     pub(super) notice_size: Option<(f64, f64)>,
     /// Game mode shows a preview without taking clicks: the cursor passes through the island.

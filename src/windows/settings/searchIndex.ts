@@ -21,7 +21,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "general", group: "Island tabs", title: "Music" },
   { page: "general", group: "Island tabs", title: "Clipboard history" },
   { page: "general", group: "Island tabs", title: "File shelf" },
-  { page: "general", group: "Island tabs", title: "Messages" },
+  { page: "general", group: "Island tabs", title: "Notifications" },
   { page: "general", group: "Island tabs", title: "Quick translation" },
   { page: "general", group: "Island tabs", title: "System monitor" },
   { page: "general", group: "Backup & transfer" },
