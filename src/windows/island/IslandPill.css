@@ -62,3 +62,23 @@
 .island--pill .island__open-button:focus-visible {
   border-radius: var(--radius-pill);
 }
+
+/*
+ * Idle (pillIdle.ts): a short pill holding only the time or the cat, the status light and the
+ * minimize button, spread from end to end. The text slot is out of the row and out of reach until
+ * something happens; a click anywhere else on the pill still opens the island.
+ */
+.island--pill .island__collapsed--idle-pill {
+  justify-content: space-between;
+}
+
+.island--pill .island__collapsed--idle-pill > .island__text-slot {
+  position: absolute;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.island--pill .island__collapsed--idle-pill > .island-update-dot--idle {
+  margin: 0;
+}

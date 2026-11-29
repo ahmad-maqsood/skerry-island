@@ -12,7 +12,7 @@ import "../../src/styles/base.css";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
 import { trackIslandTopEdge } from "../../src/windows/island/topEdge";
 import { checkTuckMorph } from "./islandTourTuck";
-import { checkCollapsedShape } from "./islandTourShape";
+import { checkCollapsedShape, checkIdlePill } from "./islandTourShape";
 import { checkMaterial, checkTone } from "./islandTourTheme";
 import { TOUR_CLIPBOARD, TOUR_LRC, TOUR_SHELF, TOUR_TODOS, tourMediaState, type TourMedia } from "./islandTourMocks";
 
@@ -195,6 +195,7 @@ if (!automated) {
     const expectedHeight = customNotch ? 32 : 38;
     checkShapeMotion(0.38);
     checkCollapsedShape(query.has("pill"), { island: island(), expectedHeight, interaction, check });
+    if (query.has("pill") && (media === "none" || empty)) checkIdlePill(island(), check);
     const bar = document.querySelector<HTMLElement>(".island__collapsed")!;
     if (customNotch) {
       const title = bar.querySelector<HTMLElement>(".island__active-task, .island__todo-count, .collapsed-lyric")!;

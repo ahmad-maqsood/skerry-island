@@ -62,6 +62,8 @@ type IslandShellProps = {
   collapsedTodoCount: number | null;
   /** Which of the lyric line and a todo the collapsed island's text shows, if any. */
   collapsedItem: CollapsedItem | null;
+  /** The pill design with nothing going on (pillIdle.ts). */
+  idlePill?: boolean;
   collapsedLayout: readonly CollapsedSlot[];
   /** The playing song's cover for the collapsed island, or null when it is not shown. */
   collapsedCover: string | null;
@@ -120,6 +122,7 @@ export function IslandShell({
   todoRotation = null,
   collapsedTodoCount,
   collapsedItem,
+  idlePill = false,
   collapsedLayout,
   collapsedCover,
   lyricsSettings,
@@ -231,6 +234,7 @@ export function IslandShell({
           todoRotation={todoRotation}
           collapsedTodoCount={collapsedTodoCount}
           collapsedItem={collapsedItem}
+          idlePill={idlePill}
           collapsedLayout={collapsedLayout}
           collapsedCover={collapsedCover}
           lyricsSettings={lyricsSettings}

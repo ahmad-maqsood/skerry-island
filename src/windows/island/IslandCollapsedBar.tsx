@@ -21,6 +21,7 @@ import { isTodoTimerEndingSoon, type TodoTimer } from "../../features/todos/time
 import { CollapsedTodoContent, type TodoRotationDisplay } from "./CollapsedTodoContent";
 import { isCollapsedFocused, focusedCollapsedSlots } from "./collapsedFocus.ts";
 import { previewPage } from "./noticeRules";
+import { idlePillSlots } from "./pillIdle";
 import { wantsCentredClock } from "./clockPlacement";
 import type { IslandPage } from "./types";
 import { useLingeringFlag } from "./useLingeringFlag";
@@ -56,6 +57,8 @@ type IslandCollapsedBarProps = {
   collapsedTodoCount: number | null;
   /** Which of the lyric line and a todo the text shows (Settings → Appearance), if any. */
   collapsedItem: CollapsedItem | null;
+  /** The pill design with nothing going on: the bar keeps only a little (pillIdle.ts). */
+  idlePill?: boolean;
   /** Where the text and each status icon sit, left to right (Settings → Appearance). */
   collapsedLayout: readonly CollapsedSlot[];
   /** The playing song's cover, or null when it is not shown. */
@@ -93,6 +96,7 @@ export function IslandCollapsedBar({
   todoRotation = null,
   collapsedTodoCount,
   collapsedItem,
+  idlePill = false,
   collapsedLayout,
   collapsedCover,
   lyricsSettings,
@@ -267,11 +271,15 @@ export function IslandCollapsedBar({
     ),
   };
 
+  // A pop-up still sliding away keeps its own layout first.
+  const idle = idlePill && !focused && preview === null;
+  const shownSlots = idle ? idlePillSlots(collapsedLayout, Boolean(pixelCat)) : focusedCollapsedSlots(collapsedLayout, focused);
+
   return (
     <div
-      className={`island__collapsed${restoring ? " island__collapsed--restoring" : ""}`}
+      className={`island__collapsed${restoring ? " island__collapsed--restoring" : ""}${idle ? " island__collapsed--idle-pill" : ""}`}
       // Measured by useCollapsedStatusWidth, which then centres the clock (data-clock-centred).
-      data-clock-wanted={!pixelCat && !focused && wantsCentredClock({ musicPlaying: isMusicPlaying, collapsedItem: showCollapsedText ? collapsedItem : null, taskTitle: collapsedTaskTitle }) || undefined}
+      data-clock-wanted={!idlePill && !pixelCat && !focused && wantsCentredClock({ musicPlaying: isMusicPlaying, collapsedItem: showCollapsedText ? collapsedItem : null, taskTitle: collapsedTaskTitle }) || undefined}
       aria-hidden={isExpanded}
       inert={isExpanded}
       // Anything that is not a control of its own (the clock, its date, the weather, the pixel
@@ -283,8 +291,10 @@ export function IslandCollapsedBar({
       }}
     >
       {/* With the cat on, its fixed lane follows the text so the status icons gather at the right edge, not the middle. */}
-      {(pixelCat ? catBesideText(focusedCollapsedSlots(collapsedLayout, focused), "clock", "text") : focusedCollapsedSlots(collapsedLayout, focused))
+      {(pixelCat ? catBesideText(shownSlots, "clock", "text") : shownSlots)
         .map((slot) => <Fragment key={slot}>{slots[slot]}</Fragment>)}
+      {/* The text slot, where this dot usually sits, is hidden on the idle pill. */}
+      {idle && updatePending && <span className="island-update-dot island-update-dot--inline island-update-dot--idle" aria-hidden="true" />}
       {/* An orange or green dot while an app is using the microphone or camera; not an arrangeable slot, and it stays during an alert. */}
       <PrivacyIndicator active={!isExpanded && !isTucked} />
       {/* Last on the bar, outside the arrangeable slots: tucks the island to the edge. */}

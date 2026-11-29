@@ -41,6 +41,7 @@ export const PAGES = [
   "island-tour.html?test=1&clockWeather=1&theme=light&features=enabled",
   "island-tour.html?test=1&bg=FFFFFF",
   "island-tour.html?test=1&pill=1",
+  "island-tour.html?test=1&pill=1&media=none",
   "island-tour.html?test=1&pill=1&theme=light&scale=0.85",
   "island-tour.html?test=1&material=liquidGlass",
   "island-tour.html?test=1&material=aurora",

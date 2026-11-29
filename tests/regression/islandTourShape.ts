@@ -27,3 +27,17 @@ export function checkCollapsedShape(pill: boolean, { island, expectedHeight, int
   check(island.classList.contains("island--pill") && island.classList.contains("island--material-onyx")
     && style.backgroundColor === "rgb(0, 0, 0)", `Pill wears Onyx, solid black (${style.backgroundColor})`);
 }
+
+/** ?pill=1&media=none: with nothing going on the pill is short and shows only a little. */
+export function checkIdlePill(island: HTMLElement, check: ShapeTour["check"]) {
+  const width = island.getBoundingClientRect().width;
+  check(width >= 120 && width <= 200, `Idle pill is short (${width}px)`);
+  const slot = island.querySelector<HTMLElement>(".island__text-slot")!;
+  check(getComputedStyle(slot).visibility === "hidden", "Idle pill hides its text");
+  const bounds = island.getBoundingClientRect();
+  const shown = [...island.querySelectorAll<HTMLElement>(".island__collapsed button, .collapsed-clock, .pixel-cat")]
+    .filter((item) => getComputedStyle(item).visibility !== "hidden").map((item) => item.getBoundingClientRect());
+  check(shown.length >= 2 && shown.every((rect) => rect.left >= bounds.left && rect.right <= bounds.right)
+    && shown.every((rect, index) => shown.every((other, at) => at === index || rect.right <= other.left + 0.5 || other.right <= rect.left + 0.5)),
+    "Idle pill items fit inside it without overlapping");
+}

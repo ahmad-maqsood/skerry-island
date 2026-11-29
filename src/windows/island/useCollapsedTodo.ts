@@ -12,6 +12,7 @@ import { useTranslation } from "../../i18n";
 import { useTodoRotation } from "./useIslandAutomation";
 import { alignCollapsedIslandWidth, getCollapsedIslandWidth, IDLE_COLLAPSED_ISLAND_WIDTH, MAX_COLLAPSED_ISLAND_WIDTH } from "./layout";
 import { pickCollapsedItem } from "./collapsedItem";
+import { isIdlePill, MIN_COMPACT_PILL_WIDTH, MIN_PILL_PREVIEW_WIDTH } from "./pillIdle";
 import { selectRotatingTodos } from "../../features/todos/todoRotation";
 import type { TodoRotationDisplay } from "./CollapsedTodoContent";
 
@@ -38,7 +39,7 @@ export function useCollapsedTodo(
   activeTodoId: string | null,
   settings: IslandSettings,
   isRotationPaused: boolean,
-  { lyricsPlaying = false, coverWanted = false, timer = null, activeIds, timers }: { lyricsPlaying?: boolean; coverWanted?: boolean; timer?: TodoTimer | null; activeIds?: string[]; timers?: TodoTimer[] } = {},
+  { lyricsPlaying = false, coverWanted = false, timer = null, activeIds, timers, hasPreview = false }: { lyricsPlaying?: boolean; coverWanted?: boolean; timer?: TodoTimer | null; activeIds?: string[]; timers?: TodoTimer[]; hasPreview?: boolean } = {},
 ) {
   const t = useTranslation();
   const clockWeather = useClockWeather();
@@ -48,7 +49,6 @@ export function useCollapsedTodo(
   const clockOn = !catOn && clockWeather.settings.showClock && !settings.collapsedHidden.includes("clock");
   const weather = useCurrentWeather(clockWeather.settings.showWeather && !settings.collapsedHidden.includes("weather"),
     clockWeather.settings.location);
-  const statusMinimum = useCollapsedStatusWidth(clockOn || catOn || weather !== null, settings.islandFontPercent / 100);
   const pendingTodoIds = useMemo(
     () => todos.filter((todo) => !todo.completed && !isUpdateTodo(todo)).map((todo) => todo.id),
     [todos],
@@ -90,6 +90,13 @@ export function useCollapsedTodo(
     lyrics: lyricsPlaying,
     todo: collapsedTaskTitle !== null || collapsedTodoCount !== null,
   }, activeTodoId !== null && pendingTodoIds.includes(activeTodoId));
+  const idlePill = isIdlePill({
+    pill: settings.islandShape === "pill", autoWidth: settings.collapsedAutoWidth, songPlaying: lyricsPlaying,
+    hasPreview, hasTimer: Boolean(timers?.length || timer), collapsedItem, taskTitle: collapsedTaskTitle,
+  });
+  const statusWidth = useCollapsedStatusWidth(idlePill || clockOn || catOn || weather !== null,
+    settings.islandFontPercent / 100, idlePill);
+  const statusMinimum = idlePill ? 0 : statusWidth;
   const baseIslandWidth = useMemo(() => {
     if (!settings.collapsedAutoWidth) return settings.collapsedWidth;
     const fontScale = settings.islandFontPercent / 100;
@@ -133,6 +140,13 @@ export function useCollapsedTodo(
     statusMinimum,
     clockWeather.settings.showSeconds,
   );
-  const collapsedIslandWidth = catOn ? pixelCatWidth(clockWeatherSized, statusMinimum) : clockWeatherSized;
-  return { collapsedTaskTitle, collapsedTodoCount, collapsedItem, collapsedIslandWidth, todoRotation, collapsedTimer };
+  const fullWidth = catOn ? pixelCatWidth(clockWeatherSized, statusMinimum) : clockWeatherSized;
+  // A pill grows for a message even when it has no text of its own to size it.
+  const shownWidth = settings.islandShape === "pill" && settings.collapsedAutoWidth && hasPreview
+    ? Math.max(fullWidth, MIN_PILL_PREVIEW_WIDTH) : fullWidth;
+  // Until the idle bar has been measured it takes the narrowest width.
+  const collapsedIslandWidth = idlePill
+    ? alignCollapsedIslandWidth(Math.max(MIN_COMPACT_PILL_WIDTH, statusWidth), window.innerWidth, window.devicePixelRatio, MIN_COMPACT_PILL_WIDTH)
+    : shownWidth;
+  return { collapsedTaskTitle, collapsedTodoCount, collapsedItem, collapsedIslandWidth, todoRotation, collapsedTimer, idlePill };
 }

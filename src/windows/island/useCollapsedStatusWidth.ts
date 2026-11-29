@@ -6,9 +6,12 @@ import { MAX_COLLAPSED_ISLAND_WIDTH } from "./layout";
  * Measure status siblings only, leaving a small readable text area at manual widths too. While the
  * bar wants its clock centred (data-clock-wanted), also the room that takes; the clock is centred
  * (data-clock-centred) only once the bar is that wide, so it never covers anything.
+ * With `compact` (the idle pill, pillIdle.ts) it returns the width the bar hugs its items at: no
+ * room for text, whose hidden slot is left out.
  */
-export function useCollapsedStatusWidth(enabled: boolean, fontScale: number) {
+export function useCollapsedStatusWidth(enabled: boolean, fontScale: number, compact = false) {
   const [minimum, setMinimum] = useState(0);
+  const [hugged, setHugged] = useState(0);
   useLayoutEffect(() => {
     if (!enabled) return;
     const bar = document.querySelector<HTMLElement>(".island__collapsed:not(.island__collapsed--notice)");
@@ -23,6 +26,14 @@ export function useCollapsedStatusWidth(enabled: boolean, fontScale: number) {
         return total + node.offsetWidth + parseFloat(item.marginLeft || "0") + parseFloat(item.marginRight || "0");
       }, 0);
       const gap = parseFloat(style.columnGap || "0");
+      if (compact) {
+        bar.removeAttribute("data-clock-centred");
+        // Only once the bar draws its idle layout: until then the hidden slot is still in the row.
+        if (!bar.classList.contains("island__collapsed--idle-pill")) return;
+        setHugged(Math.ceil(widths + Math.max(0, status.length - 1) * gap
+          + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)));
+        return;
+      }
       let width = Math.ceil(widths + Math.max(0, children.length - 1) * gap
         + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + 64 * fontScale);
       const centred = centredWidth(bar, children, gap, parseFloat(style.paddingLeft));
@@ -46,6 +57,7 @@ export function useCollapsedStatusWidth(enabled: boolean, fontScale: number) {
     barSize.observe(bar);
     return () => { cancelAnimationFrame(frame); sizes.disconnect(); barSize.disconnect(); children.disconnect(); };
   });
+  if (compact) return hugged;
   return enabled ? minimum : 0;
 }
 
