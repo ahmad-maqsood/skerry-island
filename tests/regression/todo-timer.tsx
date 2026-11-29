@@ -257,7 +257,7 @@ try {
   await choose("t2");
   await pick(25);
   await go();
-  await click(".window-actions > .icon-button:last-child");
+  await click(".island-header-minimize");
   check(document.querySelector(".island--tucked"), "Can tuck to edge during countdown");
   await advance(1_500_000);
   check(document.querySelector(".island--expanded") && !document.querySelector(".island--tucked") && sounds === 3, "Emerges from edge and expands upon expiration, playing sound once");

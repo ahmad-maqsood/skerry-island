@@ -1,0 +1,39 @@
+/* Every minimize button (collapsed bar, expanded header, message reader): a flat dot the size of
+   the 9px status light, with no glow. The button around it is wider than the dot so it stays easy
+   to hit, and neutral so it never reads as a second light or a privacy dot. */
+.minimize-dot {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  outline: none;
+  cursor: pointer;
+}
+
+.minimize-dot::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 140ms ease;
+}
+
+.minimize-dot:hover,
+.minimize-dot:focus-visible {
+  color: var(--color-fg-strong);
+}
+
+.minimize-dot:hover::before,
+.minimize-dot:focus-visible::before {
+  transform: scale(1.2);
+}
+
+.minimize-dot:focus-visible::before {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}

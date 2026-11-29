@@ -248,6 +248,12 @@
   opacity: 1;
 }
 
+/* As tall as the other header buttons; the margin trims the empty space around the dot. */
+.island-header-minimize {
+  height: 34px;
+  margin: 0 -4px;
+}
+
 .window-actions {
   display: inline-flex;
   align-items: center;

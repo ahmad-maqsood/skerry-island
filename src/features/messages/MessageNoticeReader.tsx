@@ -1,9 +1,9 @@
 import type { PointerEventHandler } from "react";
-import { Minus } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { MessageSourceIcon } from "./MessageSourceIcon";
 import { noticeText, type MessagePreview } from "./messagePreview";
 import "./MessageNoticeReader.css";
+import "../../components/MinimizeDot.css";
 
 type DragHandlers = {
   onPointerDown: PointerEventHandler<HTMLElement>;
@@ -45,7 +45,7 @@ export function MessageNoticeReader({
         <strong className="message-notice__sender">{sender}</strong>
         {onMinimize && (
           <button
-            className="message-notice__minimize"
+            className="minimize-dot message-notice__minimize"
             type="button"
             aria-label={minimizeLabel}
             title={minimizeLabel}
@@ -54,9 +54,7 @@ export function MessageNoticeReader({
               event.stopPropagation();
               onMinimize();
             }}
-          >
-            <Minus size={14} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
-          </button>
+          />
         )}
       </div>
       <div
