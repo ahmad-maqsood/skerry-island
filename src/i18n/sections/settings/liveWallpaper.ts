@@ -6,6 +6,10 @@ export type SettingsLiveWallpaperText = {
   noVideo: string;
   choose: string;
   pickerTitle: string;
+  /** The row linking to wallpapers to download. */
+  downloads: string;
+  downloadsHint: string;
+  openDownloads: string;
   scaling: string;
   scalingHint: string;
   fill: string;
@@ -30,6 +34,9 @@ export const en: SettingsLiveWallpaperText = {
   noVideo: "No video chosen",
   choose: "Choose video",
   pickerTitle: "Choose a wallpaper video",
+  downloads: "Get live wallpapers",
+  downloadsHint: "A few good ones to download. Save one, then select it with Choose video.",
+  openDownloads: "Open",
   scaling: "Scaling",
   scalingHint: "Fill covers the screen and may crop the edges. Fit shows the whole picture.",
   fill: "Fill",
