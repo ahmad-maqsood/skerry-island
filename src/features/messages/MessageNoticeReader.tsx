@@ -24,7 +24,7 @@ export function MessageNoticeReader({
   drag: DragHandlers;
   /** Names the minimize button: it tucks the island to the tray or the top edge, per the user's setting. */
   minimizeLabel: string;
-  /** Null hides the minimize button ("always display island"). */
+  /** Null hides the minimize button ("Show minimize button" off). */
   onMinimize: (() => void) | null;
 }) {
   const t = useTranslation();

@@ -41,7 +41,7 @@ export function useIslandTucking({ settings, navigation, hasMessagePreview, acti
   const tuckState = {
     isTucked, isPeeking, tuckedAutomatically, keepVisible, hasMessagePreview, isPreviewing: navigation.isPreviewing, gameHolds,
   };
-  useRevealOnTuckingOff(settings.autoTuck && !settings.alwaysShowIsland, tuckState, revealIsland);
+  useRevealOnTuckingOff(settings.autoTuck, tuckState, revealIsland);
   const settlesMessagePeek = messagePeekSettles({ ...tuckState, messagePeek, isHovering });
   useEffect(() => {
     if (settlesMessagePeek) settleMessagePeek();

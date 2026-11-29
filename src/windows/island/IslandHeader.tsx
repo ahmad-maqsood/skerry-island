@@ -31,7 +31,7 @@ type IslandHeaderProps = {
   onResetPosition: () => void;
   /** False when minimizing tucks the island to the top edge instead. */
   minimizesToTray: boolean;
-  /** Null hides the minimize button ("always display island"). */
+  /** Null hides the minimize button ("Show minimize button" off). */
   onMinimize: (() => void) | null;
   /** Buttons of the open page, first among the window actions. */
   pageActions?: ReactNode;

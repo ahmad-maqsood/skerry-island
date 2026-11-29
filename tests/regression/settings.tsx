@@ -133,7 +133,8 @@ if (!automated) {
       // Appearance 31 -> 32: the Pixel cat group's second switch, for the cat in the open island.
       // General 25 -> 26: the Minimize shortcut switch.
       // Appearance 33: the island design row (notch or pill).
-      const maxRows = category === "general" ? 26 : category === "appearance" ? 33 : category === "clipboard" ? 13 : category === "system" ? 11 : category === "todos" ? 9 : 8;
+      // General 26 -> 25: the Always display island row is gone.
+      const maxRows = category === "general" ? 25 : category === "appearance" ? 33 : category === "clipboard" ? 13 : category === "system" ? 11 : category === "todos" ? 9 : 8;
       if (category === "appearance") {
         const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("Top edge curves"))!;
         const toggle = row.querySelector<HTMLInputElement>("[role='switch']")!;

@@ -85,7 +85,7 @@ type IslandShellProps = {
   onCollapse: () => void;
   onResetPosition: () => void;
   minimizesToTray: boolean;
-  /** Null with "always display island" on, which hides the minimize buttons. */
+  /** Null with "Show minimize button" off, which hides the minimize buttons. */
   onMinimize: (() => void) | null;
   /** Null while translation is switched off, which hides its button. */
   onOpenTranslator: (() => void) | null;

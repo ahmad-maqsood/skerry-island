@@ -33,7 +33,7 @@ export function revealsForKeepVisible(state: TuckState): boolean {
 
 /**
  * Whether the island comes out because the user has just stopped it tucking itself: "Tuck to the
- * edge when idle" switched off, or "Always display island" switched on. Without this the switch
+ * edge when idle" switched off. Without this the switch
  * only stopped the next tuck, and an island already at the edge (or peeking, due back) stayed there.
  * Only the change moves it, so minimizing afterwards still works.
  */

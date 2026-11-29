@@ -50,17 +50,13 @@ test("typed-in delays are rounded and kept in range, and older settings keep wha
   assert.equal(normalizeSettings({ autoTuckSeconds: 90 }).tuckDelaySeconds, 30);
 });
 
-test("always display island: the collapsed island never tucks, the open one still collapses", () => {
-  assert.equal(DEFAULT_SETTINGS.alwaysShowIsland, false);
-  assert.equal(idlePlan("collapsed", settings({ alwaysShowIsland: true }), false), null);
-  assert.deepEqual(idlePlan("expanded", settings({ alwaysShowIsland: true }), false), { seconds: 30, action: "collapse" });
-});
-
-test("always display island is off unless saved as true", () => {
-  assert.equal(normalizeSettings({ alwaysShowIsland: true }).alwaysShowIsland, true);
-  assert.equal(normalizeSettings({ alwaysShowIsland: "yes" }).alwaysShowIsland, false);
-  assert.equal(normalizeSettings({}).alwaysShowIsland, false);
-  assert.equal(normalizeSettings(null).alwaysShowIsland, false);
+test("the removed always-display switch loads as idle tucking off", () => {
+  const migrated = normalizeSettings({ alwaysShowIsland: true, autoTuck: true });
+  assert.equal(migrated.autoTuck, false);
+  assert.equal("alwaysShowIsland" in migrated, false);
+  assert.equal(migrated.autoCollapseSeconds, 30, "the open panel keeps closing as before");
+  assert.equal(normalizeSettings({ alwaysShowIsland: false, autoTuck: true }).autoTuck, true);
+  assert.equal(normalizeSettings({ alwaysShowIsland: "yes", autoTuck: true }).autoTuck, true);
 });
 
 test("always display island on the desktop is on unless switched off", () => {
@@ -70,13 +66,13 @@ test("always display island on the desktop is on unless switched off", () => {
   assert.equal(normalizeSettings({ alwaysShowOnDesktop: false }).alwaysShowOnDesktop, false);
 });
 
-test("the minimize button is shown by default and no longer depends on always display island", () => {
+test("the minimize button is shown by default and is its own switch", () => {
   assert.equal(DEFAULT_SETTINGS.showMinimizeButton, true);
   assert.equal(normalizeSettings({}).showMinimizeButton, true);
   assert.equal(normalizeSettings(null).showMinimizeButton, true);
   assert.equal(normalizeSettings({ showMinimizeButton: false }).showMinimizeButton, false);
   assert.equal(normalizeSettings({ showMinimizeButton: "no" }).showMinimizeButton, true);
-  // A choice made now wins, with always display island on or off.
+  // A choice made now wins over what the removed always-display switch implied.
   assert.equal(normalizeSettings({ alwaysShowIsland: true, showMinimizeButton: true }).showMinimizeButton, true);
   assert.equal(normalizeSettings({ alwaysShowIsland: false, showMinimizeButton: false }).showMinimizeButton, false);
 });

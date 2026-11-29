@@ -33,7 +33,6 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "general", group: "Position", title: "Back to the default position" },
   { page: "general", group: "Position", title: "Lock island position" },
   { page: "general", group: "Tuck to the edge" },
-  { page: "general", group: "Tuck to the edge", title: "Always display island" },
   { page: "general", group: "Tuck to the edge", title: "Always display island on the desktop" },
   { page: "general", group: "Tuck to the edge", title: "Show minimize button" },
   { page: "general", group: "Tuck to the edge", title: "Tuck to the edge when idle" },

@@ -8,7 +8,7 @@ export function KeepVisibleRows({ settings, onSettingsChange }: {
   onSettingsChange: (settings: IslandSettings) => void;
 }) {
   const text = useTranslation().settings.keepVisible;
-  if (!settings.autoTuck || settings.alwaysShowIsland) return null;
+  if (!settings.autoTuck) return null;
   const fields = ["keepVisibleWhileLyrics", "keepVisibleWhileTodoRunning"] as const;
   return fields.map((field) => <SettingsToggleRow key={field} indent title={text[field]} checked={settings[field]}
     onChange={(value) => onSettingsChange({ ...settings, [field]: value })} />);

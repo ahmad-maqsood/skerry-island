@@ -118,14 +118,9 @@ export type IslandSettings = {
   todoTimerReminder: boolean;
   todoTimerReminderSound: boolean;
   /**
-   * Never hides by itself: no idle tuck, so the island stays on screen. Game mode, the tray
-   * menu and the minimize button still follow their own settings.
-   */
-  alwaysShowIsland: boolean;
-  /**
    * While no app window is open (the desktop is clear) the island sits out in its collapsed form,
    * and one that was tucked comes out; as soon as any window opens, even a small one, it tucks.
-   * Part of "Tuck to the edge": it does nothing with that off, or with `alwaysShowIsland` on.
+   * With `autoTuck` off, a window opening does not tuck it.
    */
   alwaysShowOnDesktop: boolean;
   /** The minimize button on the collapsed bar, the expanded header and the message reader. */
@@ -238,6 +233,8 @@ export type IslandSettings = {
 };
 
 export type LegacyIslandSettings = Partial<IslandSettings> & {
+  /** Until 2026-11-29: now read as `autoTuck` off. */
+  alwaysShowIsland?: unknown;
   /** Before 2026-11-14: "classic" or "liquidGlass", now `material` ("classic" reads as the default). */
   appearanceMode?: unknown;
   margin?: number;
