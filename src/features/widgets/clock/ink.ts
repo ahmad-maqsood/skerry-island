@@ -1,21 +1,32 @@
 /** What the native side reports about the pixels behind the widget. Mirrors Backdrop in src-tauri/src/widgets/backdrop.rs. */
 export type WidgetBackdrop = {
-  luminance: number;
-  average: [number, number, number];
-  accent: [number, number, number] | null;
+  washesLight: number;
+  swallowsDark: number;
 };
 
-export type WidgetInk = { color: string; shadow: string };
+/** `shadow` is the soft halo and `edge` the tight outline, both in the tone opposite the ink. */
+export type WidgetInk = { color: string; shadow: string; edge: string };
 
 type Rgb = [number, number, number];
 
-/** WCAG's contrast for ordinary text; the ink is darkened or lightened until it reaches this. */
-const MIN_CONTRAST = 4.5;
-const DARK: Rgb = [20, 20, 24];
-const LIGHT: Rgb = [250, 250, 252];
+const DARK_COLOR = "#141418";
+const LIGHT_COLOR = "#fafafc";
+
+const LIGHT_HALO = { shadow: "0 1px 6px rgba(0, 0, 0, 0.6)", edge: "rgba(0, 0, 0, 0.55)" };
+const DARK_HALO = { shadow: "0 1px 6px rgba(255, 255, 255, 0.65)", edge: "rgba(255, 255, 255, 0.6)" };
+
+const LIGHT_INK: WidgetInk = { color: LIGHT_COLOR, ...LIGHT_HALO };
+const DARK_INK: WidgetInk = { color: DARK_COLOR, ...DARK_HALO };
 
 /** Used until the first look at the desktop, and where the desktop cannot be read. */
-export const FALLBACK_INK: WidgetInk = { color: "#ffffff", shadow: "0 1px 5px rgba(0, 0, 0, 0.55)" };
+export const FALLBACK_INK = LIGHT_INK;
+
+/**
+ * Dark ink needs a backdrop that is clearly light: most of it too bright for light ink, and very
+ * little of it dark. The wider limits for keeping it stop a video near the line from flickering.
+ */
+const TAKE_DARK = { washesLight: 0.55, swallowsDark: 0.15 };
+const KEEP_DARK = { washesLight: 0.4, swallowsDark: 0.25 };
 
 function linear(channel: number) {
   const value = channel / 255;
@@ -26,40 +37,23 @@ function luminanceOf([r, g, b]: Rgb) {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 
-export function contrastBetween(a: number, b: number) {
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-
-const mix = (from: Rgb, to: Rgb, amount: number): Rgb =>
-  [0, 1, 2].map((index) => Math.round(from[index] + (to[index] - from[index]) * amount)) as Rgb;
-
-const hex = (rgb: Rgb) => `#${rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
-
 function finite(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
 /**
- * The widget's colour for a backdrop: the screen's own accent colour (the red sun of a wallpaper)
- * pushed toward black or white only as far as it takes to read clearly, or plain black or white
- * where the screen has no accent. Whichever of black and white contrasts more decides the direction.
+ * The widget's colour for a backdrop: near-white, or near-black where the backdrop is clearly
+ * light. Never a tint from the wallpaper. `shown` is the ink on the widget now.
  */
-export function pickInk(backdrop: WidgetBackdrop | null): WidgetInk {
-  if (!backdrop || !finite(backdrop.luminance)) return FALLBACK_INK;
-  const background = Math.min(1, Math.max(0, backdrop.luminance));
-  const darkReads = contrastBetween(0, background) >= contrastBetween(1, background);
-  const target = darkReads ? DARK : LIGHT;
-  const accent = backdrop.accent?.length === 3 && backdrop.accent.every(finite) ? backdrop.accent : null;
-  let ink: Rgb = accent ?? target;
-  for (let step = 0; step <= 20 && contrastBetween(luminanceOf(ink), background) < MIN_CONTRAST; step += 1) {
-    ink = mix(accent ?? target, target, step / 20);
-  }
-  return { color: hex(ink), shadow: shadowFor(ink) };
+export function pickInk(backdrop: WidgetBackdrop | null, shown: WidgetInk = LIGHT_INK): WidgetInk {
+  if (!backdrop || !finite(backdrop.washesLight) || !finite(backdrop.swallowsDark)) return FALLBACK_INK;
+  const limits = shown.color.toLowerCase() === DARK_COLOR ? KEEP_DARK : TAKE_DARK;
+  return backdrop.washesLight >= limits.washesLight && backdrop.swallowsDark <= limits.swallowsDark ? DARK_INK : LIGHT_INK;
 }
 
-/** A dark halo under light ink and a light one under dark ink, so either keeps an edge. */
-function shadowFor(ink: Rgb) {
-  return luminanceOf(ink) > 0.4 ? "0 1px 5px rgba(0, 0, 0, 0.45)" : "0 1px 5px rgba(255, 255, 255, 0.35)";
+/** The automatic ink saved last time. Anything else, such as an older version's tint, reads as light. */
+export function savedInk(color: string | null): WidgetInk {
+  return color?.toLowerCase() === DARK_COLOR ? DARK_INK : LIGHT_INK;
 }
 
 /** How far apart (per channel, 0 to 255) two colours may be and still count as the same. */
@@ -74,18 +68,20 @@ export function isSameInk(a: WidgetInk, b: WidgetInk) {
 export type InkState = { shown: WidgetInk; pending: WidgetInk | null };
 
 /**
- * One more look at the desktop. A different colour is shown only when two looks in a row agree on
- * it, so a passing scene of a video wallpaper, or a window still animating away, does not recolour
- * the widget. Small drifts keep the colour on show.
+ * One more look at the desktop. A change to light ink, the safer one, is shown at once. Any other
+ * change is shown only when two looks in a row agree on it, so a passing bright scene of a video
+ * wallpaper, or a window still animating away, does not turn the widget dark. Small drifts keep
+ * the colour on show.
  */
 export function settleInk({ shown, pending }: InkState, next: WidgetInk): InkState {
   if (isSameInk(next, shown)) return { shown, pending: null };
-  if (pending && isSameInk(next, pending)) return { shown: next, pending: null };
+  if (next === LIGHT_INK || (pending && isSameInk(next, pending))) return { shown: next, pending: null };
   return { shown, pending: next };
 }
 
 /** The user's own colour (`#RRGGBB`), drawn exactly as picked; only the halo is chosen for it. */
 export function customInk(color: string): WidgetInk {
   const rgb = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16)) as Rgb;
-  return { color, shadow: shadowFor(rgb) };
+  // A light colour gets the dark halo and a dark one the light halo, so either keeps an edge.
+  return { color, ...(luminanceOf(rgb) > 0.4 ? LIGHT_HALO : DARK_HALO) };
 }

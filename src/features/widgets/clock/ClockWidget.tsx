@@ -37,6 +37,7 @@ export function ClockWidget() {
   const style = {
     "--widget-ink": ink.color,
     "--widget-shadow": ink.shadow,
+    "--widget-edge": ink.edge,
     "--widget-scale": clockScale(width),
   } as CSSProperties;
 
