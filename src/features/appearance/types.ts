@@ -120,7 +120,7 @@ export type IslandSettings = {
   /**
    * While no app window is open (the desktop is clear) the island sits out in its collapsed form,
    * and one that was tucked comes out; as soon as any window opens, even a small one, it tucks.
-   * With `autoTuck` off, a window opening does not tuck it.
+   * Part of idle tucking: shown and active only while `autoTuck` is on.
    */
   alwaysShowOnDesktop: boolean;
   /** The minimize button on the collapsed bar, the expanded header and the message reader. */

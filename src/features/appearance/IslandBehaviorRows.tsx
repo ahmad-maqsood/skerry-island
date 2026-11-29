@@ -63,13 +63,6 @@ export function TuckRows({ settings, onSettingsChange }: RowsProps) {
   const update = (patch: Partial<IslandSettings>) => onSettingsChange({ ...settings, ...patch });
   return (
     <>
-      {/* It brings the island out on a clear desktop even with idle tucking off. */}
-      <SettingsToggleRow
-        title={t.settings.layout.alwaysShowOnDesktop}
-        description={t.settings.layout.alwaysShowOnDesktopHint}
-        checked={settings.alwaysShowOnDesktop}
-        onChange={(alwaysShowOnDesktop) => update({ alwaysShowOnDesktop })}
-      />
       <SettingsToggleRow
         title={t.settings.layout.showMinimizeButton}
         description={t.settings.layout.showMinimizeButtonHint}
@@ -82,6 +75,16 @@ export function TuckRows({ settings, onSettingsChange }: RowsProps) {
         checked={settings.autoTuck}
         onChange={(autoTuck) => update({ autoTuck })}
       />
+      {/* Both only matter while the island tucks by itself. */}
+      {settings.autoTuck && (
+        <SettingsToggleRow
+          indent
+          title={t.settings.layout.alwaysShowOnDesktop}
+          description={t.settings.layout.alwaysShowOnDesktopHint}
+          checked={settings.alwaysShowOnDesktop}
+          onChange={(alwaysShowOnDesktop) => update({ alwaysShowOnDesktop })}
+        />
+      )}
       {settings.autoTuck ? (
         <SettingsNumberRow
           title={expand.tuckDelay}

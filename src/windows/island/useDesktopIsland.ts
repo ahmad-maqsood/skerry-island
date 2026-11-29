@@ -18,11 +18,12 @@ type DesktopIslandOptions = {
 /**
  * "Always display island on the desktop": while no app window is open the island sits out in its
  * collapsed form (and one that was tucked comes out); when a window opens, even a small one, it
- * tucks, if "Tuck to the edge when idle" is on. Returns whether the desktop is clear, which also
+ * tucks. Only while "Tuck to the edge when idle" is on. Returns whether the desktop is clear, which also
  * holds the idle tuck off (keepVisible).
  */
 export function useDesktopIsland({ settings, mode, isTucked, gameHolds, tuckForWindow, revealIsland }: DesktopIslandOptions) {
-  const watching = settings.alwaysShowOnDesktop;
+  // It belongs to idle tucking: with that off the island is out anyway, bar a minimize, which holds.
+  const watching = settings.alwaysShowOnDesktop && settings.autoTuck;
   const desktopClear = useDesktopClear(watching);
   const { autoTuck } = settings;
   const latest = useRef({ mode, isTucked, gameHolds, autoTuck });

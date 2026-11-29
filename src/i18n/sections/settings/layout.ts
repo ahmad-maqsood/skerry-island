@@ -21,7 +21,7 @@ export const en: SettingsLayoutText = {
   opacity: "Opacity",
   launchAtStartup: "Launch at startup",
   alwaysShowOnDesktop: "Always display island on the desktop",
-  alwaysShowOnDesktopHint: "While no window is open, the island sits out in its collapsed form, even if it was tucked. With \"Tuck to the edge when idle\" on, it tucks as soon as any window opens, even a small one.",
+  alwaysShowOnDesktopHint: "While no window is open, the island sits out in its collapsed form, even if it was tucked. It tucks as soon as any window opens, even a small one.",
   showMinimizeButton: "Show minimize button",
   showMinimizeButtonHint: "A button on the island, collapsed or open, that tucks it away. It works with the clock or the pixel cat, and with idle tucking on or off.",
   autoTuck: "Tuck to the edge when idle",
