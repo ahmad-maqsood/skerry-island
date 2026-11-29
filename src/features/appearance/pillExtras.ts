@@ -4,7 +4,7 @@ import type { IslandShape } from "./types";
  * The extras the pill design switches off when it is chosen, so it starts clean (user request
  * 2026-11-29). Each one can be switched back on, and the pill then shows it.
  */
-export const PILL_EXTRAS = ["weather", "cpu", "todoCount", "shelfCount", "title"] as const;
+export const PILL_EXTRAS = ["weather", "cpu", "todoCount", "shelfCount"] as const;
 export type PillExtra = (typeof PILL_EXTRAS)[number];
 export type PillExtraSwitches = Record<PillExtra, boolean>;
 

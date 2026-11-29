@@ -19,7 +19,6 @@ export function usePillExtras() {
       cpu: system.showCollapsedChip,
       todoCount: next.showIdleTodoCount,
       shelfCount: next.shelfShowCount,
-      title: next.showTitle,
     }, normalizePillExtras(readJson(PILL_TURNED_OFF_KEY)));
     writeJson(PILL_TURNED_OFF_KEY, turnedOff);
     if (switches.weather !== clockWeather.showWeather) {
@@ -28,7 +27,7 @@ export function usePillExtras() {
     if (switches.cpu !== system.showCollapsedChip) updateSystem({ showCollapsedChip: switches.cpu });
     return {
       turnedOff,
-      settings: { ...next, showIdleTodoCount: switches.todoCount, shelfShowCount: switches.shelfCount, showTitle: switches.title },
+      settings: { ...next, showIdleTodoCount: switches.todoCount, shelfShowCount: switches.shelfCount },
     };
   }, [clockWeather, system.showCollapsedChip, updateSystem]);
 }

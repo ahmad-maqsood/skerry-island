@@ -15,7 +15,7 @@ import type { IslandSettings } from "./types";
 // versions did, so upgrading never flips them.
 export const DEFAULT_SETTINGS: IslandSettings = {
   topEdgeLayoutVersion: 1,
-  material: "midnight",
+  material: "onyx",
   colorScheme: "dark",
   fontFamily: "system",
   islandFontPercent: ISLAND_FONT_PERCENT.default,
@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   islandCornerRadius: DEFAULT_ISLAND_CORNER_RADIUS,
   collapsedCornerRadius: COLLAPSED_CORNER_RADIUS.default,
   islandCornerShape: "squircle",
-  islandShape: "notch",
+  islandShape: "pill",
   materialBeforePill: "midnight",
   // Optional top-edge shoulders.
   topEdgeShoulders: false,
@@ -49,7 +49,8 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   todoBackgroundColor: "#ffffff",
   showTitle: false,
   showCollapsedText: true,
-  showIdleTodoCount: true,
+  // Off to match the pill design, which starts without extras (pillExtras.ts).
+  showIdleTodoCount: false,
   carryOverIncompleteTodos: true,
   enableTodoReorder: true,
   todoReorderVersion: 1,
@@ -115,7 +116,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   shelfRemoveAfterDragOut: false,
   shelfMaxItems: DEFAULT_SHELF_ITEMS,
   shelfDoubleClick: "open",
-  shelfShowCount: true,
+  shelfShowCount: false,
   ...DEFAULT_LYRICS_SETTINGS,
   autoCopyOtp: DEFAULT_AUTO_COPY_OTP,
   gameDoNotDisturb: true,

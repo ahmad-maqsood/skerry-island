@@ -44,7 +44,7 @@ export type SettingsAppearanceText = {
     title: string;
     body: (names: string) => string;
     dismiss: string;
-    extras: Record<"weather" | "cpu" | "todoCount" | "shelfCount" | "title", string>;
+    extras: Record<"weather" | "cpu" | "todoCount" | "shelfCount", string>;
   };
   topEdgeShoulders: string;
   topEdgeShouldersHint: string;
@@ -126,7 +126,7 @@ export const en: SettingsAppearanceText = {
     title: "Some items were turned off",
     body: (names) => `For a cleaner pill, these were turned off: ${names}. Turn any of them back on and the pill will show it.`,
     dismiss: "Got it",
-    extras: { weather: "weather", cpu: "CPU usage", todoCount: "todo count", shelfCount: "shelf file count", title: "app name" },
+    extras: { weather: "weather", cpu: "CPU usage", todoCount: "todo count", shelfCount: "shelf file count" },
   },
   topEdgeShoulders: "Top edge curves",
   topEdgeShouldersHint: "At the top of the screen, the island's sides curve into the screen edge",

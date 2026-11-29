@@ -14,6 +14,10 @@ function normalizeSize(value: unknown, limits: { min: number; max: number; defau
   return clamp(Math.round(value / step) * step, limits.min, limits.max);
 }
 
+// What a saved record without a usable material draws: the default before the pill (and its Onyx)
+// became it, so upgrading does not recolour anyone's island.
+const SAVED_MATERIAL_FALLBACK: Material = "midnight";
+
 /**
  * The saved material. "classic" (the old flat fill) reads as the default, Midnight; older versions saved liquid glass as `appearanceMode: "liquidGlass"`.
  */
@@ -23,9 +27,9 @@ function isMaterial(value: unknown): value is Material {
 
 function normalizeMaterial(settings: LegacyIslandSettings | null | undefined): Material {
   const material: unknown = settings?.material;
-  if (material === "classic") return DEFAULT_SETTINGS.material;
+  if (material === "classic") return SAVED_MATERIAL_FALLBACK;
   if (isMaterial(material)) return material;
-  return settings?.appearanceMode === "liquidGlass" ? "liquidGlass" : DEFAULT_SETTINGS.material;
+  return settings?.appearanceMode === "liquidGlass" ? "liquidGlass" : SAVED_MATERIAL_FALLBACK;
 }
 
 /** The look that can still be set: style, font, opacity, the two sizes and the three colours. */
