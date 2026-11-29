@@ -66,7 +66,6 @@ export const APPEARANCE_SETTING_KEYS = [
   "collapsedPadding",
   "expandedScale",
   "islandShape",
-  "materialBeforePill",
   "islandCornerRadius",
   "collapsedCornerRadius",
   "islandCornerShape",

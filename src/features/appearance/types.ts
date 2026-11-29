@@ -5,7 +5,7 @@
  * on 2026-11-27), liquid glass (a nearly clear pane with lit edges),
  * frosted glass (a milky pane), aurora (a smoky pane lit from below by drifting northern-light
  * colour) or prism (a clear crystal pane with an iridescent film and a rim that splits the light).
- * Onyx is a solid pure black, the theme the pill design switches to (islandShape.ts).
+ * Onyx is a solid pure black, picked like any other material.
  * All the glasses are drawn in CSS over a clear window: nothing blurs the desktop behind them
  * (island/glass.rs).
  */
@@ -69,8 +69,6 @@ export type IslandSettings = {
   collapsedCornerRadius: number;
   islandCornerShape: IslandCornerShape;
   islandShape: IslandShape;
-  /** The material to go back to when the pill design is left (islandShape.ts). */
-  materialBeforePill: Material;
   // Optional concave corners where the island joins the screen top.
   topEdgeShoulders: boolean;
   topEdgeShoulderSize: number;

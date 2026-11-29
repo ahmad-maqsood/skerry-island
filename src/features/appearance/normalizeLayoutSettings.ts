@@ -66,7 +66,6 @@ export function normalizeLayoutSettings(settings: LegacyIslandSettings | null | 
     ),
     islandCornerShape: settings?.islandCornerShape === "round" ? "round" : DEFAULT_SETTINGS.islandCornerShape,
     islandShape: normalizeIslandShape(settings?.islandShape),
-    materialBeforePill: isMaterial(settings?.materialBeforePill) ? settings.materialBeforePill : DEFAULT_SETTINGS.materialBeforePill,
     opacity: clamp(Number(settings?.opacity ?? DEFAULT_SETTINGS.opacity), 50, 100),
     collapsedScale: clamp(Number(collapsedScale), MIN_COLLAPSED_SCALE, MAX_COLLAPSED_SCALE),
     collapsedAutoWidth: settings?.collapsedAutoWidth !== false,
