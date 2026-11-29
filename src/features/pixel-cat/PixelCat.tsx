@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from "react";
 import { CatFigure, catSizeStyle } from "./CatFigure";
 import { PIXEL_CAT_LANE_WIDTH } from "./model";
 import { useCatBrain } from "./useCatBrain";
+import { usePixelCatStill } from "./usePixelCat";
 import "./PixelCat.css";
 
 const laneStyle = { "--pixel-cat-lane": `${PIXEL_CAT_LANE_WIDTH}px`, ...catSizeStyle } as CSSProperties;
@@ -16,9 +17,11 @@ const laneStyle = { "--pixel-cat-lane": `${PIXEL_CAT_LANE_WIDTH}px`, ...catSizeS
  */
 export function PixelCat({ active }: { active: boolean }) {
   const laneRef = useRef<HTMLDivElement>(null);
-  const frame = useCatBrain(laneRef, active);
+  const still = usePixelCatStill();
+  const frame = useCatBrain(laneRef, active, still);
+  const className = ["pixel-cat", active ? "" : "pixel-cat--paused", still ? "pixel-cat--still" : ""].filter(Boolean).join(" ");
   return (
-    <div ref={laneRef} className={`pixel-cat${active ? "" : " pixel-cat--paused"}`} style={laneStyle} data-pose={frame.pose} aria-hidden="true">
+    <div ref={laneRef} className={className} style={laneStyle} data-pose={frame.pose} aria-hidden="true">
       <CatFigure frame={frame} />
     </div>
   );

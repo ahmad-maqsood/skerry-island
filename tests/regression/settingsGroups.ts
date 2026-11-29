@@ -48,7 +48,7 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     check(titles(lookRows()).join() === "Tucked look,Visible edge" && lookRows()[1].classList.contains("settings-row--indent"), "Behavior: the edge look reveals its height, indented");
     await act(async () => looks()[1].click());
   } else if (category === "collapsed") {
-    check(titles(rowsOf(panel, "Pixel cat")).length === 2 && titles(rowsOf(panel, "Privacy")).join() === "Microphone & Camera Indicator", "Collapsed island: the pixel cats and the privacy dot have their own groups");
+    check(titles(rowsOf(panel, "Pixel cat")).length === 3 && titles(rowsOf(panel, "Privacy")).join() === "Microphone & Camera Indicator", "Collapsed island: the pixel cats and the privacy dot have their own groups");
   } else if (category === "todos") {
     check(titles(rowsOf(panel, "Tasks")).join() === "Carry unfinished tasks to next day,Drag to reorder,Visible rows", "Todos: the list options share a group");
     check(titles(rowsOf(panel, "Focus timer")).join() === "Use the focus timer", "Todos: the focus timer has its own group (reminders hidden while it is off)");

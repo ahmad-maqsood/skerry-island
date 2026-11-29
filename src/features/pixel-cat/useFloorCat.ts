@@ -4,7 +4,6 @@ import { CAT_WIDTH, positionAt, type Facing } from "./brain";
 import {
   FLOOR_RESUME_STEP, FLOOR_START, floorCursorFrame, floorFrame, settleToy, type FloorFrame,
 } from "./floorBrain";
-import { prefersReducedMotion } from "./useCatBrain";
 
 /** How long the cat sits up with a "!" when the cursor arrives. */
 const NOTICE_MS = 450;
@@ -21,9 +20,9 @@ const REACH_BELOW = 4;
  * down to the floor; then it watches, chases and plays with the cursor, and goes back to its
  * routine once the cursor leaves. It is one instance for every tab (the shell mounts it, outside
  * the page), so the cat carries on where it was when the page changes. Nothing runs while
- * `active` is false or with reduced motion.
+ * `active` is false or while `still` holds it in the middle.
  */
-export function useFloorCat(laneRef: RefObject<HTMLDivElement | null>, active: boolean): FloorFrame {
+export function useFloorCat(laneRef: RefObject<HTMLDivElement | null>, active: boolean, still: boolean): FloorFrame {
   const [frame, setFrame] = useState<FloorFrame>(FLOOR_START);
   // The move under way, to tell where the cat and its toy are when something interrupts it.
   const motion = useRef({ from: 0, toyFrom: 0, frame: FLOOR_START, startedAt: 0 });
@@ -31,7 +30,7 @@ export function useFloorCat(laneRef: RefObject<HTMLDivElement | null>, active: b
 
   useEffect(() => {
     const lane = laneRef.current;
-    if (!active || !lane || prefersReducedMotion()) return;
+    if (!active || !lane || still) return;
     // The cursor is seen on the whole open island, since the lane itself takes no pointer events.
     const panel = lane.closest<HTMLElement>(".island__expanded") ?? lane.parentElement ?? lane;
     let routineTimer = 0;
@@ -140,7 +139,7 @@ export function useFloorCat(laneRef: RefObject<HTMLDivElement | null>, active: b
       cursor = null;
       show(stop());
     };
-  }, [active, laneRef]);
+  }, [active, laneRef, still]);
 
-  return frame;
+  return still ? FLOOR_START : frame;
 }

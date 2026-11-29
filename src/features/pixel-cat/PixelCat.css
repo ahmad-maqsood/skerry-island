@@ -174,13 +174,19 @@
   50%, 100% { opacity: 1; }
 }
 
-/* Reduced motion: the cat sits still in the middle of its lane (useCatBrain.ts). */
+/* Reduced motion. The cat holds still only when it was asked to follow Windows (--still, see
+   usePixelCatStill). Otherwise it moves, so the walk gets back the duration that base.css
+   takes from every transition. */
 @media (prefers-reduced-motion: reduce) {
-  .pixel-cat__walker {
+  .pixel-cat--still .pixel-cat__walker {
     transition: none;
   }
 
-  .pixel-cat * {
+  .pixel-cat--still * {
     animation: none;
+  }
+
+  .pixel-cat:not(.pixel-cat--still) .pixel-cat__walker {
+    transition-duration: var(--pixel-cat-move-ms) !important;
   }
 }

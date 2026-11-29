@@ -3,6 +3,8 @@ export type PixelCatSettings = {
   enabled: boolean;
   /** The cat on the floor of the open island, on every tab. Its own switch, whatever the bar shows. */
   expanded: boolean;
+  /** Hold both cats still while Windows asks for less motion. Off: they move whatever Windows says. */
+  stillWithSystem: boolean;
 };
 
 /** Room the cat walks in, in px before island scaling; the island grows by this much while it is on. */
@@ -17,11 +19,20 @@ const LANE_GAP = 8;
  * so is the cat in the open island. Settings saved by an older version are not touched: a missing
  * `enabled` still reads as off, while a missing `expanded` reads as on, as the switch is new.
  */
-export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, expanded: true };
+export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, expanded: true, stillWithSystem: false };
 
 export function normalizePixelCatSettings(value: unknown): PixelCatSettings {
   const item = value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
-  return { enabled: item.enabled === true, expanded: item.expanded !== false };
+  return { enabled: item.enabled === true, expanded: item.expanded !== false, stillWithSystem: item.stillWithSystem === true };
+}
+
+/**
+ * Whether the cats hold still. Windows' "Animation effects" switch (the reduced motion query) is
+ * often off for speed, which left the cats looking broken, so on its own it does not stop them:
+ * the user also has to ask the cats to follow it.
+ */
+export function catStaysStill(settings: PixelCatSettings, reducedMotion: boolean) {
+  return settings.stillWithSystem && reducedMotion;
 }
 
 /** Whether the cat is on the island now: switched on, and no song playing (the song gets the bar). */

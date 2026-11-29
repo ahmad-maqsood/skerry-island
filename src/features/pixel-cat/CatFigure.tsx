@@ -33,7 +33,7 @@ export function CatFigure({ frame }: { frame: CatFrame }) {
   const { pose, x, moveMs, facing, prop } = frame;
   const art = POSES[pose];
   return (
-    <div className="pixel-cat__walker" style={{ translate: `${x}px 0`, transitionDuration: `${moveMs}ms` }}>
+    <div className="pixel-cat__walker" style={{ translate: `${x}px 0`, transitionDuration: `${moveMs}ms`, "--pixel-cat-move-ms": `${moveMs}ms` } as CSSProperties}>
       <div className={`pixel-cat__hop${pose === "leap" ? " pixel-cat__hop--leaping" : ""}`}>
         <div className="pixel-cat__turn" style={{ transform: `scaleX(${facing})` }}>
           <svg className="pixel-cat__sprite" viewBox={`0 0 ${SPRITE_WIDTH} ${SPRITE_HEIGHT}`} shapeRendering="crispEdges">
