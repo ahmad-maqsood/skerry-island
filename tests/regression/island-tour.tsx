@@ -347,8 +347,11 @@ if (!automated) {
       });
     }
     const savedLayout = JSON.parse(localStorage.getItem("skerry-settings") ?? "{}").collapsedLayout as string[] | undefined;
-    check(savedLayout?.join() === "music,pulse,text,shelf,clock,weather,system" && barOrder().startsWith("music-wave-button,island__light,island__text-slot"),
-      `Island arrangement: the music waveform moves left of the text and the collapsed island follows (${barOrder()})`);
+    const expectedVisibleOrder = media === "none"
+      ? "island__light,island__text-slot"
+      : "music-wave-button,island__light,island__text-slot";
+    check(savedLayout?.join() === "music,pulse,text,shelf,clock,weather,system" && barOrder().startsWith(expectedVisibleOrder),
+      `Island arrangement: the music waveform moves left of the text when playing, and remaining slots keep their order (${barOrder()})`);
     await click(".settings-sidebar__item[data-category='general']");
     const lockSwitch = () => [...document.querySelectorAll<HTMLElement>(".settings-row")]
       .find((row) => row.querySelector(".settings-row__title")?.textContent === "Lock island position")!.querySelector<HTMLInputElement>("[role='switch']")!;
