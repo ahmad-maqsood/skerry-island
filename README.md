@@ -437,3 +437,5 @@ The optional plugin workspace crates under `plugins/` declare the MIT License; s
 The clock widget's date and time are set in [Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily), bundled under the [SIL Open Font License 1.1](licenses/Quicksand-OFL.txt).
 
 The full GPL license text is configured for inclusion in the Windows installer bundles.
+
+[![OctoCounts](https://api.octocounts.com/badge/ahmad-maqsood/skerry-island/branch/main)](https://octocounts.com/github/ahmad-maqsood/skerry-island/tree/main)
