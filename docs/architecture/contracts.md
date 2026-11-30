@@ -228,6 +228,7 @@ Overview see [overview.md](overview.md).
 - `get_airplane_mode() -> boolean | null`: whether airplane mode is on, read from the `SystemRadioState` DWORD under `HKLM\SYSTEM\CurrentControlSet\Control\RadioManagement`; `null` where Windows keeps no such value. Polled every 2 s for the "airplane mode on / off" pop-up; the first reading only records the state.
 - `get_caps_lock() -> boolean`: whether Caps Lock is switched on (the toggle bit of `GetKeyState(VK_CAPITAL)`). Polled every 250 ms for the "Caps Lock on / off" pop-up; the first reading only records the state.
 - `skerry-settings` compatibly adds `bluetoothPopup`, `airplanePopup`, `capsLockPopup`, `volumePopup` and `brightnessPopup` (default `true`; only an explicit `false` turns that pop-up off). The volume and brightness pop-ups reuse `get_system_volume` and `get_brightness` (each polled every 400 ms; brightness stops once a display answers `null`), and poll only while the island could show a pop-up.
+- `skerry-settings` adds `musicWavesStillWithSystem` (boolean, default `false`; only an explicit `true` turns it on), 2026-11-30: holds the music waves still when Windows animations are off. Not an appearance field.
 - `skerry-quick-controls-last` stores the last `{ volume, brightness }` readings (whole percentages or null) so the System page sliders show at once after a restart.
 - `skerry-system-settings` compatibly adds `showQuickControls` (default `true`; only an explicit `false` hides the volume and brightness sliders at the top of the System page).
 

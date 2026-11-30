@@ -35,6 +35,7 @@ export type MusicText = {
   nextTrack: string;
   progress: string;
   openSettings: string;
+  waves: { title: string; still: string; stillHint: string };
 };
 
 export const en: MusicText = {
@@ -72,4 +73,9 @@ export const en: MusicText = {
   nextTrack: "Next track",
   progress: "Playback progress",
   openSettings: "Lyrics settings",
+  waves: {
+    title: "Music waves",
+    still: "Keep the waves still when Windows animations are off",
+    stillHint: "Off, they keep moving whatever Windows is set to.",
+  },
 };

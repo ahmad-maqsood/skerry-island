@@ -95,6 +95,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   keepVisibleWhileTodoRunning: false,
   todoEnabled: true,
   musicEnabled: true,
+  musicWavesStillWithSystem: false,
   systemMonitorEnabled: true,
   collapsedPriority: [...COLLAPSED_ITEMS],
   collapsedShowCover: true,

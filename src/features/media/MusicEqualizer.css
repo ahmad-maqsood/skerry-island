@@ -50,8 +50,13 @@
   }
 }
 
+/* With Windows "Animation effects" off the bars keep bouncing unless the setting holds them still. */
 @media (prefers-reduced-motion: reduce) {
-  .music-equalizer--playing span {
+  .music-equalizer:not(.music-equalizer--still) span {
+    transition: transform 300ms ease, opacity 300ms ease !important;
+  }
+
+  .music-equalizer--still.music-equalizer--playing span {
     animation: none;
     transform: scaleY(0.7);
   }

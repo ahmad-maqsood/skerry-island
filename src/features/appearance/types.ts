@@ -163,6 +163,8 @@ export type IslandSettings = {
    */
   todoEnabled: boolean;
   musicEnabled: boolean;
+  /** Off by default: the music waves keep moving with Windows "Animation effects" off. */
+  musicWavesStillWithSystem: boolean;
   shelfEnabled: boolean;
   systemMonitorEnabled: boolean;
   /** Off hides the island's translate button and releases the global translation shortcut. */
