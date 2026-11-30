@@ -58,6 +58,15 @@ export function setBatterySaver(on: boolean): Promise<void> {
   return invoke<void>("set_battery_saver", { on });
 }
 
+// get_night_light and set_night_light in src-tauri/src/device_status/mod.rs: null where it cannot be switched here.
+export function getNightLight(): Promise<boolean | null> {
+  return invoke<boolean | null>("get_night_light");
+}
+
+export function setNightLight(on: boolean): Promise<void> {
+  return invoke<void>("set_night_light", { on });
+}
+
 // get_power_mode and set_power_mode in src-tauri/src/device_status/mod.rs: null where Windows has no power mode setting.
 export function getPowerMode(): Promise<PowerMode | null> {
   return invoke<PowerMode | null>("get_power_mode");

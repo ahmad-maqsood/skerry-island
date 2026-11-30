@@ -3,12 +3,14 @@ import {
   getBatterySaver,
   getBatteryStatus,
   getHotspotState,
+  getNightLight,
   getPowerMode,
   getRadioStates,
   getSystemMute,
   openWindowsSettings,
   setBatterySaver,
   setHotspotState,
+  setNightLight,
   setPowerMode,
   setRadioState,
   setSystemMute,
@@ -34,6 +36,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 export function useDeviceControls() {
   const [radios, setRadios] = useState<Reading<RadioStates>>(undefined);
   const [hotspot, setHotspot] = useState<Reading<boolean>>(undefined);
+  const [nightLight, setNightLightState] = useState<Reading<boolean>>(undefined);
   const [muted, setMuted] = useState<Reading<boolean>>(undefined);
   const [powerMode, setPowerModeState] = useState<Reading<PowerMode>>(undefined);
   const [battery, setBattery] = useState<Reading<BatteryStatus>>(undefined);
@@ -59,6 +62,7 @@ export function useDeviceControls() {
         .catch(() => {});
     void read("radios", getRadioStates, setRadios);
     void read("hotspot", getHotspotState, setHotspot);
+    void read("nightLight", getNightLight, setNightLightState);
     void read("mute", getSystemMute, setMuted);
     void read("powerMode", getPowerMode, setPowerModeState);
     void read("battery", getBatteryStatus, setBattery);
@@ -113,6 +117,11 @@ export function useDeviceControls() {
     change("saver", saver, { ...saver, on: !saver.on }, setSaver, () => setBatterySaver(!saver.on));
   }, [change, saver]);
 
+  const toggleNightLight = useCallback(() => {
+    if (typeof nightLight !== "boolean") return;
+    change("nightLight", nightLight, !nightLight, setNightLightState, () => setNightLight(!nightLight));
+  }, [change, nightLight]);
+
   const toggleMute = useCallback(() => {
     if (typeof muted !== "boolean") return;
     change("mute", muted, !muted, setMuted, () => setSystemMute(!muted));
@@ -128,5 +137,5 @@ export function useDeviceControls() {
 
   const openSettings = useCallback((page: WindowsSettingsPage) => void openWindowsSettings(page).catch(fail), [fail]);
 
-  return { radios, hotspot, muted, powerMode, battery, saver, error, toggleRadio, toggleHotspot, toggleBatterySaver, toggleMute, choosePowerMode, openSettings };
+  return { radios, hotspot, nightLight, muted, powerMode, battery, saver, error, toggleRadio, toggleHotspot, toggleBatterySaver, toggleNightLight, toggleMute, choosePowerMode, openSettings };
 }

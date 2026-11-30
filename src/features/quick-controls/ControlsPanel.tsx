@@ -22,7 +22,7 @@ export function ControlsPanel(): ReactNode {
   const t = useTranslation().controls;
   const { settings } = useControlsSettings();
   const { volume, brightness, changeVolume, changeBrightness } = useQuickControls();
-  const { radios, hotspot, muted, powerMode, battery, saver, error, toggleRadio, toggleHotspot, toggleBatterySaver, toggleMute, choosePowerMode, openSettings } = useDeviceControls();
+  const { radios, hotspot, nightLight, muted, powerMode, battery, saver, error, toggleRadio, toggleHotspot, toggleBatterySaver, toggleNightLight, toggleMute, choosePowerMode, openSettings } = useDeviceControls();
 
   const VolumeIcon = muted || volume === 0 ? VolumeX : volume !== null && volume < 50 ? Volume1 : Volume2;
   const state = (on: boolean) => (on ? t.on : t.off);
@@ -44,7 +44,10 @@ export function ControlsPanel(): ReactNode {
     tiles.push(<ControlTile key="hotspot" icon={RadioTower} title={t.hotspot} detail={detail} tone="blue" on={hotspot === true} toggles={known} onPress={known ? toggleHotspot : hotspot === null ? () => openSettings("hotspot") : undefined} />);
   }
   if (settings.showNightLight) {
-    tiles.push(<ControlTile key="nightLight" icon={Moon} title={t.nightLight} detail={t.openSettings} tone="amber" on={false} toggles={false} onPress={() => openSettings("nightLight")} />);
+    // Where Windows' record cannot be read or understood, the tile opens the Night light page instead.
+    const known = typeof nightLight === "boolean";
+    const detail = nightLight === undefined ? t.loading : known ? state(nightLight) : t.openSettings;
+    tiles.push(<ControlTile key="nightLight" icon={Moon} title={t.nightLight} detail={detail} tone="amber" on={nightLight === true} toggles={known} onPress={known ? toggleNightLight : nightLight === null ? () => openSettings("nightLight") : undefined} />);
   }
   if (settings.showMute && muted !== null) {
     tiles.push(<ControlTile key="mute" icon={muted ? VolumeX : Volume2} title={t.mute} detail={muted ? t.muted : t.soundOn} tone="neutral" on={muted === true} onPress={typeof muted === "boolean" ? toggleMute : undefined} />);

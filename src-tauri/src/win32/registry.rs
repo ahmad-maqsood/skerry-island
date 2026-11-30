@@ -8,7 +8,7 @@ use windows::{
     core::HSTRING,
     Win32::{
         Foundation::ERROR_FILE_NOT_FOUND,
-        System::Registry::{RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD, RRF_RT_REG_SZ},
+        System::Registry::{RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY, REG_BINARY, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD, RRF_RT_REG_SZ},
     },
 };
 
@@ -101,6 +101,16 @@ pub(crate) fn read_binary(root: HKEY, subkey: &str, value: &str) -> Option<Vec<u
         return None;
     }
     Some(data[..(bytes as usize).min(data.len())].to_vec())
+}
+
+/// Writes `data` as the `REG_BINARY` value `value` under `root\subkey`, creating the key if needed.
+pub(crate) fn write_binary(root: HKEY, subkey: &str, value: &str, data: &[u8]) -> windows::core::Result<()> {
+    let subkey = HSTRING::from(subkey);
+    let value = HSTRING::from(value);
+    let bytes = u32::try_from(data.len()).map_err(|_| windows::core::Error::from(windows::Win32::Foundation::E_INVALIDARG))?;
+    // SAFETY: `subkey` and `value` are NUL-terminated wide strings that outlive the call, and
+    // `data` is a buffer of exactly `bytes` bytes that RegSetKeyValueW only reads.
+    unsafe { RegSetKeyValueW(root, &subkey, &value, REG_BINARY.0, Some(data.as_ptr().cast()), bytes) }.ok()
 }
 
 /// Writes `data` as the `REG_SZ` value `value` under `root\subkey`, creating the key if needed.

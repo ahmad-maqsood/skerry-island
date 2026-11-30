@@ -21,5 +21,5 @@ export const en: SettingsControlsText = {
   showMute: "Mute",
   showBattery: "Battery saver",
   showPowerMode: "Power mode",
-  hint: "The volume and brightness sliders always show where the PC has them (brightness only on a laptop's built-in screen). Night light opens its Windows Settings page.",
+  hint: "The volume and brightness sliders always show where the PC has them (brightness only on a laptop's built-in screen).",
 };

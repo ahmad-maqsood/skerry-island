@@ -1,12 +1,13 @@
 //! What happens to the PC's devices, for the island's pop-ups: Bluetooth devices connecting,
 //! airplane mode switching and Caps Lock being switched on or off. The frontend polls these commands and announces what changed.
-//! It also holds the switches of the island's Controls page: the Wi-Fi and Bluetooth radios, the Mobile hotspot, Battery Saver, the power mode,
+//! It also holds the switches of the island's Controls page: the Wi-Fi and Bluetooth radios, the Mobile hotspot, Battery Saver, Night light, the power mode,
 //! and the Windows Settings pages that have no switch of their own to reach.
 
 mod airplane;
 mod battery_saver;
 mod bluetooth;
 mod hotspot;
+mod night_light;
 mod power_mode;
 mod radios;
 
@@ -81,6 +82,17 @@ pub async fn set_battery_saver(on: bool) -> Result<(), String> {
         .map_err(|error| format!("Failed to join the Battery Saver task: {error}"))?
 }
 
+/// Whether Night light is on; `None` where it cannot be switched here.
+#[tauri::command]
+pub async fn get_night_light() -> Result<Option<bool>, String> {
+    Ok(night_light::state())
+}
+
+#[tauri::command]
+pub async fn set_night_light(on: bool) -> Result<(), String> {
+    night_light::set(on)
+}
+
 /// The power mode in effect; `None` on a PC without the setting.
 #[tauri::command]
 pub async fn get_power_mode() -> Result<Option<PowerMode>, String> {
@@ -128,6 +140,8 @@ macro_rules! tauri_commands {
             crate::device_status::set_hotspot_state,
             crate::device_status::get_battery_saver,
             crate::device_status::set_battery_saver,
+            crate::device_status::get_night_light,
+            crate::device_status::set_night_light,
             crate::device_status::get_power_mode,
             crate::device_status::set_power_mode,
             crate::device_status::open_windows_settings,
