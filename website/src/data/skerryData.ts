@@ -131,11 +131,11 @@ export interface MaterialSpecItem {
 
 export const MATERIAL_LIST: MaterialSpecItem[] = [
   {
-    id: 'onyx',
-    name: 'Onyx',
+    id: 'graphite',
+    name: 'Graphite',
     tag: 'Default',
     detail:
-      'Solid pure black, like the cut-out on a phone screen. No gradient, glow, or glass: only a soft shadow and a fine rim on the open island.',
+      'Flat satin fill that reads with consistent contrast over bright, busy, or high-detail application windows.',
   },
   {
     id: 'midnight',
@@ -145,11 +145,11 @@ export const MATERIAL_LIST: MaterialSpecItem[] = [
       'Deep ink-indigo surface with a violet-to-blue-to-rose horizon glow and gradient bottom rim—pearl on light islands.',
   },
   {
-    id: 'graphite',
-    name: 'Graphite',
-    tag: 'Satin matte',
+    id: 'onyx',
+    name: 'Onyx',
+    tag: 'Solid black',
     detail:
-      'Flat satin fill that reads with consistent contrast over bright, busy, or high-detail application windows.',
+      'Solid pure black, like the cut-out on a phone screen. No gradient, glow, or glass: only a soft shadow and a fine rim on the open island.',
   },
   {
     id: 'liquid',

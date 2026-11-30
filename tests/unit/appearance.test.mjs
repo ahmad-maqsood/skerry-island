@@ -218,8 +218,8 @@ test("taking the appearance from other settings keeps todo and tuck behavior", (
   assert.deepEqual(withAppearanceFrom(DEFAULT_SETTINGS, DEFAULT_SETTINGS), DEFAULT_SETTINGS);
 });
 
-test("a new install is a pill in onyx; a saved record without a material stays midnight", () => {
-  assert.deepEqual([DEFAULT_SETTINGS.islandShape, DEFAULT_SETTINGS.material], ["pill", "onyx"]);
+test("a new install is a pill in graphite; a saved record without a material stays midnight", () => {
+  assert.deepEqual([DEFAULT_SETTINGS.islandShape, DEFAULT_SETTINGS.material], ["pill", "graphite"]);
   assert.equal(normalizeSettings({ appearanceMode: "liquidGlass" }).material, "liquidGlass");
   assert.equal(normalizeSettings({ appearanceMode: "classic" }).material, "midnight");
   for (const material of ["midnight", "graphite", "frostedGlass", "aurora", "prism"]) {

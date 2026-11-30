@@ -66,12 +66,12 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 - **Today's To-Dos and Focus Timer**: Fast daily task management, Markdown file sync, and built-in Pomodoro timers.
 - **Searchable Clipboard History**: Standalone hotkey-activated window (`Ctrl + Shift + W` by default, changeable in Settings) storing text, images, and file paths in a local history file.
 - **Drag-and-Drop File Shelf**: Temporary staging area to drop files on the island and drag them into destination windows.
-- **Live PC Health**: Real-time CPU usage with sparklines, memory consumption, disk storage, and network speed cards on the island, .
+- **Live PC Health**: Real-time CPU usage with sparklines, memory consumption, disk storage, and network speed cards on the island.
 - **Controls Tab**: An iPhone-style control centre: tall brightness (laptops) and volume sliders, tiles for Wi-Fi, Bluetooth, Mute and the battery (plus shortcuts to Night light and Focus in Windows Settings), and the Windows power mode. Turn it on or off, and choose its tiles, under Settings → Controls.
 - **Microphone and Camera Indicator**: A small dot on the collapsed island while an app is using the microphone or camera (on by default, switchable under Settings -> Collapsed island -> Privacy).
 - **Instant Translation**: Dedicated fast translation window (`Ctrl + Shift + F`) supporting free providers and custom OpenAI-compatible endpoints.
-- **Fluid Visual Styles**: Midnight (deep ink-indigo with a violet-to-rose horizon glow), Graphite, Liquid Glass, Frosted Glass, Aurora, Prism, and Onyx (solid black, the default) materials with adaptive dark and light themes.
-- **Pill Design**: The default, a phone-style floating island that keeps whichever theme you picked (the notch is under Settings → Appearance → Island design). Choosing it turns off the extra items (weather, CPU usage, todo count, shelf count) for a cleaner look; turn any back on and the pill shows it.
+- **Fluid Visual Styles**: Midnight (deep ink-indigo with a violet-to-rose horizon glow), Graphite, Liquid Glass, Frosted Glass, Aurora, Prism, and Onyx (solid black) materials, with Graphite as the default with adaptive dark and light themes.
+- **Pill Design**: The default, a phone-style floating island that keeps whichever theme you picked (Graphite by default) (the notch is under Settings → Appearance → Island design). Choosing it turns off the extra items (weather, CPU usage, todo count, shelf count) for a cleaner look; turn any back on and the pill shows it.
 - **Settings Search**: Type in the box above the settings pages to jump to a page, group or setting.
 - **In-App Changelog**: Read the release notes under Settings -> Changelog.
 

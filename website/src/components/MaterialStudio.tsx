@@ -50,11 +50,11 @@ export function MaterialStudio({materialCount, onInspectImage}: MaterialStudioPr
               Appearance & Settings · {materialCount} Surface Materials
             </p>
             <h2 className="mt-3 font-display text-3xl sm:text-[42px] font-semibold tracking-[-0.025em] leading-[1.1] text-[#111318] dark:text-[#F8FAFC] text-balance">
-              {materialCount} materials led by Onyx, adaptive themes, and searchable settings.
+              {materialCount} materials led by Graphite, adaptive themes, and searchable settings.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#4B5563] dark:text-[#A1AAB8]">
-              Choose from Onyx (the default solid black), Midnight, Graphite, Liquid Glass, Frosted
-              Glass, Aurora, and Prism, as a flush top-edge Notch, a Capsule, or a floating Pill.
+              Choose from Graphite (the default satin matte), Midnight, Liquid Glass, Frosted
+              Glass, Aurora, Prism, and Onyx, as a flush top-edge Notch, a Capsule, or a floating Pill.
               Every material except Onyx, which stays black, follows Dark, Light, or Follow System.
             </p>
           </div>
@@ -129,11 +129,11 @@ export function MaterialStudio({materialCount, onInspectImage}: MaterialStudioPr
             <div
               key={item.name}
               className={`rounded-2xl border p-5 ${
-                item.id === 'onyx'
+                item.id === 'graphite'
                   ? 'sm:col-span-2 lg:col-span-3'
                   : ''
               } ${
-                item.id === 'onyx'
+                item.id === 'graphite'
                   ? 'border-[#111318]/25 bg-white dark:border-[#7C5CFF]/40 dark:bg-[#131624] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                   : 'border-[#DCE1E8] bg-white dark:border-white/9 dark:bg-[#121620] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
               }`}
@@ -148,7 +148,7 @@ export function MaterialStudio({materialCount, onInspectImage}: MaterialStudioPr
                 </h3>
                 <span
                   className={`text-xs ${
-                    item.id === 'onyx'
+                    item.id === 'graphite'
                       ? 'font-medium text-[#1E40AF] dark:text-[#A5B4FC]'
                       : 'text-[#64748B] dark:text-[#8E98A8]'
                   }`}
