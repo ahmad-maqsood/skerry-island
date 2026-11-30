@@ -148,17 +148,28 @@ if (!automated) {
       check(document.querySelector(".plugin-development") && !document.querySelector(".plugins-settings"), "The release shows the plugin guide without runtime controls");
     }
     await checkAppearance(check);
-    const materialButton = (label: string) => [...document.querySelectorAll<HTMLButtonElement>(".editor-panel button")].find((button) => button.textContent === label);
+    // Material is a dropdown: its options exist only while its list is open.
+    const materialSelect = () => element(".editor-panel [role='combobox'][aria-label='Material']");
+    const materialOptions = () => [...document.querySelectorAll<HTMLElement>(".editor-panel [role='listbox'][aria-label='Material'] [role='option']")];
+    const pickMaterial = async (label: string) => {
+      await act(async () => materialSelect().click());
+      await act(async () => materialOptions().find((option) => option.textContent === label)!.click());
+    };
     const strengthRow = () => [...document.querySelectorAll(".settings-row")].some((row) => row.textContent?.includes("Glass strength"));
-    check(!document.querySelector(".island-preview__island--glass") && materialButton("Midnight") && materialButton("Graphite") && materialButton("Frosted") && !strengthRow(),
+    const defaultMaterial = materialSelect().textContent;
+    await act(async () => materialSelect().click());
+    const offered = materialOptions().map((option) => option.textContent);
+    await act(async () => materialSelect().click());
+    check(!document.querySelector(".island-preview__island--glass") && defaultMaterial === "Midnight"
+      && ["Midnight", "Graphite", "Frosted", "Onyx"].every((label) => offered.includes(label)) && !strengthRow(),
       "The material defaults to midnight with the glasses offered, and no glass strength row");
-    await act(async () => materialButton("Liquid")!.click());
+    await pickMaterial("Liquid");
     check(document.querySelector(".island-preview__island--liquidGlass") && strengthRow(), "Liquid glass draws on the preview and shows the glass strength");
     for (const [label, material] of [["Aurora", "aurora"], ["Prism", "prism"]] as const) {
-      await act(async () => materialButton(label)!.click());
+      await pickMaterial(label);
       check(document.querySelector(`.island-preview__island--${material}`) && strengthRow(), `${label} draws on the preview and shows the glass strength`);
     }
-    await act(async () => materialButton("Midnight")!.click());
+    await pickMaterial("Midnight");
     check(document.querySelectorAll("[title]").length === 0, "No hover tooltips anywhere in Settings");
 
     await openPage("behavior");
