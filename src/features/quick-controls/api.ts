@@ -40,15 +40,6 @@ export function setRadioState(kind: RadioToggle, on: boolean): Promise<void> {
   return invoke<void>("set_radio_state", { kind, on });
 }
 
-// get_hotspot_state and set_hotspot_state in src-tauri/src/device_status/mod.rs: null where it cannot be read.
-export function getHotspotState(): Promise<boolean | null> {
-  return invoke<boolean | null>("get_hotspot_state");
-}
-
-export function setHotspotState(on: boolean): Promise<void> {
-  return invoke<void>("set_hotspot_state", { on });
-}
-
 // get_battery_saver and set_battery_saver in src-tauri/src/device_status/mod.rs: null on a PC without a battery.
 export function getBatterySaver(): Promise<BatterySaverState | null> {
   return invoke<BatterySaverState | null>("get_battery_saver");

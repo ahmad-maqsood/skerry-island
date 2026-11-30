@@ -31,9 +31,9 @@ export function normalizeControlsSettings(raw: unknown): ControlsSettings {
   return {
     showWifi: shown("showWifi"),
     showBluetooth: shown("showBluetooth"),
-    showHotspot: shown("showHotspot"),
     showNightLight: shown("showNightLight"),
     showMute: shown("showMute"),
+    showBatterySaver: shown("showBatterySaver"),
     showBattery: shown("showBattery"),
     showPowerMode: shown("showPowerMode"),
   };

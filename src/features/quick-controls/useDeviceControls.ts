@@ -2,14 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getBatterySaver,
   getBatteryStatus,
-  getHotspotState,
   getNightLight,
   getPowerMode,
   getRadioStates,
   getSystemMute,
   openWindowsSettings,
   setBatterySaver,
-  setHotspotState,
   setNightLight,
   setPowerMode,
   setRadioState,
@@ -28,14 +26,13 @@ type Reading<T> = T | null | undefined;
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
- * The switches of the Controls page besides the two sliders: the Wi-Fi and Bluetooth radios, the hotspot, the mute,
+ * The switches of the Controls page besides the two sliders: the Wi-Fi and Bluetooth radios, the mute,
  * the power mode and the battery. They are read when the page opens and every few seconds after; a
  * change shows at once and is put back, with the reason, if Windows refuses it. A switch being
  * changed is not overwritten by a read that started before the change.
  */
 export function useDeviceControls() {
   const [radios, setRadios] = useState<Reading<RadioStates>>(undefined);
-  const [hotspot, setHotspot] = useState<Reading<boolean>>(undefined);
   const [nightLight, setNightLightState] = useState<Reading<boolean>>(undefined);
   const [muted, setMuted] = useState<Reading<boolean>>(undefined);
   const [powerMode, setPowerModeState] = useState<Reading<PowerMode>>(undefined);
@@ -61,7 +58,6 @@ export function useDeviceControls() {
         })
         .catch(() => {});
     void read("radios", getRadioStates, setRadios);
-    void read("hotspot", getHotspotState, setHotspot);
     void read("nightLight", getNightLight, setNightLightState);
     void read("mute", getSystemMute, setMuted);
     void read("powerMode", getPowerMode, setPowerModeState);
@@ -107,11 +103,6 @@ export function useDeviceControls() {
     [change, radios],
   );
 
-  const toggleHotspot = useCallback(() => {
-    if (typeof hotspot !== "boolean") return;
-    change("hotspot", hotspot, !hotspot, setHotspot, () => setHotspotState(!hotspot));
-  }, [change, hotspot]);
-
   const toggleBatterySaver = useCallback(() => {
     if (!saver?.canSwitch) return;
     change("saver", saver, { ...saver, on: !saver.on }, setSaver, () => setBatterySaver(!saver.on));
@@ -137,5 +128,5 @@ export function useDeviceControls() {
 
   const openSettings = useCallback((page: WindowsSettingsPage) => void openWindowsSettings(page).catch(fail), [fail]);
 
-  return { radios, hotspot, nightLight, muted, powerMode, battery, saver, error, toggleRadio, toggleHotspot, toggleBatterySaver, toggleNightLight, toggleMute, choosePowerMode, openSettings };
+  return { radios, nightLight, muted, powerMode, battery, saver, error, toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, choosePowerMode, openSettings };
 }
