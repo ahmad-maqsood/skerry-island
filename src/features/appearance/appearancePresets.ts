@@ -47,8 +47,8 @@ export function removeAppearancePreset(presets: AppearancePreset[], id: string):
 
 /** `current` with the preset's appearance applied; every other setting (todo, tuck) is kept. */
 export function applyAppearancePreset(current: IslandSettings, preset: AppearancePreset): IslandSettings {
-  // On top of the current settings: what a preset saved before a setting joined the appearance
-  // (the tucked look, 2026-11-19) keeps its current value instead of falling back to the default.
+  // On top of the current settings: a setting an older preset does not have keeps its current value
+  // instead of falling back to the default. A tucked look saved in an older preset is ignored.
   return withAppearanceFrom(current, normalizeSettings({ ...current, ...preset.settings } as LegacyIslandSettings));
 }
 

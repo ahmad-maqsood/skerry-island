@@ -45,8 +45,8 @@ export { DEFAULT_SETTINGS } from "./settingsDefaults.ts";
 
 /**
  * Settings that belong to the appearance page. Resetting the appearance or applying a
- * preset changes only these, so todo and tuck behavior chosen on the general page survive.
- * The tucked look joined them when it moved to the appearance page (2026-11-19).
+ * preset changes only these, so todo and tuck choices made on other pages survive.
+ * The tucked look (tuckStyle, tuckEdgeHeight) is set on the Behavior page, so it is not among them.
  * The top margin (general page) and the idle todo count (todos page) are not among them,
  * so presets saved with those values no longer move the island or change the count.
  */
@@ -71,8 +71,6 @@ export const APPEARANCE_SETTING_KEYS = [
   "islandCornerShape",
   "topEdgeShoulders",
   "topEdgeShoulderSize",
-  "tuckStyle",
-  "tuckEdgeHeight",
   "maxPanelHeight",
   "taskTextColor",
   "pageTextColor",
