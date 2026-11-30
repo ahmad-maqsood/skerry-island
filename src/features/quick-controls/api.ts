@@ -40,6 +40,15 @@ export function setRadioState(kind: RadioToggle, on: boolean): Promise<void> {
   return invoke<void>("set_radio_state", { kind, on });
 }
 
+// get_hotspot_state and set_hotspot_state in src-tauri/src/device_status/mod.rs: null where it cannot be read.
+export function getHotspotState(): Promise<boolean | null> {
+  return invoke<boolean | null>("get_hotspot_state");
+}
+
+export function setHotspotState(on: boolean): Promise<void> {
+  return invoke<void>("set_hotspot_state", { on });
+}
+
 // get_power_mode and set_power_mode in src-tauri/src/device_status/mod.rs: null where Windows has no power mode setting.
 export function getPowerMode(): Promise<PowerMode | null> {
   return invoke<PowerMode | null>("get_power_mode");

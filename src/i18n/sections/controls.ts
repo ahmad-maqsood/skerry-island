@@ -5,8 +5,8 @@ export type ControlsText = {
   brightness: string;
   wifi: string;
   bluetooth: string;
+  hotspot: string;
   nightLight: string;
-  focus: string;
   mute: string;
   on: string;
   off: string;
@@ -29,8 +29,8 @@ export const en: ControlsText = {
   brightness: "Brightness",
   wifi: "Wi-Fi",
   bluetooth: "Bluetooth",
+  hotspot: "Hotspot",
   nightLight: "Night light",
-  focus: "Focus",
   mute: "Mute",
   on: "On",
   off: "Off",

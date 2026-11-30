@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getBatteryStatus,
+  getHotspotState,
   getPowerMode,
   getRadioStates,
   getSystemMute,
   openWindowsSettings,
+  setHotspotState,
   setPowerMode,
   setRadioState,
   setSystemMute,
@@ -22,13 +24,14 @@ type Reading<T> = T | null | undefined;
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
- * The switches of the Controls page besides the two sliders: the Wi-Fi and Bluetooth radios, the mute,
+ * The switches of the Controls page besides the two sliders: the Wi-Fi and Bluetooth radios, the hotspot, the mute,
  * the power mode and the battery. They are read when the page opens and every few seconds after; a
  * change shows at once and is put back, with the reason, if Windows refuses it. A switch being
  * changed is not overwritten by a read that started before the change.
  */
 export function useDeviceControls() {
   const [radios, setRadios] = useState<Reading<RadioStates>>(undefined);
+  const [hotspot, setHotspot] = useState<Reading<boolean>>(undefined);
   const [muted, setMuted] = useState<Reading<boolean>>(undefined);
   const [powerMode, setPowerModeState] = useState<Reading<PowerMode>>(undefined);
   const [battery, setBattery] = useState<Reading<BatteryStatus>>(undefined);
@@ -52,6 +55,7 @@ export function useDeviceControls() {
         })
         .catch(() => {});
     void read("radios", getRadioStates, setRadios);
+    void read("hotspot", getHotspotState, setHotspot);
     void read("mute", getSystemMute, setMuted);
     void read("powerMode", getPowerMode, setPowerModeState);
     void read("battery", getBatteryStatus, setBattery);
@@ -95,6 +99,11 @@ export function useDeviceControls() {
     [change, radios],
   );
 
+  const toggleHotspot = useCallback(() => {
+    if (typeof hotspot !== "boolean") return;
+    change("hotspot", hotspot, !hotspot, setHotspot, () => setHotspotState(!hotspot));
+  }, [change, hotspot]);
+
   const toggleMute = useCallback(() => {
     if (typeof muted !== "boolean") return;
     change("mute", muted, !muted, setMuted, () => setSystemMute(!muted));
@@ -110,5 +119,5 @@ export function useDeviceControls() {
 
   const openSettings = useCallback((page: WindowsSettingsPage) => void openWindowsSettings(page).catch(fail), [fail]);
 
-  return { radios, muted, powerMode, battery, error, toggleRadio, toggleMute, choosePowerMode, openSettings };
+  return { radios, hotspot, muted, powerMode, battery, error, toggleRadio, toggleHotspot, toggleMute, choosePowerMode, openSettings };
 }

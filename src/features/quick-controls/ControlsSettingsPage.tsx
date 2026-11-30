@@ -20,8 +20,8 @@ export function ControlsSettingsPage({
   const rows: { key: keyof ControlsSettings; title: string }[] = [
     { key: "showWifi", title: text.showWifi },
     { key: "showBluetooth", title: text.showBluetooth },
+    { key: "showHotspot", title: text.showHotspot },
     { key: "showNightLight", title: text.showNightLight },
-    { key: "showFocus", title: text.showFocus },
     { key: "showMute", title: text.showMute },
     { key: "showBattery", title: text.showBattery },
     { key: "showPowerMode", title: text.showPowerMode },

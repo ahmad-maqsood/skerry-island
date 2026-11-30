@@ -8,7 +8,7 @@ export type RadioToggle = "wifi" | "bluetooth";
 export type RadioStates = { wifi: boolean | null; bluetooth: boolean | null };
 
 /** The Windows Settings pages the Controls page opens (`settings_uri` in src-tauri/src/device_status/mod.rs). */
-export type WindowsSettingsPage = "nightLight" | "focus";
+export type WindowsSettingsPage = "nightLight" | "hotspot";
 
 /** The battery as the Controls page shows it. Mirrors `BatterySnapshot` in src-tauri/src/system_monitor/models.rs. */
 export type BatteryStatus = {
@@ -23,8 +23,8 @@ export type BatteryStatus = {
 export type ControlsSettings = {
   showWifi: boolean;
   showBluetooth: boolean;
+  showHotspot: boolean;
   showNightLight: boolean;
-  showFocus: boolean;
   showMute: boolean;
   showBattery: boolean;
   showPowerMode: boolean;
@@ -33,8 +33,8 @@ export type ControlsSettings = {
 export const DEFAULT_CONTROLS_SETTINGS: ControlsSettings = {
   showWifi: true,
   showBluetooth: true,
+  showHotspot: true,
   showNightLight: true,
-  showFocus: true,
   showMute: true,
   showBattery: true,
   showPowerMode: true,

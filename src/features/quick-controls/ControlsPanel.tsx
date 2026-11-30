@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import {
-  BatteryCharging, BatteryFull, Bluetooth, BluetoothOff, BellOff, Moon, Sun, Volume1, Volume2, VolumeX, Wifi, WifiOff,
+  BatteryCharging, BatteryFull, Bluetooth, BluetoothOff, Moon, RadioTower, Sun, Volume1, Volume2, VolumeX, Wifi, WifiOff,
 } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { ControlTile } from "./ControlTile.tsx";
@@ -14,7 +14,7 @@ import "./ControlsPanel.css";
 
 /**
  * The Controls tab, laid out like an iPhone's control centre: the brightness and volume sliders as tall
- * rounded bars, a grid of tiles for the switches (Wi-Fi, Bluetooth, Night light, Focus, Mute, Battery)
+ * rounded bars, a grid of tiles for the switches (Wi-Fi, Bluetooth, Hotspot, Night light, Mute, Battery)
  * and Windows' power mode as a segmented bar. A control the PC does not have, or that Settings →
  * Controls turned off, is left out.
  */
@@ -22,7 +22,7 @@ export function ControlsPanel(): ReactNode {
   const t = useTranslation().controls;
   const { settings } = useControlsSettings();
   const { volume, brightness, changeVolume, changeBrightness } = useQuickControls();
-  const { radios, muted, powerMode, battery, error, toggleRadio, toggleMute, choosePowerMode, openSettings } = useDeviceControls();
+  const { radios, hotspot, muted, powerMode, battery, error, toggleRadio, toggleHotspot, toggleMute, choosePowerMode, openSettings } = useDeviceControls();
 
   const VolumeIcon = muted || volume === 0 ? VolumeX : volume !== null && volume < 50 ? Volume1 : Volume2;
   const state = (on: boolean) => (on ? t.on : t.off);
@@ -37,11 +37,14 @@ export function ControlsPanel(): ReactNode {
     const on = radios?.bluetooth === true;
     tiles.push(<ControlTile key="bluetooth" icon={on || !radios ? Bluetooth : BluetoothOff} title={t.bluetooth} detail={radios ? state(on) : t.loading} tone="blue" on={on} onPress={radios ? () => toggleRadio("bluetooth") : undefined} />);
   }
+  if (settings.showHotspot) {
+    // Without a reading (nothing to share, or no support) the tile opens Windows' hotspot page instead.
+    const known = typeof hotspot === "boolean";
+    const detail = hotspot === undefined ? t.loading : known ? state(hotspot) : t.openSettings;
+    tiles.push(<ControlTile key="hotspot" icon={RadioTower} title={t.hotspot} detail={detail} tone="blue" on={hotspot === true} toggles={known} onPress={known ? toggleHotspot : hotspot === null ? () => openSettings("hotspot") : undefined} />);
+  }
   if (settings.showNightLight) {
     tiles.push(<ControlTile key="nightLight" icon={Moon} title={t.nightLight} detail={t.openSettings} tone="amber" on={false} toggles={false} onPress={() => openSettings("nightLight")} />);
-  }
-  if (settings.showFocus) {
-    tiles.push(<ControlTile key="focus" icon={BellOff} title={t.focus} detail={t.openSettings} tone="purple" on={false} toggles={false} onPress={() => openSettings("focus")} />);
   }
   if (settings.showMute && muted !== null) {
     tiles.push(<ControlTile key="mute" icon={muted ? VolumeX : Volume2} title={t.mute} detail={muted ? t.muted : t.soundOn} tone="neutral" on={muted === true} onPress={typeof muted === "boolean" ? toggleMute : undefined} />);

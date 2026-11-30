@@ -3,8 +3,8 @@ export type SettingsControlsText = {
   visibleGroup: string;
   showWifi: string;
   showBluetooth: string;
+  showHotspot: string;
   showNightLight: string;
-  showFocus: string;
   showMute: string;
   showBattery: string;
   showPowerMode: string;
@@ -16,10 +16,10 @@ export const en: SettingsControlsText = {
   visibleGroup: "Visible controls",
   showWifi: "Wi-Fi",
   showBluetooth: "Bluetooth",
+  showHotspot: "Hotspot",
   showNightLight: "Night light",
-  showFocus: "Focus",
   showMute: "Mute",
   showBattery: "Battery",
   showPowerMode: "Power mode",
-  hint: "The volume and brightness sliders always show where the PC has them (brightness only on a laptop's built-in screen). Night light and Focus open their Windows Settings page.",
+  hint: "The volume and brightness sliders always show where the PC has them (brightness only on a laptop's built-in screen). Night light opens its Windows Settings page.",
 };
