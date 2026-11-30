@@ -32,7 +32,7 @@ export function ArchitectureAndPrivacy({release}: ArchitectureAndPrivacyProps) {
     <section id="architecture" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-28">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         {/* Left Column: Engineering Proof & Quantitative Grounding (5 cols) */}
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <p className="text-xs font-medium text-[#525B69] dark:text-[#8E98A8] tabular-nums">
             Native Engineering · Tauri {release.repoMeta.tauriMajor} & Rust{' '}
             {release.repoMeta.rustEdition}
@@ -106,12 +106,12 @@ export function ArchitectureAndPrivacy({release}: ArchitectureAndPrivacyProps) {
         </div>
 
         {/* Right Column: Interactive Technical Inspector (7 cols) */}
-        <div className="lg:col-span-7 rounded-[22px] border border-[#E2E6EC] bg-white p-6 sm:p-7 dark:border-white/9 dark:bg-[#11141D] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <div className="min-w-0 lg:col-span-7 rounded-[22px] border border-[#E2E6EC] bg-white p-4 sm:p-7 dark:border-white/9 dark:bg-[#11141D] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEFF4] dark:border-white/8 pb-4">
             <div
               role="tablist"
               aria-label="Technical inspection views"
-              className="inline-flex items-center gap-1 rounded-[10px] border border-[#E5E8EE] bg-[#F3F5F8] p-1 dark:border-white/8 dark:bg-[#0B0E15]"
+              className="grid w-full grid-cols-3 items-stretch gap-1 rounded-[10px] border border-[#E5E8EE] bg-[#F3F5F8] p-1 sm:inline-flex sm:w-auto sm:items-center dark:border-white/8 dark:bg-[#0B0E15]"
             >
               {(
                 [
@@ -128,7 +128,7 @@ export function ArchitectureAndPrivacy({release}: ArchitectureAndPrivacyProps) {
                     aria-selected={active}
                     type="button"
                     onClick={() => setTab(item.id)}
-                    className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`rounded-[7px] px-1.5 py-1.5 text-center text-xs font-medium leading-tight text-balance transition-colors sm:shrink-0 sm:px-3 sm:whitespace-nowrap cursor-pointer ${
                       active
                         ? 'bg-white text-[#111318] shadow-xs dark:bg-[#222838] dark:text-white'
                         : 'text-[#525B69] hover:text-[#111318] dark:text-[#8E98A8] dark:hover:text-white'

@@ -62,7 +62,12 @@
     0 22px 54px -26px rgba(15, 23, 42, 0.16);
 }
 
-/* Tactile material swatches faithfully modeled after Skerry's 6 real materials */
+/* Tactile material swatches faithfully modeled after Skerry's real materials */
+.swatch-onyx {
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11);
+}
+
 .swatch-midnight {
   background:
     radial-gradient(48% 85% at 20% 112%, rgba(124, 92, 255, 0.48), transparent 100%),

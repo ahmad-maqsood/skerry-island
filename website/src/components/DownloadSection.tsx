@@ -104,7 +104,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
 
               {/* Copyable PowerShell Checksum Verify Strip */}
               <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5">
-                <code className="font-mono text-[11px] text-white/75 truncate">
+                <code className="min-w-0 font-mono text-[11px] text-white/75 break-all sm:truncate">
                   {verifyCommand}
                 </code>
                 <button
@@ -168,7 +168,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
         </div>
 
         {/* Quiet System Requirements Row */}
-        <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#E5E8EE] bg-[#F8F9FB] px-5 py-4 text-xs text-[#4B5563] dark:border-white/9 dark:bg-[#11141D] dark:text-[#A1AAB8]">
+        <div className="mt-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 rounded-2xl border border-[#E5E8EE] bg-[#F8F9FB] px-5 py-4 text-xs text-[#4B5563] dark:border-white/9 dark:bg-[#11141D] dark:text-[#A1AAB8]">
           <div className="flex items-center gap-2.5">
             <Shield className="h-4 w-4 text-[#1E40AF] dark:text-[#7AA7F7] shrink-0" />
             <span>
@@ -178,7 +178,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
               Windows 10 (version 1809+) or Windows 11 (64-bit) · Evergreen WebView2 Runtime
             </span>
           </div>
-          <span className="text-[#64748B] dark:text-[#8E98A8] whitespace-nowrap">
+          <span className="text-[#64748B] dark:text-[#8E98A8] lg:whitespace-nowrap">
             Enable Windows Notification access for toast capture
           </span>
         </div>

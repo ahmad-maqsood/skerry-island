@@ -123,7 +123,7 @@ export const HERO_SCREENSHOT_SLIDES: HeroScreenshotSlide[] = [
 ];
 
 export interface MaterialSpecItem {
-  id: 'midnight' | 'graphite' | 'liquid' | 'frosted' | 'aurora' | 'prism';
+  id: 'onyx' | 'midnight' | 'graphite' | 'liquid' | 'frosted' | 'aurora' | 'prism';
   name: string;
   tag: string;
   detail: string;
@@ -131,9 +131,16 @@ export interface MaterialSpecItem {
 
 export const MATERIAL_LIST: MaterialSpecItem[] = [
   {
+    id: 'onyx',
+    name: 'Onyx',
+    tag: 'Default',
+    detail:
+      'Solid pure black, like the cut-out on a phone screen. No gradient, glow, or glass: only a soft shadow and a fine rim on the open island.',
+  },
+  {
     id: 'midnight',
     name: 'Midnight',
-    tag: 'Default',
+    tag: 'Horizon glow',
     detail:
       'Deep ink-indigo surface with a violet-to-blue-to-rose horizon glow and gradient bottom rim—pearl on light islands.',
   },

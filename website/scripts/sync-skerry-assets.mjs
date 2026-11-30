@@ -166,8 +166,8 @@ async function convertScreenshotsToWebp() {
 async function readRepoMetadata() {
   const defaults = {
     appVersion: '1.6.0',
-    materialCount: 6,
-    materials: ['midnight', 'graphite', 'liquidGlass', 'frostedGlass', 'aurora', 'prism'],
+    materialCount: 7,
+    materials: ['midnight', 'graphite', 'liquidGlass', 'frostedGlass', 'aurora', 'prism', 'onyx'],
     reactMajor: 19,
     viteMajor: 7,
     tauriMajor: 2,

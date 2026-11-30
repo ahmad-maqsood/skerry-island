@@ -148,7 +148,7 @@ export function InteractiveDesktopStage({
                   />
                 </div>
                 <span
-                  className={`mt-1.5 block truncate px-0.5 text-[11px] font-medium whitespace-nowrap ${
+                  className={`mt-1.5 block px-0.5 text-[11px] font-medium leading-tight sm:truncate ${
                     selected
                       ? 'text-[#111318] dark:text-white'
                       : 'text-[#525B69] group-hover:text-[#111318] dark:text-[#8E98A8] dark:group-hover:text-white'
