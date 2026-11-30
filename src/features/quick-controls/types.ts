@@ -8,7 +8,10 @@ export type RadioToggle = "wifi" | "bluetooth";
 export type RadioStates = { wifi: boolean | null; bluetooth: boolean | null };
 
 /** The Windows Settings pages the Controls page opens (`settings_uri` in src-tauri/src/device_status/mod.rs). */
-export type WindowsSettingsPage = "nightLight" | "hotspot";
+export type WindowsSettingsPage = "nightLight" | "hotspot" | "batterySaver";
+
+/** Battery Saver, and whether it can be switched now (only on battery). Mirrors `BatterySaverState` in src-tauri/src/device_status/battery_saver.rs. */
+export type BatterySaverState = { on: boolean; canSwitch: boolean };
 
 /** The battery as the Controls page shows it. Mirrors `BatterySnapshot` in src-tauri/src/system_monitor/models.rs. */
 export type BatteryStatus = {

@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { BatteryStatus, PowerMode, RadioStates, RadioToggle, WindowsSettingsPage } from "./types.ts";
+import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, WindowsSettingsPage } from "./types.ts";
 
 // get_system_volume and set_system_volume in src-tauri/src/media_control/mod.rs: the level is 0.0 to 1.0.
 export function getSystemVolume(): Promise<number> {
@@ -47,6 +47,15 @@ export function getHotspotState(): Promise<boolean | null> {
 
 export function setHotspotState(on: boolean): Promise<void> {
   return invoke<void>("set_hotspot_state", { on });
+}
+
+// get_battery_saver and set_battery_saver in src-tauri/src/device_status/mod.rs: null on a PC without a battery.
+export function getBatterySaver(): Promise<BatterySaverState | null> {
+  return invoke<BatterySaverState | null>("get_battery_saver");
+}
+
+export function setBatterySaver(on: boolean): Promise<void> {
+  return invoke<void>("set_battery_saver", { on });
 }
 
 // get_power_mode and set_power_mode in src-tauri/src/device_status/mod.rs: null where Windows has no power mode setting.

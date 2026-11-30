@@ -4,9 +4,15 @@ use std::sync::OnceLock;
 
 use windows::{
     core::{s, w, GUID},
-    Win32::System::{
-        LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32},
-        Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS},
+    Win32::{
+        Foundation::{LocalFree, HLOCAL},
+        System::{
+            LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32},
+            Power::{
+                GetSystemPowerStatus, PowerGetActiveScheme, PowerReadDCValueIndex, PowerSetActiveScheme,
+                PowerWriteDCValueIndex, SYSTEM_POWER_STATUS,
+            },
+        },
     },
 };
 
@@ -73,6 +79,60 @@ pub(crate) fn query_power_saving() -> PowerSaving {
     }
     // ACLineStatus: 0 offline (on battery), 1 online, 255 unknown. SystemStatusFlag bit 0: Battery Saver on.
     PowerSaving { on_battery: status.ACLineStatus == 0, battery_saver: status.SystemStatusFlag & 1 != 0 }
+}
+
+// powercfg's SUB_ENERGYSAVER and ESBATTTHRESHOLD: the battery percentage at which Battery Saver
+// turns itself on.
+const ENERGY_SAVER_SUBGROUP: GUID = GUID::from_u128(0xde83_0923_a562_41af_a086_e3a2_c6ba_d2da);
+const SAVER_THRESHOLD_SETTING: GUID = GUID::from_u128(0xe696_53ca_cf7f_4f05_aa73_cb83_3fa9_0ad4);
+
+/// The GUID of the power plan in use.
+fn active_scheme() -> Result<GUID, String> {
+    let mut scheme: *mut GUID = std::ptr::null_mut();
+    // SAFETY: `scheme` is a live local that receives a pointer Windows allocates.
+    let status = unsafe { PowerGetActiveScheme(None, &mut scheme) };
+    if status.0 != 0 || scheme.is_null() {
+        return Err(format!("Windows did not report the power plan (error {}).", status.0));
+    }
+    // SAFETY: on success `scheme` points to one GUID, which is copied before the memory is freed.
+    let guid = unsafe { *scheme };
+    // SAFETY: the memory was allocated by PowerGetActiveScheme, which asks for LocalFree.
+    unsafe { LocalFree(Some(HLOCAL(scheme.cast()))) };
+    Ok(guid)
+}
+
+/// The battery percentage at which Battery Saver turns on, on the plan in use (0 never, 100 always).
+pub(crate) fn battery_saver_threshold() -> Result<u32, String> {
+    let scheme = active_scheme()?;
+    let mut percent = 0u32;
+    // SAFETY: every GUID pointer refers to a live value, and `percent` is a writable u32.
+    let status = unsafe {
+        PowerReadDCValueIndex(None, Some(&scheme), Some(&ENERGY_SAVER_SUBGROUP), Some(&SAVER_THRESHOLD_SETTING), &mut percent)
+    };
+    if status == 0 {
+        Ok(percent)
+    } else {
+        Err(format!("Windows did not report the Battery Saver setting (error {status})."))
+    }
+}
+
+/// Sets that percentage and applies the plan again, so Windows acts on it at once.
+pub(crate) fn set_battery_saver_threshold(percent: u32) -> Result<(), String> {
+    let scheme = active_scheme()?;
+    // SAFETY: every GUID pointer refers to a live value for the length of the call.
+    let status = unsafe {
+        PowerWriteDCValueIndex(None, &scheme, Some(&ENERGY_SAVER_SUBGROUP), Some(&SAVER_THRESHOLD_SETTING), percent)
+    };
+    if status != 0 {
+        return Err(format!("Windows did not change Battery Saver (error {status})."));
+    }
+    // SAFETY: `scheme` is a live local naming the plan already in use.
+    let applied = unsafe { PowerSetActiveScheme(None, Some(&scheme)) };
+    if applied.0 == 0 {
+        Ok(())
+    } else {
+        Err(format!("Windows did not apply Battery Saver (error {}).", applied.0))
+    }
 }
 
 type GetOverlayFn = unsafe extern "system" fn(*mut GUID) -> u32;

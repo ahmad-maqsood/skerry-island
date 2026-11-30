@@ -19,7 +19,7 @@ export const en: SettingsControlsText = {
   showHotspot: "Hotspot",
   showNightLight: "Night light",
   showMute: "Mute",
-  showBattery: "Battery",
+  showBattery: "Battery saver",
   showPowerMode: "Power mode",
   hint: "The volume and brightness sliders always show where the PC has them (brightness only on a laptop's built-in screen). Night light opens its Windows Settings page.",
 };

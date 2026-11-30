@@ -189,7 +189,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "controls", group: "Visible controls", title: "Hotspot" },
   { page: "controls", group: "Visible controls", title: "Night light" },
   { page: "controls", group: "Visible controls", title: "Mute" },
-  { page: "controls", group: "Visible controls", title: "Battery" },
+  { page: "controls", group: "Visible controls", title: "Battery saver" },
   { page: "controls", group: "Visible controls", title: "Power mode" },
   { page: "advanced", group: "Live wallpaper" },
   { page: "advanced", group: "Live wallpaper", title: "Enable live wallpaper" },
