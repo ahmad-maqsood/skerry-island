@@ -6,16 +6,19 @@ use std::{ffi::c_void, mem::size_of};
 use windows::{
     core::PCWSTR,
     Win32::{
+        Foundation::SIZE,
         Graphics::Gdi::{
             CreateCompatibleDC, DeleteDC, DeleteObject, GetDIBits, GetObjectW, BITMAP, BITMAPINFO,
             BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HBITMAP, HGDIOBJ,
         },
         Storage::FileSystem::{FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL},
+        System::Com::IBindCtx,
         UI::{
             Controls::{IImageList, ILD_TRANSPARENT},
             Shell::{
-                ExtractIconExW, SHGetFileInfoW, SHGetImageList, SHFILEINFOW, SHGFI_SYSICONINDEX,
-                SHGFI_USEFILEATTRIBUTES, SHIL_EXTRALARGE,
+                ExtractIconExW, IShellItemImageFactory, SHCreateItemFromParsingName, SHGetFileInfoW,
+                SHGetImageList, SHFILEINFOW, SHGFI_SYSICONINDEX, SHGFI_USEFILEATTRIBUTES, SHIL_EXTRALARGE,
+                SIIGBF_BIGGERSIZEOK, SIIGBF_ICONONLY,
             },
             WindowsAndMessaging::{DestroyIcon, GetIconInfo, HICON, ICONINFO},
         },
@@ -118,6 +121,58 @@ pub(crate) fn shell_icon(path: &str, source: ShellIconSource) -> Option<IconPixe
     icon_pixels(&IconHandle(icon))
 }
 
+/// The icon the Start menu shows for an installed app, found by its AppUserModelID (the id a
+/// notification carries). Unlike a path, it also resolves desktop apps that register a shortcut
+/// under an id of their own (Firefox, Chrome) and Store apps. `None` when the shell does not list
+/// the id or has no picture for it.
+pub(crate) fn app_icon(app_user_model_id: &str) -> Option<IconPixels> {
+    let _com = ComApartment::multithreaded().ok();
+    let name = format!(r"shell:AppsFolder\{app_user_model_id}");
+    let wide: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
+    // SAFETY: `wide` is a NUL-terminated UTF-16 name that outlives the call; no bind context is
+    // passed and the typed result is an owned interface.
+    let factory: IShellItemImageFactory =
+        unsafe { SHCreateItemFromParsingName(PCWSTR(wide.as_ptr()), None::<&IBindCtx>) }.ok()?;
+    // SAFETY: `factory` is live and the size is a plain struct; the bitmap that comes back is
+    // owned by the caller and deleted by BitmapHandle.
+    let bitmap = BitmapHandle(unsafe { factory.GetImage(SIZE { cx: 48, cy: 48 }, SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK) }.ok()?);
+    let (width, height) = bitmap_size(&bitmap)?;
+    let mut pixels = read_bgra(&bitmap, width, height)?;
+    for pixel in pixels.as_chunks_mut::<4>().0 {
+        unpremultiply(pixel);
+        pixel.swap(0, 2);
+    }
+    pixels
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .any(|pixel| pixel[3] > 0)
+        .then_some(IconPixels { width, height, rgba: pixels })
+}
+
+/// The colour channels of a pixel whose colours were multiplied by its alpha (the shell's images
+/// are), divided out again so the pixel is a plain RGBA one.
+fn unpremultiply(pixel: &mut [u8; 4]) {
+    let alpha = u32::from(pixel[3]);
+    if alpha == 0 || alpha == 255 {
+        return;
+    }
+    for channel in &mut pixel[..3] {
+        *channel = ((u32::from(*channel) * 255 + alpha / 2) / alpha).min(255) as u8;
+    }
+}
+
+/// The width and height of `bitmap` in pixels, when it is a plausible icon size.
+fn bitmap_size(bitmap: &BitmapHandle) -> Option<(u32, u32)> {
+    let mut info = BITMAP::default();
+    // SAFETY: `bitmap.0` is a live bitmap and `info` is a BITMAP of the size passed.
+    let written = unsafe {
+        GetObjectW(HGDIOBJ(bitmap.0 .0), size_of::<BITMAP>() as i32, Some(&mut info as *mut BITMAP as *mut c_void))
+    };
+    let (width, height) = (u32::try_from(info.bmWidth).ok()?, u32::try_from(info.bmHeight).ok()?);
+    (written != 0 && width > 0 && height > 0 && width <= 256 && height <= 256).then_some((width, height))
+}
+
 fn icon_pixels(icon: &IconHandle) -> Option<IconPixels> {
     let mut info = ICONINFO::default();
     // SAFETY: the icon handle is live and `info` is a valid ICONINFO to fill.
@@ -129,19 +184,7 @@ fn icon_pixels(icon: &IconHandle) -> Option<IconPixels> {
         return None;
     }
 
-    let mut bitmap = BITMAP::default();
-    // SAFETY: `color.0` is a live bitmap and `bitmap` is a BITMAP of the size passed.
-    let written = unsafe {
-        GetObjectW(
-            HGDIOBJ(color.0 .0),
-            size_of::<BITMAP>() as i32,
-            Some(&mut bitmap as *mut BITMAP as *mut c_void),
-        )
-    };
-    let (width, height) = (u32::try_from(bitmap.bmWidth).ok()?, u32::try_from(bitmap.bmHeight).ok()?);
-    if written == 0 || width == 0 || height == 0 || width > 256 || height > 256 {
-        return None;
-    }
+    let (width, height) = bitmap_size(&color)?;
 
     let mut colors = read_bgra(&color, width, height)?;
     // Old icons have no alpha channel; their transparency is in the mask instead.
@@ -211,6 +254,22 @@ mod tests {
         assert_eq!(icon.rgba.len(), (icon.width * icon.height * 4) as usize);
         assert!(icon.rgba.as_chunks::<4>().0.iter().any(|pixel| pixel[3] > 0));
         assert!(exe_icon(r"C:\does\not\exist.exe").is_none());
+    }
+
+    #[test]
+    fn premultiplied_colours_are_divided_by_their_alpha() {
+        let mut half = [50, 25, 0, 128];
+        unpremultiply(&mut half);
+        assert_eq!(half, [100, 50, 0, 128]);
+        let mut opaque = [10, 20, 30, 255];
+        unpremultiply(&mut opaque);
+        assert_eq!(opaque, [10, 20, 30, 255]);
+        let mut clear = [0, 0, 0, 0];
+        unpremultiply(&mut clear);
+        assert_eq!(clear, [0, 0, 0, 0]);
+        let mut over = [200, 0, 0, 100];
+        unpremultiply(&mut over);
+        assert_eq!(over[0], 255, "a channel that overflows stops at 255");
     }
 
     #[test]
