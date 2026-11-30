@@ -249,7 +249,7 @@ if (!automated) {
     };
     await drag(".dot-button--todo", ".dot-button--clipboard");
     const savedOrder = JSON.parse(localStorage.getItem("skerry-settings") ?? "{}").pageOrder as string[] | undefined;
-    check(dotOrder().join() === "music,clipboard,todo,shelf,translation,system" && savedOrder?.join() === "music,clipboard,todo,shelf,translation,system" && island().className === pageBefore,
+    check(dotOrder().join() === "music,clipboard,todo,shelf,translation,system,controls" && savedOrder?.join() === "music,clipboard,todo,shelf,translation,system,controls" && island().className === pageBefore,
       `Dragging a page dot reorders and saves the pages without opening one (${dotOrder().join()})`);
     await drag(".dot-button--todo", ".dot-button--music");
     check(dotOrder()[0] === "todo", "Dot can be dragged back to original position");

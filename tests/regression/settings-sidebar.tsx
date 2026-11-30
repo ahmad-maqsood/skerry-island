@@ -58,7 +58,7 @@ try {
     "Pages sit in two named groups (Plugins, Changelog and About after them), set apart by space rather than visible headings");
   check(host.querySelectorAll("input").length === 1 && host.querySelector("input")?.getAttribute("role") === "searchbox"
     && !host.querySelector("button[aria-expanded]"), "One search box above the list and nothing to fold");
-  check(listed().join() === "general,behavior,appearance,collapsed,todos,music,translation,clipboard,messages,system,advanced,plugins,changelog,about",
+  check(listed().join() === "general,behavior,appearance,collapsed,todos,music,translation,clipboard,messages,system,controls,advanced,plugins,changelog,about",
     "Every page is listed once, in sidebar order");
   const listGroups = [...host.querySelectorAll<HTMLElement>(".settings-sidebar__list .settings-sidebar__group")];
   const lastGroup = listGroups[listGroups.length - 1];
