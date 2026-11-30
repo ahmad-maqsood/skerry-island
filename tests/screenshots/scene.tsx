@@ -5,7 +5,7 @@
 // <html data-scene-error> when the scene failed).
 //
 //   scene = cat | clock | notification | messages | music | todos | shelf | system | translation | clipboard | settings
-//   ?material=midnight|graphite|liquidGlass|frostedGlass|aurora|prism  ?theme=dark|light  ?wallpaper=1  ?page=<settings page>
+//   ?material=graphite (default)|midnight|liquidGlass|frostedGlass|aurora|prism  ?theme=dark|light  ?wallpaper=1  ?page=<settings page>
 //
 // Open it under `pnpm dev` to look at a scene by eye; `pnpm screenshots` (run by hand) captures
 // them in headless Chrome or Edge at high resolution.
@@ -17,6 +17,7 @@ import "../../src/styles/tokens.css";
 import "../../src/styles/fonts.css";
 import "../../src/styles/base.css";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
+import { DEFAULT_SETTINGS } from "../../src/features/appearance/settings";
 import { SYSTEM_NOTIFICATIONS_CHANGED_EVENT } from "../../src/features/messages/system-notifications/api";
 import { SYSTEM_UPDATE_EVENT } from "../../src/features/system-monitor/api";
 import { trackIslandTopEdge } from "../../src/windows/island/topEdge";
@@ -56,10 +57,10 @@ localStorage.setItem("skerry-qq-notification-access-requested", "true");
 localStorage.setItem("skerry-detached-settings", "true");
 localStorage.setItem("skerry-clock-weather", JSON.stringify({ showClock: true, showWeather: false }));
 localStorage.setItem("skerry-settings", JSON.stringify({
+  // A new install's look (the pill in Graphite), so the pictures follow the app's defaults.
+  ...DEFAULT_SETTINGS,
   autoCollapseSeconds: 0,
   autoTuck: false,
-  topEdgeShoulders: true,
-  topEdgeShoulderSize: 20,
   collapsedAutoWidth: true,
   lyricsOnline: true,
   lyricsOnMusicPage: query.get("lyrics") !== "0",
@@ -67,7 +68,7 @@ localStorage.setItem("skerry-settings", JSON.stringify({
   todoTimerEnabled: true,
   // The incoming message grows the collapsed island to fit its text instead of cutting it short.
   messageAutoExpand: true,
-  ...(query.get("material") && query.get("material") !== "midnight" ? { material: query.get("material") } : {}),
+  ...(query.get("material") ? { material: query.get("material") } : {}),
   ...(query.get("theme") ? { colorScheme: query.get("theme") } : {}),
 }));
 if (scene === "cat") localStorage.setItem("skerry-pixel-cat", JSON.stringify({ enabled: true }));
