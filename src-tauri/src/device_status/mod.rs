@@ -1,13 +1,16 @@
 //! What happens to the PC's devices, for the island's pop-ups: Bluetooth devices connecting,
 //! airplane mode switching and Caps Lock being switched on or off. The frontend polls these commands and announces what changed.
-//! It also holds the switches of the island's Controls page: the Wi-Fi and Bluetooth radios, the power mode,
+//! It also holds the switches of the island's Controls page: the Wi-Fi and Bluetooth radios, Battery Saver, Night light, the power mode,
 //! and the Windows Settings pages that have no switch of their own to reach.
 
 mod airplane;
+mod battery_saver;
 mod bluetooth;
+mod night_light;
 mod power_mode;
 mod radios;
 
+use battery_saver::BatterySaverState;
 use bluetooth::BluetoothDeviceInfo;
 use power_mode::PowerMode;
 use radios::{RadioStates, RadioToggle};
@@ -50,6 +53,30 @@ pub async fn set_radio_state(kind: RadioToggle, on: bool) -> Result<(), String> 
         .map_err(|error| format!("Failed to join the radio task: {error}"))?
 }
 
+/// Whether Battery Saver is on and can be switched now; `None` on a PC without a battery.
+#[tauri::command]
+pub async fn get_battery_saver() -> Result<Option<BatterySaverState>, String> {
+    Ok(battery_saver::state())
+}
+
+#[tauri::command]
+pub async fn set_battery_saver(on: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || battery_saver::set(on))
+        .await
+        .map_err(|error| format!("Failed to join the Battery Saver task: {error}"))?
+}
+
+/// Whether Night light is on; `None` where it cannot be switched here.
+#[tauri::command]
+pub async fn get_night_light() -> Result<Option<bool>, String> {
+    Ok(night_light::state())
+}
+
+#[tauri::command]
+pub async fn set_night_light(on: bool) -> Result<(), String> {
+    night_light::set(on)
+}
+
 /// The power mode in effect; `None` on a PC without the setting.
 #[tauri::command]
 pub async fn get_power_mode() -> Result<Option<PowerMode>, String> {
@@ -69,13 +96,13 @@ pub async fn set_power_mode(mode: PowerMode) -> Result<(), String> {
 fn settings_uri(page: &str) -> Option<&'static str> {
     match page {
         "nightLight" => Some("ms-settings:nightlight"),
-        "focus" => Some("ms-settings:quietmomentshome"),
+        "batterySaver" => Some("ms-settings:batterysaver"),
         _ => None,
     }
 }
 
-/// Opens a page of Windows Settings for something the island cannot switch itself (Night light,
-/// Focus). Only the pages listed in `settings_uri` open.
+/// Opens a page of Windows Settings for something the island cannot switch itself.
+/// Only the pages listed in `settings_uri` open.
 #[tauri::command]
 pub async fn open_windows_settings(app: AppHandle, page: String) -> Result<(), String> {
     let uri = settings_uri(&page).ok_or_else(|| format!("There is no Windows Settings page called {page}."))?;
@@ -92,6 +119,10 @@ macro_rules! tauri_commands {
             crate::device_status::get_caps_lock,
             crate::device_status::get_radio_states,
             crate::device_status::set_radio_state,
+            crate::device_status::get_battery_saver,
+            crate::device_status::set_battery_saver,
+            crate::device_status::get_night_light,
+            crate::device_status::set_night_light,
             crate::device_status::get_power_mode,
             crate::device_status::set_power_mode,
             crate::device_status::open_windows_settings,
@@ -107,7 +138,7 @@ mod tests {
     #[test]
     fn only_the_listed_settings_pages_open() {
         assert_eq!(settings_uri("nightLight"), Some("ms-settings:nightlight"));
-        assert_eq!(settings_uri("focus"), Some("ms-settings:quietmomentshome"));
+        assert_eq!(settings_uri("batterySaver"), Some("ms-settings:batterysaver"));
         assert_eq!(settings_uri("calc.exe"), None);
     }
 }

@@ -21,7 +21,7 @@ export function ControlsSettingsPage({
     { key: "showWifi", title: text.showWifi },
     { key: "showBluetooth", title: text.showBluetooth },
     { key: "showNightLight", title: text.showNightLight },
-    { key: "showFocus", title: text.showFocus },
+    { key: "showBatterySaver", title: text.showBatterySaver },
     { key: "showMute", title: text.showMute },
     { key: "showBattery", title: text.showBattery },
     { key: "showPowerMode", title: text.showPowerMode },

@@ -40,7 +40,7 @@ Adjusts layout, grouping, order, and copy only, without deleting setting items o
 |---|---|
 | General | Startup & language \| Opening & closing (Expansion mode, Auto-collapse when expanded, Ctrl + wheel switch pages) \| Tuck to the edge (Idle tuck, -> Delay after collapse, Tuck style, -> Reveal height) \| Do not tuck during these activities \| **Game mode** (Quiet in full screen, -> Show notifications anyway, -> Notification dwell duration) \| Position |
 | Appearance | Preview \| Theme (Color scheme, Material, -> Glass strength, -> Background blur, Opacity) \| Color \| Typography & size \| Island arrangement \| Island display priority \| **Notch size** (Auto-width, -> Notch width, Notch height, Side padding) \| **Corners** (Expanded radius, Collapsed radius, Corner shape, Edge fillets, -> Fillet size) \| Appearance presets |
-| Controls | Feature toggle \| Visible controls (Wi-Fi, Bluetooth, Night light, Focus, Mute, Battery, Power mode) |
+| Controls | Feature toggle \| Visible controls (Wi-Fi, Bluetooth, Night light, Battery saver, Mute, Battery, Power mode) |
 | Todos | Feature toggle \| Tasks (Rollover to next day, Drag to reorder) \| **Focus timer** (Enable focus timer, -> Reminder before end, -> Play sound on reminder) \| Collapsed island \| Save location |
 | Music | Feature toggle \| Player order \| Lyrics \| Player compatibility (unchanged) |
 | Translation | Feature toggle \| Translation services (including keyless services) \| Shortcuts (unchanged) |

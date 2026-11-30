@@ -23,7 +23,7 @@ export function LevelPopupContent({ preview }: { preview: MessagePreview }) {
   const Icon = levelIcon(preview.kind, level);
   const fill = useRef<HTMLSpanElement>(null);
   const value = useRef<HTMLSpanElement>(null);
-  useGlidingLevel(level, fill, value);
+  useGlidingLevel(level, preview.levelFrom, fill, value);
   return (
     <>
       <span className="island-level__icon" data-kind={preview.kind} aria-hidden="true">

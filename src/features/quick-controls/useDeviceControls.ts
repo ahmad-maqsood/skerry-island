@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  getBatterySaver,
   getBatteryStatus,
+  getNightLight,
   getPowerMode,
   getRadioStates,
   getSystemMute,
   openWindowsSettings,
+  setBatterySaver,
+  setNightLight,
   setPowerMode,
   setRadioState,
   setSystemMute,
 } from "./api.ts";
-import type { BatteryStatus, PowerMode, RadioStates, RadioToggle, WindowsSettingsPage } from "./types.ts";
+import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, WindowsSettingsPage } from "./types.ts";
 
 /** How often the switches are read again while the page is open, so a change made in Windows shows. */
 const POLL_MS = 2500;
@@ -29,9 +33,11 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
  */
 export function useDeviceControls() {
   const [radios, setRadios] = useState<Reading<RadioStates>>(undefined);
+  const [nightLight, setNightLightState] = useState<Reading<boolean>>(undefined);
   const [muted, setMuted] = useState<Reading<boolean>>(undefined);
   const [powerMode, setPowerModeState] = useState<Reading<PowerMode>>(undefined);
   const [battery, setBattery] = useState<Reading<BatteryStatus>>(undefined);
+  const [saver, setSaver] = useState<Reading<BatterySaverState>>(undefined);
   const [error, setError] = useState<string | null>(null);
   // The switches with a change on its way: a read must not put the old value back over them.
   const changing = useRef(new Set<string>());
@@ -52,9 +58,11 @@ export function useDeviceControls() {
         })
         .catch(() => {});
     void read("radios", getRadioStates, setRadios);
+    void read("nightLight", getNightLight, setNightLightState);
     void read("mute", getSystemMute, setMuted);
     void read("powerMode", getPowerMode, setPowerModeState);
     void read("battery", getBatteryStatus, setBattery);
+    void read("saver", getBatterySaver, setSaver);
   }, []);
 
   useEffect(() => {
@@ -95,6 +103,16 @@ export function useDeviceControls() {
     [change, radios],
   );
 
+  const toggleBatterySaver = useCallback(() => {
+    if (!saver?.canSwitch) return;
+    change("saver", saver, { ...saver, on: !saver.on }, setSaver, () => setBatterySaver(!saver.on));
+  }, [change, saver]);
+
+  const toggleNightLight = useCallback(() => {
+    if (typeof nightLight !== "boolean") return;
+    change("nightLight", nightLight, !nightLight, setNightLightState, () => setNightLight(!nightLight));
+  }, [change, nightLight]);
+
   const toggleMute = useCallback(() => {
     if (typeof muted !== "boolean") return;
     change("mute", muted, !muted, setMuted, () => setSystemMute(!muted));
@@ -110,5 +128,5 @@ export function useDeviceControls() {
 
   const openSettings = useCallback((page: WindowsSettingsPage) => void openWindowsSettings(page).catch(fail), [fail]);
 
-  return { radios, muted, powerMode, battery, error, toggleRadio, toggleMute, choosePowerMode, openSettings };
+  return { radios, nightLight, muted, powerMode, battery, saver, error, toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, choosePowerMode, openSettings };
 }

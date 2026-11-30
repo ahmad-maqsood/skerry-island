@@ -14,6 +14,8 @@ export type MessagePreview = {
   kind?: PreviewKind;
   /** A level pop-up (volume, brightness): 0 to 100, drawn as a bar that updates in place. */
   level?: number;
+  /** The level before this change: where a pop-up that just appeared starts its bar. */
+  levelFrom?: number;
 };
 
 export type PreviewKind = "clipboard" | "music" | "battery" | "bluetooth" | "airplane" | "capsLock" | "volume" | "brightness" | "plugin";

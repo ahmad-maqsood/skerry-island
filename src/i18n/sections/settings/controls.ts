@@ -4,8 +4,8 @@ export type SettingsControlsText = {
   showWifi: string;
   showBluetooth: string;
   showNightLight: string;
-  showFocus: string;
   showMute: string;
+  showBatterySaver: string;
   showBattery: string;
   showPowerMode: string;
   /** The footer: the two sliders are not listed because they show wherever the PC has what they set. */
@@ -17,9 +17,9 @@ export const en: SettingsControlsText = {
   showWifi: "Wi-Fi",
   showBluetooth: "Bluetooth",
   showNightLight: "Night light",
-  showFocus: "Focus",
   showMute: "Mute",
+  showBatterySaver: "Battery saver",
   showBattery: "Battery",
   showPowerMode: "Power mode",
-  hint: "The volume and brightness sliders always show where the PC has them (brightness only on a laptop's built-in screen). Night light and Focus open their Windows Settings page.",
+  hint: "The volume and brightness sliders always show where the PC has them (brightness only on a laptop's built-in screen).",
 };
