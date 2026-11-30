@@ -47,6 +47,7 @@ main.tsx → windows/ → features/ → components/, lib/, utils/, i18n/, styles
 
 - [data-storage.md](data-storage.md): Where data lives and which module owns it
 - [contracts.md](contracts.md): Inventory of external contracts (localStorage keys, events, commands, file formats)
+- [csp.md](csp.md): What the app's windows may load
 - [migration-map.md](migration-map.md): Legacy to target file mapping during refactoring
 
 ## Media Diagnostics and Local Calibration
