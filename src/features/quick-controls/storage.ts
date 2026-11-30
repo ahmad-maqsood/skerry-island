@@ -1,6 +1,8 @@
 import { readJson, writeJson } from "../../lib/storage.ts";
+import { DEFAULT_CONTROLS_SETTINGS, type ControlsSettings } from "./types.ts";
 
 export const QUICK_CONTROLS_LAST_KEY = "skerry-quick-controls-last";
+export const CONTROLS_SETTINGS_KEY = "skerry-controls-settings";
 
 /** The last volume and brightness readings, so the sliders can show at once after a restart. */
 export type LastReadings = { volume: number | null; brightness: number | null };
@@ -20,4 +22,27 @@ export function loadLastReadings(): LastReadings {
 
 export function saveLastReadings(readings: LastReadings): void {
   writeJson(QUICK_CONTROLS_LAST_KEY, normalizeLastReadings(readings));
+}
+
+/** Saved Controls settings read back: a missing or unknown field keeps its default, only an explicit false hides a control. */
+export function normalizeControlsSettings(raw: unknown): ControlsSettings {
+  const record = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const shown = (key: keyof ControlsSettings) => (record[key] === false ? false : DEFAULT_CONTROLS_SETTINGS[key]);
+  return {
+    showWifi: shown("showWifi"),
+    showBluetooth: shown("showBluetooth"),
+    showNightLight: shown("showNightLight"),
+    showFocus: shown("showFocus"),
+    showMute: shown("showMute"),
+    showBattery: shown("showBattery"),
+    showPowerMode: shown("showPowerMode"),
+  };
+}
+
+export function loadControlsSettings(): ControlsSettings {
+  return normalizeControlsSettings(readJson(CONTROLS_SETTINGS_KEY));
+}
+
+export function saveControlsSettings(settings: ControlsSettings): void {
+  writeJson(CONTROLS_SETTINGS_KEY, normalizeControlsSettings(settings));
 }

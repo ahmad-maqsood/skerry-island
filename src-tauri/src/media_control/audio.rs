@@ -105,6 +105,19 @@ pub(super) fn set_master_volume(level: f32) -> Result<(), String> {
     })
 }
 
+pub(super) fn read_master_mute() -> Option<bool> {
+    CACHE.with(|cache| cache.borrow_mut().read(|output| output.volume.as_ref()?.muted().ok()).ok())
+}
+
+pub(super) fn set_master_mute(muted: bool) -> Result<(), String> {
+    CACHE.with(|cache| {
+        cache
+            .borrow_mut()
+            .read(|output| output.volume.as_ref()?.set_muted(muted).ok())
+            .map_err(|error| format!("Failed to change the system mute: {error}"))
+    })
+}
+
 pub(super) fn read_system_audio_peak() -> Result<f32, String> {
     CACHE.with(|cache| {
         cache

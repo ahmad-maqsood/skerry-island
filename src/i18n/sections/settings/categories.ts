@@ -27,6 +27,8 @@ export type SettingsCategoriesText = {
   clipboard: string;
   translation: string;
   system: string;
+  /** Volume, brightness and quick switches. */
+  controls: string;
   /** Optional extras, such as the live wallpaper. */
   advanced: string;
   /** The file shelf's group on the Clipboard page. */
@@ -62,6 +64,7 @@ export const en: SettingsCategoriesText = {
   clipboard: "Clipboard & files",
   translation: "Translation",
   system: "System",
+  controls: "Controls",
   advanced: "Advanced",
   shelf: "File shelf",
   plugins: "Plugins",

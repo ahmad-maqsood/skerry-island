@@ -19,6 +19,7 @@ import { AboutSettingsPage } from "./AboutSettingsPage";
 import { ChangelogSettingsPage } from "./ChangelogSettingsPage";
 import { SettingsErrorBoundary } from "./SettingsErrorBoundary";
 import { SystemSettingsPage } from "../../features/system-monitor/SystemSettingsPage.tsx";
+import { ControlsSettingsPage } from "../../features/quick-controls/ControlsSettingsPage.tsx";
 import { DEFAULT_SETTINGS, withAppearanceFrom } from "../../features/appearance/settings";
 import { ResetAppearanceButton } from "../../features/appearance/ResetAppearanceButton";
 import { showPillNotice } from "../../features/appearance/usePillNotice";
@@ -147,6 +148,7 @@ export function SettingsPanel({
         {category === "clipboard" && <ClipboardSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {category === "music" && <MusicSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {category === "system" && <SystemSettingsPage islandSettings={settings} onIslandSettingsChange={setSettings} />}
+        {category === "controls" && <ControlsSettingsPage islandSettings={settings} onIslandSettingsChange={setSettings} />}
         {category === "advanced" && <AdvancedSettingsPage />}
         {category === "plugins" && <PluginsSettingsPage />}
         {category === "changelog" && <ChangelogSettingsPage />}

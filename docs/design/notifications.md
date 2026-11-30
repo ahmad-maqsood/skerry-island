@@ -14,3 +14,9 @@ Global direction see [DESIGN.md](../../DESIGN.md). Adds reading and reminder wor
 
 English: Adaptive notices are opt-in. They widen before wrapping, then scroll within user limits and the scaled native stage. Mail notices fetch the visible message body on demand, offer selectable text (Ctrl+C) and a separate open action, stay while the cursor is on them, and never mark the message read. Whether a message fits one line is measured on the laid-out bar, not only estimated. Game notices have their own opt-in and duration, display without taking focus, and keep native click-through enabled.
 - Charger pop-up: on a laptop, the island pops out like a notification ("Charger plugged in" / "Charger unplugged" with the battery level) when the charger is connected or disconnected. The reading at start is not announced. Settings -> Notifications -> "Show charger changes", on by default. Clicking it opens the System page.
+
+## App icons (2026-11-30)
+
+- A notification's icon is looked up in three steps (`system_notifications/logo.rs`): the logo Windows keeps for a packaged app (WinRT `AppInfo`), then the icon the Start menu shows for the app's AppUserModelID (`shell:AppsFolder\<id>` through `win32/icon.rs::app_icon`), then, only when the id is a file path, the executable's own icon. The second step is what gives Firefox, Chrome and other desktop apps their icon: their notifications carry an id of their own, not a path, so the old path-only fallback found nothing (or a generic file icon).
+- A picture with nothing visible in it counts as no icon. A search that found nothing is remembered for 60 seconds and then tried again, instead of for the whole run; an icon found is kept.
+- With no icon the card shows the bell.

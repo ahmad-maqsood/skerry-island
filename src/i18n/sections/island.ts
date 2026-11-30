@@ -17,7 +17,7 @@ export type IslandText = {
   clipboardHistory: string;
   shelf: string;
   /** Short page names in the tips above the header dots. */
-  pageNames: { todo: string; music: string; clipboard: string; shelf: string; translation: string; system: string };
+  pageNames: { todo: string; music: string; clipboard: string; shelf: string; translation: string; system: string; controls: string };
   calendar: string;
   shelfCount: (count: number) => string;
   layoutEditor: string;
@@ -41,7 +41,7 @@ export const en: IslandText = {
   music: "Music",
   clipboardHistory: "Clipboard history",
   shelf: "File shelf",
-  pageNames: { todo: "Todo", music: "Music", clipboard: "Clipboard", shelf: "File shelf", translation: "Translate", system: "System" },
+  pageNames: { todo: "Todo", music: "Music", clipboard: "Clipboard", shelf: "File shelf", translation: "Translate", system: "System", controls: "Controls" },
   calendar: "Calendar",
   shelfCount: (count) => (count === 1 ? "1 file on the shelf" : `${count} files on the shelf`),
   layoutEditor: "Layout editor",

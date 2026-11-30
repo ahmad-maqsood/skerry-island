@@ -6,7 +6,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VIRTUAL_KEY, VK_MEDIA_NEXT_TRACK, VK_MEDIA_PLAY_PAUSE, VK_MEDIA_PREV_TRACK,
 };
 
-use super::audio::{read_master_volume, read_system_audio_peak, set_master_volume, AUDIO_ACTIVE_THRESHOLD};
+use super::audio::{read_master_mute, read_master_volume, read_system_audio_peak, set_master_mute, set_master_volume, AUDIO_ACTIVE_THRESHOLD};
 use super::session::*;
 use super::timeline;
 
@@ -198,6 +198,19 @@ pub(crate) fn change_volume(level: f32) -> Result<f32, String> {
     on_media_thread(move || {
         set_master_volume(level)?;
         read_master_volume().ok_or_else(|| "The system volume could not be read.".to_string())
+    })
+}
+
+/// Whether the system output is muted.
+pub(crate) fn read_mute() -> Result<bool, String> {
+    on_media_thread(|| read_master_mute().ok_or_else(|| "The system mute could not be read.".to_string()))
+}
+
+/// Mutes or unmutes the system output and returns what it is afterwards.
+pub(crate) fn change_mute(muted: bool) -> Result<bool, String> {
+    on_media_thread(move || {
+        set_master_mute(muted)?;
+        read_master_mute().ok_or_else(|| "The system mute could not be read.".to_string())
     })
 }
 

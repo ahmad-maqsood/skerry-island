@@ -26,6 +26,7 @@ import type { SettingsSaveText } from "./save";
 import type { SettingsDiagnosticsText } from "./diagnostics";
 import type { SettingsConfigTransferText } from "./configTransfer";
 import type { SettingsSystemMonitorText } from "./systemMonitor";
+import type { SettingsControlsText } from "./controls";
 import type { SettingsChangelogText } from "./changelog";
 import type { SettingsPageErrorText } from "./pageError";
 import * as fileShelf from "./fileShelf.ts";
@@ -56,6 +57,7 @@ import * as save from "./save.ts";
 import * as diagnostics from "./diagnostics.ts";
 import * as configTransfer from "./configTransfer.ts";
 import * as systemMonitor from "./systemMonitor.ts";
+import * as controls from "./controls.ts";
 import * as changelog from "./changelog.ts";
 import * as pageError from "./pageError.ts";
 
@@ -109,6 +111,7 @@ export type SettingsText = {
   save: SettingsSaveText;
   diagnostics: SettingsDiagnosticsText;
   systemMonitor: SettingsSystemMonitorText;
+  controls: SettingsControlsText;
   changelog: SettingsChangelogText;
   pageError: SettingsPageErrorText;
 };
@@ -163,6 +166,7 @@ export const en: SettingsText = {
   save: save.en,
   diagnostics: diagnostics.en,
   systemMonitor: systemMonitor.en,
+  controls: controls.en,
   changelog: changelog.en,
   pageError: pageError.en,
 };

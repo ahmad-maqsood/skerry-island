@@ -14,8 +14,8 @@ function normalizeSize(value: unknown, limits: { min: number; max: number; defau
   return clamp(Math.round(value / step) * step, limits.min, limits.max);
 }
 
-// What a saved record without a usable material draws: the default before the pill (and its Onyx)
-// became it, so upgrading does not recolour anyone's island.
+// What a saved record without a usable material draws: Midnight, the default before Onyx and then
+// Graphite became it, so upgrading does not recolour anyone's island.
 const SAVED_MATERIAL_FALLBACK: Material = "midnight";
 
 /**

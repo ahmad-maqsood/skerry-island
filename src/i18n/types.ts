@@ -9,6 +9,7 @@ import type { TodoText } from "./sections/todo";
 import type { ClipboardText } from "./sections/clipboard";
 import type { FileShelfText } from "./sections/fileShelf";
 import type { SystemMonitorText } from "./sections/systemMonitor";
+import type { ControlsText } from "./sections/controls";
 import type { PrivacyText } from "./sections/privacy";
 import type { PixelCatText } from "./sections/pixelCat";
 import type { SettingsText } from "./sections/settings/index";
@@ -41,6 +42,8 @@ export type Translations = {
   fileShelf: FileShelfText;
 
   systemMonitor: SystemMonitorText;
+
+  controls: ControlsText;
 
   privacy: PrivacyText;
 

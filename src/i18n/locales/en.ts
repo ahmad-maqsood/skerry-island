@@ -10,6 +10,7 @@ import * as todo from "../sections/todo.ts";
 import * as clipboard from "../sections/clipboard.ts";
 import * as fileShelf from "../sections/fileShelf.ts";
 import * as systemMonitor from "../sections/systemMonitor.ts";
+import * as controls from "../sections/controls.ts";
 import * as privacy from "../sections/privacy.ts";
 import * as pixelCat from "../sections/pixelCat.ts";
 import * as settings from "../sections/settings/index.ts";
@@ -38,6 +39,8 @@ const en: Translations = {
   fileShelf: fileShelf.en,
 
   systemMonitor: systemMonitor.en,
+
+  controls: controls.en,
 
   privacy: privacy.en,
   pixelCat: pixelCat.en,

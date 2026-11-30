@@ -15,7 +15,7 @@ import type { IslandSettings } from "./types";
 // versions did, so upgrading never flips them.
 export const DEFAULT_SETTINGS: IslandSettings = {
   topEdgeLayoutVersion: 1,
-  material: "onyx",
+  material: "graphite",
   colorScheme: "dark",
   fontFamily: "system",
   islandFontPercent: ISLAND_FONT_PERCENT.default,
@@ -97,6 +97,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   musicEnabled: true,
   musicWavesStillWithSystem: false,
   systemMonitorEnabled: true,
+  controlsEnabled: true,
   collapsedPriority: [...COLLAPSED_ITEMS],
   collapsedShowCover: true,
   collapsedLayout: [...COLLAPSED_SLOTS],

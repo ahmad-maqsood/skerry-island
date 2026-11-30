@@ -1,0 +1,74 @@
+/* A tall rounded slider in the style of iOS's control centre. The fill layer is the whole slider
+   clipped from the top down to the level, so its edge is flat and the dark copy of the icon and
+   number inside it shows only where the fill is. */
+.level-slider {
+  --level-fill: var(--color-fg-strong);
+  --level-on-fill: #1c1c1e;
+  --level-on-track: var(--color-fg-strong);
+  position: relative;
+  min-height: 132px;
+  overflow: hidden;
+  color: var(--level-on-track);
+  background: var(--color-white-a12);
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1px var(--color-white-a06);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The sun warms the fill, as in the pop-up. */
+.level-slider--brightness {
+  --level-fill: color-mix(in srgb, var(--color-warning) 55%, var(--color-fg-strong));
+}
+
+.level-slider__layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 14px;
+  pointer-events: none;
+}
+
+.level-slider__layer--fill {
+  color: var(--level-on-fill);
+  background: var(--level-fill);
+  clip-path: inset(calc((1 - var(--level-ratio, 0)) * 100%) 0 0 0);
+  transition: clip-path 160ms cubic-bezier(.2, .75, .25, 1);
+}
+
+/* While the pointer holds the slider the fill follows it with no delay, and the slider swells a little. */
+.level-slider--dragging .level-slider__layer--fill {
+  transition: none;
+}
+
+.level-slider {
+  transition: transform 160ms cubic-bezier(.2, .75, .25, 1), box-shadow 160ms ease;
+}
+
+.level-slider--dragging {
+  transform: scale(1.025);
+}
+
+.level-slider:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.level-slider__value {
+  font-size: calc(13px * var(--island-font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.1px;
+}
+
+.level-slider__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}

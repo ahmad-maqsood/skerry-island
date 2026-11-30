@@ -7,6 +7,7 @@ export type SettingsModulesText = {
   translation: string;
   clipboard: string;
   system: string;
+  controls: string;
   /** The "Island tabs" card on the General page: one switch per tab of the expanded island. */
   tabsTitle: string;
   tabsHint: string;
@@ -18,6 +19,7 @@ export type SettingsModulesText = {
   tabMessages: string;
   tabTranslation: string;
   tabSystem: string;
+  tabControls: string;
 };
 
 
@@ -30,6 +32,7 @@ export const en: SettingsModulesText = {
   translation: "Enable quick translation",
   clipboard: "Enable clipboard history",
   system: "Enable system monitor",
+  controls: "Enable the Controls tab",
   tabsTitle: "Island tabs",
   tabsHint: "Choose which tabs the expanded island shows. A tab that is off is hidden and its module stops its background work; your data is kept.",
   tabsLastOne: "At least one tab has to stay on, so the last one cannot be switched off.",
@@ -40,4 +43,5 @@ export const en: SettingsModulesText = {
   tabMessages: "Notifications",
   tabTranslation: "Quick translation",
   tabSystem: "System monitor",
+  tabControls: "Controls",
 };

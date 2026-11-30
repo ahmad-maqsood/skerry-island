@@ -117,12 +117,6 @@ export function SystemSettingsPage({
               checked={settings.showWifi}
               onChange={(showWifi) => updateSettings({ showWifi })}
             />
-            <SettingsToggleRow
-              title={text.showQuickControls}
-              description={text.showQuickControlsDesc}
-              checked={settings.showQuickControls}
-              onChange={(showQuickControls) => updateSettings({ showQuickControls })}
-            />
           </SettingsGroup>
         </>
       )}

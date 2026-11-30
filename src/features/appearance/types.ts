@@ -39,7 +39,7 @@ export type CollapsedItem = "lyrics" | "todo";
  */
 export type CollapsedSlot = "pulse" | "text" | "shelf" | "music" | "clock" | "weather" | "system";
 /** The page dots in the expanded island's header, which the user can drag into any order. */
-export type PageDot = "todo" | "music" | "clipboard" | "shelf" | "translation" | "system";
+export type PageDot = "todo" | "music" | "clipboard" | "shelf" | "translation" | "system" | "controls";
 
 export type IslandSettings = {
   topEdgeLayoutVersion: 1;
@@ -167,6 +167,8 @@ export type IslandSettings = {
   musicWavesStillWithSystem: boolean;
   shelfEnabled: boolean;
   systemMonitorEnabled: boolean;
+  /** The Controls tab: volume, brightness and quick switches. */
+  controlsEnabled: boolean;
   /** Off hides the island's translate button and releases the global translation shortcut. */
   translationEnabled: boolean;
   /** Dragging files onto a collapsed or tucked island opens the shelf as a drop zone. */

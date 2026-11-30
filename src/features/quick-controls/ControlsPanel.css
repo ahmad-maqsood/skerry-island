@@ -1,0 +1,34 @@
+/* Sliders on the left, two to three columns of tiles beside them, the power mode bar underneath. */
+.controls-panel {
+  --controls-gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(var(--controls-sliders, 2), 78px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--controls-gap);
+  padding: 4px 2px 2px;
+}
+
+/* The sliders run the height of the tile rows. */
+.controls-panel > .level-slider {
+  grid-row: 1;
+}
+
+.controls-panel__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(62px, 1fr);
+  gap: var(--controls-gap);
+  min-width: 0;
+}
+
+.controls-panel__power,
+.controls-panel__error {
+  grid-column: 1 / -1;
+}
+
+.controls-panel__error {
+  margin: 0;
+  color: var(--color-warning);
+  font-size: calc(12px * var(--island-font-scale, 1));
+  text-align: center;
+}

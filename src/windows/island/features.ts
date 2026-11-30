@@ -9,6 +9,7 @@ export type IslandFeatures = {
   qq: boolean;
   translation: boolean;
   system: boolean;
+  controls: boolean;
 };
 
 const PAGE_ORDER: IslandPage[] = [
@@ -19,6 +20,7 @@ const PAGE_ORDER: IslandPage[] = [
   "qq",
   "translation",
   "system",
+  "controls",
 ];
 
 export function isPageEnabled(page: IslandPage, features: IslandFeatures): boolean {

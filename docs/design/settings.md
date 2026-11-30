@@ -40,6 +40,7 @@ Adjusts layout, grouping, order, and copy only, without deleting setting items o
 |---|---|
 | General | Startup & language \| Opening & closing (Expansion mode, Auto-collapse when expanded, Ctrl + wheel switch pages) \| Tuck to the edge (Idle tuck, -> Delay after collapse, Tuck style, -> Reveal height) \| Do not tuck during these activities \| **Game mode** (Quiet in full screen, -> Show notifications anyway, -> Notification dwell duration) \| Position |
 | Appearance | Preview \| Theme (Color scheme, Material, -> Glass strength, -> Background blur, Opacity) \| Color \| Typography & size \| Island arrangement \| Island display priority \| **Notch size** (Auto-width, -> Notch width, Notch height, Side padding) \| **Corners** (Expanded radius, Collapsed radius, Corner shape, Edge fillets, -> Fillet size) \| Appearance presets |
+| Controls | Feature toggle \| Visible controls (Wi-Fi, Bluetooth, Night light, Focus, Mute, Battery, Power mode) |
 | Todos | Feature toggle \| Tasks (Rollover to next day, Drag to reorder) \| **Focus timer** (Enable focus timer, -> Reminder before end, -> Play sound on reminder) \| Collapsed island \| Save location |
 | Music | Feature toggle \| Player order \| Lyrics \| Player compatibility (unchanged) |
 | Translation | Feature toggle \| Translation services (including keyless services) \| Shortcuts (unchanged) |
@@ -128,7 +129,7 @@ Updated state:
 - Terminology: "Collapse" refers strictly to returning from expanded to collapsed state; island docking to screen top with edge exposed is "Tuck to edge", revealing is "Reveal". (User confirmed)
 - Live preview: adjusting appearance (collapsed items preview collapsed island, expanded items preview expanded island) or selecting tuck style (immediately tucks per selected style) previews effect on island, reverting to original state after approx 2.5 seconds of inactivity; does not auto-revert when mouse rests on island, clicked, or in game mode. (
 - Top row of Appearance -> Style is "Color scheme": Dark / Light / Follow system segmented buttons, default Dark, non-wrapping on narrow windows. Settings, clipboard, translation, and on-island settings switch together. (
-- Below "Color scheme" sits "Material", a dropdown (since 2026-11-30; the seven options were a wide segmented row) of Midnight / Graphite / Liquid / Frosted / Aurora / Prism / Onyx, default Midnight (since 2026-11-28; Onyx for new installs); selecting glass displays indented "Glass strength" slider. Non-wrapping on narrow windows. (
+- Below "Color scheme" sits "Material", a dropdown (since 2026-11-30; the seven options were a wide segmented row) of Midnight / Graphite / Liquid / Frosted / Aurora / Prism / Onyx, default Graphite (since 2026-11-30; Onyx from 2026-11-29 and Midnight from 2026-11-28 before it; a saved record without a material still reads as Midnight); selecting glass displays indented "Glass strength" slider. Non-wrapping on narrow windows. (
 
 ## Plugins Page (API v1)
 

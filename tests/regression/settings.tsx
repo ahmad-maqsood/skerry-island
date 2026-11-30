@@ -160,9 +160,9 @@ if (!automated) {
     await act(async () => materialSelect().click());
     const offered = materialOptions().map((option) => option.textContent);
     await act(async () => materialSelect().click());
-    check(!document.querySelector(".island-preview__island--glass") && defaultMaterial === "Onyx"
+    check(!document.querySelector(".island-preview__island--glass") && defaultMaterial === "Graphite"
       && ["Midnight", "Graphite", "Frosted", "Onyx"].every((label) => offered.includes(label)) && !strengthRow(),
-      "The material defaults to Onyx with the other materials offered, and no glass strength row");
+      "The material defaults to Graphite with the other materials offered, and no glass strength row");
     await pickMaterial("Liquid");
     check(document.querySelector(".island-preview__island--liquidGlass") && strengthRow(), "Liquid glass draws on the preview and shows the glass strength");
     for (const [label, material] of [["Aurora", "aurora"], ["Prism", "prism"]] as const) {

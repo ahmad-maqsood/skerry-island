@@ -1,0 +1,54 @@
+.power-mode-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--power-mode-count, 3), minmax(0, 1fr));
+  padding: 4px;
+  background: var(--color-white-a08);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px var(--color-white-a04);
+}
+
+/* The thumb is one segment wide and moves by whole segments, so it is a compositor transform. */
+.power-mode-bar__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--power-mode-count, 3));
+  background: var(--color-fg-strong);
+  border-radius: 16px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
+  transform: translateX(calc(var(--power-mode-index, 0) * 100%));
+  transition: transform 260ms cubic-bezier(.2, .85, .25, 1.05), opacity 160ms ease;
+}
+
+.power-mode-bar--none .power-mode-bar__thumb {
+  opacity: 0;
+}
+
+.power-mode-bar__option {
+  position: relative;
+  min-width: 0;
+  padding: 9px 6px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(13px * var(--island-font-scale, 1));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.power-mode-bar__option[aria-checked="true"] {
+  /* Dark on the light thumb in either colour scheme. */
+  color: #1c1c1e;
+}
+
+.power-mode-bar__option:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}

@@ -71,6 +71,12 @@ export function IslandTabsGroup({
         updateSystemMonitor({ enabled: systemMonitorEnabled });
       },
     },
+    {
+      id: "controls",
+      title: text.tabControls,
+      checked: settings.controlsEnabled,
+      onChange: (controlsEnabled: boolean) => onSettingsChange({ ...settings, controlsEnabled }),
+    },
   ];
   const lastOne = onlyOneTabOn(tabs.map((tab) => tab.checked));
 
