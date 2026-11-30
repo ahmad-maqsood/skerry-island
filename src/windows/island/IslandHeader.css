@@ -129,6 +129,11 @@
   --dot-glow: rgba(127, 224, 178, 0.46);
 }
 
+.dot-button--controls {
+  --dot-color: #7fb8ff;
+  --dot-glow: rgba(127, 184, 255, 0.46);
+}
+
 .dot-button--messages {
   --dot-color: #e58ee2;
   --dot-glow: rgba(229, 142, 226, 0.44);

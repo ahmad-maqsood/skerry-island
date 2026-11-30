@@ -70,6 +70,7 @@ export function IslandHeader({
     shelf: t.island.shelf,
     translation: t.translator.title,
     system: t.systemMonitor.title,
+    controls: t.controls.title,
   };
   const reorderDots = useCallback(
     (next: PageDot[]) => onPageOrderChange([...next, ...pageOrder.filter((dot) => !next.includes(dot))]),

@@ -23,8 +23,6 @@ export type SettingsSystemMonitorText = {
   showDisk: string;
   showNetwork: string;
   showWifi: string;
-  showQuickControls: string;
-  showQuickControlsDesc: string;
   privacyGroup: string;
   privacyHint: string;
   privacyIndicator: string;
@@ -56,8 +54,6 @@ export const en: SettingsSystemMonitorText = {
   showDisk: "Storage (Drives & I/O)",
   showNetwork: "Network Throughput",
   showWifi: "Wi-Fi & Connection",
-  showQuickControls: "Volume & Brightness",
-  showQuickControlsDesc: "Sliders at the top of the System page. Brightness shows only on a laptop's built-in screen.",
   privacyGroup: "Privacy",
   privacyHint: "Read from the Windows privacy settings on this PC. Nothing is recorded or sent anywhere.",
   privacyIndicator: "Microphone & Camera Indicator",

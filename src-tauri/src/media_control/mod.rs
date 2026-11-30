@@ -86,6 +86,22 @@ pub async fn set_system_volume(level: f32) -> Result<f32, String> {
         .map_err(|error| format!("Failed to join the media volume task: {error}"))?
 }
 
+/// Whether the system output is muted, for the island's Controls page.
+#[tauri::command]
+pub async fn get_system_mute() -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(service::read_mute)
+        .await
+        .map_err(|error| format!("Failed to join the media mute task: {error}"))?
+}
+
+/// Mutes or unmutes the system output and returns whether it is muted now.
+#[tauri::command]
+pub async fn set_system_mute(muted: bool) -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(move || service::change_mute(muted))
+        .await
+        .map_err(|error| format!("Failed to join the media mute task: {error}"))?
+}
+
 #[tauri::command]
 pub async fn media_set_volume(level: f32) -> Result<service::MediaState, String> {
     tauri::async_runtime::spawn_blocking(move || service::set_volume(level))
@@ -121,6 +137,8 @@ macro_rules! tauri_commands {
             crate::media_control::media_set_volume,
             crate::media_control::get_system_volume,
             crate::media_control::set_system_volume,
+            crate::media_control::get_system_mute,
+            crate::media_control::set_system_mute,
         ] $($rest)*)
     };
 }

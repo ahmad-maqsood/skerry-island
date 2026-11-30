@@ -27,7 +27,8 @@ src/
 │   ├── translation/         # Quick translation: typed wrappers for services, model settings, credentials, shortcuts; request and auto-translate hooks, in-island translation page
 │   ├── device-status/       # Typed IPC and pure change detection for device pop-ups (a Bluetooth device connecting, airplane mode or Caps Lock switching, a volume or brightness step); wired in windows/island/useDevicePopups.ts and useLevelPopups.ts
 │   ├── weather/             # Built-in time and weather: city settings/cache, Open-Meteo IPC, WMO mapping, leaf time and weather, shared low-frequency refresh
-│   ├── system-monitor/      # System page: CPU / memory / disk / network / battery sampling, sparklines, collapsed chip; quick-controls/ (volume and brightness sliders) is a separate feature directory
+│   ├── system-monitor/      # System page: CPU / memory / disk / network / battery sampling, sparklines, collapsed chip; the volume and brightness sliders moved to the Controls tab (quick-controls/)
+│   ├── quick-controls/      # Controls tab (iPhone-style): volume and brightness sliders (LevelSlider), switch tiles (ControlTile), power mode bar, device state hook (useDeviceControls), which tiles show (useControlsSettings, ControlsSettingsPage)
 │   ├── pixel-cat/           # Optional walking pixel cat on the collapsed island: settings switch (storage.ts, usePixelCat), pure sprite grids and width helpers (sprite.ts, model.ts), the routine and cursor rules (brain.ts) run by useCatBrain, the CSS-animated PixelCat; takes the clock's place on the bar and widens the island. FloorCat (floorBrain.ts routine and toys, useFloorCat, floorSprites.ts, CatFigure shared with PixelCat) is the second cat, on the open island's floor, mounted once by IslandShell with its own switch
 │   ├── privacy/             # Microphone and camera indicator on the collapsed island
 │   ├── diagnostics/         # Troubleshooting log settings and frontend error capture

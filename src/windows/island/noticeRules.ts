@@ -43,6 +43,8 @@ export function previewPage(kind: PreviewKind): IslandPage {
     case "clipboard": return "clipboard";
     case "music": return "music";
     case "plugin": return "qq";
+    case "volume":
+    case "brightness": return "controls";
     default: return "system";
   }
 }

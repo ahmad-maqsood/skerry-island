@@ -17,6 +17,7 @@ import type { useMediaState } from "../../features/media/useMediaState";
 import { FileShelfPanel } from "../../features/file-shelf/FileShelfPanel";
 import type { useFileShelf } from "../../features/file-shelf/useFileShelf";
 import { SystemPanel } from "../../features/system-monitor/SystemPanel.tsx";
+import { ControlsPanel } from "../../features/quick-controls";
 import { getTodoScrollStartRows } from "./layout";
 import type { useIslandFeatures } from "./useIslandFeatures";
 import type { useIslandNavigation } from "./useIslandNavigation";
@@ -121,6 +122,7 @@ export function IslandPages({
       )}
       {page === "translation" && <TranslationPanel isOpen={mode === "expanded"} onOpenSettings={() => openSettingsWindow("translation")} />}
       {page === "system" && <SystemPanel />}
+      {page === "controls" && <ControlsPanel />}
       {page === "shelf" && <FileShelfPanel shelf={fileShelf} isDropTarget={isShelfDropping} revealOnDoubleClick={settings.shelfDoubleClick === "reveal"} />}
       {page === "todo" && (
         <TodoNotebook

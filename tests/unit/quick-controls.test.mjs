@@ -94,3 +94,11 @@ test("createLatestRunner sends values while a slider keeps moving, not only once
   await sleep(60);
   assert.equal(sent.at(-1), 30);
 });
+
+test("saved Controls settings keep a control on unless it was switched off", async () => {
+  const { normalizeControlsSettings } = await import("../../src/features/quick-controls/storage.ts");
+  const all = normalizeControlsSettings(null);
+  assert.ok(Object.values(all).every((shown) => shown === true));
+  assert.equal(normalizeControlsSettings({ showWifi: false, showMute: "no" }).showWifi, false);
+  assert.equal(normalizeControlsSettings({ showWifi: false, showMute: "no" }).showMute, true);
+});

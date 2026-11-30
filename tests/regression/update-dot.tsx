@@ -57,7 +57,7 @@ function Fixture() {
   const visibleTodo = syncUpdateTodo([], { ...state, hasVersion: state.nextVersion !== "" }, "Update").length > 0;
   return <>
     <IslandHeader isExpanded={expanded} page={page} features={{ todo: true, music: true, clipboard: true, shelf: true,
-      translation: true, qq: true, system: false }} pageOrder={["todo", "music", "clipboard", "shelf", "translation"]}
+      translation: true, qq: true, system: false, controls: false }} pageOrder={["todo", "music", "clipboard", "shelf", "translation"]}
       pageButtonStyle={style} onPageOrderChange={() => {}} isDetached={false}
       notificationCount={0} onPageChange={changePage} onCollapse={() => changeExpanded(false)}
       onOpenSettings={() => {}} onOpenMessages={() => {}} onOpenTranslator={() => {}} onResetPosition={() => {}}

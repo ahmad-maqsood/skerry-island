@@ -10,6 +10,7 @@ const ALL_SETTINGS_CATEGORIES = [
   "clipboard",
   "messages",
   "system",
+  "controls",
   "advanced",
   "plugins",
   "changelog",
@@ -28,7 +29,7 @@ export type SettingsGroup = "basics" | "features";
  */
 export const SETTINGS_GROUPS: readonly { label: SettingsGroup | null; categories: readonly SettingsCategory[] }[] = [
   { label: "basics", categories: ["general", "behavior", "appearance", "collapsed"] },
-  { label: "features", categories: ["todos", "music", "translation", "clipboard", "messages", "system", "advanced"] },
+  { label: "features", categories: ["todos", "music", "translation", "clipboard", "messages", "system", "controls", "advanced"] },
   { label: null, categories: ["plugins", "changelog", "about"] },
 ];
 

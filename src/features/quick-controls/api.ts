@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { BatteryStatus, PowerMode, RadioStates, RadioToggle, WindowsSettingsPage } from "./types.ts";
 
 // get_system_volume and set_system_volume in src-tauri/src/media_control/mod.rs: the level is 0.0 to 1.0.
 export function getSystemVolume(): Promise<number> {
@@ -18,4 +19,42 @@ export function getBrightness(): Promise<number | null> {
 
 export function setBrightness(percent: number): Promise<void> {
   return invoke<void>("set_brightness", { percent });
+}
+
+// get_system_mute and set_system_mute in src-tauri/src/media_control/mod.rs.
+export function getSystemMute(): Promise<boolean> {
+  return invoke<boolean>("get_system_mute");
+}
+
+/** Mutes or unmutes the system output and resolves to whether it is muted now. */
+export function setSystemMute(muted: boolean): Promise<boolean> {
+  return invoke<boolean>("set_system_mute", { muted });
+}
+
+// get_radio_states and set_radio_state in src-tauri/src/device_status/mod.rs.
+export function getRadioStates(): Promise<RadioStates> {
+  return invoke<RadioStates>("get_radio_states");
+}
+
+export function setRadioState(kind: RadioToggle, on: boolean): Promise<void> {
+  return invoke<void>("set_radio_state", { kind, on });
+}
+
+// get_power_mode and set_power_mode in src-tauri/src/device_status/mod.rs: null where Windows has no power mode setting.
+export function getPowerMode(): Promise<PowerMode | null> {
+  return invoke<PowerMode | null>("get_power_mode");
+}
+
+export function setPowerMode(mode: PowerMode): Promise<void> {
+  return invoke<void>("set_power_mode", { mode });
+}
+
+// open_windows_settings in src-tauri/src/device_status/mod.rs.
+export function openWindowsSettings(page: WindowsSettingsPage): Promise<void> {
+  return invoke<void>("open_windows_settings", { page });
+}
+
+// get_battery_status in src-tauri/src/system_monitor/mod.rs: null on a PC without a battery.
+export function getBatteryStatus(): Promise<BatteryStatus | null> {
+  return invoke<BatteryStatus | null>("get_battery_status");
 }
