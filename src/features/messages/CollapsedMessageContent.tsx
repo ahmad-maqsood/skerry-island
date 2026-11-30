@@ -87,6 +87,12 @@ export function CollapsedMessageContent({
     });
   }
 
+  // The key stays while a level moves, so the newest reading is kept here: the pop-up slides away
+  // showing the level it reached, not the one it appeared with.
+  if (key === transition.key && current?.level !== undefined && current.level !== transition.current?.level) {
+    setTransition((state) => ({ ...state, current }));
+  }
+
   const { previous, version } = transition;
   const moving = previous !== undefined;
   const settle = () =>

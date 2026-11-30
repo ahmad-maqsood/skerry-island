@@ -103,6 +103,10 @@ test("a level is announced only when it moves, never for the first reading", asy
   assert.equal(levelChange(50, 51, 2), null, "a nudge below the step is not announced");
   assert.equal(levelChange(50, 52, 2), 52);
   assert.equal(levelChange(50, 48, 2), 48, "down counts as much as up");
+
+  const { levelPollDelay, LEVEL_ACTIVE_MS, LEVEL_ACTIVE_POLL_MS } = await import("../../src/features/device-status/levelPopup.ts");
+  assert.equal(levelPollDelay(0, 150), LEVEL_ACTIVE_POLL_MS, "a moving level is read quickly");
+  assert.equal(levelPollDelay(LEVEL_ACTIVE_MS, 150), 150, "and at the idle pace once it rests");
 });
 
 test("level pop-ups are short, give way to everything else and never expand", async () => {

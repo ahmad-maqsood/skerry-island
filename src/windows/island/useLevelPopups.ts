@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { levelChange } from "../../features/device-status/levelPopup";
+import { LEVEL_ACTIVE_MS, levelChange, levelPollDelay } from "../../features/device-status/levelPopup";
 import type { PreviewKind } from "../../features/messages/messagePreview";
 import type { SystemNotificationsController } from "../../features/messages/system-notifications/useSystemNotifications";
 import { getBrightness, getSystemVolume } from "../../features/quick-controls/api";
@@ -7,8 +7,8 @@ import { brightnessToPercent, volumeToPercent } from "../../features/quick-contr
 import type { Translations } from "../../i18n/types";
 
 /**
- * The volume read is a short audio call, so it is looked at often enough to follow a key held down;
- * the bar glides between readings (useGlidingLevel), so these only set how soon it starts moving.
+ * The idle pace of the two readings, which sets how soon a pop-up appears. Once a level moves it is
+ * read far more often (levelPollDelay), and the bar glides between readings (useGlidingLevel).
  */
 const VOLUME_POLL_MS = 150;
 /** The brightness read is a quick query on an open WMI connection; a little slower than the volume. */
@@ -57,12 +57,11 @@ function useLevelPopup({ kind, enabled, read, intervalMs, minStep, name, showPre
     // The level at the last reading; undefined until the first one.
     let previous: number | undefined;
     let cancelled = false;
-    let reading = false;
+    let timer: number | undefined;
+    let changedAt = Number.NEGATIVE_INFINITY;
     // A display with no brightness (a desktop PC, an external monitor) answers null: stop asking.
     let unsupported = false;
     const check = () => {
-      if (reading || unsupported) return;
-      reading = true;
       read()
         .then((level) => {
           if (cancelled) return;
@@ -70,9 +69,13 @@ function useLevelPopup({ kind, enabled, read, intervalMs, minStep, name, showPre
             unsupported = true;
             return;
           }
-          const shown = levelChange(previous, level, minStep);
+          // The larger first step keeps adaptive brightness quiet; once moving, every point counts.
+          const before = previous;
+          const moving = performance.now() - changedAt < LEVEL_ACTIVE_MS;
+          const shown = levelChange(before, level, moving ? 1 : minStep);
           previous = level;
           if (shown === null) return;
+          changedAt = performance.now();
           // One id per kind: the bar of a pop-up that is still showing moves instead of sliding in again.
           showPreview({
             id: `level-${kind}`,
@@ -83,20 +86,21 @@ function useLevelPopup({ kind, enabled, read, intervalMs, minStep, name, showPre
             timestamp: Date.now(),
             kind,
             level: shown,
+            levelFrom: before,
           });
         })
         .catch(() => {
           // Not running in the desktop app, or the level could not be read: try again next time.
         })
         .finally(() => {
-          reading = false;
+          // One read at a time: the next is timed from the end of this one.
+          if (!cancelled && !unsupported) timer = window.setTimeout(check, levelPollDelay(performance.now() - changedAt, intervalMs));
         });
     };
     check();
-    const timer = window.setInterval(check, intervalMs);
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
   }, [enabled, intervalMs, kind, minStep, read, showPreview]);
 }

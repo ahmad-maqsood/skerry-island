@@ -37,6 +37,8 @@ export type SystemNotificationPreview = {
   kind?: PreviewKind;
   /** A level pop-up's position, 0 to 100 (see MessagePreview.level). */
   level?: number;
+  /** The level before this change: where a pop-up that just appeared starts its bar. */
+  levelFrom?: number;
 };
 
 const EMPTY_SNAPSHOT: SystemNotificationSnapshot = {
