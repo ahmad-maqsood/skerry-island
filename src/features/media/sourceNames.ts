@@ -1,4 +1,5 @@
 import { readJson, writeJson } from "../../lib/storage.ts";
+import { knownPlayerName, packagedAppName } from "./knownPlayers.ts";
 
 /** Names the user gave players, by the player's id (the AppUserModelId Windows reports). */
 export const MEDIA_SOURCE_NAMES_KEY = "skerry-media-source-names";
@@ -26,9 +27,14 @@ export function withSourceName(names: MediaSourceNames, id: string, name: string
   return normalizeSourceNames({ ...rest, [id]: name });
 }
 
-/** What to call a player: the user's name for it, else the app's own label, else its raw id. */
+/**
+ * What to call a player: the user's name for it, else the label saved for it, else the known
+ * app's name or one read from its id. A label that only repeats the id counts as none, so rows
+ * saved with a raw id read properly even while their app is closed.
+ */
 export function sourceDisplayName(names: MediaSourceNames, id: string | null, label: string | null | undefined): string {
-  return (id ? names[id] : undefined) || label || id || "";
+  if (!id) return label || "";
+  return names[id] || (label && label !== id ? label : null) || knownPlayerName(id) || packagedAppName(id) || id;
 }
 
 export const loadSourceNames = () => normalizeSourceNames(readJson(MEDIA_SOURCE_NAMES_KEY));

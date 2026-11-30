@@ -43,7 +43,7 @@ export function MediaCompatibilitySection() {
       {diagnostics.players.map((player) => {
         const key = diagnosticMessageKey(player.status);
         const message = key ? text[key] : undefined;
-        const builtIn = player.label || player.sourceAppId;
+        const builtIn = sourceDisplayName({}, player.sourceAppId, player.label);
         return (
           <SettingsRow
             key={player.sourceAppId}
