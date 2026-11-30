@@ -8,7 +8,7 @@ const HUE_STEP = 34;
 /** How far the whole spectrum drifts per unit of phase; the colours slowly flow while music plays. */
 const HUE_DRIFT = 22;
 
-/** One bar's hue in degrees. With no phase (paused or reduced motion) the colours hold still. */
+/** One bar's hue in degrees. With no phase (paused or held still) the colours hold still. */
 function waveHue(index: number, phase: number) {
   return (HUE_START + index * HUE_STEP + phase * HUE_DRIFT) % 360;
 }
@@ -17,12 +17,15 @@ export function MusicWaveButton({
   isAvailable,
   isPlaying,
   audioPeak,
+  stillWithSystem = false,
   label,
   onClick,
 }: {
   isAvailable: boolean;
   isPlaying: boolean;
   audioPeak: number;
+  /** Hold the bars still when Windows asks for less motion (off by default). */
+  stillWithSystem?: boolean;
   label: string;
   onClick: () => void;
 }) {
@@ -31,6 +34,7 @@ export function MusicWaveButton({
     "music-wave-button",
     isAvailable ? "music-wave-button--available" : "music-wave-button--idle",
     isPlaying ? "music-wave-button--playing" : "music-wave-button--paused",
+    stillWithSystem && "music-wave-button--still",
   ]
     .filter(Boolean)
     .join(" ");
@@ -39,7 +43,7 @@ export function MusicWaveButton({
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Only playing music moves the bars. A paused player used to keep them breathing, which
   // repainted the collapsed island several times a second for nothing.
-  const shouldAnimate = isPlaying && !prefersReducedMotion;
+  const shouldAnimate = isPlaying && !(stillWithSystem && prefersReducedMotion);
 
   useEffect(() => {
     if (!shouldAnimate) {

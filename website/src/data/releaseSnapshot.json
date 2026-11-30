@@ -17,14 +17,15 @@
   "checksumsUrl": "https://github.com/ahmad-maqsood/skerry-island/releases/download/v1.6.0/SHA256SUMS.txt",
   "repoMeta": {
     "appVersion": "1.6.0",
-    "materialCount": 6,
+    "materialCount": 7,
     "materials": [
       "midnight",
       "graphite",
       "liquidGlass",
       "frostedGlass",
       "aurora",
-      "prism"
+      "prism",
+      "onyx"
     ],
     "reactMajor": 19,
     "viteMajor": 7,

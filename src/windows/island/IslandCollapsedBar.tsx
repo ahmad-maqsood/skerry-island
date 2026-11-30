@@ -59,6 +59,8 @@ type IslandCollapsedBarProps = {
   collapsedItem: CollapsedItem | null;
   /** The pill design with nothing going on: the bar keeps only a little (pillIdle.ts). */
   idlePill?: boolean;
+  /** Hold the music waves still when Windows animations are off. */
+  wavesStill?: boolean;
   /** Where the text and each status icon sit, left to right (Settings → Collapsed island). */
   collapsedLayout: readonly CollapsedSlot[];
   /** The playing song's cover, or null when it is not shown. */
@@ -94,6 +96,7 @@ export function IslandCollapsedBar({
   collapsedTodoCount,
   collapsedItem,
   idlePill = false,
+  wavesStill = false,
   collapsedLayout,
   collapsedCover,
   lyricsSettings,
@@ -250,6 +253,7 @@ export function IslandCollapsedBar({
         isAvailable={mediaState.available || mediaState.audioActive}
         isPlaying={isMusicPlaying}
         audioPeak={mediaState.audioPeak}
+        stillWithSystem={wavesStill}
         label={t.island.openMusic}
         onClick={() => onOpenPage("music")}
       />

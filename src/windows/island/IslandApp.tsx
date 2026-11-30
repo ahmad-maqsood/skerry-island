@@ -240,6 +240,7 @@ export function IslandApp() {
         collapsedTodoCount={collapsedTodoCount}
         collapsedItem={collapsedItem}
         idlePill={idlePill}
+        wavesStill={settings.musicWavesStillWithSystem}
         collapsedLayout={visibleCollapsedSlots(settings.collapsedLayout, slotsHiddenWithCat(settings.collapsedHidden, pixelCatOn))}
         collapsedCover={collapsedCover}
         lyricsSettings={settings}

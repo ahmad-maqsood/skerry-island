@@ -35,6 +35,8 @@ type MusicPlayerPanelProps = {
   onCalibrate?: (positionMs: number) => void;
   /** Where lyrics come from and how far they are moved; without it there are none. */
   lyricsSettings?: LyricsSettings & { lyricsOffsetMs: number };
+  /** Hold the equalizer still when Windows animations are off. */
+  wavesStill?: boolean;
 };
 
 /**
@@ -55,6 +57,7 @@ export function MusicPlayerPanel({
   onSeek,
   onCalibrate,
   lyricsSettings = NO_LYRICS,
+  wavesStill = false,
 }: MusicPlayerPanelProps) {
   const t = useTranslation();
   const { diagnostics } = useMediaDiagnostics(mediaState.activeSessionId ?? mediaState.sourceApp);
@@ -107,7 +110,7 @@ export function MusicPlayerPanel({
           </div>
           <div className="music-player__aside">
             {notice.player && <MediaNoticeButton open={notice.open} onClick={notice.toggle} />}
-            <MusicEqualizer playing={isPlaying} />
+            <MusicEqualizer playing={isPlaying} stillWithSystem={wavesStill} />
             {/* A microphone, not a gear: the island's header already has the gear for Settings. */}
             <button className="music-icon-button" type="button" aria-label={t.music.openSettings} onClick={onOpenSettings}>
               <MicVocal size={16} strokeWidth={1.5} absoluteStrokeWidth />

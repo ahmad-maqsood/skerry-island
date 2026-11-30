@@ -14,6 +14,11 @@ type ContentTransition = {
   previousAnimated: boolean;
 };
 
+/** A level pop-up's row enters faster than a message's (LevelPopupContent.css). */
+function levelRow(message: MessagePreview | null | undefined) {
+  return message?.level !== undefined ? " island-level-row" : "";
+}
+
 function MessageContent({ preview }: { preview: MessagePreview }) {
   if (preview.level !== undefined) return <LevelPopupContent preview={preview} />;
   return (
@@ -130,7 +135,7 @@ export function CollapsedMessageContent({
           aria-hidden="true"
         >
           <span
-            className={`island__summary-row${transition.previousAnimated ? " island__summary-row--animated" : ""}${previous ? " island-message-preview" : ""}`}
+            className={`island__summary-row${transition.previousAnimated ? " island__summary-row--animated" : ""}${previous ? " island-message-preview" : ""}${levelRow(previous)}`}
           >
             {row(previous)}
           </span>
@@ -142,7 +147,7 @@ export function CollapsedMessageContent({
         className={`island__summary-layer${moving ? " island__summary-layer--incoming" : ""}`}
       >
         <span
-          className={`island__summary-row${transition.animated ? " island__summary-row--animated" : ""}${current ? " island-message-preview" : ""}`}
+          className={`island__summary-row${transition.animated ? " island__summary-row--animated" : ""}${current ? " island-message-preview" : ""}${levelRow(current)}`}
           onAnimationEnd={(event) => {
             if (event.target === event.currentTarget) settle();
           }}

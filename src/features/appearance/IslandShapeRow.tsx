@@ -13,7 +13,7 @@ type Props = {
   onSettingsChange: (settings: IslandSettings) => void;
 };
 
-/** The island's design: the notch or the phone-style pill, which brings its Onyx theme with it. */
+/** The island's design: the notch or the phone-style pill. The chosen material is left alone. */
 export function IslandShapeRow({ settings, onSettingsChange }: Props) {
   const text = useTranslation().settings.appearance;
   const shapes: IslandShape[] = CAPSULE_SHAPE_ENABLED ? ["notch", "pill", "capsule"] : ["notch", "pill"];

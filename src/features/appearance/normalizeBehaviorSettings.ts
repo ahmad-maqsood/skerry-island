@@ -70,6 +70,7 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     tuckDelaySeconds: wholeSeconds(settings?.tuckDelaySeconds, TUCK_DELAY_SECONDS, TUCK_DELAY_SECONDS.default),
     // Game mode: on unless turned off. Tucking while full screen stays at its default (off).
     gameDoNotDisturb: settings?.gameDoNotDisturb !== false,
+    musicWavesStillWithSystem: settings?.musicWavesStillWithSystem === true,
     // New in 3.2.6 and off unless switched on.
     ctrlWheelPages: settings?.ctrlWheelPages === true,
     // Back in Settings → Behavior → Position (2026-11-23): whole pixels under the top of the screen.

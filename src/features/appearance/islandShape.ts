@@ -18,17 +18,12 @@ export function normalizeIslandShape(value: unknown): IslandShape {
 }
 
 /**
- * `settings` with another shape chosen in Settings. Choosing the pill also switches the material to
- * its own theme, Onyx; the user can still pick another while on the pill. Leaving the pill brings
- * the earlier material back, unless they had picked another one meanwhile.
+ * `settings` with another shape chosen in Settings. The material is the user's own choice and stays
+ * exactly as it is, whichever shape they pick (Onyx is just one of the materials, pill or not).
  */
 export function withIslandShape(settings: IslandSettings, islandShape: IslandShape): IslandSettings {
   if (islandShape === settings.islandShape) return settings;
-  if (islandShape === "pill") {
-    return { ...settings, islandShape, material: "onyx", materialBeforePill: settings.material };
-  }
-  const restore = settings.islandShape === "pill" && settings.material === "onyx";
-  return { ...settings, islandShape, material: restore ? settings.materialBeforePill : settings.material };
+  return { ...settings, islandShape };
 }
 
 /**

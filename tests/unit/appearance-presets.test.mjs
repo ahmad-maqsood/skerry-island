@@ -38,6 +38,15 @@ test("applying a preset changes only the appearance; todo settings stay", () => 
   assert.equal(next.todoRotationSeconds, 77);
 });
 
+test("reset and presets leave the tucked look, even one saved in an older preset", () => {
+  assert.equal(APPEARANCE_SETTING_KEYS.includes("tuckStyle"), false);
+  assert.equal(APPEARANCE_SETTING_KEYS.includes("tuckEdgeHeight"), false);
+  const older = { id: "old", name: "old", settings: { ...snapshotAppearance(DEFAULT_SETTINGS), tuckStyle: "hidden", tuckEdgeHeight: 18 } };
+  const next = applyAppearancePreset({ ...DEFAULT_SETTINGS, tuckStyle: "edge", tuckEdgeHeight: 6 }, older);
+  assert.equal(next.tuckStyle, "edge");
+  assert.equal(next.tuckEdgeHeight, 6);
+});
+
 test("stored presets tolerate damage: bad records, duplicate ids and non-arrays are dropped", () => {
   assert.deepEqual(normalizeAppearancePresets("{broken"), []);
   assert.deepEqual(normalizeAppearancePresets(null), []);

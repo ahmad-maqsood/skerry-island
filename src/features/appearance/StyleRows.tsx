@@ -1,5 +1,6 @@
 import { SettingsChoice } from "../../components/settings/SettingsChoice";
 import { SettingsRow } from "../../components/settings/SettingsRow";
+import { SettingsSelect } from "../../components/settings/SettingsSelect";
 import { SettingsSliderRow } from "../../components/settings/SettingsSliderRow";
 import { useTranslation } from "../../i18n";
 import { GLASS_BLUR } from "./settingsLimits";
@@ -37,7 +38,7 @@ export function SchemeRow({ settings, onSettingsChange }: RowsProps) {
   );
 }
 
-/** The material, and the glass strength under it while a glass is chosen. */
+/** The material as a dropdown (seven options are too wide for a row), and the glass strength under it while a glass is chosen. */
 export function MaterialRows({ settings, onSettingsChange }: RowsProps) {
   const t = useTranslation();
   const text = t.settings.appearance;
@@ -55,7 +56,7 @@ export function MaterialRows({ settings, onSettingsChange }: RowsProps) {
       <SettingsRow
         title={text.material}
         control={
-          <SettingsChoice<Material>
+          <SettingsSelect<Material>
             value={settings.material}
             options={materials}
             ariaLabel={text.material}

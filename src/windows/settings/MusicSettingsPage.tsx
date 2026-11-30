@@ -5,6 +5,7 @@ import { useTranslation } from "../../i18n";
 import { ModuleSwitchSection } from "./ModuleSwitchSection";
 import { MediaCompatibilitySection } from "../../features/media/MediaCompatibilitySection";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
+import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { MusicShortcutRows } from "../../features/media/MusicShortcutRows";
 import { useMusicShortcuts } from "../../features/media/useMusicShortcuts";
 import { useClipboardSettings } from "../../features/clipboard/useClipboardSettings";
@@ -38,6 +39,14 @@ export function MusicSettingsPage({
         <MusicShortcutRows shortcuts={shortcuts} onChange={updateShortcuts} takenBy={(shortcut, action) => findShortcutOwner(shortcut, owners, `music-${action}`)} />
       </SettingsGroup>}
       {settings.musicEnabled && <LyricsSettingsSection settings={settings} onSettingsChange={onSettingsChange} />}
+      {settings.musicEnabled && <SettingsGroup title={t.music.waves.title}>
+        <SettingsToggleRow
+          title={t.music.waves.still}
+          description={t.music.waves.stillHint}
+          checked={settings.musicWavesStillWithSystem}
+          onChange={(musicWavesStillWithSystem) => onSettingsChange({ ...settings, musicWavesStillWithSystem })}
+        />
+      </SettingsGroup>}
       {settings.musicEnabled && <MediaCompatibilitySection />}
     </>
   );

@@ -10,6 +10,7 @@ interface MaterialStudioProps {
 }
 
 const SWATCH_CLASS: Record<MaterialSpecItem['id'], string> = {
+  onyx: 'swatch-onyx',
   midnight: 'swatch-midnight',
   graphite: 'swatch-graphite',
   liquid: 'swatch-liquid',
@@ -49,13 +50,12 @@ export function MaterialStudio({materialCount, onInspectImage}: MaterialStudioPr
               Appearance & Settings · {materialCount} Surface Materials
             </p>
             <h2 className="mt-3 font-display text-3xl sm:text-[42px] font-semibold tracking-[-0.025em] leading-[1.1] text-[#111318] dark:text-[#F8FAFC] text-balance">
-              {materialCount} materials led by Midnight, adaptive themes, and searchable settings.
+              {materialCount} materials led by Onyx, adaptive themes, and searchable settings.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#4B5563] dark:text-[#A1AAB8]">
-              Choose from Midnight (the default ink-indigo surface with a violet-to-rose horizon
-              glow), Graphite, Liquid Glass, Frosted Glass, Aurora, and Prism across Dark, Light, or
-              Follow System schemes—as a flush top-edge Notch or floating Capsule across any
-              monitor.
+              Choose from Onyx (the default solid black), Midnight, Graphite, Liquid Glass, Frosted
+              Glass, Aurora, and Prism, as a flush top-edge Notch, a Capsule, or a floating Pill.
+              Every material except Onyx, which stays black, follows Dark, Light, or Follow System.
             </p>
           </div>
 
@@ -123,13 +123,17 @@ export function MaterialStudio({materialCount, onInspectImage}: MaterialStudioPr
           </button>
         </div>
 
-        {/* Balanced 3x2 Grid of All 6 Tactile Material Swatch Cards */}
+        {/* The default across the top, then the other six in an even grid */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {MATERIAL_LIST.map((item) => (
             <div
               key={item.name}
               className={`rounded-2xl border p-5 ${
-                item.id === 'midnight'
+                item.id === 'onyx'
+                  ? 'sm:col-span-2 lg:col-span-3'
+                  : ''
+              } ${
+                item.id === 'onyx'
                   ? 'border-[#111318]/25 bg-white dark:border-[#7C5CFF]/40 dark:bg-[#131624] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                   : 'border-[#DCE1E8] bg-white dark:border-white/9 dark:bg-[#121620] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
               }`}
@@ -144,7 +148,7 @@ export function MaterialStudio({materialCount, onInspectImage}: MaterialStudioPr
                 </h3>
                 <span
                   className={`text-xs ${
-                    item.id === 'midnight'
+                    item.id === 'onyx'
                       ? 'font-medium text-[#1E40AF] dark:text-[#A5B4FC]'
                       : 'text-[#64748B] dark:text-[#8E98A8]'
                   }`}

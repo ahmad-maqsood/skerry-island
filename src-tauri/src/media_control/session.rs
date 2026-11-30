@@ -620,7 +620,6 @@ pub(super) fn friendly_app_label(id: &str) -> String {
         ("aimp", "AIMP"),
         ("potplayer", "PotPlayer"),
         ("winamp", "Winamp"),
-        ("zune", "Groove"),
         ("groove", "Groove"),
     ];
 

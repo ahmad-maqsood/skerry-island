@@ -63,6 +63,7 @@ type IslandShellProps = {
   collapsedItem: CollapsedItem | null;
   /** The pill design with nothing going on (pillIdle.ts). */
   idlePill?: boolean;
+  wavesStill?: boolean;
   collapsedLayout: readonly CollapsedSlot[];
   /** The playing song's cover for the collapsed island, or null when it is not shown. */
   collapsedCover: string | null;
@@ -122,6 +123,7 @@ export function IslandShell({
   collapsedTodoCount,
   collapsedItem,
   idlePill = false,
+  wavesStill = false,
   collapsedLayout,
   collapsedCover,
   lyricsSettings,
@@ -238,6 +240,7 @@ export function IslandShell({
           collapsedTodoCount={collapsedTodoCount}
           collapsedItem={collapsedItem}
           idlePill={idlePill}
+          wavesStill={wavesStill}
           collapsedLayout={collapsedLayout}
           collapsedCover={collapsedCover}
           lyricsSettings={lyricsSettings}

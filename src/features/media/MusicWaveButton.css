@@ -55,3 +55,11 @@
   --wave-sat: 0%;
   box-shadow: none;
 }
+
+/* The waves keep moving with Windows "Animation effects" off unless the setting holds them still,
+   so the smoothing that base.css removes comes back here. */
+@media (prefers-reduced-motion: reduce) {
+  .music-wave-button:not(.music-wave-button--still) span {
+    transition: opacity 100ms linear, transform 100ms linear !important;
+  }
+}

@@ -117,6 +117,8 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "music", group: "Lyrics", title: "Show lyrics on the music page" },
   { page: "music", group: "Lyrics", title: "Show lyrics on the collapsed island" },
   { page: "music", group: "Lyrics", title: "Find lyrics online" },
+  { page: "music", group: "Music waves" },
+  { page: "music", group: "Music waves", title: "Keep the waves still when Windows animations are off" },
   { page: "music", group: "Player compatibility" },
   { page: "translation", title: "Enable quick translation" },
   { page: "translation", group: "Translation service" },

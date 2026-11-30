@@ -35,7 +35,7 @@ export type SettingsAppearanceText = {
   pageButtons: string;
   capsules: string;
   icons: string;
-  /** Notch (flush with the top edge), pill (phone-style, with Onyx) or capsule (islandShape.ts). */
+  /** Notch (flush with the top edge), pill (phone-style) or capsule (islandShape.ts). */
   islandShape: string;
   islandShapeHint: string;
   islandShapes: { notch: string; pill: string; capsule: string };
@@ -121,7 +121,7 @@ export const en: SettingsAppearanceText = {
   capsules: "Capsules",
   icons: "Icons",
   islandShape: "Island design",
-  islandShapeHint: "Pill is a phone-style floating island. It switches the material to Onyx and turns off extra items",
+  islandShapeHint: "Pill is a phone-style floating island. It turns off extra items; your chosen material stays",
   islandShapes: { notch: "Notch", pill: "Pill", capsule: "Capsule" },
   pillNotice: {
     title: "Some items were turned off",

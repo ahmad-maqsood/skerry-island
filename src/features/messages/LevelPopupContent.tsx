@@ -1,5 +1,8 @@
+import { useRef } from "react";
 import { Sun, Volume1, Volume2, VolumeX, type LucideIcon } from "lucide-react";
+import { clampLevel } from "./levelGlide";
 import type { MessagePreview } from "./messagePreview";
+import { useGlidingLevel } from "./useGlidingLevel";
 import "./LevelPopupContent.css";
 
 /** The speaker thins out with the level and goes silent at 0; brightness is always the sun. */
@@ -10,22 +13,26 @@ function levelIcon(kind: MessagePreview["kind"], level: number): LucideIcon {
 }
 
 /**
- * The collapsed island's volume or brightness pop-up: an icon, a bar and the number. The bar is
- * decoration (the pop-up's own label already reads "Volume · 45%"), and it moves in place with a
- * transition, so holding a volume key slides it instead of replaying the pop-up each step.
+ * The collapsed island's volume or brightness pop-up: an icon tile, a bar and the number. The bar is
+ * decoration (the pop-up's own label already reads "Volume · 45%"). It glides to each new level on
+ * animation frames (useGlidingLevel), so holding a volume key moves it continuously instead of
+ * replaying the pop-up or stepping at the polling rate.
  */
 export function LevelPopupContent({ preview }: { preview: MessagePreview }) {
-  const level = Math.min(100, Math.max(0, Math.round(preview.level ?? 0)));
+  const level = Math.round(clampLevel(preview.level));
   const Icon = levelIcon(preview.kind, level);
+  const fill = useRef<HTMLSpanElement>(null);
+  const value = useRef<HTMLSpanElement>(null);
+  useGlidingLevel(level, fill, value);
   return (
     <>
-      <span className="island-level__icon" aria-hidden="true">
-        <Icon size={16} strokeWidth={2} />
+      <span className="island-level__icon" data-kind={preview.kind} aria-hidden="true">
+        <Icon size={15} strokeWidth={2.2} />
       </span>
       <span className="island-level__track" aria-hidden="true">
-        <span className="island-level__fill" style={{ transform: `scaleX(${level / 100})` }} />
+        <span ref={fill} className="island-level__fill" data-kind={preview.kind} />
       </span>
-      <span className="island-level__value" aria-hidden="true">{level}</span>
+      <span ref={value} className="island-level__value" aria-hidden="true" />
     </>
   );
 }

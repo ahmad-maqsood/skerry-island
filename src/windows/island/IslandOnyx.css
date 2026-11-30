@@ -1,7 +1,7 @@
 /*
  * Onyx: solid, pure black, like the cut-out on a phone's screen. No gradient, glow or glass; only
  * a soft shadow, and on the open island a hairline that parts it from a dark window behind it.
- * It is the pill design's theme (islandShape.ts) and can be picked with any shape. The colours
+ * It can be picked with any shape, the pill included. The colours
  * come from theme.ts, which draws Onyx black with white text in every scheme, so the open island's
  * pages keep their layout and follow along through the dark tone.
  */

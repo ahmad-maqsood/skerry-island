@@ -106,6 +106,7 @@ export function IslandPages({
           onSeek={(positionMs) => void seekTo(positionMs)}
           onCalibrate={calibrate}
           lyricsSettings={settings}
+          wavesStill={settings.musicWavesStillWithSystem}
         />
       )}
       {page === "clipboard" && (
