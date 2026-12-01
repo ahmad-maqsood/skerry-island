@@ -26,6 +26,7 @@
       },
       {
         "label": "translation",
+        "create": false,
         "title": "Skerry Translation",
         "url": "index.html?window=translation",
         "width": 480,
