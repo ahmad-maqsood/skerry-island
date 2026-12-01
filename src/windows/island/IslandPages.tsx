@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { MessagesPanel } from "../../features/messages/Messages";
 import type { SystemNotificationsController } from "../../features/messages/system-notifications/useSystemNotifications";
 import { TodoNotebook } from "../../features/todos/TodoNotebook";
 import type { useTodos } from "../../features/todos/useTodos";
 import { openSettingsWindow } from "../settings/api";
-import { SettingsPanel } from "../settings/SettingsPanel";
 import "../settings/IslandSettingsPage.css";
 import { TranslationPanel } from "../../features/translation/TranslationPanel";
 import { usePluginFeed, usePluginFilter } from "../../features/plugins";
@@ -21,6 +20,10 @@ import { ControlsPanel } from "../../features/quick-controls";
 import { getTodoScrollStartRows } from "./layout";
 import type { useIslandFeatures } from "./useIslandFeatures";
 import type { useIslandNavigation } from "./useIslandNavigation";
+
+// The settings pages load when they are first opened: most sessions never open them in the island,
+// and with the separate settings window on they never show here.
+const SettingsPanel = lazy(() => import("../settings/SettingsPanel").then((module) => ({ default: module.SettingsPanel })));
 
 type IslandPagesProps = {
   page: ReturnType<typeof useIslandNavigation>["page"];
@@ -77,14 +80,16 @@ export function IslandPages({
     <>
       {page === "settings" && (
         <div className="island-settings">
-          <SettingsPanel
-            settings={settings}
-            onSettingsChange={onSettingsChange}
-            systemNotifications={systemNotifications}
-            detached={detachedSettings}
-            onDetachedChange={onDetachedSettingsChange}
-            onContentHeight={onSettingsHeight}
-          />
+          <Suspense fallback={null}>
+            <SettingsPanel
+              settings={settings}
+              onSettingsChange={onSettingsChange}
+              systemNotifications={systemNotifications}
+              detached={detachedSettings}
+              onDetachedChange={onDetachedSettingsChange}
+              onContentHeight={onSettingsHeight}
+            />
+          </Suspense>
         </div>
       )}
       {page === "qq" && (

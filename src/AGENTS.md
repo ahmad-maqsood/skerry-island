@@ -6,7 +6,7 @@ Applies to all files under `src/`, supplementing the root [AGENTS.md](../AGENTS.
 
 ```text
 src/
-├── main.tsx                 # Sole entry point: dispatches via ?window= to root components under windows/
+├── main.tsx                 # Sole entry point: dispatches via ?window= to root components under windows/, each loaded with import() so a window gets only its own JS and CSS (import every stylesheet a window needs; rules shared with the island are in styles/shared-window.css)
 ├── windows/                 # One directory per Tauri window, responsible only for composition and window-level behavior
 │   ├── island/              # Main window: IslandApp (composition only), IslandShell, expanded panel views (IslandPages), feature wiring hooks (useIslandNotices / Todos / Tucking / Shelf / Hover / Translation / Navigation; wire new features here, not in IslandApp), window dimension/drag/tuck hooks, automation hooks
 │   ├── widgets/             # Desktop widget windows (?window=widget-<id>): WidgetWindow picks the widget

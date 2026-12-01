@@ -12,6 +12,8 @@ import "../../src/styles/base.css";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
 import { trackIslandTopEdge } from "../../src/windows/island/topEdge";
 import { checkTuckMorph } from "./islandTourTuck";
+// The island loads the settings pages when first opened; loading them here keeps the tour's fixed waits enough.
+import "../../src/windows/settings/SettingsPanel";
 import { checkCollapsedShape, checkIdlePill } from "./islandTourShape";
 import { checkMaterial, checkTone } from "./islandTourTheme";
 import { TOUR_CLIPBOARD, TOUR_LRC, TOUR_SHELF, TOUR_TODOS, tourMediaState, type TourMedia } from "./islandTourMocks";

@@ -39,7 +39,8 @@ import { useControlsPageHeight } from "./useControlsPageHeight";
 import { useScreenshotTuck } from "./useScreenshotTuck";
 import { useIslandPickerOpen } from "../../lib/islandPicker";
 import { TODO_DATE_PICKER_EXPANDED_ISLAND_HEIGHT } from "./layout";
-// Must stay the last import: IslandApp.css overrides the feature styles above.
+// Must stay the last imports: they override the feature styles above.
+import "../../styles/shared-window.css";
 import "./IslandApp.css";
 
 // Stands in for the todo list while todos are switched off, so the collapsed island shows none.
