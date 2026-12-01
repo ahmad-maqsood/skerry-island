@@ -46,7 +46,8 @@
 }
 
 /* Held still, the cat sits in the middle of the floor (useFloorPets.ts). */
-.floor-cat--still .floor-pet--cat {
+.floor-cat--still .floor-pet--cat,
+.floor-cat--still.floor-cat--dog-only .floor-pet--dog {
   left: calc(50% - var(--pixel-cat-width) / 2);
 }
 

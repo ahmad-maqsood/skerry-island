@@ -17,8 +17,9 @@ export function pickedByKey(shift: boolean, ctrl: boolean): Pet | null {
   return shift ? "dog" : "cat";
 }
 
-/** Who answers a call: the setting, or the pet a held key picked; the cat alone when the dog is off. */
-export function whoComes(call: PixelCatCall, withDog: boolean, picked: Pet | null): Callees {
+/** Who answers a call: the setting, or the pet a held key picked; a pet on its own always does. */
+export function whoComes(call: PixelCatCall, withDog: boolean, picked: Pet | null, withCat = true): Callees {
+  if (!withCat) return { cat: false, dog: true };
   if (!withDog) return { cat: true, dog: false };
   const which: PixelCatCall = picked ?? call;
   return { cat: which !== "dog", dog: which !== "cat" };

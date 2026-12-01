@@ -24,20 +24,21 @@ function FloorPet({ pet, frame, children }: { pet: Pet; frame: PetFrame<string>;
  * of its own while the cat is in its house, and plays, squabbles and naps with the cat when both are
  * out (petScenes.ts). With the cursor down on the floor the one called (or both) chase, swat and are
  * petted like the bar's cat. Decorative: hidden from assistive technology and lets every click through
- * to the page. `active` is false while the island is collapsed or tucked, which pauses it. While held
- * still (usePixelCatStill) the cat sits in the middle.
+ * to the page. With `withCat` off the dog has the floor and its house to itself. `active` is false
+ * while the island is collapsed or tucked, which pauses it. While held still (usePixelCatStill) the
+ * pet out on the floor sits in the middle.
  */
-export function FloorCat({ active, withDog = false }: { active: boolean; withDog?: boolean }) {
+export function FloorCat({ active, withDog = false, withCat = true }: { active: boolean; withDog?: boolean; withCat?: boolean }) {
   const laneRef = useRef<HTMLDivElement>(null);
   const still = usePixelCatStill();
   const { call } = usePixelCat().settings;
-  const frame = useFloorPets(laneRef, active, still, withDog, call);
-  const className = ["floor-cat", active ? "" : "floor-cat--paused", still ? "floor-cat--still" : "", withDog ? "floor-cat--homes" : ""].filter(Boolean).join(" ");
+  const frame = useFloorPets(laneRef, active, still, withDog, call, withCat);
+  const className = ["floor-cat", active ? "" : "floor-cat--paused", still ? "floor-cat--still" : "", withDog ? "floor-cat--homes" : "", withCat ? "" : "floor-cat--dog-only"].filter(Boolean).join(" ");
   return (
-    <div ref={laneRef} className={className} style={catSizeStyle} data-pose={frame.cat.pose} aria-hidden="true">
-      {withDog && <FloorHome pet="cat" frame={frame.cat} />}
+    <div ref={laneRef} className={className} style={catSizeStyle} data-pose={(withCat ? frame.cat : frame.dog).pose} aria-hidden="true">
+      {withDog && withCat && <FloorHome pet="cat" frame={frame.cat} />}
       {withDog && <FloorHome pet="dog" frame={frame.dog} />}
-      <FloorPet pet="cat" frame={frame.cat}><CatFigure frame={frame.cat} /></FloorPet>
+      {withCat && <FloorPet pet="cat" frame={frame.cat}><CatFigure frame={frame.cat} /></FloorPet>}
       {withDog && <FloorPet pet="dog" frame={frame.dog}><CatFigure frame={frame.dog} poses={DOG_POSES} /></FloorPet>}
       {frame.toy && <FloorToy toy={frame.toy} />}
       {frame.fx && <FloorFx fx={frame.fx} />}

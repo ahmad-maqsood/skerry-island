@@ -20,27 +20,27 @@ const REACH_BELOW = 4;
 type Cursor = { x: number; restX: number; restSince: number; who: Callees };
 
 /**
- * Runs the pets on the open island's floor: the cat alone, or the cat and the dog with a house each
- * (`withDog`), through their acts (petScenes.ts) until the cursor comes down to the floor; then the
+ * Runs the pets on the open island's floor: the cat alone, the dog alone with its house
+ * (`withCat` off), or both with a house each (`withDog`), through their acts (petScenes.ts) until the cursor comes down to the floor; then the
  * ones it calls (`call`, or Shift for the dog and Ctrl for the cat) come out to watch, chase and play
  * with it, and the acts go on once the cursor leaves. It is one instance for every tab (the shell
  * mounts it, outside the page). Nothing runs while `active` is false or while `still` holds them.
  */
-export function useFloorPets(laneRef: RefObject<HTMLDivElement | null>, active: boolean, still: boolean, withDog: boolean, call: PixelCatCall): PetsFrame {
-  const director = useRef<Director>(newDirector(withDog));
+export function useFloorPets(laneRef: RefObject<HTMLDivElement | null>, active: boolean, still: boolean, withDog: boolean, call: PixelCatCall, withCat = true): PetsFrame {
+  const director = useRef<Director>(newDirector(withDog, withCat));
   const [frame, setFrame] = useState<PetsFrame>(() => startFrame(director.current.pets));
   // The move under way, to tell where the pets and the toy are when something interrupts it.
   const motion = useRef({ from: { cat: 0, dog: 0 }, toyFrom: 0, frame, startedAt: 0 });
   const callRef = useRef(call);
   callRef.current = call;
 
-  // The dog switched on or off: a fresh start, both pets in their houses (or the cat alone).
+  // A pet switched on or off: a fresh start.
   useEffect(() => {
-    director.current = newDirector(withDog);
+    director.current = newDirector(withDog, withCat);
     const start = startFrame(director.current.pets);
     motion.current = { from: { cat: start.cat.x, dog: start.dog.x }, toyFrom: 0, frame: start, startedAt: performance.now() };
     setFrame(start);
-  }, [withDog]);
+  }, [withDog, withCat]);
 
   useEffect(() => {
     const lane = laneRef.current;
@@ -117,7 +117,7 @@ export function useFloorPets(laneRef: RefObject<HTMLDivElement | null>, active: 
       }
       const x = toFloor(event.clientX, box);
       const now = performance.now();
-      const who = whoComes(callRef.current, withDog, pickedByKey(event.shiftKey, event.ctrlKey));
+      const who = whoComes(callRef.current, withDog, pickedByKey(event.shiftKey, event.ctrlKey), withCat);
       if (!cursor) {
         window.clearTimeout(routineTimer);
         cursor = { x, restX: x, restSince: now, who };
@@ -157,8 +157,8 @@ export function useFloorPets(laneRef: RefObject<HTMLDivElement | null>, active: 
       cursor = null;
       show(stop());
     };
-  }, [active, laneRef, still, withDog]);
+  }, [active, laneRef, still, withDog, withCat]);
 
-  return still ? stillFrame(withDog) : frame;
+  return still ? stillFrame(withDog, withCat) : frame;
 }
 

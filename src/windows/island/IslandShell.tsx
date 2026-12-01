@@ -281,7 +281,7 @@ export function IslandShell({
           />
           <div ref={contentRef} className="island__content">{children}</div>
           {/* Outside the page, so it is one cat for every tab: switching tabs does not restart it. */}
-          {floorCat && <FloorCat active={isExpanded && !isTucked} withDog={floorDog} />}
+          {(floorCat || floorDog) && <FloorCat active={isExpanded && !isTucked} withCat={floorCat} withDog={floorDog} />}
         </div>
       </div>
     </section>

@@ -9,7 +9,7 @@ export type PixelCatSettings = {
   expanded: boolean;
   /** Hold both cats still while Windows asks for less motion. Off: they move whatever Windows says. */
   stillWithSystem: boolean;
-  /** The dog on the open island's floor, with the cat's house and its own. Needs `expanded`. */
+  /** The dog on the open island's floor, with its house, with or without the cat (`expanded`). */
   dog: boolean;
   /** Who answers the cursor on the floor: the cat, the dog or both together. */
   call: PixelCatCall;
@@ -54,9 +54,9 @@ export function floorCatShown(settings: PixelCatSettings) {
   return settings.expanded;
 }
 
-/** Whether the dog shares the open island's floor: its own switch, and only where the floor is shown. */
-export function floorDogShown(settings: Pick<PixelCatSettings, "expanded" | "dog">) {
-  return settings.expanded && settings.dog;
+/** Whether the dog lives on the open island's floor: its own switch, whether or not the cat is there. */
+export function floorDogShown(settings: Pick<PixelCatSettings, "dog">) {
+  return settings.dog;
 }
 
 /**

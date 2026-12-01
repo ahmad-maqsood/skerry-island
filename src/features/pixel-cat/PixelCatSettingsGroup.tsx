@@ -28,12 +28,11 @@ export function PixelCatSettingsGroup({ onShown }: { onShown?: () => void }) {
         checked={settings.expanded}
         onChange={(expanded) => setPixelCatSettings({ ...settings, expanded })}
       />
-      {/* The dog lives on the open island's floor, so it follows that switch but keeps its own setting. */}
+      {/* Its own switch too: the dog moves in with or without the open island's cat. */}
       <SettingsToggleRow
         title={t.showDog}
         description={t.descriptionDog}
         checked={settings.dog}
-        disabled={!settings.expanded}
         onChange={(dog) => setPixelCatSettings({ ...settings, dog })}
       />
       {settings.expanded && settings.dog && (
