@@ -115,7 +115,7 @@ mockIPC((command, payload) => {
 mockWindows("main");
 // Initialize the updater after IPC mocks exist, so ?update=1 exercises its real startup path.
 const { IslandApp } = await import("../../src/windows/island/IslandApp");
-await import("../../src/windows/settings/SettingsPanel"); // Loaded on demand by the island: fetched now so the fixed waits hold.
+await (await import("../../src/windows/island/LazySettingsPanel")).loadSettingsPanel(); // Fetched now so the fixed waits hold.
 // As main.tsx does: the attached / detached look follows the (mocked) native answer.
 trackIslandTopEdge();
 
