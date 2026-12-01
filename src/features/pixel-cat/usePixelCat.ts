@@ -9,7 +9,7 @@ const listeners = new Set<() => void>();
 const snapshot = () => current ??= loadPixelCatSettings();
 function reread() {
   const next = loadPixelCatSettings();
-  if (current && current.enabled === next.enabled && current.expanded === next.expanded
+  if (current && current.enabled === next.enabled && current.barDog === next.barDog && current.expanded === next.expanded
     && current.stillWithSystem === next.stillWithSystem && current.dog === next.dog && current.call === next.call) return;
   current = next;
   listeners.forEach((listener) => listener());
@@ -40,7 +40,7 @@ export function usePixelCat() {
   return { settings };
 }
 
-/** Whether the cat is on the island now; `songPlaying` is whether a song is playing. */
+/** Whether a pet (the cat or the dog) is on the collapsed island now; `songPlaying` is whether a song is playing. */
 export function usePixelCatShown(songPlaying: boolean) {
   return pixelCatShown(usePixelCat().settings, songPlaying);
 }

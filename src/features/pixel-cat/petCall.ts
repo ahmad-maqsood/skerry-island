@@ -25,7 +25,8 @@ export function whoComes(call: PixelCatCall, withDog: boolean, picked: Pet | nul
   return { cat: which !== "dog", dog: which !== "cat" };
 }
 
-const DOG_ANSWER: Partial<Record<CatPose, DogPose>> = { bat: "bark", happy: "happy", knead: "roll", alert: "alert", run: "run", walk: "walk" };
+/** The dog's pose for each pose the cat answers the cursor with; the bar's dog (barDog.ts) answers the same way. */
+export const DOG_ANSWER: Partial<Record<CatPose, DogPose>> = { bat: "bark", happy: "happy", knead: "roll", alert: "alert", run: "run", walk: "walk" };
 
 const facingAway = (x: number, cursorX: number): Facing => (cursorX < x + CAT_WIDTH / 2 ? 1 : -1);
 

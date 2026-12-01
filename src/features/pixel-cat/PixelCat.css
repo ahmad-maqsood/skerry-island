@@ -41,6 +41,15 @@
   height: 100%;
 }
 
+/* The bar's dog wears the floor's dog colours (FloorCat.css): a darker ear patch and a gold collar. */
+.pixel-cat--dog .pixel-cat__px--dark {
+  fill: color-mix(in srgb, var(--task-text-color) 50%, transparent);
+}
+
+.pixel-cat--dog .pixel-cat__px--collar {
+  fill: #e6b34a;
+}
+
 .pixel-cat__px--fur {
   fill: var(--task-text-color);
 }
