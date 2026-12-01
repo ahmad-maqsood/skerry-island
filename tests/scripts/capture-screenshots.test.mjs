@@ -81,7 +81,8 @@ test("a PNG's size is read from its header", () => {
 
 test("words pick shots by scene or by file name; no words means all", () => {
   assert.equal(selectShots(SHOTS, []).length, SHOTS.length);
-  assert.deepEqual(selectShots(SHOTS, ["music"]).map((shot) => shot.scene), ["music"]);
+  // "music" is also in the collapsed island shot's file name.
+  assert.deepEqual(selectShots(SHOTS, ["music"]).map((shot) => shot.scene), ["playing", "music"]);
   assert.deepEqual(selectShots(SHOTS, ["translation", "settings"]).map((shot) => shot.scene), ["translation", "settings"]);
   assert.deepEqual(selectShots(SHOTS, ["themes"]).map((shot) => shot.file), ["screenshot-themes.png"]);
 });
