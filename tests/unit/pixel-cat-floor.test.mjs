@@ -17,7 +17,7 @@ test("the cat in the open island has its own switch, on unless it was switched o
     assert.equal(normalizePixelCatSettings(value).expanded, true);
   }
   assert.equal(normalizePixelCatSettings({ expanded: false }).expanded, false);
-  assert.deepEqual(normalizePixelCatSettings({ enabled: true, expanded: false }), { enabled: true, expanded: false, stillWithSystem: false });
+  assert.deepEqual(normalizePixelCatSettings({ enabled: true, expanded: false }), { enabled: true, expanded: false, stillWithSystem: false, dog: true, call: "both" });
 });
 
 test("the floor cat does not depend on the bar's cat, the clock or a song playing", () => {
@@ -40,7 +40,7 @@ test("the floor's pictures fit the grids the components draw", () => {
     assert.ok(art.frames.length === 1 || (art.frames.length === 2 && art.moveMs > 0 && art.idleMs > 0), name);
     for (const rows of art.frames) {
       assert.equal(rows.length, art.frames[0].length, name);
-      for (const row of rows) assert.match(row, new RegExp(`^[kep.]{${art.frames[0][0].length}}$`), name);
+      for (const row of rows) assert.match(row, new RegExp(`^[kepr.]{${art.frames[0][0].length}}$`), name);
     }
   }
   for (const row of PROPS.dust) assert.equal(row.length, PROPS.dust[0].length);

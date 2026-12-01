@@ -1,0 +1,65 @@
+/*
+ * A pet's house at one end of the open island's floor (FloorHome.tsx): the cat's just left of the
+ * floor the pets walk on, the dog's just right of it. The pet at the door covers the house, which
+ * shows who is in when it is not out. Colours come from FloorCat.css.
+ */
+.floor-home {
+  position: absolute;
+  bottom: 0;
+  width: var(--pixel-cat-width);
+  height: 20px;
+  z-index: 0;
+}
+
+.floor-home--cat {
+  right: 100%;
+}
+
+.floor-home--dog {
+  left: 100%;
+}
+
+.floor-home__house {
+  display: block;
+}
+
+/* Two eyes in the dark of the doorway. */
+.floor-home__eyes {
+  position: absolute;
+  top: 14px;
+  left: 10px;
+}
+
+.floor-home__eyes--peek {
+  animation: floorHomeBlink 2.4s step-end infinite;
+}
+
+.floor-home__eyes--alert {
+  filter: drop-shadow(0 0 2px var(--task-text-color));
+  animation: floorHomeGlow 600ms ease-in-out infinite;
+}
+
+/* The snores and the "!" rise from the roof. */
+.floor-home__above {
+  position: absolute;
+  right: 6px;
+  top: -2px;
+  width: 12px;
+  height: 12px;
+}
+
+@keyframes floorHomeBlink {
+  0%, 92% { opacity: 1; }
+  96% { opacity: 0; }
+}
+
+@keyframes floorHomeGlow {
+  50% { opacity: 0.6; }
+}
+
+/* Reduced motion: the houses' eyes hold still like everything else on the floor (FloorCat.css). */
+@media (prefers-reduced-motion: reduce) {
+  .floor-cat--still * {
+    animation: none;
+  }
+}

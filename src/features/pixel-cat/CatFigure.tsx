@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { CAT_WIDTH, PIXEL_SIZE, type CatFrame, type CatProp } from "./brain";
 import { PixelArt, pixelRects } from "./PixelArt";
-import { POSES, PROPS, SPRITE_HEIGHT, SPRITE_WIDTH, spriteRuns } from "./sprite";
+import { POSES, PROPS, SPRITE_HEIGHT, SPRITE_WIDTH, spriteRuns, type PoseArt } from "./sprite";
 import "./PixelCat.css";
 
 /** The size of the cat on screen; a lane sets these for the figure to fill. */
@@ -27,11 +27,12 @@ function Above({ prop }: { prop: CatProp }) {
 /**
  * The cat itself for one frame of its brain: where it is, which way it faces, its pose and the
  * small pictures around it. Shared by the collapsed bar's lane (PixelCat) and the open island's
- * floor (FloorCat), which each decide the frames and give the figure its room.
+ * floor (FloorCat), which each decide the frames and give the figure its room. The floor's dog is
+ * drawn the same way from its own poses (`poses`, dogSprite.ts).
  */
-export function CatFigure({ frame }: { frame: CatFrame }) {
+export function CatFigure({ frame, poses = POSES }: { frame: CatFrame<string>; poses?: Readonly<Record<string, PoseArt>> }) {
   const { pose, x, moveMs, facing, prop } = frame;
-  const art = POSES[pose];
+  const art = poses[pose];
   return (
     <div className="pixel-cat__walker" style={{ translate: `${x}px 0`, transitionDuration: `${moveMs}ms`, "--pixel-cat-move-ms": `${moveMs}ms` } as CSSProperties}>
       <div className={`pixel-cat__hop${pose === "leap" ? " pixel-cat__hop--leaping" : ""}`}>
@@ -50,6 +51,8 @@ export function CatFigure({ frame }: { frame: CatFrame }) {
           {/* Inside the turn: the yarn is always in front of the cat, the dust behind it. */}
           {prop === "yarn" && <Prop name="yarn" rows={PROPS.yarn} />}
           {prop === "dust" && [0, 1].map((index) => <Prop key={index} name="dust" rows={PROPS.dust} />)}
+          {prop === "bark" && [0, 1].map((index) => <Prop key={index} name="bark" rows={PROPS.bark} />)}
+          {prop === "dirt" && [0, 1].map((index) => <Prop key={index} name="dirt" rows={PROPS.dirt} />)}
         </div>
       </div>
       <Above prop={prop} />

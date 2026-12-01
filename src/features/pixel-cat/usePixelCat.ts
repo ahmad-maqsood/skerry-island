@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { PIXEL_CAT_KEY, loadPixelCatSettings, savePixelCatSettings } from "./storage";
-import { catStaysStill, floorCatShown, pixelCatShown, type PixelCatSettings } from "./model";
+import { catStaysStill, floorCatShown, floorDogShown, pixelCatShown, type PixelCatSettings } from "./model";
 
 // Shared by the island and the settings window: both read the same localStorage key, and the
 // island rereads it when the other window changes it.
@@ -10,7 +10,7 @@ const snapshot = () => current ??= loadPixelCatSettings();
 function reread() {
   const next = loadPixelCatSettings();
   if (current && current.enabled === next.enabled && current.expanded === next.expanded
-    && current.stillWithSystem === next.stillWithSystem) return;
+    && current.stillWithSystem === next.stillWithSystem && current.dog === next.dog && current.call === next.call) return;
   current = next;
   listeners.forEach((listener) => listener());
 }
@@ -48,6 +48,11 @@ export function usePixelCatShown(songPlaying: boolean) {
 /** Whether the cat walks the floor of the open island. */
 export function usePixelCatExpanded() {
   return floorCatShown(usePixelCat().settings);
+}
+
+/** Whether the dog lives on the open island's floor too. */
+export function usePixelCatDog() {
+  return floorDogShown(usePixelCat().settings);
 }
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";

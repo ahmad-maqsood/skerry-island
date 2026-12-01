@@ -8,7 +8,7 @@ export const SPRITE_HEIGHT = 9;
 
 const BODY = [
   "..........k....k",
-  ".k........kk..kk",
+  ".k........kp..pk",
   ".k........kkkkkk",
   ".k........kekkkp",
   ".kkkkkkkkkkkkkk.",
@@ -20,7 +20,7 @@ const WALK_TOGETHER = [...BODY, "...kk........kk.", "...k.........k.."] as const
 /** Stretched out in the air: the gallop's long frame, and the pounce. */
 const LEAP = [
   "..........k....k",
-  "..........kk..kk",
+  "..........kp..pk",
   "k.........kkkkkk",
   "kk........kekkkp",
   ".kkkkkkkkkkkkkk.",
@@ -30,7 +30,7 @@ const LEAP = [
   "................",
 ] as const;
 
-const EARS = ["..........k....k", "..........kk..kk", "..........kkkkkk"] as const;
+const EARS = ["..........k....k", "..........kp..pk", "..........kkkkkk"] as const;
 const OPEN_EYE = "..........kekkkp";
 /** Eyes shut to a line: content, yawning or washing. */
 const SHUT_EYE = "..........keekkp";
@@ -86,7 +86,7 @@ const LOAF = [
   "................",
   "................",
   "..........k....k",
-  "..........kk..kk",
+  "..........kp..pk",
   "..........kkkkkk",
   "..........kekkkp",
   "...kkkkkkkkkkkk.",
@@ -100,7 +100,7 @@ const crouch = (tail: readonly [string, string]) => [
   "................",
   tail[0],
   tail[1] + "k....k",
-  ".kkkk.....kk..kk",
+  ".kkkk.....kp..pk",
   "..kkkkkkkkkkkkkk",
   "..kkkkkkkkkekkkp",
   "..kkkkkkkkkkkkk.",
@@ -115,7 +115,7 @@ const STRETCH = [
   ".k..............",
   ".kkkk...........",
   ".kkkkkk...k....k",
-  "..kkkkkkk.kk..kk",
+  "..kkkkkkk.kp..pk",
   "..kk.kkkkkkkkkkk",
   "..k..kkkkkkekkkp",
   "..k...kkkkkkkkk.",
@@ -139,7 +139,7 @@ const roll = (legs: string) => [
   "................",
   "................",
   legs + "..k....k",
-  legs + "..kk..kk",
+  legs + "..kp..pk",
   ".kkkkkkkkkkkkkkk",
   ".kkkkkkkkkkekkkp",
   ".kkkkkkkkkkkkkk.",
@@ -150,12 +150,12 @@ const ROLL_LEFT = roll(".k.k.k.k");
 const ROLL_RIGHT = roll("k.k.k.k.");
 
 /** Sitting with a hind leg up at the ear: it taps the ear, then the tail flicks. An itch. */
-const SCRATCH_EARS = ["..........k....k", "..........kk..kk"] as const;
+const SCRATCH_EARS = ["..........k....k", "..........kp..pk"] as const;
 const SCRATCH_UP = [...SCRATCH_EARS, "........k.kkkkkk", "........k.keekkp", ".......kkkkkkkk.", ".......kkkkkkk..", ...SIT_TAIL_DOWN] as const;
 const SCRATCH_TAP = [...SCRATCH_EARS, "..........kkkkkk", "........kkkeekkp", ".......kkkkkkkk.", ".......kkkkkkk..", ...SIT_TAIL_UP] as const;
 
 /** The loaf with its eyes shut, the front paws pushing in turn: making biscuits. */
-const KNEAD_TOP = ["................", "................", "..........k....k", "..........kk..kk", "..........kkkkkk", SHUT_EYE, "...kkkkkkkkkkkk."] as const;
+const KNEAD_TOP = ["................", "................", "..........k....k", "..........kp..pk", "..........kkkkkk", SHUT_EYE, "...kkkkkkkkkkkk."] as const;
 const KNEAD_PUSH = [...KNEAD_TOP, "..kkkkkkkkkkkkk.", ".kkkkkkkkkkkkk.k"] as const;
 const KNEAD_REACH = [...KNEAD_TOP, "..kkkkkkkkkkkkkk", ".kkkkkkkkkkkkk.."] as const;
 
@@ -173,7 +173,7 @@ const ARCH = [
 ] as const;
 
 /** Belly low, tail flat, creeping up on something: slower and lower than a walk. */
-const STALK_TOP = ["................", "................", "................", "..........k....k", "kk........kk..kk", ".kkkkkkkkkkkkkkk", "..kkkkkkkkkekkkp", "...kkkkkkkkkkkk."] as const;
+const STALK_TOP = ["................", "................", "................", "..........k....k", "kk........kp..pk", ".kkkkkkkkkkkkkkk", "..kkkkkkkkkekkkp", "...kkkkkkkkkkkk."] as const;
 const STALK_STEP = [...STALK_TOP, "..k.k.......k.k."] as const;
 const STALK_TOGETHER = [...STALK_TOP, "...kk........kk."] as const;
 
@@ -229,12 +229,17 @@ const YARN = [".pp.", "pkpp", "ppkp", ".pp."] as const;
 const QUESTION = [".kk.", "k..k", "...k", "..k.", "....", "..k."] as const;
 /** A puff of dust kicked up behind a running cat. */
 const DUST = [".k.", "kkk", ".k."] as const;
+/** Earth flung back from a digging dog. */
+const DIRT = ["..k.", "k..k", ".k.."] as const;
+/** A sound wave in front of a barking dog; two of them, one after the other. */
+const BARK = [".k.", "..k", "..k", ".k."] as const;
 
-export type PixelKind = "fur" | "eye" | "nose";
+/** `dark` is a patch of darker fur, `collar` a gold collar, `wood` a house wall and `roof` its roof (see FloorHome.css). */
+export type PixelKind = "fur" | "eye" | "nose" | "dark" | "collar" | "wood" | "roof";
 /** `width` pixels of one kind in a row, starting at column `x`. */
 export type PixelRun = { x: number; y: number; width: number; kind: PixelKind };
 
-const KINDS: Record<string, PixelKind | undefined> = { k: "fur", e: "eye", p: "nose" };
+const KINDS: Record<string, PixelKind | undefined> = { k: "fur", e: "eye", p: "nose", d: "dark", c: "collar", w: "wood", r: "roof" };
 
 /** The rows as horizontal runs of one kind: the fewest rects to draw. */
 export function spriteRuns(rows: readonly string[], firstRow = 0): PixelRun[] {
@@ -255,4 +260,4 @@ export function spriteRuns(rows: readonly string[], firstRow = 0): PixelRun[] {
 }
 
 /** The small pictures beside the cat. */
-export const PROPS = { snore: SNORE, heart: HEART, notice: NOTICE, question: QUESTION, yarn: YARN, dust: DUST } as const;
+export const PROPS = { snore: SNORE, heart: HEART, notice: NOTICE, question: QUESTION, yarn: YARN, dust: DUST, bark: BARK, dirt: DIRT } as const;
