@@ -35,6 +35,7 @@ import { useIdleUpdateInstall } from "../../features/updater/useIdleUpdateInstal
 import { useIslandTranslation } from "./useIslandTranslation";
 import { warmQuickControls } from "../../features/quick-controls";
 import { useSettingsPageHeight } from "./useSettingsPageHeight";
+import { useControlsPageHeight } from "./useControlsPageHeight";
 import { useIslandPickerOpen } from "../../lib/islandPicker";
 import { TODO_DATE_PICKER_EXPANDED_ISLAND_HEIGHT } from "./layout";
 // Must stay the last import: IslandApp.css overrides the feature styles above.
@@ -62,6 +63,7 @@ export function IslandApp() {
   const detachedSettings = useSettingsPresentation();
   const { openSettings, changePresentation } = useSettingsNavigation(openIslandPage, setPage);
   const { settingsContentHeight, reportSettingsHeight } = useSettingsPageHeight();
+  const { controlsContentHeight, reportControlsHeight } = useControlsPageHeight();
   // Quiet while a full-screen app (usually a game) is in front, if game mode asks for it.
   const game = useGameMode(settings, { mode, collapseIsland });
   const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet });
@@ -135,6 +137,7 @@ export function IslandApp() {
     clipboardVisibleRows: settings.clipboardVisibleRows,
     todoVisibleRows: settings.todoVisibleRows,
     settingsContentHeight,
+    controlsContentHeight,
     shelfItems: fileShelf.items.length,
     notesExpanded,
   }));
@@ -271,6 +274,7 @@ export function IslandApp() {
           detachedSettings={detachedSettings}
           onDetachedSettingsChange={(value) => void changePresentation(value)}
           onSettingsHeight={reportSettingsHeight}
+          onControlsHeight={reportControlsHeight}
           features={features}
           systemNotifications={systemNotifications}
           media={media}

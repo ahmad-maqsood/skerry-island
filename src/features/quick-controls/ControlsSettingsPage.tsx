@@ -5,7 +5,6 @@ import { useTranslation } from "../../i18n";
 import { ModuleSwitchSection } from "../../windows/settings/ModuleSwitchSection.tsx";
 import type { IslandSettings } from "../appearance/types.ts";
 import { useControlsSettings } from "./useControlsSettings.ts";
-import type { ControlsSettings } from "./types.ts";
 
 export function ControlsSettingsPage({
   islandSettings,
@@ -17,13 +16,9 @@ export function ControlsSettingsPage({
   const t = useTranslation();
   const text = t.settings.controls;
   const { settings, updateSettings } = useControlsSettings();
-  const rows: { key: keyof ControlsSettings; title: string }[] = [
-    { key: "showWifi", title: text.showWifi },
-    { key: "showBluetooth", title: text.showBluetooth },
-    { key: "showNightLight", title: text.showNightLight },
-    { key: "showBatterySaver", title: text.showBatterySaver },
-    { key: "showMute", title: text.showMute },
-    { key: "showBattery", title: text.showBattery },
+  const rows: { key: "showBrightness" | "showVolume" | "showPowerMode"; title: string }[] = [
+    { key: "showBrightness", title: text.showBrightness },
+    { key: "showVolume", title: text.showVolume },
     { key: "showPowerMode", title: text.showPowerMode },
   ];
   return (

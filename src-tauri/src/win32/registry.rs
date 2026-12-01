@@ -8,7 +8,7 @@ use windows::{
     core::HSTRING,
     Win32::{
         Foundation::ERROR_FILE_NOT_FOUND,
-        System::Registry::{RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY, REG_BINARY, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD, RRF_RT_REG_SZ},
+        System::Registry::{RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY, REG_BINARY, REG_DWORD, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD, RRF_RT_REG_SZ},
     },
 };
 
@@ -122,6 +122,16 @@ pub(crate) fn write_string(root: HKEY, subkey: &str, value: &str, data: &str) ->
     // SAFETY: `subkey` and `value` are NUL-terminated wide strings that outlive the call, and
     // `wide` is a NUL-terminated buffer of exactly `bytes` bytes that RegSetKeyValueW only reads.
     unsafe { RegSetKeyValueW(root, &subkey, &value, REG_SZ.0, Some(wide.as_ptr().cast()), bytes) }.ok()
+}
+
+/// Writes `data` as the `REG_DWORD` value `value` under `root\subkey`, creating the key if needed.
+pub(crate) fn write_dword(root: HKEY, subkey: &str, value: &str, data: u32) -> windows::core::Result<()> {
+    let subkey = HSTRING::from(subkey);
+    let value = HSTRING::from(value);
+    let bytes = std::mem::size_of::<u32>() as u32;
+    // SAFETY: `subkey` and `value` are NUL-terminated wide strings that outlive the call, and
+    // `data` is a live u32 of exactly `bytes` bytes that RegSetKeyValueW only reads.
+    unsafe { RegSetKeyValueW(root, &subkey, &value, REG_DWORD.0, Some((&data as *const u32).cast()), bytes) }.ok()
 }
 
 /// Deletes the value `value` under `root\subkey`; a value or key that is already gone is fine.

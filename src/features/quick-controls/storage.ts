@@ -1,5 +1,6 @@
 import { readJson, writeJson } from "../../lib/storage.ts";
-import { DEFAULT_CONTROLS_SETTINGS, type ControlsSettings } from "./types.ts";
+import { normalizeTiles, resolveTiles, type TileId } from "./controlsLayout.ts";
+import type { ControlsSettings } from "./types.ts";
 
 export const QUICK_CONTROLS_LAST_KEY = "skerry-quick-controls-last";
 export const CONTROLS_SETTINGS_KEY = "skerry-controls-settings";
@@ -24,18 +25,31 @@ export function saveLastReadings(readings: LastReadings): void {
   writeJson(QUICK_CONTROLS_LAST_KEY, normalizeLastReadings(readings));
 }
 
-/** Saved Controls settings read back: a missing or unknown field keeps its default, only an explicit false hides a control. */
+/** The switches of the first Controls settings, one per tile, all on by default. */
+const LEGACY_TILE_KEYS: readonly [string, TileId][] = [
+  ["showWifi", "wifi"],
+  ["showBluetooth", "bluetooth"],
+  ["showNightLight", "nightLight"],
+  ["showBatterySaver", "batterySaver"],
+  ["showMute", "mute"],
+  ["showBattery", "battery"],
+];
+
+/** Saved before tiles could be picked: if any was switched off, the default tiles without those. */
+function tilesFromLegacy(record: Record<string, unknown>): TileId[] | null {
+  const hidden = new Set(LEGACY_TILE_KEYS.filter(([key]) => record[key] === false).map(([, tile]) => tile));
+  return hidden.size === 0 ? null : resolveTiles(null, new Set()).filter((tile) => !hidden.has(tile));
+}
+
+/** Saved Controls settings read back: only an explicit false hides a slider or the power mode bar. */
 export function normalizeControlsSettings(raw: unknown): ControlsSettings {
   const record = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const shown = (key: keyof ControlsSettings) => (record[key] === false ? false : DEFAULT_CONTROLS_SETTINGS[key]);
+  const tiles = Array.isArray(record.tiles) ? normalizeTiles(record.tiles) : record.tiles === null ? null : tilesFromLegacy(record);
   return {
-    showWifi: shown("showWifi"),
-    showBluetooth: shown("showBluetooth"),
-    showNightLight: shown("showNightLight"),
-    showMute: shown("showMute"),
-    showBatterySaver: shown("showBatterySaver"),
-    showBattery: shown("showBattery"),
-    showPowerMode: shown("showPowerMode"),
+    tiles,
+    showBrightness: record.showBrightness !== false,
+    showVolume: record.showVolume !== false,
+    showPowerMode: record.showPowerMode !== false,
   };
 }
 

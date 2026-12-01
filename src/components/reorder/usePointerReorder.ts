@@ -7,7 +7,7 @@ const DRAG_THRESHOLD = 4;
 type Press = { id: string; x: number; y: number; pointerId: number; dragging: boolean };
 
 /**
- * Reordering a row or line of items by dragging one with the pointer. Pointer events, not HTML
+ * Reordering a row, line or grid of items by dragging one with the pointer. Pointer events, not HTML
  * drag and drop: the island's window takes native file drops, which keeps HTML drags from
  * reaching the page. Each item carries `data-reorder-id` inside `containerRef`; while one is
  * dragged it swaps places as the pointer crosses its neighbours, and `onReorder` gets every new
@@ -17,7 +17,7 @@ type Press = { id: string; x: number; y: number; pointerId: number; dragging: bo
 export function usePointerReorder<T extends string>(
   items: readonly T[],
   onReorder: (next: T[]) => void,
-  axis: "x" | "y",
+  axis: "x" | "y" | "grid",
 ) {
   const containerRef = useRef<HTMLElement | null>(null);
   const press = useRef<Press | null>(null);
@@ -48,11 +48,12 @@ export function usePointerReorder<T extends string>(
       const container = containerRef.current;
       if (!container) return;
       const others = [...container.querySelectorAll<HTMLElement>("[data-reorder-id]")];
-      const at = axis === "x" ? event.clientX : event.clientY;
       // The item whose half the pointer is over takes the dragged one's place.
       const target = others.find((element) => {
         const rect = element.getBoundingClientRect();
-        return axis === "x" ? at >= rect.left && at <= rect.right : at >= rect.top && at <= rect.bottom;
+        const inColumn = event.clientX >= rect.left && event.clientX <= rect.right;
+        const inRow = event.clientY >= rect.top && event.clientY <= rect.bottom;
+        return axis === "x" ? inColumn : axis === "y" ? inRow : inColumn && inRow;
       });
       const targetId = target?.dataset.reorderId as T | undefined;
       if (!targetId || targetId === id) return;

@@ -1,3 +1,5 @@
+import type { TileId } from "./controlsLayout.ts";
+
 /** Windows' power mode slider. Mirrors `PowerMode` in src-tauri/src/device_status/power_mode.rs. */
 export type PowerMode = "efficiency" | "balanced" | "performance";
 
@@ -7,8 +9,8 @@ export type RadioToggle = "wifi" | "bluetooth";
 /** Whether each radio is on; null where the PC has none. Mirrors `RadioStates` in src-tauri/src/device_status/radios.rs. */
 export type RadioStates = { wifi: boolean | null; bluetooth: boolean | null };
 
-/** The Windows Settings pages the Controls page opens (`settings_uri` in src-tauri/src/device_status/mod.rs). */
-export type WindowsSettingsPage = "nightLight" | "batterySaver";
+/** The one-press tiles. Mirrors `SessionAction` in src-tauri/src/device_status/mod.rs. */
+export type SessionAction = "screenshot" | "screenOff" | "lock";
 
 /** Battery Saver, and whether it can be switched now (only on battery). Mirrors `BatterySaverState` in src-tauri/src/device_status/battery_saver.rs. */
 export type BatterySaverState = { on: boolean; canSwitch: boolean };
@@ -22,23 +24,18 @@ export type BatteryStatus = {
   remainingSeconds: number | null;
 };
 
-/** Which of the page's controls show. The two sliders show wherever the PC has what they set. */
+/** What the Controls tab shows. The sliders and the power mode bar only show where the PC has what they set. */
 export type ControlsSettings = {
-  showWifi: boolean;
-  showBluetooth: boolean;
-  showNightLight: boolean;
-  showMute: boolean;
-  showBatterySaver: boolean;
-  showBattery: boolean;
+  /** The tiles in order, or `null` until the user picks their own (controlsLayout.ts). */
+  tiles: TileId[] | null;
+  showBrightness: boolean;
+  showVolume: boolean;
   showPowerMode: boolean;
 };
 
 export const DEFAULT_CONTROLS_SETTINGS: ControlsSettings = {
-  showWifi: true,
-  showBluetooth: true,
-  showNightLight: true,
-  showMute: true,
-  showBatterySaver: true,
-  showBattery: true,
+  tiles: null,
+  showBrightness: true,
+  showVolume: true,
   showPowerMode: true,
 };

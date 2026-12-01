@@ -34,6 +34,11 @@ button.control-tile:focus-visible {
   outline-offset: 2px;
 }
 
+/* A switch Windows will not take right now (Battery saver on mains power). */
+.control-tile--waiting:not(.control-tile--on) {
+  opacity: .55;
+}
+
 .control-tile--blue { --tile-tone: #0a84ff; }
 .control-tile--purple { --tile-tone: #bf5af2; }
 .control-tile--amber { --tile-tone: #ffb340; }
