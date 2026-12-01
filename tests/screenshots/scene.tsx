@@ -4,7 +4,7 @@
 // then tells scripts/capture-screenshots.mjs where to crop (<html data-scene-ready, data-capture>;
 // <html data-scene-error> when the scene failed).
 //
-//   scene = cat | clock | notification | messages | music | todos | shelf | system | translation | clipboard | settings
+//   scene = cat | playing | notification | messages | music | todos | shelf | system | translation | clipboard | settings
 //   ?material=graphite (default)|midnight|liquidGlass|frostedGlass|aurora|prism  ?theme=dark|light  ?wallpaper=1  ?page=<settings page>
 //
 // Open it under `pnpm dev` to look at a scene by eye; `pnpm screenshots` (run by hand) captures
@@ -27,7 +27,7 @@ import {
 } from "./demoData";
 
 const query = new URLSearchParams(location.search);
-const scene = query.get("scene") ?? "clock";
+const scene = query.get("scene") ?? "playing";
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 document.documentElement.dataset.scene = scene;
 if (query.has("wallpaper")) document.documentElement.dataset.wallpaper = "";
@@ -64,7 +64,8 @@ localStorage.setItem("skerry-settings", JSON.stringify({
   collapsedAutoWidth: true,
   lyricsOnline: true,
   lyricsOnMusicPage: query.get("lyrics") !== "0",
-  lyricsOnCollapsed: query.get("lyrics") !== "0",
+  // The collapsed music shot keeps a new install's bar: the song's title and artist, no lyric line.
+  lyricsOnCollapsed: scene !== "playing" && query.get("lyrics") !== "0",
   todoTimerEnabled: true,
   // The incoming message grows the collapsed island to fit its text instead of cutting it short.
   messageAutoExpand: true,
@@ -102,6 +103,9 @@ const ready = (capture: { x: number; y: number; width: number; height: number })
 /** The moment of the cat's loop its picture shows. */
 const CAT_POSE_MS = 2300;
 
+/** The scenes with the demo song playing. */
+const hasMusic = scene === "music" || scene === "playing";
+
 async function islandScene() {
   let revision = 1;
   const messages = DEMO_MESSAGES(now);
@@ -109,10 +113,10 @@ async function islandScene() {
     switch (command) {
       case "plugin:app|version": return "0.1.0";
       case "get_media_state": case "media_play_pause": case "media_next": case "media_previous":
-        return scene === "music" ? demoMedia(Date.now()) : { ...demoMedia(Date.now()), available: false, audioActive: false, playbackStatus: "stopped", title: "", artist: "", album: "", thumbnail: null };
+        return hasMusic ? demoMedia(Date.now()) : { ...demoMedia(Date.now()), available: false, audioActive: false, playbackStatus: "stopped", title: "", artist: "", album: "", thumbnail: null };
       case "get_media_diagnostics": return { players: [] };
-      case "get_audio_level": return { active: scene === "music", peak: 0.55, updatedAt: Date.now() };
-      case "get_lyrics": return scene === "music" ? { source: "lrclib", lrc: DEMO_LRC } : null;
+      case "get_audio_level": return { active: hasMusic, peak: 0.55, updatedAt: Date.now() };
+      case "get_lyrics": return hasMusic ? { source: "lrclib", lrc: DEMO_LRC } : null;
       case "get_clipboard_history": return DEMO_CLIPBOARD(now);
       case "get_file_shelf": return { items: DEMO_SHELF(now) };
       case "get_system_snapshot": return DEMO_SYSTEM(0);
@@ -143,7 +147,11 @@ async function islandScene() {
 
   const island = () => element(".island");
   const framed = () => rectOf(island(), { x: 28, bottom: 28 });
-  if (scene === "clock") return ready(framed());
+  if (scene === "playing") {
+    // Collapsed and on screen: wait out the song's arrival on the bar.
+    await sleep(3000);
+    return ready(framed());
+  }
   if (scene === "cat") {
     // The cat never stops moving: hold every one of its animations at the same moment, a quarter of
     // the way along the lane and facing right, so each run takes the same picture.

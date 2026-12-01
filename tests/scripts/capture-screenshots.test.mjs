@@ -87,7 +87,7 @@ test("words pick shots by scene or by file name; no words means all", () => {
 });
 
 test("a word that matches no shot is refused with the list of scenes", () => {
-  assert.throws(() => selectShots(SHOTS, ["nope"]), /No shot matches nope.*clock/);
+  assert.throws(() => selectShots(SHOTS, ["nope"]), /No shot matches nope.*playing/);
 });
 
 test("--name=value options and plain words are told apart", () => {
