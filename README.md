@@ -6,11 +6,11 @@
   <p>The modern, lightweight Dynamic Island for Windows.</p>
 
   <p>
-    <a href="https://apps.microsoft.com/detail/9MV21HG0T71J?mode=direct">
-      <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download Skerry from the Microsoft Store" height="52"></a>
-    &nbsp;&nbsp;
     <a href="https://github.com/ahmad-maqsood/skerry-island/releases/latest">
       <img src="docs/assets/download-github.svg" alt="Download Skerry from GitHub" height="52"></a>
+    &nbsp;&nbsp;
+    <a href="https://apps.microsoft.com/detail/9MV21HG0T71J?mode=direct">
+      <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download Skerry from the Microsoft Store" height="52"></a>
   </p>
 
   <p>
@@ -140,13 +140,7 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 
 ## Installation
 
-### Method 1: Microsoft Store
-
-[**Download Skerry from the Microsoft Store**](https://apps.microsoft.com/detail/9MV21HG0T71J) (or open `ms-windows-store://pdp/?productid=9MV21HG0T71J`). The Store installs Skerry and keeps it up to date, and it needs no SmartScreen prompt.
-
-> **Note:** [GitHub releases](https://github.com/ahmad-maqsood/skerry-island/releases/latest) get new updates first. The Microsoft Store version receives them later.
-
-### Method 2: Installer Package
+### Method 1: Installer Package(Recommended)
 
 1. Navigate to the [Latest Release](https://github.com/ahmad-maqsood/skerry-island/releases/latest) page.
 2. Download `Skerry_<version>_x64-setup.exe` (or the `.msi` package for enterprise environments).
@@ -154,6 +148,12 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
    - Skerry releases are signed with cryptographic minisign signatures verified by the in-app updater.
    - Because open-source binaries without commercial certificate authority stamps may prompt Windows SmartScreen, click **More info** and then **Run anyway**.
 4. Once launched, the island docks automatically at the top center of your primary monitor.
+
+### Method 2: Microsoft Store
+
+[**Download Skerry from the Microsoft Store**](https://apps.microsoft.com/detail/9MV21HG0T71J) (or open `ms-windows-store://pdp/?productid=9MV21HG0T71J`). The Store installs Skerry and keeps it up to date, and it needs no SmartScreen prompt.
+
+> **Note:** [GitHub releases](https://github.com/ahmad-maqsood/skerry-island/releases/latest) get new updates first. The Microsoft Store version receives them later.
 
 ### System Requirements
 
