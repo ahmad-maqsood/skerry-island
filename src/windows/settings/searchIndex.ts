@@ -90,6 +90,8 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "collapsed", group: "Pixel cat" },
   { page: "collapsed", group: "Pixel cat", title: "Show a pixel cat on the island" },
   { page: "collapsed", group: "Pixel cat", title: "Show a pixel cat in the open island" },
+  { page: "collapsed", group: "Pixel cat", title: "Add a dog to the open island" },
+  { page: "collapsed", group: "Pixel cat", title: "Who comes when called", conditional: true },
   { page: "collapsed", group: "Pixel cat", title: "Keep the cats still when Windows animations are off" },
   { page: "collapsed", group: "Clock & Weather", title: "Weather location", conditional: true },
   { page: "collapsed", group: "Privacy" },
