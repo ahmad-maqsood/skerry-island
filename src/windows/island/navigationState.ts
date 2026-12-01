@@ -46,6 +46,8 @@ export type NavigationAction =
   | { type: "revealForMessage" }
   /** A click on a held island: it comes out and stays until it is tucked again. */
   | { type: "releaseHold" }
+  /** A held island stays tucked but stops being held: hovering peeks it out again, as after minimizing. */
+  | { type: "softenHold" }
   | { type: "settleMessagePeek" }
   /** Slides out under the cursor. Not while held. */
   | { type: "peek" }
@@ -96,6 +98,9 @@ export function navigationReducer(state: NavigationState, action: NavigationActi
       return { ...state, tucked: false, peek: true, messagePeek: true };
     case "releaseHold":
       return out({ ...state, held: false });
+    case "softenHold":
+      // Only a held, tucked island changes; the same shape as "minimize", so a hover peeks it out.
+      return state.held && state.tucked ? { ...state, held: false, peek: true, peekRetractDelayMs: null } : state;
     case "settleMessagePeek":
       return state.messagePeek ? { ...state, messagePeek: false } : state;
     case "peek":

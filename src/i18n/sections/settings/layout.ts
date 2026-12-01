@@ -23,7 +23,7 @@ export const en: SettingsLayoutText = {
   alwaysShowOnDesktop: "Always display island on the desktop",
   alwaysShowOnDesktopHint: "While no window is open, the island sits out in its collapsed form, even if it was tucked. It tucks as soon as any window opens, even a small one.",
   showMinimizeButton: "Show minimize button",
-  showMinimizeButtonHint: "A button on the island, collapsed or open, that tucks it away. It works with the clock or the pixel cat, and with idle tucking on or off.",
+  showMinimizeButtonHint: "A button on the island, collapsed or open, that tucks it away. It works with the clock or a pixel pet, and with idle tucking on or off.",
   autoTuck: "Tuck to the edge when idle",
   autoTuckHint: "After a while without use, the collapsed island slides up to the top of the screen and shows only an edge. Switch it off to keep the island always displayed.",
   gameTitle: "Game mode",

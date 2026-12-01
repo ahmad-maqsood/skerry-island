@@ -186,7 +186,7 @@ export function IslandApp() {
     holdTuck();
   }, [dismissPreview, holdTuck, isTucked, releaseHold]);
 
-  const tuckForScreenshot = useScreenshotTuck(holdTuck, dismissPreview);
+  const tuckForScreenshot = useScreenshotTuck(holdTuck, dismissPreview, navigation.softenHold);
 
   const hoverTucked = useIslandHover({
     settings,
