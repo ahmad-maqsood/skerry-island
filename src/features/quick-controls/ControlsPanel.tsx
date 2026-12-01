@@ -20,9 +20,11 @@ import "./ControlsPanel.css";
  * Edit controls button, which swaps the page for the editor (ControlsEditor). A control the PC does
  * not have is left out.
  */
-export function ControlsPanel({ onContentHeight }: {
+export function ControlsPanel({ onContentHeight, onScreenshot }: {
   /** Told the height the page needs, so the island can fit its rows. */
   onContentHeight?: (height: number) => void;
+  /** Gets the island out of the way, then calls `capture`; without it the capture starts at once. */
+  onScreenshot?: (capture: () => void) => void;
 }): ReactNode {
   const t = useTranslation().controls;
   const { settings, updateSettings } = useControlsSettings();
@@ -38,6 +40,13 @@ export function ControlsPanel({ onContentHeight }: {
   const showBrightness = settings.showBrightness && brightness !== null;
   const showVolume = settings.showVolume && volume !== null;
   const sliders = Number(showBrightness) + Number(showVolume);
+  const tileActions: typeof actions = {
+    ...actions,
+    runAction: (action) => {
+      if (action === "screenshot" && onScreenshot) onScreenshot(() => actions.runAction(action));
+      else actions.runAction(action);
+    },
+  };
   // A desktop PC has no battery to name the lowest power mode after.
   const powerModes = readings.battery === null ? { ...t.powerModes, efficiency: t.efficiencyWithoutBattery } : t.powerModes;
 
@@ -65,7 +74,7 @@ export function ControlsPanel({ onContentHeight }: {
             )}
             {showVolume && <LevelSlider icon={VolumeIcon} label={t.volume} tone="volume" value={volume} onChange={changeVolume} />}
             <div className="controls-panel__tiles">
-              {tiles.map((id) => <ControlTile key={id} {...tileModel(id, readings, actions, t)} />)}
+              {tiles.map((id) => <ControlTile key={id} {...tileModel(id, readings, tileActions, t)} />)}
             </div>
             {settings.showPowerMode && readings.powerMode !== null && (
               <div className="controls-panel__power">

@@ -34,6 +34,7 @@ type IslandPagesProps = {
   onSettingsHeight: (height: number) => void;
   /** The height the Controls page needs (useControlsPageHeight). */
   onControlsHeight: (height: number) => void;
+  onScreenshot: (capture: () => void) => void;
   features: ReturnType<typeof useIslandFeatures>["features"];
   systemNotifications: SystemNotificationsController;
   media: ReturnType<typeof useMediaState>;
@@ -53,6 +54,7 @@ export function IslandPages({
   onDetachedSettingsChange,
   onSettingsHeight,
   onControlsHeight,
+  onScreenshot,
   systemNotifications,
   media,
   clipboard,
@@ -125,7 +127,7 @@ export function IslandPages({
       )}
       {page === "translation" && <TranslationPanel isOpen={mode === "expanded"} onOpenSettings={() => openSettingsWindow("translation")} />}
       {page === "system" && <SystemPanel />}
-      {page === "controls" && <ControlsPanel onContentHeight={onControlsHeight} />}
+      {page === "controls" && <ControlsPanel onContentHeight={onControlsHeight} onScreenshot={onScreenshot} />}
       {page === "shelf" && <FileShelfPanel shelf={fileShelf} isDropTarget={isShelfDropping} revealOnDoubleClick={settings.shelfDoubleClick === "reveal"} />}
       {page === "todo" && (
         <TodoNotebook
