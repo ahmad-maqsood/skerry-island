@@ -3,7 +3,8 @@ import { listenCursorLeftIsland } from "./api";
 import {
   CAT_WIDTH, cursorFrame, homeFrame, positionAt, RESUME_STEP, routineFrame, TRAVEL, type CatFrame, type Facing,
 } from "./brain";
-import { PIXEL_CAT_LANE_WIDTH } from "./model";
+import { BAR_DOG_RESUME_STEP, dogCursorFrame, dogHomeFrame, dogRoutineFrame } from "./barDog";
+import { PIXEL_CAT_LANE_WIDTH, type BarPet } from "./model";
 import { freeLeftEdge } from "./room";
 
 /** How long the cat sits up with a "!" when the cursor arrives. */
@@ -13,16 +14,22 @@ const LOOK_MS = 120;
 /** A movement smaller than this still counts as resting, so petting survives a shaky hand. */
 const STILL_PX = 3;
 
-const START: CatFrame = { pose: "sit", x: 0, moveMs: 0, facing: 1, prop: null };
-const STILL: CatFrame = { ...START, x: TRAVEL / 2 };
+/** What each pet does on the bar: its routine, how it answers the cursor, and how it gets back to its lane. */
+const BRAINS = {
+  cat: { routine: routineFrame, cursor: cursorFrame, home: homeFrame, resumeStep: RESUME_STEP },
+  dog: { routine: dogRoutineFrame, cursor: dogCursorFrame, home: dogHomeFrame, resumeStep: BAR_DOG_RESUME_STEP },
+} as const;
+
+const START: CatFrame<string> = { pose: "sit", x: 0, moveMs: 0, facing: 1, prop: null };
+const STILL: CatFrame<string> = { ...START, x: TRAVEL / 2 };
 
 /**
- * Runs the cat: its routine, until the cursor is over the collapsed bar around `laneRef`; then it
+ * Runs the cat (or, for `pet` "dog", the dog): its routine, until the cursor is over the collapsed bar around `laneRef`; then it
  * watches, chases and plays with the cursor, and goes back to its routine once the cursor leaves.
  * Nothing runs while `active` is false or while `still` holds the cat in the middle of its lane.
  */
-export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: boolean, still: boolean): CatFrame {
-  const [frame, setFrame] = useState<CatFrame>(START);
+export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: boolean, still: boolean, pet: BarPet = "cat"): CatFrame<string> {
+  const [frame, setFrame] = useState<CatFrame<string>>(START);
   // The move under way, to tell where the cat is when something interrupts it.
   const motion = useRef({ from: START.x, frame: START, startedAt: 0 });
   const step = useRef(0);
@@ -30,6 +37,7 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
   useEffect(() => {
     const lane = laneRef.current;
     if (!active || !lane || still) return;
+    const brain = BRAINS[pet];
     const bar = lane.parentElement ?? lane;
     let routineTimer = 0;
     let lookTimer = 0;
@@ -40,11 +48,11 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
       const { from, frame: moving, startedAt } = motion.current;
       return positionAt(from, moving.x, moving.moveMs, performance.now() - startedAt);
     };
-    const show = (next: CatFrame) => {
+    const show = (next: CatFrame<string>) => {
       motion.current = { from: here(), frame: next, startedAt: performance.now() };
       setFrame(next);
     };
-    const stop = (): CatFrame => ({ ...motion.current.frame, x: here(), moveMs: 0 });
+    const stop = (): CatFrame<string> => ({ ...motion.current.frame, x: here(), moveMs: 0 });
 
     // Screen px to lane px. The bar is scaled (Appearance → Size), so the box is measured.
     const toLane = (screenX: number, box: DOMRect) => ((screenX - box.left) * PIXEL_CAT_LANE_WIDTH) / box.width;
@@ -56,7 +64,7 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
     };
 
     const runRoutine = () => {
-      const { frame: next, holdMs } = routineFrame(step.current, here(), motion.current.frame.facing);
+      const { frame: next, holdMs } = brain.routine(step.current, here(), motion.current.frame.facing);
       show(next);
       routineTimer = window.setTimeout(() => {
         step.current += 1;
@@ -67,7 +75,7 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
     const look = () => {
       if (!cursor || performance.now() < noticeUntil) return;
       const facing: Facing = motion.current.frame.facing;
-      const next = cursorFrame(cursor.x, here(), facing, performance.now() - cursor.restSince, leftLimit());
+      const next = brain.cursor(cursor.x, here(), facing, performance.now() - cursor.restSince, leftLimit());
       const now = motion.current.frame;
       // Only a change is applied: restarting the same move or pose would make it stutter.
       const sameMove = next.moveMs > 0 && Math.abs(next.x - now.x) < 1;
@@ -82,8 +90,8 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
       if (!cursor) return;
       cursor = null;
       window.clearInterval(lookTimer);
-      step.current = RESUME_STEP;
-      const home = homeFrame(here());
+      step.current = brain.resumeStep;
+      const home = brain.home(here());
       if (!home) {
         show(stop());
         runRoutine();
@@ -134,7 +142,7 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
       window.clearInterval(lookTimer);
       show(stop());
     };
-  }, [active, laneRef, still]);
+  }, [active, laneRef, still, pet]);
 
   return still ? STILL : frame;
 }

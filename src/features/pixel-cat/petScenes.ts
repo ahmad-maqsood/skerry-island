@@ -7,7 +7,7 @@ import { DOG_ROUTINE, type DogStep } from "./dogBrain.ts";
 import { FLOOR_ROUTINE, type FloorStep } from "./floorBrain.ts";
 import type { Beat, HomeMood } from "./petTypes.ts";
 
-export type ActId = "play" | "catSolo" | "fetch" | "dogSolo" | "war" | "truce" | "nap" | "catAlone";
+export type ActId = "play" | "catSolo" | "fetch" | "dogSolo" | "war" | "truce" | "nap" | "catAlone" | "dogAlone";
 
 /** Where each pet has to be for an act to start: out on the floor, or in its house. */
 export type Need = { cat: "out" | "home"; dog: "out" | "home" };
@@ -147,6 +147,8 @@ export const ACTS: Record<ActId, Act> = {
   dogSolo: { need: { cat: "home", dog: "out" }, beats: (chapters) => dogSoloBeats(chapters) },
   // Without a dog the cat has the floor to itself, and plays through its whole day.
   catAlone: { need: { cat: "out", dog: "home" }, beats: () => catSoloBeats({ cat: 0, dog: 0 }, CAT_CHAPTER_COUNT) },
+  // The same for the dog without a cat.
+  dogAlone: { need: { cat: "home", dog: "out" }, beats: () => dogSoloBeats({ cat: 0, dog: 0 }, DOG_CHAPTER_COUNT) },
 };
 
 /** The chapters left after `id` has played, so the next solo act carries on where this one stopped. */

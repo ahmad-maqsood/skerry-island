@@ -22,7 +22,7 @@ import { withRegressionBrowser } from "./run-regression.mjs";
 
 export const SHOTS = [
   { file: "screenshot-pixel-cat.png", scene: "cat" },
-  { file: "screenshot-collapsed-clock.png", scene: "clock" },
+  { file: "screenshot-collapsed-music.png", scene: "playing" },
   { file: "screenshot-collapsed-notification.png", scene: "notification" },
   { file: "screenshot-messages.png", scene: "messages" },
   { file: "screenshot-music.png", scene: "music" },

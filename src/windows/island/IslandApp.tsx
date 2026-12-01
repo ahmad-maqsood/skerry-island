@@ -36,6 +36,7 @@ import { useIslandTranslation } from "./useIslandTranslation";
 import { warmQuickControls } from "../../features/quick-controls";
 import { useSettingsPageHeight } from "./useSettingsPageHeight";
 import { useControlsPageHeight } from "./useControlsPageHeight";
+import { useScreenshotTuck } from "./useScreenshotTuck";
 import { useIslandPickerOpen } from "../../lib/islandPicker";
 import { TODO_DATE_PICKER_EXPANDED_ISLAND_HEIGHT } from "./layout";
 // Must stay the last import: IslandApp.css overrides the feature styles above.
@@ -185,6 +186,8 @@ export function IslandApp() {
     holdTuck();
   }, [dismissPreview, holdTuck, isTucked, releaseHold]);
 
+  const tuckForScreenshot = useScreenshotTuck(holdTuck, dismissPreview);
+
   const hoverTucked = useIslandHover({
     settings,
     navigation,
@@ -275,6 +278,7 @@ export function IslandApp() {
           onDetachedSettingsChange={(value) => void changePresentation(value)}
           onSettingsHeight={reportSettingsHeight}
           onControlsHeight={reportControlsHeight}
+          onScreenshot={tuckForScreenshot}
           features={features}
           systemNotifications={systemNotifications}
           media={media}

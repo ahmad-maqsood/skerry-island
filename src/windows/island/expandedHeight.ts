@@ -43,15 +43,18 @@ export function getSettingsExpandedHeight(contentHeight: number | null) {
 }
 
 // The Controls page fits its rows of tiles, and the editor while it is open: the island's padding,
-// header and gap around the measured content, never shorter than two rows of tiles need.
+// header and gap around the measured content, never shorter than two rows of tiles need. It ignores
+// the panel height limit: four rows (every tile added) are taller than the default limit, and the
+// page would hide the Edit controls button below its hidden scrollbar.
 const CONTROLS_CHROME_HEIGHT = 86;
 const MIN_CONTROLS_EXPANDED_ISLAND_HEIGHT = 280;
+const MAX_CONTROLS_EXPANDED_ISLAND_HEIGHT = 560;
 const DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT = 420;
 
 /** The island's height around Controls content that measured `contentHeight` (null: not yet). */
-export function getControlsExpandedHeight(contentHeight: number | null, maxPanelHeight: number) {
+export function getControlsExpandedHeight(contentHeight: number | null) {
   const wanted = contentHeight === null ? DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT : contentHeight + CONTROLS_CHROME_HEIGHT;
-  return Math.min(maxPanelHeight, Math.max(MIN_CONTROLS_EXPANDED_ISLAND_HEIGHT, wanted));
+  return Math.min(MAX_CONTROLS_EXPANDED_ISLAND_HEIGHT, Math.max(MIN_CONTROLS_EXPANDED_ISLAND_HEIGHT, wanted));
 }
 
 type ExpandedHeightInput = {
@@ -117,7 +120,7 @@ export function getExpandedIslandHeight({
   return page === "settings"
     ? getSettingsExpandedHeight(settingsContentHeight)
     : page === "controls"
-    ? getControlsExpandedHeight(controlsContentHeight, maxPanelHeight)
+    ? getControlsExpandedHeight(controlsContentHeight)
     : page === "todo"
     ? todoPageMode === "calendar"
       ? Math.min(TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, maxPanelHeight)

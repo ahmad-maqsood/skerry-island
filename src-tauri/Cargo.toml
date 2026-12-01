@@ -53,6 +53,15 @@ windows-future = { version = "0.2", features = ["std"] }
 wmi = { version = "0.18", default-features = false }
 zstd = { version = "0.13", default-features = false }
 
+# Release builds only (CI's clippy and test runs use the dev profile). Whole-program optimisation
+# in one codegen unit makes the executable smaller, so less code is paged in; symbols are stripped.
+# `panic = "abort"` is left out on purpose: the media worker (media_control/worker.rs) catches a
+# panicking job with `catch_unwind` and carries on, which needs the default unwinding.
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
+
 [lints.clippy]
 # Denied since Phase 6.3: unsafe blocks must carry a SAFETY comment, and production code uses no unwrap / expect (tests are exempted in clippy.toml).
 undocumented_unsafe_blocks = "deny"

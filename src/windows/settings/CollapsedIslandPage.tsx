@@ -19,14 +19,14 @@ export function CollapsedIslandPage({
   onSettingsChange: (settings: IslandSettings) => void;
 }) {
   const rows = useAppearanceRows(settings, onSettingsChange);
-  // The cat walks where the time would be, so switching one on switches the other off.
+  // The cat or the dog walks where the time would be, so switching one on switches the other off.
   const clockWeather = useClockWeather().settings;
   const pixelCat = usePixelCat().settings;
   return (
     <>
       <CollapsedLayoutEditor {...rows} />
       <CollapsedIslandSection {...rows} />
-      <ClockWeatherSettingsGroup onClockShown={() => setPixelCatSettings({ ...pixelCat, enabled: false })} />
+      <ClockWeatherSettingsGroup onClockShown={() => setPixelCatSettings({ ...pixelCat, enabled: false, barDog: false })} />
       <PixelCatSettingsGroup onShown={() => setClockWeatherSettings({ ...clockWeather, showClock: false })} />
       <PrivacySettingsGroup />
     </>

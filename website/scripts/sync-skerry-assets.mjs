@@ -33,7 +33,7 @@ const STRICT = process.env.SYNC_STRICT === 'true';
 const SCREENSHOT_FILES = [
   'screenshot-music.png',
   'screenshot-pixel-cat.png',
-  'screenshot-collapsed-clock.png',
+  'screenshot-collapsed-music.png',
   'screenshot-collapsed-notification.png',
   'screenshot-messages.png',
   'screenshot-todos.png',

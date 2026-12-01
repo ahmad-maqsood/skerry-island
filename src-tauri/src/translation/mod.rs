@@ -17,7 +17,10 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, Position, Size};
+use tauri::{
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, Position, Size, WebviewWindow,
+    WebviewWindowBuilder,
+};
 use windows::Win32::{
     Foundation::{HWND, LPARAM, LRESULT, WPARAM},
     UI::WindowsAndMessaging::{WM_APP, WM_HOTKEY},
@@ -62,11 +65,37 @@ pub fn init(app: &AppHandle) {
     }
 }
 
+/// The separate translation window, built the first time something opens it. Skerry opens
+/// translation as a page of the island, so most sessions never need this window, and building
+/// it at startup kept a second WebView2 renderer alive for nothing. Once built it is only ever
+/// hidden (lib.rs), so its position and text stay while the app runs.
+fn ensure_window(app: &AppHandle) -> Result<WebviewWindow, String> {
+    if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
+        return Ok(window);
+    }
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|window| window.label == WINDOW_LABEL)
+        .ok_or_else(|| "Translation window config was not found.".to_string())?
+        .clone();
+    WebviewWindowBuilder::from_config(app, &config)
+        .map_err(|error| error.to_string())?
+        .visible(false)
+        .build()
+        .map_err(|error| error.to_string())
+}
+
+/// Async so that Tauri runs it off the main thread, which building a window needs on Windows.
 #[tauri::command]
-pub fn toggle_translation_window(app: AppHandle) -> Result<(), String> {
-    let window = app
-        .get_webview_window(WINDOW_LABEL)
-        .ok_or_else(|| "Translation window was not found.".to_string())?;
+pub async fn toggle_translation_window(app: AppHandle) -> Result<(), String> {
+    toggle(&app)
+}
+
+fn toggle(app: &AppHandle) -> Result<(), String> {
+    let window = ensure_window(app)?;
     if window.is_visible().map_err(|error| error.to_string())? {
         return window.hide().map_err(|error| error.to_string());
     }
@@ -129,12 +158,13 @@ pub fn toggle_translation_window(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// Hides the window; one that was never built is already hidden, so that is not an error.
 #[tauri::command]
 pub fn hide_translation_window(app: AppHandle) -> Result<(), String> {
-    app.get_webview_window(WINDOW_LABEL)
-        .ok_or_else(|| "Translation window was not found.".to_string())?
-        .hide()
-        .map_err(|error| error.to_string())
+    match app.get_webview_window(WINDOW_LABEL) {
+        Some(window) => window.hide().map_err(|error| error.to_string()),
+        None => Ok(()),
+    }
 }
 
 #[tauri::command]
@@ -399,7 +429,7 @@ impl WindowMessages for TranslationHotkeyWindow {
                     }
                     let _ = app.emit(TRANSLATION_ISLAND_SHORTCUT_EVENT, ());
                 } else {
-                    let _ = toggle_translation_window(app.clone());
+                    let _ = toggle(app);
                 }
             }
             return Some(LRESULT(0));

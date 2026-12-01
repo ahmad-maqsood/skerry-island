@@ -21,29 +21,44 @@ export type Director = {
   next: number;
   chapters: Chapters;
   withDog: boolean;
+  withCat: boolean;
 };
 
 const at = <P extends string>(pose: P, presence: PetFrame<P>["presence"]): PetFrame<P> => ({
   pose, x: 0, moveMs: 0, facing: 1, prop: null, arc: 0, presence, mood: "sleep",
 });
 
-/** With a dog both pets start in their houses and come out to play; without one the cat is out. */
-export function startPets(withDog: boolean): Pets {
-  return { cat: at<CatPose>("sit", withDog ? "home" : "out"), dog: at<DogPose>("sit", "home"), toy: null };
+/**
+ * With a dog the pets start in their houses and come out to play; without one the cat is out.
+ * Without a cat (`withCat` off) its frame stays indoors for good, and the floor does not draw it.
+ */
+export function startPets(withDog: boolean, withCat = true): Pets {
+  return { cat: at<CatPose>("sit", withDog || !withCat ? "home" : "out"), dog: at<DogPose>("sit", "home"), toy: null };
 }
 
 export function startFrame(pets: Pets): PetsFrame {
   return { ...pets, fx: null };
 }
 
-/** Held still (reduced motion): the cat sits out on the floor, the dog, if there is one, in its house. */
-export function stillFrame(withDog: boolean): PetsFrame {
-  const pets = startPets(withDog);
-  return startFrame({ ...pets, cat: { ...pets.cat, presence: "out" } });
+/**
+ * Held still (reduced motion): the cat sits out on the floor, the dog, if there is one, in its
+ * house. With no cat the dog is the one sitting out.
+ */
+export function stillFrame(withDog: boolean, withCat = true): PetsFrame {
+  const pets = startPets(withDog, withCat);
+  return startFrame(withCat
+    ? { ...pets, cat: { ...pets.cat, presence: "out" } }
+    : { ...pets, dog: { ...pets.dog, presence: "out" } });
 }
 
-export function newDirector(withDog: boolean): Director {
-  return { pets: startPets(withDog), queue: [], next: 0, chapters: { cat: 0, dog: 0 }, withDog };
+export function newDirector(withDog: boolean, withCat = true): Director {
+  return { pets: startPets(withDog, withCat), queue: [], next: 0, chapters: { cat: 0, dog: 0 }, withDog, withCat };
+}
+
+/** The acts to go round: the shared cycle for two pets, one long day for a pet on its own. */
+function actCycle({ withDog, withCat }: Director): readonly ActId[] {
+  if (!withCat) return ["dogAlone"];
+  return withDog ? ACT_CYCLE : ["catAlone"];
 }
 
 /** One pet's step: where it goes from `prev`, how it shows and how long that takes. */
@@ -117,7 +132,7 @@ export function prelude(pets: Pets, need: Need): Beat[] {
 
 /** The act to start next: its id, and the beats to get there and play it. */
 export function planAct(director: Director): { id: ActId; beats: Beat[] } {
-  const cycle: readonly ActId[] = director.withDog ? ACT_CYCLE : ["catAlone"];
+  const cycle = actCycle(director);
   const id = cycle[director.next % cycle.length];
   const act = ACTS[id];
   return { id, beats: [...prelude(director.pets, act.need), ...act.beats(director.chapters, director.withDog)] };
@@ -129,7 +144,7 @@ export function advance(director: Director, travel: number): { director: Directo
   if (queue.length === 0) {
     const plan = planAct(director);
     queue = plan.beats;
-    next = (director.next + 1) % (director.withDog ? ACT_CYCLE.length : 1);
+    next = (director.next + 1) % actCycle(director).length;
     chapters = chaptersAfter(plan.id, director.chapters);
   }
   const [beat, ...rest] = queue;

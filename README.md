@@ -90,13 +90,13 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
   <b>Pixel Cat</b>: A small cat lives on the collapsed island in place of the time and plays with your cursor. It is on by default on a fresh install.
 </p>
 
-### Collapsed Island and Clock
+### Collapsed Island with Music
 
-<!-- screenshot-collapsed-clock.png placeholder: Shows the collapsed island displaying idle tabular clock -->
+<!-- screenshot-collapsed-music.png placeholder: Shows the collapsed island while a song is playing -->
 <p align="center">
-  <img src="docs/assets/screenshots/screenshot-collapsed-clock.png" alt="Collapsed idle island showing the clock" width="680">
+  <img src="docs/assets/screenshots/screenshot-collapsed-music.png" alt="Collapsed island showing the song that is playing" width="680">
   <br>
-  <b>Glanceable Collapsed Island</b>: Renders tabular numerals and unread badges while taking minimal screen space.
+  <b>Glanceable Collapsed Island</b>: Shows the song that is playing while taking minimal screen space.
 </p>
 
 ### Notifications and Messages

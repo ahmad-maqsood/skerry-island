@@ -18,7 +18,7 @@ export const BRAND_MARK = assetUrl('src/assets/mark.svg');
 export const SCREENSHOTS = {
   music: assetUrl('src/assets/screenshots/screenshot-music.webp'),
   pixelCat: assetUrl('src/assets/screenshots/screenshot-pixel-cat.webp'),
-  collapsedClock: assetUrl('src/assets/screenshots/screenshot-collapsed-clock.webp'),
+  collapsedMusic: assetUrl('src/assets/screenshots/screenshot-collapsed-music.webp'),
   collapsedNotification: assetUrl('src/assets/screenshots/screenshot-collapsed-notification.webp'),
   messages: assetUrl('src/assets/screenshots/screenshot-messages.webp'),
   todos: assetUrl('src/assets/screenshots/screenshot-todos.webp'),
@@ -58,13 +58,13 @@ export const HERO_SCREENSHOT_SLIDES: HeroScreenshotSlide[] = [
     alt: 'Skerry collapsed top-edge island with the animated pixel cat',
   },
   {
-    id: 'clock',
-    label: 'Idle Clock',
-    title: 'Glanceable Tabular Clock',
+    id: 'collapsed-music',
+    label: 'Now Playing',
+    title: 'Music on the Collapsed Island',
     caption:
-      'Clean tabular digits tucked cleanly along the top edge of your primary display, paired with optional Open-Meteo local weather when idle.',
-    src: SCREENSHOTS.collapsedClock,
-    alt: 'Skerry collapsed island displaying tabular clock numerals',
+      'While music plays, the collapsed island shows the song along the top edge of your primary display, without opening.',
+    src: SCREENSHOTS.collapsedMusic,
+    alt: 'Skerry collapsed island showing the song that is playing',
   },
   {
     id: 'toast-glance',

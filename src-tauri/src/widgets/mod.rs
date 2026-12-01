@@ -2,6 +2,7 @@
 //! by default and created only while switched on. The first is the clock. A widget's window sits
 //! at the bottom of the window order, takes no focus (so dragging it never lifts it over an app)
 //! and is left out of Desktop Duplication, which is how it reads what is behind it to pick colours.
+//! The desktop owns it, so "Show desktop" leaves it on screen.
 
 mod backdrop;
 mod model;
@@ -14,6 +15,8 @@ use std::{
         atomic::{AtomicBool, Ordering},
         Mutex, MutexGuard, PoisonError,
     },
+    thread,
+    time::Duration,
 };
 
 use tauri::{AppHandle, Manager, PhysicalPosition, WebviewWindow, WebviewWindowBuilder};
@@ -33,6 +36,15 @@ const FIRST_MARGIN_TOP: f64 = 100.0;
 static SETTINGS: Mutex<Settings> = Mutex::new(Settings { clock: false, clock_position: None });
 /// Whether the clock window could be left out of Desktop Duplication (Windows 10 1709 and later).
 static CLOCK_EXCLUDED: AtomicBool = AtomicBool::new(false);
+/// Held while the clock window is opened or closed, so the watch cannot reopen one being closed.
+static LIFECYCLE: Mutex<()> = Mutex::new(());
+static QUITTING: AtomicBool = AtomicBool::new(false);
+/// How often the watch checks that the clock exists and the running desktop owns it.
+const WATCH_INTERVAL: Duration = Duration::from_secs(3);
+
+fn lifecycle() -> MutexGuard<'static, ()> {
+    LIFECYCLE.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 fn settings() -> MutexGuard<'static, Settings> {
     SETTINGS.lock().unwrap_or_else(PoisonError::into_inner)
@@ -101,8 +113,12 @@ fn open_clock(app: &AppHandle) -> Result<(), String> {
     // Queued ahead of the show below: the subclass can only be installed on the window's thread.
     let handle = window.hwnd().map_err(|error| error.to_string())?.0 as isize;
     app.run_on_main_thread(move || {
-        if !crate::win32::bottom_window::hold_at_bottom(HWND(handle as *mut _)) {
+        let clock = HWND(handle as *mut _);
+        if !crate::win32::bottom_window::hold_at_bottom(clock) {
             eprintln!("widgets: could not hold the clock at the bottom of the window order");
+        }
+        if !crate::win32::bottom_window::own_by_desktop(clock) {
+            eprintln!("widgets: could not keep the clock on screen for Show desktop");
         }
     })
     .map_err(|error| error.to_string())?;
@@ -142,6 +158,31 @@ pub(crate) fn keep_at_bottom(app: &AppHandle) {
     }
 }
 
+/// Restarting Explorer replaces the desktop that owns the clock, and can destroy the clock with
+/// it. Gives a surviving window to the new desktop, and opens a destroyed one again.
+fn watch_clock(app: &AppHandle) {
+    let _guard = lifecycle();
+    if QUITTING.load(Ordering::Relaxed) || !settings().clock {
+        return;
+    }
+    let Some(window) = app.get_webview_window(CLOCK_LABEL) else {
+        if let Err(error) = open_clock(app) {
+            eprintln!("widgets: failed to reopen the clock widget: {error}");
+        }
+        return;
+    };
+    let Ok(handle) = window.hwnd() else { return };
+    if !crate::win32::bottom_window::exists(handle) {
+        // The next check opens a new one.
+        let _ = window.destroy();
+        return;
+    }
+    let handle = handle.0 as isize;
+    let _ = app.run_on_main_thread(move || {
+        crate::win32::bottom_window::own_by_desktop(HWND(handle as *mut _));
+    });
+}
+
 /// Opens the widgets that were left on.
 pub(crate) fn init(app: &AppHandle) {
     let saved = settings_path(app)
@@ -155,10 +196,18 @@ pub(crate) fn init(app: &AppHandle) {
             eprintln!("failed to open the clock widget: {error}");
         }
     }
+    let app = app.clone();
+    thread::spawn(move || {
+        while !QUITTING.load(Ordering::Relaxed) {
+            thread::sleep(WATCH_INTERVAL);
+            watch_clock(&app);
+        }
+    });
 }
 
 /// Keeps the positions as the app exits.
 pub(crate) fn shutdown(app: &AppHandle) {
+    QUITTING.store(true, Ordering::Relaxed);
     remember_clock_position(app);
 }
 
@@ -172,6 +221,7 @@ pub async fn set_widget(app: AppHandle, widget: String, enabled: bool) -> Result
     if widget != "clock" {
         return Err(format!("Unknown widget: {widget}"));
     }
+    let _guard = lifecycle();
     if !enabled {
         close_clock(&app);
     }

@@ -6,7 +6,7 @@ import { useTranslation } from "../../i18n";
 import type { PixelCatCall } from "./model";
 import { setPixelCatSettings, usePixelCat } from "./usePixelCat";
 
-/** `onShown` runs when the cat is switched on, so the page can turn the time off in its place. */
+/** `onShown` runs when the cat or the dog is switched on for the bar, so the page can turn the time off in its place. */
 export function PixelCatSettingsGroup({ onShown }: { onShown?: () => void }) {
   const { settings } = usePixelCat();
   const t = useTranslation().pixelCat;
@@ -17,8 +17,19 @@ export function PixelCatSettingsGroup({ onShown }: { onShown?: () => void }) {
         description={t.description}
         checked={settings.enabled}
         onChange={(enabled) => {
-          setPixelCatSettings({ ...settings, enabled });
+          // The bar has room for one pet: the cat coming in sends the dog off the bar.
+          setPixelCatSettings({ ...settings, enabled, barDog: enabled ? false : settings.barDog });
           if (enabled) onShown?.();
+        }}
+      />
+      {/* The dog in the cat's place on the bar, so the two switch each other off. */}
+      <SettingsToggleRow
+        title={t.showBarDog}
+        description={t.descriptionBarDog}
+        checked={settings.barDog}
+        onChange={(barDog) => {
+          setPixelCatSettings({ ...settings, barDog, enabled: barDog ? false : settings.enabled });
+          if (barDog) onShown?.();
         }}
       />
       {/* Its own switch: it does not touch the time, and works with the bar's cat on or off. */}
@@ -28,12 +39,11 @@ export function PixelCatSettingsGroup({ onShown }: { onShown?: () => void }) {
         checked={settings.expanded}
         onChange={(expanded) => setPixelCatSettings({ ...settings, expanded })}
       />
-      {/* The dog lives on the open island's floor, so it follows that switch but keeps its own setting. */}
+      {/* Its own switch too: the dog moves in with or without the open island's cat. */}
       <SettingsToggleRow
         title={t.showDog}
         description={t.descriptionDog}
         checked={settings.dog}
-        disabled={!settings.expanded}
         onChange={(dog) => setPixelCatSettings({ ...settings, dog })}
       />
       {settings.expanded && settings.dog && (

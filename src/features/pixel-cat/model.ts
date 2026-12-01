@@ -3,17 +3,22 @@ export type PixelCatCall = "cat" | "dog" | "both";
 const CALLS: readonly PixelCatCall[] = ["cat", "dog", "both"];
 
 export type PixelCatSettings = {
-  /** The cat on the collapsed island, in the clock's place. */
+  /** The cat on the collapsed island, in the clock's place. Never on together with `barDog`. */
   enabled: boolean;
+  /** The dog on the collapsed island, in the clock's place. Never on together with `enabled`: one pet takes the bar. */
+  barDog: boolean;
   /** The cat on the floor of the open island, on every tab. Its own switch, whatever the bar shows. */
   expanded: boolean;
   /** Hold both cats still while Windows asks for less motion. Off: they move whatever Windows says. */
   stillWithSystem: boolean;
-  /** The dog on the open island's floor, with the cat's house and its own. Needs `expanded`. */
+  /** The dog on the open island's floor, with its house, with or without the cat (`expanded`). */
   dog: boolean;
   /** Who answers the cursor on the floor: the cat, the dog or both together. */
   call: PixelCatCall;
 };
+
+/** The pet that takes the collapsed bar's lane. */
+export type BarPet = "cat" | "dog";
 
 /** Room the cat walks in, in px before island scaling; the island grows by this much while it is on. */
 export const PIXEL_CAT_LANE_WIDTH = 112;
@@ -27,12 +32,14 @@ const LANE_GAP = 8;
  * so is the cat in the open island. Settings saved by an older version are not touched: a missing
  * `enabled` still reads as off, while a missing `expanded` reads as on, as the switch is new.
  */
-export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, expanded: true, stillWithSystem: false, dog: true, call: "both" };
+export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both" };
 
 export function normalizePixelCatSettings(value: unknown): PixelCatSettings {
   const item = value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
   const call = CALLS.find((choice) => choice === item.call) ?? "both";
-  return { enabled: item.enabled === true, expanded: item.expanded !== false, stillWithSystem: item.stillWithSystem === true, dog: item.dog !== false, call };
+  const enabled = item.enabled === true;
+  // The bar has room for one pet: if a stored value ever has both on, the cat keeps it.
+  return { enabled, barDog: !enabled && item.barDog === true, expanded: item.expanded !== false, stillWithSystem: item.stillWithSystem === true, dog: item.dog !== false, call };
 }
 
 /**
@@ -44,19 +51,25 @@ export function catStaysStill(settings: PixelCatSettings, reducedMotion: boolean
   return settings.stillWithSystem && reducedMotion;
 }
 
-/** Whether the cat is on the island now: switched on, and no song playing (the song gets the bar). */
-export function pixelCatShown(settings: PixelCatSettings, songPlaying: boolean) {
-  return settings.enabled && !songPlaying;
+/** Which pet is on the collapsed bar by its own switch, if any: the cat, the dog or neither. */
+export function barPetOf(settings: Pick<PixelCatSettings, "enabled" | "barDog">): BarPet | null {
+  if (settings.enabled) return "cat";
+  return settings.barDog ? "dog" : null;
 }
 
-/** Whether the cat walks the floor of the open island: its own switch, apart from the bar's cat and the clock. */
+/** Whether a pet is on the island now: the cat or the dog switched on, and no song playing (the song gets the bar). */
+export function pixelCatShown(settings: Pick<PixelCatSettings, "enabled" | "barDog">, songPlaying: boolean) {
+  return barPetOf(settings) !== null && !songPlaying;
+}
+
+/** Whether the cat walks the floor of the open island: its own switch, apart from the bar's pet and the clock. */
 export function floorCatShown(settings: PixelCatSettings) {
   return settings.expanded;
 }
 
-/** Whether the dog shares the open island's floor: its own switch, and only where the floor is shown. */
-export function floorDogShown(settings: Pick<PixelCatSettings, "expanded" | "dog">) {
-  return settings.expanded && settings.dog;
+/** Whether the dog lives on the open island's floor: its own switch, whether or not the cat is there. */
+export function floorDogShown(settings: Pick<PixelCatSettings, "dog">) {
+  return settings.dog;
 }
 
 /**
@@ -68,7 +81,7 @@ export function pixelCatWidth(width: number, minimum = 0) {
 }
 
 /**
- * The cat takes the clock's place on the bar, so the clock's slot has to stay on the island even
+ * The cat (or the dog) takes the clock's place on the bar, so the clock's slot has to stay on the island even
  * when Settings → Collapsed island moved the clock off it.
  */
 export function slotsHiddenWithCat<T extends string>(hidden: readonly T[], catOn: boolean): readonly T[] {

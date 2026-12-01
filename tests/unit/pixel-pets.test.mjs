@@ -27,7 +27,7 @@ test("the dog is on unless it was switched off, and who is called reads as both 
 test("the dog lives on the open island's floor, so it needs that switch", () => {
   assert.equal(floorDogShown({ expanded: true, dog: true }), true);
   assert.equal(floorDogShown({ expanded: true, dog: false }), false);
-  assert.equal(floorDogShown({ expanded: false, dog: true }), false);
+  assert.equal(floorDogShown({ expanded: false, dog: true }), true);
 });
 
 test("every dog pose fits the grid, and a pose that blinks has its open eye under the blink", () => {
@@ -266,4 +266,18 @@ test("nothing changes when the pets are already doing what the cursor asks", () 
   const second = answerFrame(first, { cat: first.cat.x, dog: first.dog.x }, 200, 0, who, TRAVEL);
   assert.equal(second.cat.pose, "bat");
   assert.equal(answerFrame(second, { cat: second.cat.x, dog: second.dog.x }, 200, 0, who, TRAVEL), null);
+});
+
+test("without a cat the dog comes out and has the floor to itself", () => {
+  let director = newDirector(true, false);
+  let dogCameOut = false;
+  for (let beat = 0; beat < 200; beat++) {
+    const played = advance(director, TRAVEL);
+    director = played.director;
+    assert.equal(played.frame.cat.presence, "home");
+    dogCameOut ||= played.frame.dog.presence === "out";
+  }
+  assert.ok(dogCameOut);
+  assert.equal(stillFrame(true, false).dog.presence, "out");
+  assert.deepEqual(whoComes("cat", true, "cat", false), { cat: false, dog: true });
 });

@@ -2,6 +2,8 @@ export type PixelCatText = {
   title: string;
   show: string;
   description: string;
+  showBarDog: string;
+  descriptionBarDog: string;
   showExpanded: string;
   descriptionExpanded: string;
   showDog: string;
@@ -20,10 +22,12 @@ export const en: PixelCatText = {
   title: "Pixel cat",
   show: "Show a pixel cat on the island",
   description: "A little cat walks along the island in place of the time, and the island gets a bit wider to give it room. It steps aside while a song plays.",
+  showBarDog: "Show a pixel dog on the island",
+  descriptionBarDog: "A little dog walks along the island in place of the time, and the island gets a bit wider to give it room. It steps aside while a song plays. The cat and the dog take turns on the bar: switching one on switches the other off.",
   showExpanded: "Show a pixel cat in the open island",
   descriptionExpanded: "A cat walks along the bottom of the island on every tab and carries on as you switch between them. It pounces, naps and plays with a butterfly, a mouse and a ball of yarn, and chases the cursor when it comes down to the floor. It is separate from the cat on the bar, so it stays whether the bar shows the time or the cat.",
-  showDog: "Add a dog to the open island",
-  descriptionDog: "A dog moves in with a house of its own, and the cat gets one too. Each has a day of its own while the other is indoors, and the two play tag, squabble over a ball, nap side by side, and now and then go to war. Needs the cat in the open island.",
+  showDog: "Show a pixel dog in the open island",
+  descriptionDog: "A dog moves in with a house of its own, with or without the cat. With the cat in the open island too, the cat gets a house, each has a day of its own while the other is indoors, and the two play tag, squabble over a ball, nap side by side, and now and then go to war.",
   callTitle: "Who comes when called",
   descriptionCall: "Whoever you choose comes over when the cursor comes down to the floor. Hold Shift to call only the dog, or Ctrl to call only the cat, for that visit.",
   callGroup: "Who comes when called",

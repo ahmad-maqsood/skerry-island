@@ -41,6 +41,19 @@ export async function checkClockWeatherSettings(locale: "en", check: (value: unk
   await act(async () => toggle(TRANSLATIONS[locale].pixelCat.show).click());
   check(savedCat().enabled === false && saved().showClock === false, "Pixel cat off leaves the time as it was");
 
+  // The dog can take the bar instead of the cat: the two switch each other off, and the dog moves the time too.
+  const barDogTitle = TRANSLATIONS[locale].pixelCat.showBarDog;
+  await act(async () => toggle(TRANSLATIONS[locale].pixelCat.show).click());
+  check(savedCat().enabled === true && savedCat().barDog !== true, "Bar cat on, the bar dog off");
+  await act(async () => toggle(barDogTitle).click());
+  check(savedCat().barDog === true && savedCat().enabled === false && saved().showClock === false, "Bar dog on turns the bar cat and the time off");
+  await act(async () => toggle(TRANSLATIONS[locale].pixelCat.show).click());
+  check(savedCat().enabled === true && savedCat().barDog === false, "Bar cat on turns the bar dog off");
+  await act(async () => toggle(barDogTitle).click());
+  await act(async () => toggle(t.showClock).click());
+  check(saved().showClock === true && savedCat().barDog === false && savedCat().enabled === false, "Time on turns the bar dog off");
+  await act(async () => toggle(t.showClock).click());
+
   // The cat in the open island has a switch of its own: on by default, and it moves neither the
   // time nor the bar's cat, nor do they move it.
   const expandedTitle = TRANSLATIONS[locale].pixelCat.showExpanded;

@@ -17,14 +17,16 @@ export function pickedByKey(shift: boolean, ctrl: boolean): Pet | null {
   return shift ? "dog" : "cat";
 }
 
-/** Who answers a call: the setting, or the pet a held key picked; the cat alone when the dog is off. */
-export function whoComes(call: PixelCatCall, withDog: boolean, picked: Pet | null): Callees {
+/** Who answers a call: the setting, or the pet a held key picked; a pet on its own always does. */
+export function whoComes(call: PixelCatCall, withDog: boolean, picked: Pet | null, withCat = true): Callees {
+  if (!withCat) return { cat: false, dog: true };
   if (!withDog) return { cat: true, dog: false };
   const which: PixelCatCall = picked ?? call;
   return { cat: which !== "dog", dog: which !== "cat" };
 }
 
-const DOG_ANSWER: Partial<Record<CatPose, DogPose>> = { bat: "bark", happy: "happy", knead: "roll", alert: "alert", run: "run", walk: "walk" };
+/** The dog's pose for each pose the cat answers the cursor with; the bar's dog (barDog.ts) answers the same way. */
+export const DOG_ANSWER: Partial<Record<CatPose, DogPose>> = { bat: "bark", happy: "happy", knead: "roll", alert: "alert", run: "run", walk: "walk" };
 
 const facingAway = (x: number, cursorX: number): Facing => (cursorX < x + CAT_WIDTH / 2 ? 1 : -1);
 

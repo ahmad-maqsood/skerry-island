@@ -10,7 +10,7 @@ interface CapabilitiesBentoProps {
 
 export function CapabilitiesBento({onInspectImage}: CapabilitiesBentoProps) {
   const [notifMode, setNotifMode] = useState<'feed' | 'glance'>('feed');
-  const [idleMode, setIdleMode] = useState<'cat' | 'clock'>('cat');
+  const [idleMode, setIdleMode] = useState<'cat' | 'music'>('cat');
   const [workMode, setWorkMode] = useState<'todos' | 'shelf'>('todos');
   const [utilMode, setUtilMode] = useState<'system' | 'translation'>('system');
 
@@ -39,10 +39,10 @@ export function CapabilitiesBento({onInspectImage}: CapabilitiesBentoProps) {
             'Walks, washes, loafs, yawns, dashes, pounces on yarn, and chases, swats, and purrs at your mouse cursor.',
         }
       : {
-          src: SCREENSHOTS.collapsedClock,
-          alt: 'Skerry collapsed idle island displaying tabular clock numerals',
-          title: 'Glanceable Tabular Clock',
-          caption: 'Quiet time display with optional Open-Meteo local weather when idle.',
+          src: SCREENSHOTS.collapsedMusic,
+          alt: 'Skerry collapsed island showing the song that is playing',
+          title: 'Music on the Collapsed Island',
+          caption: 'The playing song shows on the bar, without opening the island.',
         };
 
   const workImg =
@@ -170,12 +170,12 @@ export function CapabilitiesBento({onInspectImage}: CapabilitiesBentoProps) {
           {renderCaptureFrame(notifImg, `notif-${notifMode}`)}
         </article>
 
-        {/* 02. Pixel Cat & Collapsed Clock (5 cols) */}
+        {/* 02. Pixel Cat & Collapsed Music (5 cols) */}
         <article className={`lg:col-span-5 ${cardClass}`}>
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-display text-xl font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8]">
-                02. Pixel Cat & Clock
+                02. Pixel Cat & Now Playing
               </h3>
               <div className={toggleGroupClass}>
                 <button
@@ -187,18 +187,17 @@ export function CapabilitiesBento({onInspectImage}: CapabilitiesBentoProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIdleMode('clock')}
-                  className={toggleBtnClass(idleMode === 'clock')}
+                  onClick={() => setIdleMode('music')}
+                  className={toggleBtnClass(idleMode === 'music')}
                 >
-                  Clock
+                  Music
                 </button>
               </div>
             </div>
             <p className="mt-2.5 text-[15px] leading-relaxed text-[#4B5563] dark:text-[#A1AAB8]">
               On a fresh install, Pixel Cat walks, washes, loafs, yawns, dashes, and pounces on a
               ball of yarn—move your cursor onto the island and it perks up, chases it, swats, and
-              purrs while it rests (or switch to clean tabular clock digits with Open-Meteo
-              weather).
+              purrs while it rests. While music plays, the collapsed island shows the song.
             </p>
           </div>
           {renderCaptureFrame(idleImg, `idle-${idleMode}`)}
