@@ -138,7 +138,7 @@ fn find_child(parent: Option<HWND>, after: Option<HWND>, class: &str) -> Option<
     unsafe { FindWindowExW(parent, after, PCWSTR(class.as_ptr()), PCWSTR::null()) }.ok()
 }
 
-fn progman() -> Option<HWND> {
+pub(super) fn progman() -> Option<HWND> {
     let class = wide("Progman");
     // SAFETY: `class` is NUL-terminated and outlives the call; no title is passed.
     unsafe { FindWindowW(PCWSTR(class.as_ptr()), PCWSTR::null()) }.ok()
