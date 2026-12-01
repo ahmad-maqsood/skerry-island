@@ -19,7 +19,7 @@ use std::{
 };
 use tauri::{
     AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, Position, Size, WebviewWindow,
-    WebviewWindowBuilder,
+    WebviewWindowBuilder, Window,
 };
 use windows::Win32::{
     Foundation::{HWND, LPARAM, LRESULT, WPARAM},
@@ -65,10 +65,10 @@ pub fn init(app: &AppHandle) {
     }
 }
 
-/// The separate translation window, built the first time something opens it. Skerry opens
-/// translation as a page of the island, so most sessions never need this window, and building
-/// it at startup kept a second WebView2 renderer alive for nothing. Once built it is only ever
-/// hidden (lib.rs), so its position and text stay while the app runs.
+/// The separate translation window, built whenever something opens it and destroyed when it is
+/// closed. Skerry opens translation as a page of the island, so most sessions never need this
+/// window, and a hidden one still keeps a WebView2 renderer (roughly 80-150 MB) alive. The cost is
+/// that its text and position are not kept: it opens empty and centred each time.
 fn ensure_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
         return Ok(window);
@@ -94,10 +94,25 @@ pub async fn toggle_translation_window(app: AppHandle) -> Result<(), String> {
     toggle(&app)
 }
 
+/// Closes the window for good, so its renderer is freed. It is hidden first because tearing the
+/// webview down takes a moment, and the window would stay on screen meanwhile.
+fn close_window(window: &WebviewWindow) -> Result<(), String> {
+    HAS_POSITIONED_WINDOW.store(false, Ordering::Relaxed);
+    let _ = window.hide();
+    window.destroy().map_err(|error| error.to_string())
+}
+
+/// The close request of the window itself (Alt+F4): hides it at once and lets the close go ahead,
+/// and the next opening centres a fresh window again.
+pub fn on_close_requested(window: &Window) {
+    HAS_POSITIONED_WINDOW.store(false, Ordering::Relaxed);
+    let _ = window.hide();
+}
+
 fn toggle(app: &AppHandle) -> Result<(), String> {
     let window = ensure_window(app)?;
     if window.is_visible().map_err(|error| error.to_string())? {
-        return window.hide().map_err(|error| error.to_string());
+        return close_window(&window);
     }
 
     if !HAS_POSITIONED_WINDOW.load(Ordering::Relaxed) {
@@ -158,11 +173,12 @@ fn toggle(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// Hides the window; one that was never built is already hidden, so that is not an error.
+/// Closes the window (the name is kept: it is an external contract); one that was never built is
+/// already closed, so that is not an error. Async so that Tauri runs it off the main thread.
 #[tauri::command]
-pub fn hide_translation_window(app: AppHandle) -> Result<(), String> {
+pub async fn hide_translation_window(app: AppHandle) -> Result<(), String> {
     match app.get_webview_window(WINDOW_LABEL) {
-        Some(window) => window.hide().map_err(|error| error.to_string()),
+        Some(window) => close_window(&window),
         None => Ok(()),
     }
 }
