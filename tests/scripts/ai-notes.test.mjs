@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cleanNotes, generateChanges } from "../../scripts/release/ai-notes.mjs";
-import { DEFAULT_MODEL, geminiJson, geminiModel, parseAnswer } from "../../scripts/release/gemini.mjs";
+import { DEFAULT_FALLBACK_MODELS, DEFAULT_MODEL, geminiJson, geminiModel, geminiModels, parseAnswer, retryDelay } from "../../scripts/release/gemini.mjs";
 import { batchEvidence, collectEvidence, parseLog, splitPatch } from "../../scripts/release/release-evidence.mjs";
 import { changesForRelease, latestStableTag } from "../../scripts/release/release-notes.mjs";
 
@@ -47,8 +47,41 @@ test("a busy API is tried again, a rejected key is not, and the key never appear
 
   count = 0;
   const down = async () => { count++; throw new TypeError("fetch failed"); };
-  await assert.rejects(geminiJson("hi", { env: { GEMINI_API_KEY: "k" }, fetchImpl: down, wait: noWait }), /fetch failed/);
+  await assert.rejects(geminiJson("hi", { env: { GEMINI_API_KEY: "k", GEMINI_FALLBACK_MODELS: "none" }, fetchImpl: down, wait: noWait, attempts: 3 }), /fetch failed/);
   assert.equal(count, 3);
+});
+
+test("the models to ask are the main one and then the fallbacks, unless the fallbacks are turned off", () => {
+  assert.deepEqual(geminiModels({}), [DEFAULT_MODEL, ...DEFAULT_FALLBACK_MODELS]);
+  assert.deepEqual(geminiModels({ GEMINI_FALLBACK_MODELS: "  " }), [DEFAULT_MODEL, ...DEFAULT_FALLBACK_MODELS]);
+  assert.deepEqual(geminiModels({ GEMINI_MODEL: "a", GEMINI_FALLBACK_MODELS: "b, c,a" }), ["a", "b", "c"]);
+  assert.deepEqual(geminiModels({ GEMINI_FALLBACK_MODELS: "none" }), [DEFAULT_MODEL]);
+});
+
+test("the wait grows to a minute at most, and the API's own Retry-After is respected", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((attempt) => retryDelay(attempt)), [4000, 8000, 16000, 32000, 60000, 60000, 60000]);
+  assert.equal(retryDelay(1, "10"), 10_000);
+  assert.equal(retryDelay(1, "600"), 60_000);
+  assert.equal(retryDelay(2, "soon"), 8000);
+});
+
+test("a model that stays busy hands over to the next one, and the waits between tries grow", async () => {
+  const urls = [];
+  const waits = [];
+  const fetchImpl = async (url) => {
+    urls.push(url);
+    return url.includes(`/models/${DEFAULT_MODEL}:`) ? failResponse(503, "overloaded") : okResponse(answer({ ok: true }));
+  };
+  const env = { GEMINI_API_KEY: "k", GEMINI_FALLBACK_MODELS: "backup-model" };
+  assert.deepEqual(await geminiJson("hi", { env, fetchImpl, wait: async (ms) => { waits.push(ms); }, attempts: 3 }), { ok: true });
+  assert.equal(urls.length, 4);
+  assert.ok(urls[3].includes("/models/backup-model:"));
+  assert.deepEqual(waits, [4000, 8000]);
+});
+
+test("a fallback model that does not exist does not hide why the main one failed", async () => {
+  const fetchImpl = async (url) => (url.includes(`/models/${DEFAULT_MODEL}:`) ? failResponse(503, "overloaded") : failResponse(404, "no such model"));
+  await assert.rejects(geminiJson("hi", { env: { GEMINI_API_KEY: "k", GEMINI_FALLBACK_MODELS: "gone" }, fetchImpl, wait: noWait, attempts: 2 }), /503/);
 });
 
 test("the log is read into commits, and version bumps and screenshot refreshes are left out", () => {
@@ -137,10 +170,64 @@ test("a big release is summarized in parts first, then written once", async () =
     prompts.push(prompt);
     return okResponse(answer(prompt.includes("part ") ? { summary: "Things were added." } : { whats_new: "### New\n- Twelve things were added." }));
   };
-  const text = await generateChanges({ range: ["HEAD"], version: "1.0.0", env, git, fetchImpl, wait: noWait, log: () => {} });
+  const text = await generateChanges({ range: ["HEAD"], version: "1.0.0", env, git, fetchImpl, wait: noWait, log: () => {}, batchLimit: 24_000 });
   assert.equal(text, "### New\n- Twelve things were added.");
   assert.ok(prompts.length >= 3, `expected part summaries plus a final request, got ${prompts.length}`);
   assert.ok(prompts.at(-1).includes("Things were added."));
+});
+
+const bigRelease = (count) => {
+  const log = Array.from({ length: count }, (_, n) => `\x1ec${n}\x1fAdd feature ${n}\x1f`).join("\n");
+  const diff = Array.from({ length: 6 }, (_, n) => `diff --git a/src/f${n}.ts b/src/f${n}.ts\n@@ -1 +1 @@\n+${"x".repeat(900)}\n`).join("");
+  return (args) => (args[0] === "log" ? log : diff);
+};
+
+test("a release of a few dozen commits is read in one go by default, not in parts", async () => {
+  const prompts = [];
+  const fetchImpl = async (_url, init) => {
+    prompts.push(JSON.parse(init.body).contents[0].parts[0].text);
+    return okResponse(answer({ whats_new: "### New\n- Many things were added." }));
+  };
+  await generateChanges({ range: ["HEAD"], version: "1.8.0", env, git: bigRelease(25), fetchImpl, wait: noWait, log: () => {} });
+  assert.equal(prompts.length, 1);
+  assert.ok(prompts[0].includes("Add feature 24"));
+});
+
+test("a part the API is too busy for is passed on as its commit messages, and the release is still written", async () => {
+  const prompts = [];
+  const fetchImpl = async (_url, init) => {
+    const prompt = JSON.parse(init.body).contents[0].parts[0].text;
+    prompts.push(prompt);
+    if (prompt.includes("part 2 of")) return failResponse(503, "overloaded");
+    return okResponse(answer(prompt.includes("part ") ? { summary: "Things were added." } : { whats_new: "### New\n- Things were added." }));
+  };
+  const text = await generateChanges({
+    range: ["HEAD"], version: "1.0.0", env: { ...env, GEMINI_FALLBACK_MODELS: "none" }, git: bigRelease(12), fetchImpl, wait: noWait, log: () => {}, batchLimit: 24_000,
+  });
+  assert.equal(text, "### New\n- Things were added.");
+  assert.match(prompts.at(-1), /Add feature \d+/);
+});
+
+test("a refused key is not hidden behind a part's commit messages", async () => {
+  const fetchImpl = async () => failResponse(403, "bad key");
+  await assert.rejects(generateChanges({ range: ["HEAD"], version: "1.0.0", env, git: bigRelease(12), fetchImpl, wait: noWait, log: () => {}, batchLimit: 24_000 }), /403/);
+});
+
+test("hundreds of commits have their summaries merged in rounds until one final request can read them", async () => {
+  const prompts = [];
+  const fetchImpl = async (_url, init) => {
+    const prompt = JSON.parse(init.body).contents[0].parts[0].text;
+    prompts.push(prompt);
+    if (prompt.includes("Join them into one summary")) return okResponse(answer({ summary: "Merged things." }));
+    if (prompt.includes("part ")) return okResponse(answer({ summary: "S".repeat(5000) }));
+    return okResponse(answer({ whats_new: "### New\n- Everything was added." }));
+  };
+  const lines = [];
+  const text = await generateChanges({ range: ["HEAD"], version: "2.0.0", env, git: bigRelease(60), fetchImpl, wait: noWait, log: (line) => lines.push(line), batchLimit: 8_000 });
+  assert.equal(text, "### New\n- Everything was added.");
+  assert.ok(lines.some((line) => /merging/.test(line)));
+  const final = prompts.at(-1);
+  assert.ok(final.includes("Merged things.") && final.length < 60_000);
 });
 
 test("an unusable answer is asked for once more, then the error is passed on", async () => {

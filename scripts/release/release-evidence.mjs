@@ -3,8 +3,12 @@
 // Files that may hold secrets, lock files and images are never read or sent.
 import { spawnSync } from "node:child_process";
 
-/** Characters of evidence in one request. */
-export const BATCH_LIMIT = 24_000;
+/**
+ * Characters of evidence in one request (about 40,000 tokens, far inside what the model reads). A
+ * release of a few dozen commits fits in one request; every extra part is another request that
+ * can fail, so parts are only made when the release is really big.
+ */
+export const BATCH_LIMIT = 150_000;
 /** The most commits read; a release bigger than this should have been split. */
 const COMMIT_LIMIT = 400;
 const DIFF_PER_FILE = 700;

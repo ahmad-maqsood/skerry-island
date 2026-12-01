@@ -80,6 +80,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
         run: node scripts/release/release-notes.mjs --since latest --require-ai --out "$RUNNER_TEMP/release-notes.md"
 
       - name: Show it in the run summary
@@ -186,6 +187,7 @@ jobs:
           # Optional: writes the release description in plain words (see the top of this file).
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
 
       - name: Build and sign a trial installer
         if: ${{ !inputs.publish }}
