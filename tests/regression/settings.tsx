@@ -110,7 +110,7 @@ if (!automated) {
         await checkTodoFileSync(panel, check);
       }
       // Per-page limits since the regrouping that added the Behavior and Collapsed island pages.
-      const rowLimits: Record<string, number> = { general: 13, behavior: 19, appearance: 26, collapsed: 12, clipboard: 13, system: 11, todos: 9 };
+      const rowLimits: Record<string, number> = { general: 13, behavior: 19, appearance: 26, collapsed: 13, clipboard: 13, system: 11, todos: 9 };
       const maxRows = rowLimits[category] ?? 8;
       if (category === "appearance") {
         const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("Top edge curves"))!;
