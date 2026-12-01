@@ -1,11 +1,15 @@
 //! What happens to the PC's devices, for the island's pop-ups: Bluetooth devices connecting,
 //! airplane mode switching and Caps Lock being switched on or off. The frontend polls these commands and announces what changed.
 //! It also holds the switches of the island's Controls page: the Wi-Fi and Bluetooth radios, Battery Saver, Night light, the power mode,
-//! and the Windows Settings pages that have no switch of their own to reach.
+//! dark mode, the microphone's mute, keeping the PC awake, and the one-press actions (screenshot,
+//! screen off, lock). Every one acts at once: none sends the user to Windows Settings.
 
 mod airplane;
 mod battery_saver;
 mod bluetooth;
+mod dark_mode;
+mod keep_awake;
+mod microphone;
 mod night_light;
 mod power_mode;
 mod radios;
@@ -14,7 +18,9 @@ use battery_saver::BatterySaverState;
 use bluetooth::BluetoothDeviceInfo;
 use power_mode::PowerMode;
 use radios::{RadioStates, RadioToggle};
-use tauri::AppHandle;
+use serde::Deserialize;
+use std::{thread, time::Duration};
+use tauri::{AppHandle, WebviewWindow};
 use tauri_plugin_opener::OpenerExt;
 
 /// The Bluetooth devices (classic and low energy) that are connected right now, by name.
@@ -77,6 +83,85 @@ pub async fn set_night_light(on: bool) -> Result<(), String> {
     night_light::set(on)
 }
 
+/// Whether Windows is in dark mode; `None` where it keeps no theme choice.
+#[tauri::command]
+pub async fn get_dark_mode() -> Result<Option<bool>, String> {
+    Ok(dark_mode::state())
+}
+
+#[tauri::command]
+pub async fn set_dark_mode(on: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || dark_mode::set(on))
+        .await
+        .map_err(|error| format!("Failed to join the dark mode task: {error}"))?
+}
+
+/// Whether the microphone is muted; `None` on a PC without one.
+#[tauri::command]
+pub async fn get_mic_mute() -> Result<Option<bool>, String> {
+    tauri::async_runtime::spawn_blocking(microphone::muted)
+        .await
+        .map_err(|error| format!("Failed to join the microphone task: {error}"))?
+}
+
+#[tauri::command]
+pub async fn set_mic_mute(muted: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || microphone::set_muted(muted))
+        .await
+        .map_err(|error| format!("Failed to join the microphone task: {error}"))?
+}
+
+/// Whether Skerry is keeping the PC awake.
+#[tauri::command]
+pub async fn get_keep_awake() -> Result<bool, String> {
+    Ok(keep_awake::is_on())
+}
+
+#[tauri::command]
+pub async fn set_keep_awake(on: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || keep_awake::set(on))
+        .await
+        .map_err(|error| format!("Failed to join the keep awake task: {error}"))?
+}
+
+/// What the Screenshot, Screen off and Lock tiles do. Mirrored by `SessionAction` in `src/features/quick-controls/types.ts`.
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum SessionAction {
+    /// Opens Windows' own capture overlay (what Windows key + Shift + S opens).
+    Screenshot,
+    ScreenOff,
+    Lock,
+}
+
+const CAPTURE_OVERLAY_URI: &str = "ms-screenclip:";
+
+/// How long after the click the display is switched off: the mouse settling would wake it at once.
+const SCREEN_OFF_DELAY: Duration = Duration::from_millis(700);
+
+#[tauri::command]
+pub async fn run_session_action(app: AppHandle, window: WebviewWindow, action: SessionAction) -> Result<(), String> {
+    match action {
+        SessionAction::Screenshot => app
+            .opener()
+            .open_url(CAPTURE_OVERLAY_URI, None::<&str>)
+            .map_err(|error| format!("Failed to start a screenshot: {error}")),
+        SessionAction::Lock => {
+            crate::win32::session_actions::lock().map_err(|error| format!("Failed to lock the PC: {error}"))
+        }
+        SessionAction::ScreenOff => {
+            let handle = window.hwnd().map_err(|error| format!("Failed to reach the island window: {error}"))?.0 as isize;
+            tauri::async_runtime::spawn_blocking(move || {
+                thread::sleep(SCREEN_OFF_DELAY);
+                crate::win32::session_actions::turn_display_off(windows::Win32::Foundation::HWND(handle as *mut _))
+                    .map_err(|error| format!("Failed to turn the screen off: {error}"))
+            })
+            .await
+            .map_err(|error| format!("Failed to join the screen task: {error}"))?
+        }
+    }
+}
+
 /// The power mode in effect; `None` on a PC without the setting.
 #[tauri::command]
 pub async fn get_power_mode() -> Result<Option<PowerMode>, String> {
@@ -90,25 +175,6 @@ pub async fn set_power_mode(mode: PowerMode) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || power_mode::set(mode))
         .await
         .map_err(|error| format!("Failed to join the power mode task: {error}"))?
-}
-
-/// The Windows Settings pages the Controls page can open, by the names the frontend uses.
-fn settings_uri(page: &str) -> Option<&'static str> {
-    match page {
-        "nightLight" => Some("ms-settings:nightlight"),
-        "batterySaver" => Some("ms-settings:batterysaver"),
-        _ => None,
-    }
-}
-
-/// Opens a page of Windows Settings for something the island cannot switch itself.
-/// Only the pages listed in `settings_uri` open.
-#[tauri::command]
-pub async fn open_windows_settings(app: AppHandle, page: String) -> Result<(), String> {
-    let uri = settings_uri(&page).ok_or_else(|| format!("There is no Windows Settings page called {page}."))?;
-    app.opener()
-        .open_url(uri, None::<&str>)
-        .map_err(|error| format!("Failed to open Windows Settings: {error}"))
 }
 
 macro_rules! tauri_commands {
@@ -125,20 +191,14 @@ macro_rules! tauri_commands {
             crate::device_status::set_night_light,
             crate::device_status::get_power_mode,
             crate::device_status::set_power_mode,
-            crate::device_status::open_windows_settings,
+            crate::device_status::get_dark_mode,
+            crate::device_status::set_dark_mode,
+            crate::device_status::get_mic_mute,
+            crate::device_status::set_mic_mute,
+            crate::device_status::get_keep_awake,
+            crate::device_status::set_keep_awake,
+            crate::device_status::run_session_action,
         ] $($rest)*)
     };
 }
 pub(crate) use tauri_commands;
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_the_listed_settings_pages_open() {
-        assert_eq!(settings_uri("nightLight"), Some("ms-settings:nightlight"));
-        assert_eq!(settings_uri("batterySaver"), Some("ms-settings:batterysaver"));
-        assert_eq!(settings_uri("calc.exe"), None);
-    }
-}

@@ -20,9 +20,71 @@
   pointer-events: none;
 }
 
-/* Held still, the cat sits in the middle of the floor (useFloorCat.ts). */
-.floor-cat--still {
-  justify-content: center;
+/* With the dog on, each pet has a house outside its end of the floor, so the floor gives them room. */
+.floor-cat--homes {
+  left: calc(var(--floor-cat-inset) + 34px);
+  right: calc(var(--floor-cat-inset) + 34px);
+}
+
+/* Each pet has a box of its own, moved along the floor by its figure's walker. */
+.floor-pet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--pixel-cat-width);
+  height: var(--pixel-cat-height);
+  z-index: 1;
+}
+
+.floor-pet--dog {
+  z-index: 2;
+}
+
+/* In its house or in the dust cloud: not on the floor. */
+.floor-pet--away {
+  visibility: hidden;
+}
+
+/* Held still, the cat sits in the middle of the floor (useFloorPets.ts). */
+.floor-cat--still .floor-pet--cat {
+  left: calc(50% - var(--pixel-cat-width) / 2);
+}
+
+/* The dog's colours and the houses': a darker ear patch, a gold collar, wood and a red roof. */
+.floor-cat {
+  --floor-dark: color-mix(in srgb, var(--task-text-color) 50%, transparent);
+  --floor-collar: #e6b34a;
+  --floor-wood: #a07c58;
+  --floor-roof: #c85a43;
+}
+
+.floor-cat .pixel-cat__px--dark {
+  fill: var(--floor-dark);
+}
+
+.floor-cat .pixel-cat__px--collar {
+  fill: var(--floor-collar);
+}
+
+.floor-cat .pixel-cat__px--wood {
+  fill: var(--floor-wood);
+}
+
+.floor-cat .pixel-cat__px--roof {
+  fill: var(--floor-roof);
+}
+
+/* The dust cloud of a fight shakes, and the pets inside it are not drawn. */
+.floor-fx {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  z-index: 3;
+}
+
+.floor-fx__cloud {
+  display: block;
+  animation: floorFxShake 140ms linear infinite;
 }
 
 /* A pounce goes up and comes down within the time of its move, a parabola in two eases. */
@@ -115,11 +177,13 @@
 }
 
 /* The ball rolls the way it travels. */
-.floor-toy--yarn.floor-toy--moving .floor-toy__art {
+.floor-toy--yarn.floor-toy--moving .floor-toy__art,
+.floor-toy--ball.floor-toy--moving .floor-toy__art {
   animation: floorToySpin 420ms linear infinite;
 }
 
-.floor-toy--yarn.floor-toy--moving.floor-toy--back .floor-toy__art {
+.floor-toy--yarn.floor-toy--moving.floor-toy--back .floor-toy__art,
+.floor-toy--ball.floor-toy--moving.floor-toy--back .floor-toy__art {
   animation-direction: reverse;
 }
 
@@ -150,6 +214,12 @@
 
 @keyframes floorToyBob {
   50% { translate: 0 -3px; }
+}
+
+@keyframes floorFxShake {
+  0% { translate: -1px 0; }
+  50% { translate: 1px -1px; }
+  100% { translate: -1px 0; }
 }
 
 @keyframes floorToySpin {

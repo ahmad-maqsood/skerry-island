@@ -17,9 +17,9 @@ import {
 
 test("the pixel cat on the bar is off unless it was switched on", () => {
   for (const value of [undefined, null, [], "bad", 1, {}, { enabled: "true" }, { enabled: 1 }]) {
-    assert.deepEqual(normalizePixelCatSettings(value), { enabled: false, expanded: true, stillWithSystem: false });
+    assert.deepEqual(normalizePixelCatSettings(value), { enabled: false, expanded: true, stillWithSystem: false, dog: true, call: "both" });
   }
-  assert.deepEqual(normalizePixelCatSettings({ enabled: true }), { enabled: true, expanded: true, stillWithSystem: false });
+  assert.deepEqual(normalizePixelCatSettings({ enabled: true }), { enabled: true, expanded: true, stillWithSystem: false, dog: true, call: "both" });
 });
 
 test("Windows turning animations off stops the cat only when it was asked to follow", () => {
@@ -33,15 +33,15 @@ test("Windows turning animations off stops the cat only when it was asked to fol
 
 test("the cat is never on the island while a song plays, whatever an older version saved", () => {
   const on = normalizePixelCatSettings({ enabled: true });
-  assert.deepEqual(on, { enabled: true, expanded: true, stillWithSystem: false });
+  assert.deepEqual(on, { enabled: true, expanded: true, stillWithSystem: false, dog: true, call: "both" });
   assert.equal(pixelCatShown(on, false), true);
   assert.equal(pixelCatShown(on, true), false);
   assert.equal(pixelCatShown({ enabled: false, expanded: true }, false), false);
 });
 
 test("a fresh install starts with the cat on, and a missing key on an older install stays off", () => {
-  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, expanded: true, stillWithSystem: false });
-  assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false, expanded: true, stillWithSystem: false });
+  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, expanded: true, stillWithSystem: false, dog: true, call: "both" });
+  assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false, expanded: true, stillWithSystem: false, dog: true, call: "both" });
 });
 
 test("the cat's lane widens the island within what the window accepts", () => {

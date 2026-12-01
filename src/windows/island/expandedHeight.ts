@@ -42,6 +42,18 @@ export function getSettingsExpandedHeight(contentHeight: number | null) {
   return Math.min(MAX_SETTINGS_EXPANDED_ISLAND_HEIGHT, Math.max(MIN_SETTINGS_EXPANDED_ISLAND_HEIGHT, contentHeight + SETTINGS_CHROME_HEIGHT));
 }
 
+// The Controls page fits its rows of tiles, and the editor while it is open: the island's padding,
+// header and gap around the measured content, never shorter than two rows of tiles need.
+const CONTROLS_CHROME_HEIGHT = 86;
+const MIN_CONTROLS_EXPANDED_ISLAND_HEIGHT = 280;
+const DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT = 420;
+
+/** The island's height around Controls content that measured `contentHeight` (null: not yet). */
+export function getControlsExpandedHeight(contentHeight: number | null, maxPanelHeight: number) {
+  const wanted = contentHeight === null ? DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT : contentHeight + CONTROLS_CHROME_HEIGHT;
+  return Math.min(maxPanelHeight, Math.max(MIN_CONTROLS_EXPANDED_ISLAND_HEIGHT, wanted));
+}
+
 type ExpandedHeightInput = {
   page: IslandPage;
   todoPageMode: TodoPageMode;
@@ -56,6 +68,8 @@ type ExpandedHeightInput = {
   todoVisibleRows?: number;
   /** The height the open settings page needs, or null before it is measured. */
   settingsContentHeight?: number | null;
+  /** The height the Controls page's content measured, or null before it is. */
+  controlsContentHeight?: number | null;
   /** Entries on the file shelf; its page fits their rows of tiles. */
   shelfItems?: number;
   /** The Notes tab's expand button is on: a taller island for writing. */
@@ -79,6 +93,7 @@ export function getExpandedIslandHeight({
   clipboardVisibleRows,
   todoVisibleRows = 8,
   settingsContentHeight = null,
+  controlsContentHeight = null,
   shelfItems = 0,
   notesExpanded = false,
 }: ExpandedHeightInput) {
@@ -101,6 +116,8 @@ export function getExpandedIslandHeight({
 
   return page === "settings"
     ? getSettingsExpandedHeight(settingsContentHeight)
+    : page === "controls"
+    ? getControlsExpandedHeight(controlsContentHeight, maxPanelHeight)
     : page === "todo"
     ? todoPageMode === "calendar"
       ? Math.min(TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, maxPanelHeight)

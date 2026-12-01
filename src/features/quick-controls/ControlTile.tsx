@@ -14,10 +14,12 @@ type ControlTileProps = {
   onPress?: () => void;
   /** For a tile that switches something: its state is announced as pressed or not. */
   toggles?: boolean;
+  /** A switch that cannot be set right now: shown faded. */
+  unavailableNow?: boolean;
 };
 
 /** One tile of the Controls grid: a round icon, the name and its state. It lights up in its colour while on. */
-export function ControlTile({ icon: Icon, title, detail, tone, on, onPress, toggles = true }: ControlTileProps): ReactNode {
+export function ControlTile({ icon: Icon, title, detail, tone, on, onPress, toggles = true, unavailableNow = false }: ControlTileProps): ReactNode {
   const body = (
     <>
       <span className="control-tile__icon" aria-hidden="true">
@@ -29,7 +31,7 @@ export function ControlTile({ icon: Icon, title, detail, tone, on, onPress, togg
       </span>
     </>
   );
-  const className = `control-tile control-tile--${tone}${on ? " control-tile--on" : ""}`;
+  const className = `control-tile control-tile--${tone}${on ? " control-tile--on" : ""}${unavailableNow ? " control-tile--waiting" : ""}`;
   if (!onPress) return <div className={className}>{body}</div>;
   return (
     <button

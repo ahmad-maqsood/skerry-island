@@ -2,18 +2,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getBatterySaver,
   getBatteryStatus,
+  getDarkMode,
+  getKeepAwake,
+  getMicMute,
   getNightLight,
   getPowerMode,
   getRadioStates,
   getSystemMute,
-  openWindowsSettings,
+  runSessionAction,
   setBatterySaver,
+  setDarkMode,
+  setKeepAwake,
+  setMicMute,
   setNightLight,
   setPowerMode,
   setRadioState,
   setSystemMute,
 } from "./api.ts";
-import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, WindowsSettingsPage } from "./types.ts";
+import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, SessionAction } from "./types.ts";
 
 /** How often the switches are read again while the page is open, so a change made in Windows shows. */
 const POLL_MS = 2500;
@@ -26,8 +32,8 @@ type Reading<T> = T | null | undefined;
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
- * The switches of the Controls page besides the two sliders: the Wi-Fi and Bluetooth radios, the mute,
- * the power mode and the battery. They are read when the page opens and every few seconds after; a
+ * The switches of the Controls page besides the two sliders: the radios, the mutes, Night light, dark
+ * mode, keeping the PC awake, the power mode and the battery, and the one-press actions. They are read when the page opens and every few seconds after; a
  * change shows at once and is put back, with the reason, if Windows refuses it. A switch being
  * changed is not overwritten by a read that started before the change.
  */
@@ -38,6 +44,9 @@ export function useDeviceControls() {
   const [powerMode, setPowerModeState] = useState<Reading<PowerMode>>(undefined);
   const [battery, setBattery] = useState<Reading<BatteryStatus>>(undefined);
   const [saver, setSaver] = useState<Reading<BatterySaverState>>(undefined);
+  const [micMuted, setMicMutedState] = useState<Reading<boolean>>(undefined);
+  const [darkMode, setDarkModeState] = useState<Reading<boolean>>(undefined);
+  const [keepAwake, setKeepAwakeState] = useState<boolean | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   // The switches with a change on its way: a read must not put the old value back over them.
   const changing = useRef(new Set<string>());
@@ -63,6 +72,9 @@ export function useDeviceControls() {
     void read("powerMode", getPowerMode, setPowerModeState);
     void read("battery", getBatteryStatus, setBattery);
     void read("saver", getBatterySaver, setSaver);
+    void read("mic", getMicMute, setMicMutedState);
+    void read("darkMode", getDarkMode, setDarkModeState);
+    void read("keepAwake", getKeepAwake, setKeepAwakeState);
   }, []);
 
   useEffect(() => {
@@ -126,7 +138,30 @@ export function useDeviceControls() {
     [change, powerMode],
   );
 
-  const openSettings = useCallback((page: WindowsSettingsPage) => void openWindowsSettings(page).catch(fail), [fail]);
+  const toggleMicMute = useCallback(() => {
+    if (typeof micMuted !== "boolean") return;
+    change("mic", micMuted, !micMuted, setMicMutedState, () => setMicMute(!micMuted));
+  }, [change, micMuted]);
 
-  return { radios, nightLight, muted, powerMode, battery, saver, error, toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, choosePowerMode, openSettings };
+  const toggleDarkMode = useCallback(() => {
+    if (typeof darkMode !== "boolean") return;
+    change("darkMode", darkMode, !darkMode, setDarkModeState, () => setDarkMode(!darkMode));
+  }, [change, darkMode]);
+
+  const toggleKeepAwake = useCallback(() => {
+    if (keepAwake === undefined) return;
+    change("keepAwake", keepAwake, !keepAwake, setKeepAwakeState, () => setKeepAwake(!keepAwake));
+  }, [change, keepAwake]);
+
+  const runAction = useCallback((action: SessionAction) => void runSessionAction(action).catch(fail), [fail]);
+
+  return {
+    readings: { radios, nightLight, muted, micMuted, darkMode, keepAwake, powerMode, battery, saver },
+    actions: { toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, toggleMicMute, toggleDarkMode, toggleKeepAwake, runAction },
+    choosePowerMode,
+    error,
+  };
 }
+
+export type DeviceReadings = ReturnType<typeof useDeviceControls>["readings"];
+export type DeviceActions = ReturnType<typeof useDeviceControls>["actions"];

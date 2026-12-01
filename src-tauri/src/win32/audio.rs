@@ -1,4 +1,4 @@
-//! Default audio output endpoints: master volume and peak meter.
+//! Default audio endpoints: the output's master volume and peak meter, and the microphones' mute.
 //!
 //! Callers must run on a thread that has entered a COM apartment (see
 //! [`super::com::ComApartment`]).
@@ -6,8 +6,9 @@
 use windows::{
     core::Result,
     Win32::{
+        Foundation::ERROR_NOT_FOUND,
         Media::Audio::{
-            eMultimedia, eRender, ERole,
+            eCapture, eCommunications, eConsole, eMultimedia, eRender, ERole,
             Endpoints::{IAudioEndpointVolume, IAudioMeterInformation},
             IMMDevice, IMMDeviceEnumerator, MMDeviceEnumerator,
         },
@@ -44,6 +45,21 @@ impl AudioDevices {
         // SAFETY: `self.0` is a live enumerator; both arguments are plain enums.
         unsafe { self.0.GetDefaultAudioEndpoint(eRender, role.erole()) }.map(AudioOutput)
     }
+
+    /// The mute switches of the default microphones: the everyday one and the one calls use,
+    /// which may be the same device. Empty on a PC without a microphone.
+    pub(crate) fn default_microphones(&self) -> Result<Vec<OutputVolume>> {
+        let mut microphones = Vec::new();
+        for role in [eConsole, eCommunications] {
+            // SAFETY: `self.0` is a live enumerator; both arguments are plain enums.
+            match unsafe { self.0.GetDefaultAudioEndpoint(eCapture, role) } {
+                Ok(device) => microphones.push(AudioOutput(device).volume()?),
+                Err(error) if error.code() == ERROR_NOT_FOUND.to_hresult() => {}
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(microphones)
+    }
 }
 
 pub(crate) struct AudioOutput(IMMDevice);
@@ -61,6 +77,7 @@ impl AudioOutput {
     }
 }
 
+/// The volume interface of one endpoint, an output or a microphone.
 pub(crate) struct OutputVolume(IAudioEndpointVolume);
 
 impl OutputVolume {

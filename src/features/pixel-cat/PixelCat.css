@@ -124,6 +124,30 @@
     pixelCatWonder 1.4s ease-in-out 300ms infinite;
 }
 
+/* A dog's bark: two sound waves in front of its mouth, one after the other. */
+.pixel-cat__bark {
+  top: 10%;
+  right: -7px;
+  opacity: 0;
+  animation: pixelCatBark 640ms ease-out infinite;
+}
+
+.pixel-cat__bark + .pixel-cat__bark {
+  animation-delay: 320ms;
+}
+
+/* Earth flung back from a digging dog. */
+.pixel-cat__dirt {
+  bottom: 2px;
+  left: 14px;
+  opacity: 0;
+  animation: pixelCatDirt 360ms ease-out infinite;
+}
+
+.pixel-cat__dirt + .pixel-cat__dirt {
+  animation-delay: 180ms;
+}
+
 /* While the island is open or tucked nothing on the bar is seen, so the cat waits. */
 .pixel-cat--paused * {
   animation-play-state: paused;
@@ -149,6 +173,16 @@
   0% { opacity: 0; translate: 0 2px; }
   25% { opacity: 1; }
   100% { opacity: 0; translate: 3px -9px; }
+}
+
+@keyframes pixelCatBark {
+  0% { opacity: 0.9; translate: 0 0; scale: 0.8; }
+  100% { opacity: 0; translate: 6px 0; scale: 1.4; }
+}
+
+@keyframes pixelCatDirt {
+  0% { opacity: 0.9; translate: 0 0; }
+  100% { opacity: 0; translate: -9px -8px; }
 }
 
 @keyframes pixelCatNotice {

@@ -3,44 +3,100 @@ export type ControlsText = {
   title: string;
   volume: string;
   brightness: string;
-  wifi: string;
-  bluetooth: string;
-  nightLight: string;
-  mute: string;
-  batterySaver: string;
+  /** Each tile's name. The battery tile shows its percentage on the page instead. */
+  tiles: {
+    wifi: string;
+    bluetooth: string;
+    nightLight: string;
+    batterySaver: string;
+    mute: string;
+    battery: string;
+    keepAwake: string;
+    darkMode: string;
+    micMute: string;
+    screenshot: string;
+    screenOff: string;
+    lock: string;
+  };
   on: string;
   off: string;
   muted: string;
   soundOn: string;
-  /** The line under a tile that opens a Windows Settings page instead of switching something. */
-  openSettings: string;
+  micOn: string;
+  /** Under Battery saver while plugged in: Windows only lets it be switched on battery power. */
+  onBatteryOnly: string;
+  /** The lines under the one-press tiles. */
+  screenshotHint: string;
+  screenOffHint: string;
+  lockHint: string;
   charging: string;
   pluggedIn: string;
   onBattery: string;
   powerMode: string;
   powerModes: { efficiency: string; balanced: string; performance: string };
-  /** Shown while the radios have not been read yet. */
+  /** The lowest power mode's name on a PC without a battery. */
+  efficiencyWithoutBattery: string;
+  /** Shown while a switch has not been read yet. */
   loading: string;
+  editor: {
+    /** The button on the page that opens the editor. */
+    open: string;
+    title: string;
+    reset: string;
+    done: string;
+    shown: string;
+    noneShown: string;
+    more: string;
+    move: (name: string) => string;
+    add: (name: string) => string;
+    remove: (name: string) => string;
+  };
 };
 
 export const en: ControlsText = {
   title: "Controls",
   volume: "Volume",
   brightness: "Brightness",
-  wifi: "Wi-Fi",
-  bluetooth: "Bluetooth",
-  nightLight: "Night light",
-  mute: "Mute",
-  batterySaver: "Battery saver",
+  tiles: {
+    wifi: "Wi-Fi",
+    bluetooth: "Bluetooth",
+    nightLight: "Night light",
+    batterySaver: "Battery saver",
+    mute: "Mute",
+    battery: "Battery",
+    keepAwake: "Stay awake",
+    darkMode: "Dark mode",
+    micMute: "Mic mute",
+    screenshot: "Screenshot",
+    screenOff: "Screen off",
+    lock: "Lock",
+  },
   on: "On",
   off: "Off",
   muted: "Muted",
   soundOn: "Sound on",
-  openSettings: "Open settings",
+  micOn: "Mic on",
+  onBatteryOnly: "On battery only",
+  screenshotHint: "Snip",
+  screenOffHint: "Display only",
+  lockHint: "Lock PC",
   charging: "Charging",
   pluggedIn: "Plugged in",
   onBattery: "On battery",
   powerMode: "Power mode",
   powerModes: { efficiency: "Battery", balanced: "Balanced", performance: "Performance" },
+  efficiencyWithoutBattery: "Efficiency",
   loading: "…",
+  editor: {
+    open: "Edit controls",
+    title: "Edit controls",
+    reset: "Reset",
+    done: "Done",
+    shown: "On your island. Drag to reorder.",
+    noneShown: "No tiles on your island. Add some below.",
+    more: "More controls",
+    move: (name) => `Move ${name}, with the arrow keys or by dragging`,
+    add: (name) => `Add ${name}`,
+    remove: (name) => `Remove ${name}`,
+  },
 };

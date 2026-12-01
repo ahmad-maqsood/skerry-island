@@ -4,6 +4,14 @@ export type PixelCatText = {
   description: string;
   showExpanded: string;
   descriptionExpanded: string;
+  showDog: string;
+  descriptionDog: string;
+  callTitle: string;
+  descriptionCall: string;
+  callGroup: string;
+  callCat: string;
+  callDog: string;
+  callBoth: string;
   stillWithSystem: string;
   descriptionStillWithSystem: string;
 };
@@ -14,6 +22,14 @@ export const en: PixelCatText = {
   description: "A little cat walks along the island in place of the time, and the island gets a bit wider to give it room. It steps aside while a song plays.",
   showExpanded: "Show a pixel cat in the open island",
   descriptionExpanded: "A cat walks along the bottom of the island on every tab and carries on as you switch between them. It pounces, naps and plays with a butterfly, a mouse and a ball of yarn, and chases the cursor when it comes down to the floor. It is separate from the cat on the bar, so it stays whether the bar shows the time or the cat.",
+  showDog: "Add a dog to the open island",
+  descriptionDog: "A dog moves in with a house of its own, and the cat gets one too. Each has a day of its own while the other is indoors, and the two play tag, squabble over a ball, nap side by side, and now and then go to war. Needs the cat in the open island.",
+  callTitle: "Who comes when called",
+  descriptionCall: "Whoever you choose comes over when the cursor comes down to the floor. Hold Shift to call only the dog, or Ctrl to call only the cat, for that visit.",
+  callGroup: "Who comes when called",
+  callCat: "Cat",
+  callDog: "Dog",
+  callBoth: "Both",
   stillWithSystem: "Keep the cats still when Windows animations are off",
   descriptionStillWithSystem: "Off by default, so the cats move even when Animation effects is switched off in Windows. Turn this on if you prefer less motion.",
 };

@@ -1,12 +1,14 @@
-import type { CSSProperties, ReactNode } from "react";
-import {
-  BatteryCharging, BatteryFull, Bluetooth, BluetoothOff, Leaf, Moon, Sun, Volume1, Volume2, VolumeX, Wifi, WifiOff,
-} from "lucide-react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Pencil, Sun, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { ControlTile } from "./ControlTile.tsx";
+import { ControlsEditor } from "./ControlsEditor.tsx";
+import { resolveTiles, unavailableTiles } from "./controlsLayout.ts";
 import { LevelSlider } from "./LevelSlider.tsx";
 import { PowerModeBar } from "./PowerModeBar.tsx";
 import { MIN_BRIGHTNESS_PERCENT } from "./quickControls.ts";
+import { tileModel } from "./tileModels.ts";
+import { useContentHeight } from "./useContentHeight.ts";
 import { useControlsSettings } from "./useControlsSettings.ts";
 import { useDeviceControls } from "./useDeviceControls.ts";
 import { useQuickControls } from "./useQuickControls.ts";
@@ -14,63 +16,70 @@ import "./ControlsPanel.css";
 
 /**
  * The Controls tab, laid out like an iPhone's control centre: the brightness and volume sliders as tall
- * rounded bars, a grid of tiles for the switches (Wi-Fi, Bluetooth, Night light, Battery saver, Mute, Battery)
- * and Windows' power mode as a segmented bar. A control the PC does not have, or that Settings →
- * Controls turned off, is left out.
+ * rounded bars, a grid of tiles for the switches, Windows' power mode as a segmented bar, and the
+ * Edit controls button, which swaps the page for the editor (ControlsEditor). A control the PC does
+ * not have is left out.
  */
-export function ControlsPanel(): ReactNode {
+export function ControlsPanel({ onContentHeight }: {
+  /** Told the height the page needs, so the island can fit its rows. */
+  onContentHeight?: (height: number) => void;
+}): ReactNode {
   const t = useTranslation().controls;
-  const { settings } = useControlsSettings();
+  const { settings, updateSettings } = useControlsSettings();
   const { volume, brightness, changeVolume, changeBrightness } = useQuickControls();
-  const { radios, nightLight, muted, powerMode, battery, saver, error, toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, choosePowerMode, openSettings } = useDeviceControls();
+  const { readings, actions, choosePowerMode, error } = useDeviceControls();
+  const [editing, setEditing] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  useContentHeight(contentRef, onContentHeight);
 
-  const VolumeIcon = muted || volume === 0 ? VolumeX : volume !== null && volume < 50 ? Volume1 : Volume2;
-  const state = (on: boolean) => (on ? t.on : t.off);
-  const tiles: ReactNode[] = [];
+  const unavailable = unavailableTiles(readings);
+  const tiles = resolveTiles(settings.tiles, unavailable);
+  const VolumeIcon = readings.muted || volume === 0 ? VolumeX : volume !== null && volume < 50 ? Volume1 : Volume2;
+  const showBrightness = settings.showBrightness && brightness !== null;
+  const showVolume = settings.showVolume && volume !== null;
+  const sliders = Number(showBrightness) + Number(showVolume);
+  // A desktop PC has no battery to name the lowest power mode after.
+  const powerModes = readings.battery === null ? { ...t.powerModes, efficiency: t.efficiencyWithoutBattery } : t.powerModes;
 
-  // A radio the PC does not have reads null once the first read is in; until then its tile waits with "…".
-  if (settings.showWifi && radios?.wifi !== null) {
-    const on = radios?.wifi === true;
-    tiles.push(<ControlTile key="wifi" icon={on || !radios ? Wifi : WifiOff} title={t.wifi} detail={radios ? state(on) : t.loading} tone="blue" on={on} onPress={radios ? () => toggleRadio("wifi") : undefined} />);
-  }
-  if (settings.showBluetooth && radios?.bluetooth !== null) {
-    const on = radios?.bluetooth === true;
-    tiles.push(<ControlTile key="bluetooth" icon={on || !radios ? Bluetooth : BluetoothOff} title={t.bluetooth} detail={radios ? state(on) : t.loading} tone="blue" on={on} onPress={radios ? () => toggleRadio("bluetooth") : undefined} />);
-  }
-  if (settings.showNightLight) {
-    // Where Windows' record cannot be read or understood, the tile opens the Night light page instead.
-    const known = typeof nightLight === "boolean";
-    const detail = nightLight === undefined ? t.loading : known ? state(nightLight) : t.openSettings;
-    tiles.push(<ControlTile key="nightLight" icon={Moon} title={t.nightLight} detail={detail} tone="amber" on={nightLight === true} toggles={known} onPress={known ? toggleNightLight : nightLight === null ? () => openSettings("nightLight") : undefined} />);
-  }
-  if (settings.showBatterySaver && battery?.hasBattery) {
-    // On battery the tile switches Battery Saver; plugged in, only Windows can, so it opens that page.
-    const canSwitch = saver?.canSwitch === true;
-    const detail = saver === undefined ? t.loading : canSwitch || saver?.on ? state(saver?.on === true) : t.openSettings;
-    tiles.push(<ControlTile key="batterySaver" icon={Leaf} title={t.batterySaver} detail={detail} tone="amber" on={saver?.on === true} toggles={canSwitch} onPress={saver === undefined ? undefined : canSwitch ? toggleBatterySaver : () => openSettings("batterySaver")} />);
-  }
-  if (settings.showMute && muted !== null) {
-    tiles.push(<ControlTile key="mute" icon={muted ? VolumeX : Volume2} title={t.mute} detail={muted ? t.muted : t.soundOn} tone="neutral" on={muted === true} onPress={typeof muted === "boolean" ? toggleMute : undefined} />);
-  }
-  if (settings.showBattery && battery?.hasBattery) {
-    const detail = battery.isCharging ? t.charging : battery.isPluggedIn ? t.pluggedIn : t.onBattery;
-    tiles.push(<ControlTile key="battery" icon={battery.isCharging ? BatteryCharging : BatteryFull} title={`${battery.percent}%`} detail={detail} tone="green" on={battery.isPluggedIn || battery.isCharging} />);
-  }
-
-  const sliders = (brightness !== null ? 1 : 0) + (volume !== null ? 1 : 0);
   return (
-    <div className="controls-panel" style={{ "--controls-sliders": sliders } as CSSProperties}>
-      {brightness !== null && (
-        <LevelSlider icon={Sun} label={t.brightness} tone="brightness" value={brightness} min={MIN_BRIGHTNESS_PERCENT} onChange={changeBrightness} />
-      )}
-      {volume !== null && <LevelSlider icon={VolumeIcon} label={t.volume} tone="volume" value={volume} onChange={changeVolume} />}
-      <div className="controls-panel__tiles">{tiles}</div>
-      {settings.showPowerMode && powerMode !== null && (
-        <div className="controls-panel__power">
-          <PowerModeBar value={powerMode ?? null} labels={t.powerModes} ariaLabel={t.powerMode} onChange={choosePowerMode} />
-        </div>
-      )}
-      {error && <p className="controls-panel__error" role="alert">{error}</p>}
+    <div className="controls-scroll">
+      <div ref={contentRef}>
+        {editing ? (
+          <ControlsEditor
+            settings={settings}
+            tiles={tiles}
+            unavailable={unavailable}
+            hasBrightness={brightness !== null}
+            hasVolume={volume !== null}
+            hasPowerMode={readings.powerMode !== null}
+            onChange={updateSettings}
+            onDone={() => setEditing(false)}
+          />
+        ) : (
+          <div
+            className={`controls-panel${sliders > 0 ? " controls-panel--sliders" : ""}`}
+            style={{ "--controls-sliders": sliders } as CSSProperties}
+          >
+            {showBrightness && (
+              <LevelSlider icon={Sun} label={t.brightness} tone="brightness" value={brightness} min={MIN_BRIGHTNESS_PERCENT} onChange={changeBrightness} />
+            )}
+            {showVolume && <LevelSlider icon={VolumeIcon} label={t.volume} tone="volume" value={volume} onChange={changeVolume} />}
+            <div className="controls-panel__tiles">
+              {tiles.map((id) => <ControlTile key={id} {...tileModel(id, readings, actions, t)} />)}
+            </div>
+            {settings.showPowerMode && readings.powerMode !== null && (
+              <div className="controls-panel__power">
+                <PowerModeBar value={readings.powerMode ?? null} labels={powerModes} ariaLabel={t.powerMode} onChange={choosePowerMode} />
+              </div>
+            )}
+            {error && <p className="controls-panel__error" role="alert">{error}</p>}
+            <button className="controls-panel__edit" type="button" onClick={() => setEditing(true)}>
+              <Pencil size={12} strokeWidth={2} aria-hidden="true" />
+              {t.editor.open}
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

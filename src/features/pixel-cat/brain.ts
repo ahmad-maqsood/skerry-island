@@ -26,10 +26,11 @@ export const KNEAD_AFTER_MS = 3200;
 export const STALK_SPEED = 9;
 
 export type Facing = 1 | -1;
-export type CatProp = "notice" | "question" | "hearts" | "snores" | "yarn" | "dust" | null;
+export type CatProp = "notice" | "question" | "hearts" | "snores" | "yarn" | "dust" | "bark" | "dirt" | null;
 
-export type CatFrame = {
-  pose: CatPose;
+/** One frame of a pet. `P` is its pose names: the cat's by default, the dog's too (dogSprite.ts). */
+export type CatFrame<P extends string = CatPose> = {
+  pose: P;
   /** Where the cat's left edge is heading, in lane px, and how long it takes to get there. */
   x: number;
   moveMs: number;

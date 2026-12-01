@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, WindowsSettingsPage } from "./types.ts";
+import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, SessionAction } from "./types.ts";
 
 // get_system_volume and set_system_volume in src-tauri/src/media_control/mod.rs: the level is 0.0 to 1.0.
 export function getSystemVolume(): Promise<number> {
@@ -67,9 +67,36 @@ export function setPowerMode(mode: PowerMode): Promise<void> {
   return invoke<void>("set_power_mode", { mode });
 }
 
-// open_windows_settings in src-tauri/src/device_status/mod.rs.
-export function openWindowsSettings(page: WindowsSettingsPage): Promise<void> {
-  return invoke<void>("open_windows_settings", { page });
+// get_dark_mode and set_dark_mode in src-tauri/src/device_status/mod.rs: null where Windows keeps no theme choice.
+export function getDarkMode(): Promise<boolean | null> {
+  return invoke<boolean | null>("get_dark_mode");
+}
+
+export function setDarkMode(on: boolean): Promise<void> {
+  return invoke<void>("set_dark_mode", { on });
+}
+
+// get_mic_mute and set_mic_mute in src-tauri/src/device_status/mod.rs: null on a PC without a microphone.
+export function getMicMute(): Promise<boolean | null> {
+  return invoke<boolean | null>("get_mic_mute");
+}
+
+export function setMicMute(muted: boolean): Promise<void> {
+  return invoke<void>("set_mic_mute", { muted });
+}
+
+// get_keep_awake and set_keep_awake in src-tauri/src/device_status/mod.rs.
+export function getKeepAwake(): Promise<boolean> {
+  return invoke<boolean>("get_keep_awake");
+}
+
+export function setKeepAwake(on: boolean): Promise<void> {
+  return invoke<void>("set_keep_awake", { on });
+}
+
+// run_session_action in src-tauri/src/device_status/mod.rs.
+export function runSessionAction(action: SessionAction): Promise<void> {
+  return invoke<void>("run_session_action", { action });
 }
 
 // get_battery_status in src-tauri/src/system_monitor/mod.rs: null on a PC without a battery.

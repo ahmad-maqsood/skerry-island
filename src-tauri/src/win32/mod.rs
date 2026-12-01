@@ -25,6 +25,7 @@ pub(crate) mod process_job;
 #[cfg(test)]
 pub(crate) mod process_tree;
 pub(crate) mod registry;
+pub(crate) mod session_actions;
 pub(crate) mod std_handle;
 pub(crate) mod task_switcher;
 pub(crate) mod taskbar_edge;
