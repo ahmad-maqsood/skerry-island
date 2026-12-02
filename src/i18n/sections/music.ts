@@ -16,6 +16,18 @@ export type MusicText = {
   calibrateLine: (line: string) => string;
   seekLine: (line: string) => string;
   diagnostics: MusicDiagnosticsText;
+  /** Settings → Music: lists the programs Windows hears, to find out why a player is missing. */
+  soundCheck: {
+    title: string;
+    rowTitle: string;
+    hint: string;
+    check: string;
+    checking: string;
+    none: string;
+    unknownProgram: string;
+    systemSounds: string;
+    detail: (processId: number, active: boolean, level: number) => string;
+  };
   sourceRenameHint: string;
   sourceRenameLabel: (name: string) => string;
   playerLabel: string;
@@ -49,6 +61,17 @@ export const en: MusicText = {
     needsUpdate: "Player version is outdated. Lyrics use estimated timing.",
     smtcOff: "Enable system media controls in player settings to sync progress.",
     noTimeline: "This player provides no timeline. Lyrics use estimated timing.",
+  },
+  soundCheck: {
+    title: "What is making sound",
+    rowTitle: "List the programs playing now",
+    hint: "Play your music and the other sound, then press Check now. Programs with a running stream are listed first.",
+    check: "Check now",
+    checking: "Checking…",
+    none: "Windows lists no program with a sound stream.",
+    unknownProgram: "Unknown program",
+    systemSounds: "Windows system sounds",
+    detail: (processId, active, level) => `${active ? "Playing" : "Idle"} · level ${level}% · process ${processId}`,
   },
   sourceRenameHint: "Type a name under a player to call it that on the music page and in the player order. Clear it to use the original name.",
   sourceRenameLabel: (name) => `Name for ${name}`,

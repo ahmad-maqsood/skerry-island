@@ -107,3 +107,15 @@ export type MediaDiagnostics = { players: PlayerDiagnostic[] };
 export function getMediaDiagnostics() {
   return invoke<MediaDiagnostics>("get_media_diagnostics");
 }
+
+/** One program's stream on the default output, as Windows' volume mixer lists it. */
+export type AudioSessionDiagnostic = {
+  processId: number;
+  processName: string | null;
+  systemSounds: boolean;
+  active: boolean;
+  peak: number;
+};
+export function getAudioSessions() {
+  return invoke<AudioSessionDiagnostic[]>("get_audio_sessions");
+}

@@ -57,6 +57,10 @@ mockIPC((command, payload) => {
       { sourceAppId: "chrome.exe", label: "Google Chrome", hasSession: true, hasTimeline: false, hasPluginTrackId: false,
         exePath: null, directory: null, version: null, status: "ok", neteasePluginState: null },
     ] };
+    case "get_audio_sessions": return [
+      { processId: 4120, processName: "firefox", systemSounds: false, active: true, peak: 0.42 },
+      { processId: 0, processName: null, systemSounds: true, active: false, peak: 0 },
+    ];
     case "get_media_state": return { sessions: [{ id: "Spotify.exe", key: "Spotify.exe", label: "Spotify", title: null, playing: false }, { id: "chrome.exe", key: "chrome.exe", label: "Google Chrome", title: null, playing: true }] };
     case "fetch_release_notes": return [
       { tag: "v1.2.0", name: "Skerry 1.2", body: "## What's new\n\n- Release notes in settings", publishedAt: "2026-11-20T10:00:00Z", url: "https://github.com/ahmad-maqsood/skerry-island/releases/tag/v1.2.0", prerelease: false },

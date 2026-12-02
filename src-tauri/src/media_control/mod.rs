@@ -16,6 +16,13 @@ pub async fn get_media_diagnostics() -> Result<diagnostics::MediaDiagnostics, St
         .await.map_err(|error| format!("Media player diagnostics task failed: {error}"))?
 }
 
+/// Every program with an audio stream on the default output, for the Music settings' sound check.
+#[tauri::command]
+pub async fn get_audio_sessions() -> Result<Vec<diagnostics::AudioSessionDiagnostic>, String> {
+    tauri::async_runtime::spawn_blocking(diagnostics::audio_sessions)
+        .await.map_err(|error| format!("Audio session task failed: {error}"))?
+}
+
 #[tauri::command]
 pub async fn get_media_state(
     app: tauri::AppHandle,
@@ -125,6 +132,7 @@ macro_rules! tauri_commands {
         $next!([$($done)*
             crate::media_control::get_media_state,
             crate::media_control::get_media_diagnostics,
+            crate::media_control::get_audio_sessions,
             crate::media_control::hotkeys::set_media_shortcuts,
             crate::media_control::hotkeys::get_media_shortcut_errors,
             crate::media_control::get_audio_level,
