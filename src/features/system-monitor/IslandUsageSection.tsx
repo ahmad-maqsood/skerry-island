@@ -12,9 +12,9 @@ export function IslandUsageSection() {
 
   return (
     <SettingsGroup title={text.title} footer={failed ? text.unavailable : text.footer}>
-      <SettingsRow title={text.memory} description={text.memoryHint} control={value(usage && formatBytes(usage.memoryBytes))} />
-      <SettingsRow title={text.cpu} description={text.cpuHint} control={value(usage && `${usage.cpuPercent.toFixed(1)}%`)} />
-      <SettingsRow title={text.processes} description={text.processesHint} control={value(usage && String(usage.processCount))} />
+      <SettingsRow title={text.memory} description={text.memoryHint} control={value(usage ? formatBytes(usage.memoryBytes) : undefined)} />
+      <SettingsRow title={text.cpu} description={text.cpuHint} control={value(usage ? `${usage.cpuPercent.toFixed(1)}%` : undefined)} />
+      <SettingsRow title={text.processes} description={text.processesHint} control={value(usage ? String(usage.processCount) : undefined)} />
     </SettingsGroup>
   );
 }
