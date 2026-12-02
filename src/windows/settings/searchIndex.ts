@@ -124,6 +124,8 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "music", group: "Music waves" },
   { page: "music", group: "Music waves", title: "Keep the waves still when Windows animations are off" },
   { page: "music", group: "Player compatibility" },
+  { page: "music", group: "What is making sound" },
+  { page: "music", group: "What is making sound", title: "List the programs playing now" },
   { page: "translation", title: "Enable quick translation" },
   { page: "translation", group: "Translation service" },
   { page: "translation", group: "Translation service", title: "Service" },
