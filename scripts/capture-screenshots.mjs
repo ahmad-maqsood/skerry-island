@@ -44,7 +44,9 @@ const ASPECT = 16 / 9;
 /** How much room the island gets in its picture: its width times this, at least. */
 const ROOM = 1.6;
 /** Every picture is at least this many pixels wide, so a small collapsed island is still crisp. */
-export const MIN_WIDTH = 2400;
+export const MIN_WIDTH = 1920;
+/** The densest a picture is drawn, so a frame is never narrower than MIN_WIDTH / MAX_DENSITY CSS px. */
+const MAX_DENSITY = 4;
 const THEMES = [
   { material: "graphite", label: "Graphite" },
   { material: "liquidGlass", label: "Liquid Glass" },
@@ -96,7 +98,7 @@ export function pngSize(png) {
  * both sides, tall enough to hold all of it, and never outside the page (the island sits on the top edge).
  */
 export function frameClip(box, viewport = VIEWPORT, room = ROOM) {
-  const width = Math.min(viewport.width, Math.max(box.width * room, (box.y + box.height + 40) * ASPECT));
+  const width = Math.min(viewport.width, Math.max(box.width * room, (box.y + box.height + 40) * ASPECT, MIN_WIDTH / MAX_DENSITY));
   const height = width / ASPECT;
   const x = Math.min(Math.max(box.x + box.width / 2 - width / 2, 0), viewport.width - width);
   return snapClip({ x, y: 0, width, height });
@@ -138,7 +140,7 @@ async function shoot(session, shot, extra, scale, tight = false) {
   const box = await waitForScene(session, shot.scene);
   const clip = tight ? snapClip(box) : frameClip(box, VIEWPORT, shot.room);
   // A narrow frame is drawn denser (a whole number, so edges stay on device pixels) to reach MIN_WIDTH.
-  const density = tight ? scale : Math.min(4, Math.max(scale, Math.ceil(MIN_WIDTH / clip.width)));
+  const density = tight ? scale : Math.min(MAX_DENSITY, Math.max(scale, Math.ceil(MIN_WIDTH / clip.width)));
   if (density !== scale) await setViewport(session, VIEWPORT.width, VIEWPORT.height, density);
   // Fonts and the last transitions settle before the pixels are taken.
   await evaluate(session, "document.fonts.ready.then(() => true)", true);
