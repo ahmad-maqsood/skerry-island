@@ -10,6 +10,8 @@ Global direction see [DESIGN.md](../../DESIGN.md).
 
 ## Now Playing 
 
+- **Player switcher** (2026-12-02): with two or more players open (archived ones left out), a row of chips above the song lists them; a filled dot means playing. Clicking a chip pins the island (page, collapsed bar and music shortcuts) to that player, playing or not, marked with a pin; clicking it again returns to the automatic choice. The pick is not saved, and is dropped once the player has been gone for 15 seconds. The island grows 38px for the row. Windows lists one session per app, so two tabs of one browser cannot be told apart (`MusicSourceSwitcher.tsx`, `usePinnedMediaSource.ts`).
+
 Redesigned from scratch following Apple Dynamic Island / Now Playing, Spotify Mini Player, and Windows 11 media flyouts. (Agent inference)
 
 - **No longer a card**: the music page renders directly on the island, without card backgrounds or borders; the island itself is the player. Hierarchy relies entirely on font size, weight, and whitespace.

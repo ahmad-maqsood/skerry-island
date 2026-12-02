@@ -135,6 +135,7 @@ export function IslandApp() {
     todos,
     todoListHeight,
     hasMediaCommandError: Boolean(media.mediaCommandError),
+    hasMusicSwitcher: media.sources.length > 1,
     maxPanelHeight: settings.maxPanelHeight,
     clipboardVisibleRows: settings.clipboardVisibleRows,
     todoVisibleRows: settings.todoVisibleRows,

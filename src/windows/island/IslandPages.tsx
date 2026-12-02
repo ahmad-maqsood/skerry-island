@@ -113,6 +113,9 @@ export function IslandPages({
           onCalibrate={calibrate}
           lyricsSettings={settings}
           wavesStill={settings.musicWavesStillWithSystem}
+          sources={media.sources}
+          pinnedSourceId={media.pinnedSourceId}
+          onSelectSource={media.selectSource}
         />
       )}
       {page === "clipboard" && (

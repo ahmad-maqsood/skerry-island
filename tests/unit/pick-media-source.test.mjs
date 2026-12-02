@@ -20,3 +20,10 @@ test("with none playing the first open one is followed; none listed gives null",
   assert.equal(pickMediaSource([{ id: "foobar", playing: true }], order), null);
   assert.equal(pickMediaSource([], order), null);
 });
+
+test("a pinned player is followed while it is open, even paused and ranked below a playing one", () => {
+  const sessions = [{ id: "spotify", playing: true }, { id: "chrome", playing: false }];
+  assert.equal(pickMediaSource(sessions, order, "chrome"), "chrome");
+  assert.equal(pickMediaSource(sessions, order, "appleMusic"), "spotify");
+  assert.equal(pickMediaSource(sessions, order, null), "spotify");
+});
