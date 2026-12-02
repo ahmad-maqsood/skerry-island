@@ -1,5 +1,7 @@
 use serde::Serialize;
+use std::{cmp::Ordering, path::Path};
 use super::session;
+use crate::win32::{audio::{AudioDevices, OutputRole}, process};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -47,5 +49,46 @@ pub(super) fn get() -> Result<MediaDiagnostics, String> {
             });
         }
         Ok(MediaDiagnostics { players })
+    })
+}
+
+/// A program's stream on the default output, for finding out which programs Windows hears.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AudioSessionDiagnostic {
+    process_id: u32,
+    process_name: Option<String>,
+    system_sounds: bool,
+    active: bool,
+    peak: f32,
+}
+
+/// Every audio session on the default output, running ones first and the loudest first among them.
+pub(super) fn audio_sessions() -> Result<Vec<AudioSessionDiagnostic>, String> {
+    session::on_media_thread(|| {
+        let devices = AudioDevices::open()
+            .map_err(|error| session::media_error("Failed to open the Windows audio device manager", error))?;
+        let output = devices
+            .default_output(OutputRole::Multimedia)
+            .map_err(|error| session::media_error("Failed to open the default audio output", error))?;
+        let found = output
+            .sessions()
+            .map_err(|error| session::media_error("Failed to list the audio sessions", error))?;
+        let mut sessions: Vec<AudioSessionDiagnostic> = found
+            .into_iter()
+            .map(|found| AudioSessionDiagnostic {
+                process_name: process::image_path(found.process_id).and_then(|path| {
+                    Path::new(&path).file_stem().map(|name| name.to_string_lossy().into_owned())
+                }),
+                process_id: found.process_id,
+                system_sounds: found.system_sounds,
+                active: found.active,
+                peak: found.peak,
+            })
+            .collect();
+        sessions.sort_by(|a, b| {
+            b.active.cmp(&a.active).then(b.peak.partial_cmp(&a.peak).unwrap_or(Ordering::Equal))
+        });
+        Ok(sessions)
     })
 }

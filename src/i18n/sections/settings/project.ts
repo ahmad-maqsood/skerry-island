@@ -10,6 +10,8 @@ export type SettingsProjectText = {
   /** Under the island's name: who made it, linking to their portfolio. */
   developer: string;
   developerHint: string;
+  website: string;
+  websiteHint: string;
   repository: string;
   repositoryHint: string;
   licenseCredits: string;
@@ -66,6 +68,8 @@ export const en: SettingsProjectText = {
   quitAction: "Quit",
   developer: "Developed by Ahmad Maqsood",
   developerHint: "View my portfolio",
+  website: "Website",
+  websiteHint: "Screenshots, features and downloads",
   repository: "Source code repository",
   repositoryHint: "View source and releases on GitHub",
   licenseCredits: "Licence and credits",

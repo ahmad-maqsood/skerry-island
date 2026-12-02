@@ -10,7 +10,7 @@ export type SettingsConfigTransferText = {
 
 
 export const en: SettingsConfigTransferText = {
-  title: "Backup & transfer", hint: "Move settings, todos, notes and plugin preferences to another computer. Keys and window positions are excluded.",
+  title: "Backup & transfer", hint: "Move settings, todos, notes and plugin preferences to another computer. Keys and window positions are excluded. Before each update installs, Skerry also saves a copy of your settings (without clipboard history) in %APPDATA%\\com.ahmad-maqsood.skerry\\backups, keeping the last 3; import one here if an update misreads your settings.",
   export: "Export configuration…", import: "Import configuration…", includeHistory: "Include clipboard history",
   exportHint: "All settings and user data are included by default. Clipboard history may contain private information; include it only when needed.",
   continue: "Choose save location…", cancel: "Cancel", exported: "Configuration exported.", busy: "Working…",

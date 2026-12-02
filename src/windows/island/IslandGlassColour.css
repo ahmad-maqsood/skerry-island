@@ -75,6 +75,14 @@
   100% { transform: translate3d(2.6%, 1.5%, 0) scale(1.02); }
 }
 
+/* Windows asking for less motion: the aurora stays where it rests. It is decoration, unlike the pets and the music waves, which have their own switch for this. */
+@media (prefers-reduced-motion: reduce) {
+  .island--material-aurora .island__glass::before,
+  .island--expanded.island--material-aurora:not([data-moving]) .island__glass::before {
+    animation: none;
+  }
+}
+
 .island--material-aurora .island__glass-refraction {
   /* The rim is the gradient ring; keep the lit top edge and a hairline just inside it. */
   box-shadow:

@@ -110,7 +110,7 @@ if (!automated) {
         await checkTodoFileSync(panel, check);
       }
       // Per-page limits since the regrouping that added the Behavior and Collapsed island pages.
-      const rowLimits: Record<string, number> = { general: 13, behavior: 19, appearance: 26, collapsed: 14, clipboard: 13, system: 11, todos: 9 };
+      const rowLimits: Record<string, number> = { general: 13, behavior: 19, appearance: 26, collapsed: 14, clipboard: 13, system: 11, todos: 9, advanced: 10 };
       const maxRows = rowLimits[category] ?? 8;
       if (category === "appearance") {
         const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("Top edge curves"))!;
@@ -302,7 +302,9 @@ if (!automated) {
     check(developer?.href === "https://ahmad-maqsood.github.io/ahmad-maqsood/", "About links the developer's portfolio under the island's name");
     const linkCard = [...document.querySelectorAll<HTMLElement>(".settings-group__card")].find((card) => card !== identityCard && card.querySelector(".project-link"));
     const linkTitles = [...(linkCard?.querySelectorAll<HTMLElement>(".project-link__copy strong") ?? [])].map((title) => title.textContent);
-    check(linkTitles.length === 2, `About lists the repository and licence/credits links (${linkTitles.join()})`);
+    check(linkTitles.length === 3, `About lists the website, repository and licence/credits links (${linkTitles.join()})`);
+    const websiteLink = linkCard?.querySelector<HTMLAnchorElement>("a.project-link");
+    check(websiteLink?.href === "https://ahmad-maqsood.github.io/skerry-island/", "About links the project website first");
 
     const aboutLink = (label: string) =>
       [...document.querySelectorAll<HTMLButtonElement>(".settings-link-button")].find((button) => button.textContent === label);

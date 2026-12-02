@@ -9,6 +9,10 @@ type StartupState = { ready: boolean; localStorage: Record<string, string> | nul
 export function exportConfig(localStorage: Record<string, string>, includeClipboardHistory: boolean, title: string) {
   return invoke<boolean>("export_config", { localStorage, includeClipboardHistory, exportedAt: new Date().toISOString(), title });
 }
+/** Saves a copy of the settings in the app data folder, without clipboard history; used before an update installs. */
+export function saveUpdateBackup(localStorage: Record<string, string>) {
+  return invoke<string>("save_update_backup", { localStorage, exportedAt: new Date().toISOString() });
+}
 export function readConfigImport(title: string) { return invoke<ConfigBackup | null>("read_config_import", { title }); }
 export function stageConfigImport(backup: ConfigBackup) {
   return invoke<{ includesClipboardHistory: boolean }>("stage_config_import", { backup });

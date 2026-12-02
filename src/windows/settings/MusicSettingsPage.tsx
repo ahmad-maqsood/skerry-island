@@ -3,7 +3,7 @@ import { LyricsSettingsSection } from "../../features/media/lyrics/LyricsSetting
 import { MusicSourcePrioritySection } from "../../features/media/MusicSourcePrioritySection";
 import { useTranslation } from "../../i18n";
 import { ModuleSwitchSection } from "./ModuleSwitchSection";
-import { MediaCompatibilitySection } from "../../features/media/MediaCompatibilitySection";
+import { MediaCompatibilitySection, SoundCheckSection } from "../../features/media/MediaCompatibilitySection";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { MusicShortcutRows } from "../../features/media/MusicShortcutRows";
@@ -48,6 +48,7 @@ export function MusicSettingsPage({
         />
       </SettingsGroup>}
       {settings.musicEnabled && <MediaCompatibilitySection />}
+      {settings.musicEnabled && <SoundCheckSection />}
     </>
   );
 }
