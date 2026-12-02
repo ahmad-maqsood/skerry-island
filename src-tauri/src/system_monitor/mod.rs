@@ -1,5 +1,6 @@
 //! Live PC health monitor: CPU, memory, disk, network throughput, Wi-Fi and power status.
 
+pub mod island_usage;
 pub mod models;
 pub mod sampler;
 pub mod service;
@@ -10,6 +11,14 @@ use models::{BatterySnapshot, SystemSnapshot};
 #[tauri::command]
 pub async fn get_system_snapshot() -> Result<SystemSnapshot, String> {
     Ok(service::get_system_snapshot())
+}
+
+/// The island's own memory and CPU, for Settings → Advanced.
+#[tauri::command]
+pub async fn get_island_usage() -> Result<island_usage::IslandUsage, String> {
+    tauri::async_runtime::spawn_blocking(island_usage::read)
+        .await
+        .map_err(|error| format!("Failed to join the island usage task: {error}"))
 }
 
 /// Battery and charger state alone, for the island's "charger plugged / unplugged" pop-up.
@@ -36,6 +45,7 @@ macro_rules! tauri_commands {
         $next!([$($done)*
             crate::system_monitor::get_system_snapshot,
             crate::system_monitor::get_battery_status,
+            crate::system_monitor::get_island_usage,
             crate::system_monitor::start_system_sampling,
             crate::system_monitor::stop_system_sampling,
         ] $($rest)*)

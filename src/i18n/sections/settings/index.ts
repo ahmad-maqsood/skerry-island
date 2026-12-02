@@ -11,6 +11,7 @@ import type { SettingsPositionText } from "./position";
 import type { SettingsExpandText } from "./expand";
 import type { SettingsLyricsText } from "./lyrics";
 import type { SettingsLiveWallpaperText } from "./liveWallpaper";
+import type { SettingsIslandUsageText } from "./islandUsage";
 import type { SettingsWidgetsText } from "./widgets";
 import type { SettingsMusicSourcesText } from "./musicSources";
 import type { SettingsShortcutsText } from "./shortcuts";
@@ -42,6 +43,7 @@ import * as position from "./position.ts";
 import * as expand from "./expand.ts";
 import * as lyrics from "./lyrics.ts";
 import * as liveWallpaper from "./liveWallpaper.ts";
+import * as islandUsage from "./islandUsage.ts";
 import * as widgets from "./widgets.ts";
 import * as musicSources from "./musicSources.ts";
 import * as shortcuts from "./shortcuts.ts";
@@ -85,6 +87,7 @@ export type SettingsText = {
   lyrics: SettingsLyricsText;
   liveWallpaper: SettingsLiveWallpaperText;
   widgets: SettingsWidgetsText;
+  islandUsage: SettingsIslandUsageText;
 
   musicSources: SettingsMusicSourcesText;
 
@@ -141,6 +144,7 @@ export const en: SettingsText = {
   lyrics: lyrics.en,
   liveWallpaper: liveWallpaper.en,
   widgets: widgets.en,
+  islandUsage: islandUsage.en,
   musicSources: musicSources.en,
 
   shortcuts: shortcuts.en,

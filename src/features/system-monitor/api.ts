@@ -26,3 +26,10 @@ export async function listenSystemUpdates(
 ): Promise<UnlistenFn> {
   return listen<SystemSnapshot>(SYSTEM_UPDATE_EVENT, handler);
 }
+
+/** Corresponds to IslandUsage in src-tauri/src/system_monitor/island_usage.rs. */
+export type IslandUsage = { processCount: number; memoryBytes: number; cpuPercent: number };
+
+export async function getIslandUsage(): Promise<IslandUsage> {
+  return invoke<IslandUsage>("get_island_usage");
+}
