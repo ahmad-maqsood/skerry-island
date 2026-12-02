@@ -13,6 +13,7 @@ import {
   requestUpdateAction,
   type DownloadEvent,
 } from "./api";
+import { backupBeforeUpdate } from "../config-transfer/updateBackup.ts";
 import { nextCheckDelay } from "./autoUpdateSchedule.ts";
 import { loadAutoUpdate, saveAutoUpdate } from "./storage.ts";
 
@@ -263,6 +264,7 @@ export async function installUpdate() {
   const downloadedAlready = state.stage === "ready";
   setState(downloadedAlready ? { stage: "installing" } : { downloaded: 0, total: 0, detail: "", stage: "downloading" });
   try {
+    await backupBeforeUpdate();
     await downloadAndInstallUpdate((event) => {
       if (event.event === "Finished") setState({ stage: "installing" });
       else trackProgress(event);

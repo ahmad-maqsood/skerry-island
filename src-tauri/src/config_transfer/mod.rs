@@ -1,4 +1,5 @@
 //! Configuration migration: native JSON dialogs, validation, restart and startup recovery.
+mod auto_backup;
 mod data;
 mod format;
 mod transaction;
@@ -64,6 +65,18 @@ async fn dialog(window: &tauri::WebviewWindow, name: Option<String>, title: Stri
         .map_err(|_| "File picker stopped unexpectedly".to_string())?
 }
 
+/// The backup file's bytes: the permitted storage keys and data files, validated and size-checked.
+async fn backup_bytes(app: &tauri::AppHandle, local_storage: BTreeMap<String, String>, include_clipboard_history: bool, exported_at: String) -> Result<Vec<u8>, String> {
+    let backup = Backup { app: "skerry".into(), format_version: 1, exported_at,
+        app_version: app.package_info().version.to_string(),
+        local_storage: local_storage.into_iter().filter(|(key, _)| format::storage_key(key)).collect(),
+        files: data::collect(app, include_clipboard_history).await? };
+    backup.validate()?;
+    let bytes = serde_json::to_vec_pretty(&backup).map_err(|e| e.to_string())?;
+    if bytes.len() > MAX_BACKUP_BYTES { return Err("configTransfer:tooLarge".into()); }
+    Ok(bytes)
+}
+
 #[tauri::command]
 pub async fn export_config(window: tauri::WebviewWindow, app: tauri::AppHandle,
     local_storage: BTreeMap<String, String>, include_clipboard_history: bool, exported_at: String, title: String,
@@ -71,15 +84,19 @@ pub async fn export_config(window: tauri::WebviewWindow, app: tauri::AppHandle,
     let date = exported_at.get(..10).filter(|date| date.bytes().all(|b| b.is_ascii_digit() || b == b'-')).ok_or("Invalid export date")?;
     let name = format!("skerry-config-{date}.json");
     let Some(path) = dialog(&window, Some(name), title).await? else { return Ok(false); };
-    let backup = Backup { app: "skerry".into(), format_version: 1, exported_at,
-        app_version: app.package_info().version.to_string(),
-        local_storage: local_storage.into_iter().filter(|(key, _)| format::storage_key(key)).collect(),
-        files: data::collect(&app, include_clipboard_history).await? };
-    backup.validate()?;
-    let bytes = serde_json::to_vec_pretty(&backup).map_err(|e| e.to_string())?;
-    if bytes.len() > MAX_BACKUP_BYTES { return Err("configTransfer:tooLarge".into()); }
+    let bytes = backup_bytes(&app, local_storage, include_clipboard_history, exported_at).await?;
     tauri::async_runtime::spawn_blocking(move || transaction::write(std::path::Path::new(&path), Some(&bytes))).await.map_err(|e| e.to_string())??;
     Ok(true)
+}
+
+/// Saves a copy of the settings in the app data folder just before an update installs, without
+/// clipboard history. Returns the file's name. The caller treats a failure as non-fatal.
+#[tauri::command]
+pub async fn save_update_backup(app: tauri::AppHandle, local_storage: BTreeMap<String, String>, exported_at: String) -> Result<String, String> {
+    let name = auto_backup::file_name(&exported_at)?;
+    let bytes = backup_bytes(&app, local_storage, false, exported_at).await?;
+    let dir = root(&app)?.join(auto_backup::DIR);
+    tauri::async_runtime::spawn_blocking(move || auto_backup::save(&dir, &name, &bytes).map(|()| name)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -159,7 +176,7 @@ pub async fn dismiss_config_import_report(app: tauri::AppHandle) -> Result<(), S
 
 macro_rules! tauri_commands {
     ($next:ident [$($done:tt)*] $($rest:tt)*) => {
-        $next!([$($done)* crate::config_transfer::export_config, crate::config_transfer::read_config_import,
+        $next!([$($done)* crate::config_transfer::export_config, crate::config_transfer::save_update_backup, crate::config_transfer::read_config_import,
             crate::config_transfer::stage_config_import, crate::config_transfer::restart_after_config_import,
             crate::config_transfer::config_transfer_startup, crate::config_transfer::finish_config_import,
             crate::config_transfer::get_config_import_report, crate::config_transfer::dismiss_config_import_report,

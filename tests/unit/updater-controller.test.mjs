@@ -73,6 +73,7 @@ async function controller({
   runInNewContext(apiSource, { exports: api, require: (name) => mocks[name] });
   mocks["./api"] = api;
   mocks["./autoUpdateSchedule.ts"] = schedule;
+  mocks["../config-transfer/updateBackup.ts"] = { backupBeforeUpdate: async () => { calls.push("backup_before_update"); } };
   mocks["./storage.ts"] = {
     loadAutoUpdate: () => autoUpdate,
     saveAutoUpdate: (enabled) => saved.push(enabled),
@@ -144,6 +145,17 @@ test("installing a downloaded update goes straight to the installer", async () =
   assert.equal(updater.getUpdateState().stage, "ready");
   await updater.installUpdate();
   assert.equal(updater.getUpdateState().stage, "done");
+});
+
+test("the settings are copied aside before the installer runs", async () => {
+  const updater = await controller({
+    check: async () => ({ version: "0.3.0", body: null }),
+    install: async (send) => send({ event: "Finished" }),
+  });
+  await updater.installUpdate();
+  const backup = updater.calls.indexOf("backup_before_update");
+  assert.ok(backup >= 0, "a copy is made");
+  assert.ok(backup < updater.calls.indexOf("updater_install"), "and before the installer starts");
 });
 
 test("retrying a failed install checks and downloads again, then installs", async () => {
