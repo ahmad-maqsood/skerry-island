@@ -47,9 +47,9 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .on_window_event(|window, event| {
             if window.label() == "translation" {
-                if let WindowEvent::CloseRequested { api, .. } = event {
-                    api.prevent_close();
-                    let _ = window.hide();
+                // The close goes ahead: the window is rebuilt the next time it opens.
+                if let WindowEvent::CloseRequested { .. } = event {
+                    translation::on_close_requested(window);
                 }
                 return;
             }

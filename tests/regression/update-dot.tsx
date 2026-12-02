@@ -1,5 +1,6 @@
 import "../../src/styles/tokens.css";
 import "../../src/styles/base.css";
+import "../../src/styles/shared-window.css";
 import "../../src/windows/island/IslandApp.css";
 import "../../src/features/todos/TodoListItem.css";
 import { act, StrictMode, useState, useSyncExternalStore } from "react";

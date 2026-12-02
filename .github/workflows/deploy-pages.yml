@@ -13,6 +13,12 @@ on:
       - ".github/workflows/deploy-pages.yml"
   release:
     types: [published, edited]
+  # Runs by itself once a Release build or a Screenshots run has finished, so the site picks up the
+  # new release sizes and the freshly captured screenshots (the screenshots commit is pushed with the
+  # workflow token, which does not start the push trigger above). Only a successful run deploys.
+  workflow_run:
+    workflows: ["Release", "Screenshots"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       ref:
@@ -31,15 +37,20 @@ concurrency:
 
 jobs:
   build:
+    # A finished Release or Screenshots run that failed or was cancelled does not deploy; deploy is
+    # skipped with it, as it needs this job.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: website
     steps:
+      # A manual run builds the ref typed in; a run started by Release or Screenshots builds the branch
+      # that run was on (the latest commit, with the screenshots or version bump it pushed).
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.ref }}
+          ref: ${{ inputs.ref || github.event.workflow_run.head_branch || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -57,7 +68,7 @@ jobs:
       - name: Sync screenshots, mark, release sizes, and repo metrics
         env:
           SKERRY_REPO: ${{ github.repository }}
-          SKERRY_REF: ${{ inputs.ref || github.sha }}
+          SKERRY_REF: ${{ inputs.ref || github.event.workflow_run.head_branch || github.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SYNC_STRICT: "true"
         run: npm run sync-assets

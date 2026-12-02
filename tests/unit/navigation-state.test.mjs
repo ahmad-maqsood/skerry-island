@@ -42,6 +42,25 @@ test("a click on a held island, or opening a page, releases it", () => {
   assert.deepEqual([opened.mode, opened.page, opened.tucked, opened.held], ["expanded", "music", false, false]);
 });
 
+test("softening a hold keeps the island tucked but lets a hover peek it out again", () => {
+  const held = run([{ type: "hold" }]);
+  const softened = run([{ type: "softenHold" }], held);
+  assert.deepEqual([softened.tucked, softened.held, softened.peek, softened.peekRetractDelayMs], [true, false, true, null]);
+  // Hovering now works like on a minimized island: it slides out, and it is not held any more.
+  const peeked = run([{ type: "peek" }], softened);
+  assert.deepEqual([peeked.tucked, peeked.held], [false, false]);
+});
+
+test("softening does nothing to an island that is not held and tucked", () => {
+  const initial = initialNavigationState("todo");
+  assert.equal(navigationReducer(initial, { type: "softenHold" }), initial);
+  const minimized = run([{ type: "minimize" }]);
+  assert.equal(navigationReducer(minimized, { type: "softenHold" }), minimized);
+  // A click released the hold already, so the late timer must not tuck the island again.
+  const released = run([{ type: "hold" }, { type: "releaseHold" }]);
+  assert.equal(navigationReducer(released, { type: "softenHold" }), released);
+});
+
 test("idle tucking marks the tuck as automatic, with a peek only when it slides back", () => {
   const slides = run([{ type: "idleTuck", retractDelayMs: 1500 }]);
   assert.deepEqual([slides.tucked, slides.automatic, slides.peek, slides.peekRetractDelayMs], [true, true, true, 1500]);

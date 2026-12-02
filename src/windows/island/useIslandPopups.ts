@@ -20,6 +20,8 @@ const OWN_COPY_QUIET_MS = 2000;
 const TRACK_SETTLE_MS = 600;
 /** A song already playing when the app starts is not news. */
 const STARTUP_GRACE_MS = 4000;
+/** After the player is picked on the music page, the song it shows is not announced as new. */
+const SOURCE_SWITCH_QUIET_MS = 3000;
 /** How often the charger is looked at; the native check is a single cheap power-status call. */
 const CHARGER_POLL_MS = 2000;
 
@@ -31,6 +33,8 @@ type IslandPopupsOptions = {
   clipboardHistory: ClipboardHistorySnapshot;
   ownCopyAtRef: MutableRefObject<number>;
   mediaState: MediaState;
+  /** The player picked on the music page, null while the island chooses. */
+  pinnedSourceId?: string | null;
 };
 
 /**
@@ -40,10 +44,10 @@ type IslandPopupsOptions = {
  * volume and brightness changing (useLevelPopups), and a new notification from a plugin (each
  * plugin has its own switch in Settings → Plugins).
  */
-export function useIslandPopups({ settings, showPreview, canPreview, clipboardHistory, ownCopyAtRef, mediaState }: IslandPopupsOptions) {
+export function useIslandPopups({ settings, showPreview, canPreview, clipboardHistory, ownCopyAtRef, mediaState, pinnedSourceId = null }: IslandPopupsOptions) {
   const t = useTranslation();
   useCopyPopup(settings.clipboardPopup, showPreview, clipboardHistory, ownCopyAtRef, t.messages.copiedToClipboard);
-  useTrackPopup(settings.musicEnabled && settings.musicPopup, showPreview, mediaState);
+  useTrackPopup(settings.musicEnabled && settings.musicPopup, showPreview, mediaState, pinnedSourceId);
   useChargerPopup(settings.chargerPopup, showPreview, t.messages);
   useDevicePopups({ bluetooth: settings.bluetoothPopup, airplane: settings.airplanePopup, capsLock: settings.capsLockPopup, showPreview, copy: t.messages });
   useLevelPopups({ volume: settings.volumePopup, brightness: settings.brightnessPopup, active: canPreview, showPreview, copy: t.messages });
@@ -135,11 +139,18 @@ function useCopyPopup(
   }, [enabled, history, ownCopyAtRef, showPreview, title]);
 }
 
-function useTrackPopup(enabled: boolean, showPreview: IslandPopupsOptions["showPreview"], mediaState: MediaState) {
+function useTrackPopup(enabled: boolean, showPreview: IslandPopupsOptions["showPreview"], mediaState: MediaState, pinnedSourceId: string | null) {
   const key = playingTrackKey(mediaState);
   const latestRef = useRef(mediaState);
   const lastKeyRef = useRef<string | null | undefined>(undefined);
   const startedAtRef = useRef(Date.now());
+  const switchedAtRef = useRef(0);
+  const pinRef = useRef(pinnedSourceId);
+  useEffect(() => {
+    if (pinRef.current === pinnedSourceId) return;
+    pinRef.current = pinnedSourceId;
+    switchedAtRef.current = Date.now();
+  }, [pinnedSourceId]);
   useEffect(() => {
     latestRef.current = mediaState;
   });
@@ -153,6 +164,7 @@ function useTrackPopup(enabled: boolean, showPreview: IslandPopupsOptions["showP
       }
       lastKeyRef.current = key;
       if (!enabled || !isNewTrack(last, key) || Date.now() - startedAtRef.current < STARTUP_GRACE_MS) return;
+      if (Date.now() - switchedAtRef.current < SOURCE_SWITCH_QUIET_MS) return;
       const song = latestRef.current;
       showPreview({
         id: `music-${key}`,

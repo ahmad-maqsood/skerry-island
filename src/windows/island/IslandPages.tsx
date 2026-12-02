@@ -4,7 +4,7 @@ import type { SystemNotificationsController } from "../../features/messages/syst
 import { TodoNotebook } from "../../features/todos/TodoNotebook";
 import type { useTodos } from "../../features/todos/useTodos";
 import { openSettingsWindow } from "../settings/api";
-import { SettingsPanel } from "../settings/SettingsPanel";
+import { LazySettingsPanel } from "./LazySettingsPanel";
 import "../settings/IslandSettingsPage.css";
 import { TranslationPanel } from "../../features/translation/TranslationPanel";
 import { usePluginFeed, usePluginFilter } from "../../features/plugins";
@@ -77,7 +77,7 @@ export function IslandPages({
     <>
       {page === "settings" && (
         <div className="island-settings">
-          <SettingsPanel
+          <LazySettingsPanel
             settings={settings}
             onSettingsChange={onSettingsChange}
             systemNotifications={systemNotifications}
@@ -113,6 +113,9 @@ export function IslandPages({
           onCalibrate={calibrate}
           lyricsSettings={settings}
           wavesStill={settings.musicWavesStillWithSystem}
+          sources={media.sources}
+          pinnedSourceId={media.pinnedSourceId}
+          onSelectSource={media.selectSource}
         />
       )}
       {page === "clipboard" && (

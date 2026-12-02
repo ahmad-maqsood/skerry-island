@@ -17,7 +17,7 @@ The application has five windows (plus one per switched-on desktop widget), disp
 | Window Label | Frontend Entry Point | Description |
 |---|---|---|
 | `main` | Default | Floating island itself: collapsed state / expanded state / tucked state |
-| `translation` | `?window=translation` | Quick translation window, persistent, toggles visibility |
+| `translation` | `?window=translation` | Quick translation window, `create: false`, built when opened and destroyed when closed (frees its WebView2 renderer) |
 | `clipboard` | `?window=clipboard` | Independent clipboard history window, `create: false`, created on demand when enabled in settings, always on top by default |
 | `settings` | `?window=settings` | Settings window, `create: false`, created on demand |
 | `widget-clock` | `?window=widget-clock` | Desktop clock widget (Settings → Advanced → Widgets), `create: false`, created only while switched on; one `widget-<id>` window per widget |

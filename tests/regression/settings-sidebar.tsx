@@ -81,7 +81,7 @@ try {
   });
   check(listed().length === 0 && host.querySelectorAll(".settings-search__result").length > 0, "Typing replaces the page list with matching results");
   await act(async () => { host.querySelector<HTMLButtonElement>(".settings-search__result")!.click(); });
-  check(jumps.length === 1 && jumps[0].page === "collapsed" && jumps[0].group === "Pixel cat" && listed().length === 15 && box.value === "",
+  check(jumps.length === 1 && jumps[0].page === "collapsed" && jumps[0].group === "Pixel pets" && listed().length === 15 && box.value === "",
     "Picking a result reports its page and group, clears the box and brings the list back");
 
   document.documentElement.dataset.testResult = "passed";

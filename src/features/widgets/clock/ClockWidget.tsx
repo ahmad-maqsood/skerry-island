@@ -8,12 +8,16 @@ import { GLYPH_HEIGHT, layoutWord } from "./glyphs";
 import { useClockLines } from "./useClockLines";
 import { useClockColor } from "./useClockColor";
 import { useClockSize } from "./useClockSize";
+import { useInstalledWeekdayFont } from "./useInstalledWeekdayFont";
 import { clockScale, clockWindowSize } from "./size";
 import { customInk } from "./ink";
 import "./ClockWidget.css";
 
-/** How much larger than a grid unit the weekday is drawn, in pixels per unit. */
-const WEEKDAY_SCALE = 0.9;
+/**
+ * Pixels per grid unit of the weekday. The longest one (WEDNESDAY) just fits the widget at this
+ * size, so every day's letters are the same height.
+ */
+const WEEKDAY_SCALE = 0.82;
 
 /**
  * The desktop clock: the weekday in big open letters, the date and the time under it, in one
@@ -28,6 +32,7 @@ export function ClockWidget() {
   const followed = useWidgetInk(!isCustom);
   const ink = isCustom ? customInk(colorSettings.color) : followed;
   const word = layoutWord(lines.weekday);
+  const useAnurati = useInstalledWeekdayFont();
   const { width } = useClockSize();
   // The window follows the width chosen in Settings; the face inside is scaled to fill it.
   useEffect(() => {
@@ -43,16 +48,21 @@ export function ClockWidget() {
 
   return (
     <div className={isCustom ? "widget-clock widget-clock--custom" : "widget-clock"} data-tauri-drag-region style={style} role="img" aria-label={`${lines.weekday} ${lines.date} ${lines.time}`}>
-      <svg
-        className="widget-clock__weekday"
-        viewBox={`0 0 ${Math.max(word.width, 1)} ${GLYPH_HEIGHT}`}
-        style={{ width: word.width * WEEKDAY_SCALE }}
-        aria-hidden="true"
-      >
-        {word.glyphs.map((glyph, index) => (
-          <path key={index} d={glyph.path} transform={`translate(${glyph.x} 0)`} />
-        ))}
-      </svg>
+      {useAnurati ? (
+        // Spaced with real spaces, as the Mond skin does.
+        <div className="widget-clock__weekday-font" aria-hidden="true">{[...lines.weekday].join(" ")}</div>
+      ) : (
+        <svg
+          className="widget-clock__weekday"
+          viewBox={`0 0 ${Math.max(word.width, 1)} ${GLYPH_HEIGHT}`}
+          style={{ width: word.width * WEEKDAY_SCALE }}
+          aria-hidden="true"
+        >
+          {word.glyphs.map((glyph, index) => (
+            <path key={index} d={glyph.path} transform={`translate(${glyph.x} 0)`} />
+          ))}
+        </svg>
+      )}
       <div className="widget-clock__date">{lines.date}</div>
       <div className="widget-clock__time">- {lines.time} -</div>
     </div>

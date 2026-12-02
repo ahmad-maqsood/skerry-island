@@ -6,7 +6,7 @@ const GROUPS: Record<string, string[]> = {
   general: ["Startup & language", "Island tabs", "Backup & transfer"],
   behavior: ["Opening & closing", "Position", "Tuck to the edge", "Tucked appearance", "Minimize the island", "Game mode"],
   appearance: ["Theme", "Colors", "Text", "Size", "Corners", "Appearance presets"],
-  collapsed: ["On the island", "Island display priority", "Clock & Weather", "Pixel cat", "Privacy"],
+  collapsed: ["On the island", "Island display priority", "Clock & Weather", "Pixel pets", "Privacy"],
   todos: ["Tasks", "Focus timer", "Collapsed island", "Save location"],
   clipboard: ["What's saved", "Display & window", "Shortcuts", "Storage", "File shelf"],
 };
@@ -48,7 +48,7 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     check(titles(lookRows()).join() === "Tucked look,Visible edge" && lookRows()[1].classList.contains("settings-row--indent"), "Behavior: the edge look reveals its height, indented");
     await act(async () => looks()[1].click());
   } else if (category === "collapsed") {
-    check(titles(rowsOf(panel, "Pixel cat")).length === 6 && titles(rowsOf(panel, "Privacy")).join() === "Microphone & Camera Indicator", "Collapsed island: the pixel cats (with the dog and who comes when called) and the privacy dot have their own groups");
+    check(titles(rowsOf(panel, "Pixel pets")).length === 6 && titles(rowsOf(panel, "Privacy")).join() === "Microphone & Camera Indicator", "Collapsed island: the pixel pets (with the dog and who comes when called) and the privacy dot have their own groups");
   } else if (category === "todos") {
     check(titles(rowsOf(panel, "Tasks")).join() === "Carry unfinished tasks to next day,Drag to reorder,Visible rows", "Todos: the list options share a group");
     check(titles(rowsOf(panel, "Focus timer")).join() === "Use the focus timer", "Todos: the focus timer has its own group (reminders hidden while it is off)");

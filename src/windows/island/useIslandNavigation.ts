@@ -38,6 +38,8 @@ export function useIslandNavigation() {
   const revealForMessage = useCallback(() => dispatch({ type: "revealForMessage" }), []);
   /** A click on a held island: it comes out and stays until it is tucked again. */
   const releaseHold = useCallback(() => dispatch({ type: "releaseHold" }), []);
+  /** A held island stays at the edge but hovering brings it out again (the screenshot tuck uses this once the capture is over). */
+  const softenHold = useCallback(() => dispatch({ type: "softenHold" }), []);
   /** The pop-up's peek is over, or the cursor took it over: the island shows its ordinary content again. */
   const settleMessagePeek = useCallback(() => dispatch({ type: "settleMessagePeek" }), []);
   /** Slides out under the cursor; a minimized island slides back when it leaves. */
@@ -99,6 +101,7 @@ export function useIslandNavigation() {
     minimizeToEdge,
     holdTuck,
     releaseHold,
+    softenHold,
     openIslandPageForAlert,
     idleTuck,
     peekIsland,

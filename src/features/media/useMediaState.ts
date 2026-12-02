@@ -8,6 +8,7 @@ import { advanceClock, clockPosition, hasTimeline, setClockPosition, NO_CLOCK, t
 import { useAudioLevel } from "./useAudioLevel";
 import { pickMediaSource } from "./pickMediaSource";
 import { useMusicSourcePriority } from "./useMusicSourcePriority";
+import { usePinnedMediaSource } from "./usePinnedMediaSource";
 import { useMusicShortcutRegistration } from "./useMusicShortcuts";
 
 /**
@@ -302,10 +303,17 @@ export function useMediaState(enabled = true, showsLevel = true) {
     if (enabled) void refreshMediaState();
   }, [archivedKey, enabled, refreshMediaState]);
 
+  const { sources, pinnedId, togglePin } = usePinnedMediaSource(mediaState.sessions, archivedMusicSources);
   const effectiveMediaTarget = useMemo(
-    () => pickMediaSource(mediaState.sessions, musicSourcePriority),
-    [musicSourcePriority, mediaState.sessions],
+    () => pickMediaSource(mediaState.sessions, musicSourcePriority, pinnedId),
+    [musicSourcePriority, mediaState.sessions, pinnedId],
   );
+
+  /** A click on a player in the music page's switcher. */
+  const selectSource = useCallback((id: string) => {
+    setMediaCommandError(null);
+    togglePin(id);
+  }, [togglePin]);
 
   useEffect(() => {
     if (!enabled || mediaTargetRef.current === effectiveMediaTarget) {
@@ -326,5 +334,8 @@ export function useMediaState(enabled = true, showsLevel = true) {
     calibrate,
     reorderMusicSource,
     removeMusicSource,
+    sources,
+    pinnedSourceId: pinnedId,
+    selectSource,
   };
 }

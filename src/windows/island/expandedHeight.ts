@@ -1,6 +1,6 @@
 import { messagePanelHeight } from "../../features/messages/Messages";
 import type { TodoItem, TodoPageMode } from "../../features/todos/types";
-import { BASE_EXPANDED_ISLAND_HEIGHT, DAILY_NOTE_EXPANDED_ISLAND_HEIGHT, DAILY_NOTE_LARGE_ISLAND_HEIGHT, MUSIC_EXPANDED_ISLAND_HEIGHT, TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT, TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, TODO_GROW_START_ROWS, TODO_ROW_HEIGHT, getClipboardExpandedHeight, getTodoScrollStartRows, getTodoVisualRows } from "./layout";
+import { BASE_EXPANDED_ISLAND_HEIGHT, DAILY_NOTE_EXPANDED_ISLAND_HEIGHT, DAILY_NOTE_LARGE_ISLAND_HEIGHT, MUSIC_EXPANDED_ISLAND_HEIGHT, MUSIC_SOURCE_SWITCHER_HEIGHT, TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT, TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, TODO_GROW_START_ROWS, TODO_ROW_HEIGHT, getClipboardExpandedHeight, getTodoScrollStartRows, getTodoVisualRows } from "./layout";
 import { getShelfLayout } from "../../features/file-shelf/fileShelf";
 import type { IslandPage } from "./types";
 
@@ -64,6 +64,8 @@ type ExpandedHeightInput = {
   /** Actual row heights, including the inline duration picker and time-up actions. */
   todoListHeight?: number | null;
   hasMediaCommandError: boolean;
+  /** The music page shows its player switcher (two or more players open). */
+  hasMusicSwitcher?: boolean;
   isReadingMail?: boolean;
   maxPanelHeight: number;
   clipboardVisibleRows: number;
@@ -91,6 +93,7 @@ export function getExpandedIslandHeight({
   todos,
   todoListHeight = null,
   hasMediaCommandError,
+  hasMusicSwitcher = false,
   isReadingMail,
   maxPanelHeight,
   clipboardVisibleRows,
@@ -134,7 +137,7 @@ export function getExpandedIslandHeight({
         ? Math.max(0, visibleTodoRows - TODO_GROW_START_ROWS) * TODO_ROW_HEIGHT
         : Math.max(0, todoListHeight - (TODO_GROW_START_ROWS * TODO_ROW_HEIGHT - 6))))
     : page === "music"
-      ? MUSIC_EXPANDED_ISLAND_HEIGHT + (hasMediaCommandError ? 24 : 0)
+      ? MUSIC_EXPANDED_ISLAND_HEIGHT + (hasMediaCommandError ? 24 : 0) + (hasMusicSwitcher ? MUSIC_SOURCE_SWITCHER_HEIGHT : 0)
       : page === "shelf"
         ? Math.min(getShelfExpandedHeight(shelfItems), maxPanelHeight)
       : page === "translation"

@@ -1,5 +1,6 @@
 import "../../src/styles/tokens.css";
 import "../../src/styles/base.css";
+import "../../src/styles/shared-window.css";
 import "../../src/windows/island/IslandApp.css";
 import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
