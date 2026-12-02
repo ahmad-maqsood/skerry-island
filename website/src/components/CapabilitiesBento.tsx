@@ -9,25 +9,16 @@ interface CapabilitiesBentoProps {
 }
 
 export function CapabilitiesBento({onInspectImage}: CapabilitiesBentoProps) {
-  const [notifMode, setNotifMode] = useState<'feed' | 'glance'>('feed');
   const [idleMode, setIdleMode] = useState<'cat' | 'music'>('cat');
   const [workMode, setWorkMode] = useState<'todos' | 'shelf'>('todos');
   const [utilMode, setUtilMode] = useState<'system' | 'translation'>('system');
 
-  const notifImg =
-    notifMode === 'feed'
-      ? {
-          src: SCREENSHOTS.messages,
-          alt: 'Skerry expanded universal notification feed grouped by Teams and WhatsApp',
-          title: 'Unified Notification Feed',
-          caption: 'Grouped by application with newest first and single-click dismiss.',
-        }
-      : {
-          src: SCREENSHOTS.collapsedNotification,
-          alt: 'Skerry collapsed island showing a real-time Microsoft Outlook toast preview',
-          title: 'One-Line Collapsed Toast Preview',
-          caption: 'Incoming Windows toasts appear right at the top edge without blocking work.',
-        };
+  const notifImg = {
+    src: SCREENSHOTS.messages,
+    alt: 'Skerry expanded universal notification feed grouped by Teams and WhatsApp',
+    title: 'Unified Notification Feed',
+    caption: 'Grouped by application with newest first and single-click dismiss.',
+  };
 
   const idleImg =
     idleMode === 'cat'
@@ -136,29 +127,13 @@ export function CapabilitiesBento({onInspectImage}: CapabilitiesBentoProps) {
 
       {/* Asymmetric 12-Column Bento Grid Backed by Real App Screenshots */}
       <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* 01. Notifications: Collapsed Glance + Expanded Feed (7 cols) */}
+        {/* 01. Notifications: Expanded Feed (7 cols) */}
         <article className={`lg:col-span-7 ${cardClass}`}>
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-display text-xl font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8]">
                 01. Universal Windows Toast Feed
               </h3>
-              <div className={toggleGroupClass}>
-                <button
-                  type="button"
-                  onClick={() => setNotifMode('feed')}
-                  className={toggleBtnClass(notifMode === 'feed')}
-                >
-                  Expanded feed
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setNotifMode('glance')}
-                  className={toggleBtnClass(notifMode === 'glance')}
-                >
-                  One-line glance
-                </button>
-              </div>
             </div>
             <p className="mt-2.5 text-[15px] leading-relaxed text-[#4B5563] dark:text-[#A1AAB8]">
               Captures live notifications from WhatsApp, Telegram, Outlook, Teams, Chrome, and Edge
@@ -167,7 +142,7 @@ export function CapabilitiesBento({onInspectImage}: CapabilitiesBentoProps) {
               brightness.
             </p>
           </div>
-          {renderCaptureFrame(notifImg, `notif-${notifMode}`)}
+          {renderCaptureFrame(notifImg, 'notif-feed')}
         </article>
 
         {/* 02. Pixel Cat & Collapsed Music (5 cols) */}

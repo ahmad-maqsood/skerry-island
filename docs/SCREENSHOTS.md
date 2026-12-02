@@ -21,7 +21,7 @@ pnpm screenshots --push
 - `CHROME_PATH` picks the browser if Chrome or Edge is not in its usual place.
 - Run it on **Windows** to get Segoe UI like the installed app. Another system uses its own fallback font, which can change line breaks slightly.
 
-Every picture is **16:9**, the shape of the Microsoft Store gallery, and the README shows the same files. Each shot is a 16:9 area of the desktop around the island: centred on it, with room on both sides and tall enough to hold all of it. The island stays on the top edge, as it does on a real desktop. The themes picture puts the three tight crops side by side on the desktop colour, also 16:9.
+Every picture is **16:9** and at least 2400 px wide (the two collapsed-island shots get a tighter frame and are drawn at a higher density to get there), the shape of the Microsoft Store gallery, and the README shows the same files. Each shot is a 16:9 area of the desktop around the island: centred on it, with room on both sides and tall enough to hold all of it. The island stays on the top edge, as it does on a real desktop. The themes picture puts the three tight crops side by side on the desktop colour, also 16:9.
 
 The command starts this checkout's Vite server, opens each scene in a headless browser, waits for the scene to report that it is ready, and crops the picture on whole pixels. The desktop colour behind the island gives the glass materials something to blur. Only the screenshot scenes (`tests/screenshots/`) use mocked data; the app code is unchanged. The scenes start from a new install's settings (`DEFAULT_SETTINGS`: the pill design in Graphite), so a change of default look shows up in the next capture.
 
@@ -47,7 +47,6 @@ The images always come back as the `skerry-screenshots` artifact on the run page
 |---|---|---|
 | `screenshot-pixel-cat.png` | `cat` | Collapsed island with the pixel cat in place of the time |
 | `screenshot-collapsed-music.png` | `playing` | Collapsed island with a song playing |
-| `screenshot-collapsed-notification.png` | `notification` | Incoming toast preview |
 | `screenshot-messages.png` | `messages` | Expanded notification feed |
 | `screenshot-music.png` | `music` | Media controls and synchronized demo lyrics |
 | `screenshot-todos.png` | `todos` | Checklist and running focus timer |
@@ -57,4 +56,4 @@ The images always come back as the `skerry-screenshots` artifact on the run page
 | `screenshot-settings.png` | `settings` | Settings and appearance controls |
 | `screenshot-themes.png` | `themes` | Graphite, Liquid Glass, and Frosted Glass comparison |
 
-To change a screenshot, edit the relevant scene in `tests/screenshots/scene.tsx` or its fictional fixtures in `tests/screenshots/demoData.ts`, then run `pnpm screenshots <scene>`. You can also open `/tests/screenshots/scene.html?scene=<name>&wallpaper=1` under `pnpm dev` to look at a scene by eye. The capture should not contain hand-drawn UI or placeholder images.
+To change a screenshot, edit the relevant scene in `tests/screenshots/scene.tsx` or its fictional fixtures in `tests/screenshots/demoData.ts`, then run `pnpm screenshots <scene>`. The `notification` scene still exists for looking at the toast preview, but it is not one of the ten shots. You can also open `/tests/screenshots/scene.html?scene=<name>&wallpaper=1` under `pnpm dev` to look at a scene by eye. The capture should not contain hand-drawn UI or placeholder images.

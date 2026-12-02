@@ -104,10 +104,12 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 
 ### Notifications and Messages
 
-<!-- screenshot-collapsed-notification.png and screenshot-messages.png placeholders -->
-| Collapsed Toast Preview | Expanded Notification Feed |
-| :---: | :---: |
-| <img src="docs/assets/screenshots/screenshot-collapsed-notification.png" alt="Notification preview in collapsed island" width="460"><br><b>One-Line Glance</b>: Real-time toast preview with app icon and sender. | <img src="docs/assets/screenshots/screenshot-messages.png" alt="Expanded universal messages panel" width="460"><br><b>Unified Feed</b>: Grouped by application with single-click dismiss actions. |
+<!-- screenshot-messages.png placeholder -->
+<p align="center">
+  <img src="docs/assets/screenshots/screenshot-messages.png" alt="Expanded universal messages panel" width="760">
+  <br>
+  <b>Unified Feed</b>: Incoming toasts show as a one-line preview on the collapsed island; open it for the feed, grouped by application with single-click dismiss actions.
+</p>
 
 ### Media Controls and Synced Lyrics
 

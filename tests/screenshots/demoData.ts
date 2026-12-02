@@ -68,7 +68,7 @@ export function notificationSnapshot(items: SystemNotification[], revision: numb
   return { revision, enabled: true, status: "listening", hideText: false, mutedApps: [], knownApps: apps, items };
 }
 
-/** The toast the collapsed-notification shot slides in. */
+/** The toast the notification scene slides in (no longer one of the README shots). */
 export const incomingToast = (now: number) =>
   note("n5", "Microsoft Outlook", "Liam Vance", "Q3 Engineering Roadmap Review - Final deck attached", 0, now);
 
