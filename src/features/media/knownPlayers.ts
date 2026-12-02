@@ -98,3 +98,9 @@ export function packagedAppName(id: string): string | null {
   const last = family?.split(".").pop();
   return last ? last.replace(/([a-z0-9])([A-Z])/g, "$1 $2") : null;
 }
+
+/** A readable name for a plain `.exe` id that is not in the list: `C:\Tools\foobar2000.exe` reads "Foobar2000". */
+export function exeAppName(id: string): string | null {
+  const stem = /^(.+)\.exe$/i.exec(baseName(id))?.[1];
+  return stem ? stem.charAt(0).toUpperCase() + stem.slice(1) : null;
+}

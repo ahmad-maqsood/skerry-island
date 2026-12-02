@@ -17,6 +17,7 @@ pub(crate) struct MediaSessionInfo {
     pub(super) id: String,
     /// Tells this session from others of the same app: the id for the first, `id#2` ... after.
     pub(super) key: String,
+    /// The app's id again: the page names the app (`knownPlayers.ts`), so there is one list of names.
     pub(super) label: String,
     /// The song, given only for the sessions of an app that has several.
     pub(super) title: Option<String>,

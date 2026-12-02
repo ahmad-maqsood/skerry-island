@@ -25,9 +25,10 @@ test("a player is shown by the user's name, else its label, else its id", () => 
   assert.equal(sourceDisplayName(names, null, null), "");
 });
 
-test("a known app's name wins over the label the native side made from its id", () => {
-  assert.equal(sourceDisplayName({}, "WhatsApp.exe", "Whatsapp"), "WhatsApp");
+test("a player's name is read from its id here; the native side sends the id as the label", () => {
+  assert.equal(sourceDisplayName({}, "WhatsApp.exe", "WhatsApp.exe"), "WhatsApp");
   assert.equal(sourceDisplayName({}, "308046B0AF4A39CB", "308046B0AF4A39CB"), "Firefox");
-  assert.equal(sourceDisplayName({}, "SomeApp.exe", "Someapp"), "Someapp", "an unknown app keeps its label");
-  assert.equal(sourceDisplayName({ "WhatsApp.exe": "Chat" }, "WhatsApp.exe", "Whatsapp"), "Chat", "the user's name still wins");
+  assert.equal(sourceDisplayName({}, "C:\\Tools\\SomeApp.exe", "C:\\Tools\\SomeApp.exe"), "SomeApp");
+  assert.equal(sourceDisplayName({}, "chrome.exe", "Google Chrome"), "Google Chrome", "a label that is not the id is kept");
+  assert.equal(sourceDisplayName({ "WhatsApp.exe": "Chat" }, "WhatsApp.exe", "WhatsApp.exe"), "Chat", "the user's name wins");
 });

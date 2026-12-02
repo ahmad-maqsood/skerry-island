@@ -34,7 +34,7 @@ pub(super) fn get() -> Result<MediaDiagnostics, String> {
             if players.iter().any(|player: &PlayerDiagnostic| player.source_app_id == id) { continue; }
             let timeline = session::timeline_sample(&item).is_some_and(|sample| sample.has_timeline(session::current_unix_millis()));
             players.push(PlayerDiagnostic {
-                label: session::friendly_app_label(&id),
+                label: id.clone(),
                 status: if timeline { "ok" } else { "noTimeline" },
                 netease_plugin_state: None,
                 directory: None,

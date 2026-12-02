@@ -228,7 +228,7 @@ pub(super) fn list_sessions(keyed: &[KeyedSession]) -> Vec<MediaSessionInfo> {
             let shared = keyed.iter().filter(|(_, other, _)| other == id).count() > 1;
             MediaSessionInfo {
                 key: key.clone(),
-                label: friendly_app_label(id),
+                label: id.clone(),
                 title: if shared { session_title(session) } else { None },
                 id: id.clone(),
                 playing: is_playing(session),
@@ -652,26 +652,6 @@ pub(super) fn repeat_mode_label(mode: RepeatMode) -> &'static str {
     }
 }
 
-/// A short label for a raw AppUserModelId: an `.exe` name without the extension and with a capital
-/// letter (`spotify.exe` reads "Spotify"), any other id as it is. The names of known apps are not
-/// listed here: the page has the one list (`knownPlayers.ts`), reads names from the id itself and
-/// lets that list outrank this label (`sourceDisplayName`), so the two cannot drift apart.
-pub(super) fn friendly_app_label(id: &str) -> String {
-    let lowered = id.to_ascii_lowercase();
-    if let Some(stripped) = lowered.strip_suffix(".exe") {
-        if let Some(name) = stripped.rsplit(['\\', '/']).next() {
-            if !name.is_empty() {
-                let mut chars = name.chars();
-                if let Some(first) = chars.next() {
-                    return first.to_uppercase().collect::<String>() + chars.as_str();
-                }
-            }
-        }
-    }
-
-    id.to_string()
-}
-
 pub(super) fn non_empty(value: Option<String>) -> Option<String> {
     value
         .map(|value| value.trim().to_string())
@@ -695,7 +675,7 @@ pub(super) fn current_unix_millis() -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{friendly_app_label, session_keys, thumbnail_is_fresh, CachedThumbnail};
+    use super::{session_keys, thumbnail_is_fresh, CachedThumbnail};
 
     #[test]
     fn sessions_of_one_app_get_keys_of_their_own() {
@@ -706,14 +686,6 @@ mod tests {
             ids(&["308046B0AF4A39CB", "Spotify.exe", "308046B0AF4A39CB#2", "308046B0AF4A39CB#3"]),
             "the first keeps the app's id, later ones are numbered"
         );
-    }
-
-    #[test]
-    fn the_label_only_tidies_an_exe_name_and_leaves_known_names_to_the_page() {
-        assert_eq!(friendly_app_label("Spotify.exe"), "Spotify");
-        assert_eq!(friendly_app_label("C:\\Tools\\foobar2000.exe"), "Foobar2000");
-        assert_eq!(friendly_app_label("308046B0AF4A39CB"), "308046B0AF4A39CB");
-        assert_eq!(friendly_app_label("SomeApp"), "SomeApp");
     }
 
     #[test]
