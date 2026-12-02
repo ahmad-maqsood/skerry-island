@@ -28,6 +28,16 @@ export const BAR_DOG_ROUTINE: readonly DogStep[] = [
   { pose: "roll", ms: 3000, prop: "hearts" },
   { pose: "sit", ms: 1200, face: 1 },
   { pose: "happy", ms: 1400, prop: "hearts" },
+  // An itch: scratches behind its ear, cocks its head, and shakes itself off.
+  { pose: "walk", to: 0.4 },
+  { pose: "scratch", ms: 2200, face: 1 },
+  { pose: "tilt", ms: 2200, face: -1, prop: "question" },
+  { pose: "shake", ms: 1400, face: 1 },
+  { pose: "sit", ms: 1000, face: 1 },
+  // Sits up and begs, then gives up.
+  { pose: "walk", to: 0.7 },
+  { pose: "beg", ms: 3200, face: 1, prop: "hearts" },
+  { pose: "happy", ms: 1300, prop: "hearts" },
   // A long nap at the start of the lane.
   { pose: "walk", to: 0 },
   { pose: "yawn", ms: 1600, face: 1 },

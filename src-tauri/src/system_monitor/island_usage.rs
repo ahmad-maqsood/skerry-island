@@ -7,13 +7,14 @@ use std::{
 };
 use serde::Serialize;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+use crate::win32::process_memory::private_working_set;
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct IslandUsage {
     /// Processes counted: the island and everything below it.
     pub process_count: usize,
-    /// Working set of all of them together.
+    /// Private working set of all of them together, the figure Task Manager shows per process.
     pub memory_bytes: u64,
     /// Share of the whole CPU (all cores) in 0 to 100; 0 on the first read, which has nothing to compare with.
     pub cpu_percent: f32,
@@ -62,7 +63,10 @@ pub fn read() -> IslandUsage {
     for id in &ours {
         if let Some(process) = system.process(Pid::from_u32(*id)) {
             count += 1;
-            memory = memory.saturating_add(process.memory());
+            // Not `process.memory()`: that is the working set, which counts the pages the WebView2
+            // processes share once in each of them. It is the fallback for a process Windows
+            // will not report on.
+            memory = memory.saturating_add(private_working_set(*id).unwrap_or_else(|| process.memory()));
             cpu += process.cpu_usage();
         }
     }

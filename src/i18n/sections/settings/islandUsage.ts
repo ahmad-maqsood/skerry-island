@@ -14,7 +14,7 @@ export const en: SettingsIslandUsageText = {
   title: "Island resource use",
   footer: "Measured only while this page is open, every 2 seconds.",
   memory: "Memory",
-  memoryHint: "The island and the web view processes it started, together",
+  memoryHint: "The island and the web view processes it started, together, counted as Task Manager counts them",
   cpu: "Processor",
   cpuHint: "Share of your whole processor in use by the island right now",
   processes: "Processes",

@@ -5,7 +5,8 @@ import type { PoseArt } from "./sprite.ts";
 
 export type DogPose =
   | "walk" | "run" | "sit" | "alert" | "sniff" | "bark" | "bow" | "dig" | "roll"
-  | "sleep" | "down" | "happy" | "growl" | "yawn" | "leap";
+  | "sleep" | "down" | "happy" | "growl" | "yawn" | "leap"
+  | "scratch" | "tilt" | "howl" | "shake" | "beg";
 
 const STAND_TOP = [
   "................",
@@ -225,6 +226,107 @@ const GROWL_SHAKE = [
   "................",
 ] as const;
 
+/** Sitting, a hind leg up at the neck and the eyes shut with the effort: scratching an itch. */
+const SCRATCH_HEAD = [
+  "................",
+  "..........kkk...",
+  ".........kkkkkk.",
+  ".........dkkeekk",
+  ".........dkkkkke",
+] as const;
+const SCRATCH_UP = [...SCRATCH_HEAD, ".....kk.kkkckkk.", ".....kkkkkkkkkk.", ...TAIL_FLAT] as const;
+const SCRATCH_DOWN = [...SCRATCH_HEAD, ".......kkkckkkk.", "......kkkkkkkkk.", ...TAIL_UP] as const;
+
+/** Sitting with the head cocked to one side, then the other: what was that? */
+const TILT_LEFT = [
+  "................",
+  ".........d.kk...",
+  ".........dkkkkk.",
+  ".........kkkekkk",
+  ".........dkkkkke",
+  ...SIT_BODY,
+  ...TAIL_UP,
+] as const;
+const TILT_RIGHT = [
+  "................",
+  "..........kk..d.",
+  "..........kkkkd.",
+  ".........kkkekkk",
+  "..........kkkkke",
+  ...SIT_BODY,
+  ...TAIL_FLAT,
+] as const;
+
+/** The head thrown back and the mouth open at the sky: a long howl. */
+const HOWL_OPEN = [
+  "...........kp...",
+  "..........kkkk..",
+  ".........dkkekk.",
+  ".........dkkkkk.",
+  "........kkkkkk..",
+  "........kkkckkk.",
+  ".......kkkkkkkk.",
+  ...TAIL_FLAT,
+] as const;
+const HOWL_SHUT = [
+  "...........kk...",
+  "..........kkkk..",
+  ".........dkkekk.",
+  ".........dkkkkk.",
+  "........kkkkkk..",
+  "........kkkckkk.",
+  ".......kkkkkkkk.",
+  ...TAIL_UP,
+] as const;
+
+/** Standing and shaking the water off: the whole body blurs to one side, then the other. */
+const SHAKE_LEFT = [
+  "................",
+  ".k........kkk...",
+  "kk.......kkkkkk.",
+  "kk.......dkkekkk",
+  "kkkkkkkkkdkkkkke",
+  "kkkkkkkkkkckkk..",
+  ".kkkkkkkkkkkkk..",
+  ".k.k.......k.k..",
+  ".k.k.......k.k..",
+] as const;
+const SHAKE_RIGHT = [
+  "................",
+  "k.........kkk...",
+  ".k.......kkkkkk.",
+  ".k.......dkkekkk",
+  "..kkkkkkkdkkkkke",
+  "..kkkkkkkkkkkkkk",
+  "...kkkkkkkkkkkk.",
+  "...k.k.....k.k..",
+  "...k.k.....k.k..",
+] as const;
+
+/** Sitting up tall on its haunches, the front paws held out and the tongue showing: begging. */
+const BEG_PAWS_OUT = [
+  "..........kkk...",
+  ".........kkkkkk.",
+  ".........dkkekkk",
+  ".........dkkpkke",
+  "........kkkckkk.",
+  ".......kkkkkkkkk",
+  ".......kkkkkkkk.",
+  "....kkkkkkkkkk..",
+  "kkkkkkkkkkk.kk..",
+] as const;
+const BEG_PAWS_DOWN = [
+  "..........kkk...",
+  ".........kkkkkk.",
+  ".........dkkekkk",
+  ".........dkkkkke",
+  "........kkkckkk.",
+  ".......kkkkkkkk.",
+  "......kkkkkkkkkk",
+  "....kkkkkkkkkk..",
+  "kkkkkkkkkkk.kk..",
+] as const;
+
 const EYE = { x: 12, y: 3 } as const;
 
 export const DOG_POSES: Record<DogPose, PoseArt> = {
@@ -244,4 +346,9 @@ export const DOG_POSES: Record<DogPose, PoseArt> = {
   growl: { frames: [GROWL_STIFF, GROWL_SHAKE], frameMs: 140 },
   yawn: { frames: [YAWN_WIDE, YAWN_SMALL], frameMs: 1600 },
   leap: { frames: [LEAP], blink: EYE },
+  scratch: { frames: [SCRATCH_UP, SCRATCH_DOWN], frameMs: 130 },
+  tilt: { frames: [TILT_LEFT, TILT_RIGHT], frameMs: 900, blink: EYE },
+  howl: { frames: [HOWL_OPEN, HOWL_SHUT], frameMs: 1100 },
+  shake: { frames: [SHAKE_LEFT, SHAKE_RIGHT], frameMs: 90 },
+  beg: { frames: [BEG_PAWS_OUT, BEG_PAWS_DOWN], frameMs: 420, blink: { x: 12, y: 2 } },
 };

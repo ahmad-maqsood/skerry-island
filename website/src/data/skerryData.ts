@@ -19,7 +19,6 @@ export const SCREENSHOTS = {
   music: assetUrl('src/assets/screenshots/screenshot-music.webp'),
   pixelCat: assetUrl('src/assets/screenshots/screenshot-pixel-cat.webp'),
   collapsedMusic: assetUrl('src/assets/screenshots/screenshot-collapsed-music.webp'),
-  collapsedNotification: assetUrl('src/assets/screenshots/screenshot-collapsed-notification.webp'),
   messages: assetUrl('src/assets/screenshots/screenshot-messages.webp'),
   todos: assetUrl('src/assets/screenshots/screenshot-todos.webp'),
   translation: assetUrl('src/assets/screenshots/screenshot-translation.webp'),
@@ -65,15 +64,6 @@ export const HERO_SCREENSHOT_SLIDES: HeroScreenshotSlide[] = [
       'While music plays, the collapsed island shows the song along the top edge of your primary display, without opening.',
     src: SCREENSHOTS.collapsedMusic,
     alt: 'Skerry collapsed island showing the song that is playing',
-  },
-  {
-    id: 'toast-glance',
-    label: 'Toast Glance',
-    title: 'One-Line Notification Preview',
-    caption:
-      'Incoming Windows toast notifications from Outlook, WhatsApp, Teams, and browsers appear inline without blocking the corner of your screen.',
-    src: SCREENSHOTS.collapsedNotification,
-    alt: 'Skerry collapsed island displaying a real-time Microsoft Outlook toast preview',
   },
   {
     id: 'messages',
