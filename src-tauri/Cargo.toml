@@ -53,13 +53,15 @@ windows-future = { version = "0.2", features = ["std"] }
 wmi = { version = "0.18", default-features = false }
 zstd = { version = "0.13", default-features = false }
 
-# Release builds only (CI's clippy and test runs use the dev profile). Whole-program optimisation
-# in one codegen unit makes the executable smaller, so less code is paged in; symbols are stripped.
-# `panic = "abort"` is left out on purpose: the media worker (media_control/worker.rs) catches a
-# panicking job with `catch_unwind` and carries on, which needs the default unwinding.
+# Release builds only (CI's clippy and test runs use the dev profile). Thin LTO with 4 codegen
+# units keeps most of what whole-program optimisation gains (a smaller executable, so less code is
+# paged in) at a good deal less build time than one unit with full LTO, which made the release
+# take 15 to 20 minutes. Symbols are stripped. `panic = "abort"` is left out on purpose: the media
+# worker (media_control/worker.rs) catches a panicking job with `catch_unwind` and carries on,
+# which needs the default unwinding.
 [profile.release]
-codegen-units = 1
-lto = true
+codegen-units = 4
+lto = "thin"
 strip = true
 
 [lints.clippy]

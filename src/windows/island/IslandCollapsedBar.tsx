@@ -217,7 +217,18 @@ export function IslandCollapsedBar({
         >
           {updatePending && <span className="island-update-dot island-update-dot--inline" aria-hidden="true" />}
           {/* The new-song popup already shows the cover as its icon, so the bar's own cover waits until it is gone. */}
-          {collapsedCover && preview?.kind !== "music" && !previewLeaving && <img className="collapsed-cover" src={collapsedCover} alt="" draggable={false} />}
+          {collapsedCover && preview?.kind !== "music" && !previewLeaving && <img
+            className="collapsed-cover"
+            src={collapsedCover}
+            alt=""
+            draggable={false}
+            // Like the waves: a click on the cover opens the music page (not after a window drag).
+            onClick={(event) => {
+              if (event.detail !== 0 && didDragRef.current) return;
+              event.stopPropagation();
+              onOpenPage("music");
+            }}
+          />}
           <CollapsedMessageContent preview={preview} enabled={!isExpanded && !isTucked} holdIdle={previewLeaving}>
             {showCollapsedText && collapsedItem === "lyrics" && (
               <CollapsedLyric mediaState={mediaState} lyricsSettings={lyricsSettings} active={!isExpanded} />
