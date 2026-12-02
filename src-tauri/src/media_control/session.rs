@@ -69,10 +69,13 @@ pub(super) fn thumbnail_is_fresh(entry: &CachedThumbnail, key: &str, now_ms: i64
     }
 }
 
-/// Caches the last decoded album-art data URL so the 1.5s state poll does not
-/// re-read and re-encode the same artwork on every tick. Keyed by the current
-/// source app, title and artist, which is stable while a track is playing.
-pub(super) static THUMBNAIL_CACHE: OnceLock<Mutex<Option<CachedThumbnail>>> = OnceLock::new();
+/// Caches the decoded album-art data URL of each session (the key `session_keys` gives it) so the
+/// 1.5s state poll does not re-read and re-encode the same artwork on every tick. Each entry is
+/// keyed by the session, title and artist, which is stable while a track is playing. One entry
+/// per session, so two players taking turns on the island (two browser tabs, say) do not push each
+/// other's cover out; the oldest goes when there are more sessions than slots.
+pub(super) static THUMBNAIL_CACHE: OnceLock<Mutex<Vec<(String, CachedThumbnail)>>> = OnceLock::new();
+const THUMBNAIL_CACHE_SLOTS: usize = 6;
 
 pub(super) fn on_media_thread<T, F>(operation: F) -> Result<T, String>
 where
@@ -413,7 +416,7 @@ pub(super) fn read_media_state_from_manager(
 
     let now_ms = current_unix_millis();
     let (position_ms, duration_ms) = read_timeline(&session, &session_key, is_playing, playback_rate, now_ms);
-    let Metadata { title, artist, album, thumbnail } = read_metadata(&session, source_app.as_deref());
+    let Metadata { title, artist, album, thumbnail } = read_metadata(&session, Some(&session_key));
 
     Ok(MediaState {
         available: true,
@@ -530,7 +533,7 @@ pub(super) struct Metadata {
     pub(super) thumbnail: Option<String>,
 }
 
-pub(super) fn read_metadata(session: &MediaSession, source_app: Option<&str>) -> Metadata {
+pub(super) fn read_metadata(session: &MediaSession, session_key: Option<&str>) -> Metadata {
     let Ok(operation) = session.TryGetMediaPropertiesAsync() else {
         return Metadata::default();
     };
@@ -541,7 +544,7 @@ pub(super) fn read_metadata(session: &MediaSession, source_app: Option<&str>) ->
     let title = non_empty(properties.Title().ok().map(|value| value.to_string()));
     let artist = non_empty(properties.Artist().ok().map(|value| value.to_string()));
     let album = non_empty(properties.AlbumTitle().ok().map(|value| value.to_string()));
-    let thumbnail = cached_thumbnail(source_app, title.as_deref(), artist.as_deref(), || {
+    let thumbnail = cached_thumbnail(session_key, title.as_deref(), artist.as_deref(), || {
         properties.Thumbnail().ok()
     });
 
@@ -549,23 +552,24 @@ pub(super) fn read_metadata(session: &MediaSession, source_app: Option<&str>) ->
 }
 
 pub(super) fn cached_thumbnail(
-    source_app: Option<&str>,
+    session_key: Option<&str>,
     title: Option<&str>,
     artist: Option<&str>,
     read_reference: impl FnOnce() -> Option<IRandomAccessStreamReference>,
 ) -> Option<String> {
+    let slot = session_key.unwrap_or_default();
     let key = format!(
         "{}|{}|{}",
-        source_app.unwrap_or_default(),
+        slot,
         title.unwrap_or_default(),
         artist.unwrap_or_default()
     );
-    let cache = THUMBNAIL_CACHE.get_or_init(|| Mutex::new(None));
+    let cache = THUMBNAIL_CACHE.get_or_init(|| Mutex::new(Vec::new()));
     let now = current_unix_millis();
     let mut previous = None;
 
     if let Ok(guard) = cache.lock() {
-        if let Some(entry) = guard.as_ref() {
+        if let Some((_, entry)) = guard.iter().find(|(known, _)| known == slot) {
             if thumbnail_is_fresh(entry, &key, now) {
                 return entry.value.clone();
             }
@@ -583,7 +587,11 @@ pub(super) fn cached_thumbnail(
     let misses = if found { 0 } else { misses.saturating_add(1) };
 
     if let Ok(mut guard) = cache.lock() {
-        *guard = Some(CachedThumbnail { key, value: value.clone(), first_read_ms, last_read_ms: now, misses });
+        guard.retain(|(known, _)| known != slot);
+        guard.push((slot.to_string(), CachedThumbnail { key, value: value.clone(), first_read_ms, last_read_ms: now, misses }));
+        if guard.len() > THUMBNAIL_CACHE_SLOTS {
+            guard.remove(0);
+        }
     }
 
     value
