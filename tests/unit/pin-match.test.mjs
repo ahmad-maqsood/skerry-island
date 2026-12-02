@@ -13,8 +13,8 @@ test("no pick stays none; a pick that is where it was stays", () => {
 
 test("when an earlier tab closes the pick follows its song to the new key", () => {
   assert.deepEqual(rematchPin(pin(2, "B"), [tab(1, "B")]), pin(1, "B"), "the second tab is now the first");
-  assert.deepEqual(rematchPin(pin(3, "C"), [tab(1, "A"), tab(2, "C")]), pin(2, "C"), "the key still exists for another tab");
-  assert.deepEqual(rematchPin(pin(2, "B"), [tab(1, "C"), tab(2, "A")]), pin(2, "B"), "the key exists but the song is not found elsewhere: stays");
+  assert.deepEqual(rematchPin(pin(3, "C"), [tab(1, "A"), tab(2, "C")]), pin(2, "C"), "the last key is gone and its song is on the second tab");
+  assert.deepEqual(rematchPin(pin(2, "B"), [tab(1, "B"), tab(2, "A")]), pin(1, "B"), "the key exists for another tab, whose song is not the pick's");
 });
 
 test("a tab that went on to its next song keeps the pick", () => {
