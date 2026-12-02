@@ -5,14 +5,15 @@
 
   <p>The modern, lightweight Dynamic Island for Windows.</p>
 
-  <p><a href="https://ahmad-maqsood.github.io/skerry-island/">Website</a></p>
-
   <p>
     <a href="https://github.com/ahmad-maqsood/skerry-island/releases/latest">
       <img src="docs/assets/download-github.svg" alt="Download Skerry from GitHub" height="52"></a>
     &nbsp;&nbsp;
     <a href="https://apps.microsoft.com/detail/9MV21HG0T71J?mode=direct">
       <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download Skerry from the Microsoft Store" height="52"></a>
+    &nbsp;&nbsp;
+    <a href="https://ahmad-maqsood.github.io/skerry-island/">
+      <img src="docs/assets/visit-website.svg" alt="Visit the Skerry website" height="52"></a>
   </p>
 
   <p>
