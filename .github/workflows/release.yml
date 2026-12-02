@@ -7,7 +7,8 @@ name: Release
 #                     Leave it empty to release the version already in the files.
 #   publish unticked: a quick trial. Builds and signs only the NSIS installer and attaches it, with
 #                     the plugin packages, to the run. No MSI and no update manifest, so it cannot
-#                     be published.
+#                     be published. It skips link-time optimisation to build faster, so its
+#                     executable is a little larger than a release's.
 #   publish ticked:   the full release: runs the frontend checks, builds and signs both the NSIS and
 #                     MSI installers, then publishes a GitHub release that in-app updates pick up.
 #                     The release description is written for you (scripts/release/release-notes.mjs):
@@ -151,7 +152,9 @@ jobs:
           workspaces: |
             src-tauri
             plugins
-          shared-key: skerry-release
+          # A trial build (below) compiles with other profile settings, so it keeps a cache of its
+          # own instead of filling the release one with a second set of artifacts.
+          shared-key: ${{ inputs.publish && 'skerry-release' || 'skerry-trial' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -189,9 +192,16 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
 
+      # A trial is for trying the app, not for shipping it: no link-time optimisation and more
+      # codegen units (what Cargo.toml's release profile sets differently) cut the compile and link
+      # time a good deal, for a somewhat larger and slower executable. The output stays in
+      # target/release, so the upload step below is unchanged. A published release never uses these.
       - name: Build and sign a trial installer
         if: ${{ !inputs.publish }}
         shell: bash
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "off"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
         run: node scripts/release/release.mjs --no-upload --nsis-only
 
       - name: Attach the installer to this run
