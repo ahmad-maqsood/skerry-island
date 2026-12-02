@@ -21,15 +21,15 @@ export async function checkSettingsSearch({ check, openPage, type }: Helpers) {
   await openPage("general");
   check(input() && input().getAttribute("aria-label") === "Search settings", "The sidebar has a labelled search box");
 
-  await type(input(), "pixel cat");
-  check(label(results()[0]) === "Pixel cat" && results().some((button) => label(button) === "Show a pixel cat on the island"),
+  await type(input(), "pixel pets");
+  check(label(results()[0]) === "Pixel pets" && results().some((button) => label(button) === "Show a pixel cat on the island"),
     "Typing finds a group and its settings by name");
   check(document.querySelectorAll(".settings-sidebar__item[data-category]").length === 0
     && document.querySelector(".settings-search__status")?.textContent === `${results().length} matches`,
   "While searching, the results take the page list's place and the count is announced");
 
   const cat = results().find((button) => label(button) === "Show a pixel cat on the island")!;
-  check(cat.querySelector(".settings-search__where")?.textContent === "Collapsed island › Pixel cat", "A result says which page and group it is on");
+  check(cat.querySelector(".settings-search__where")?.textContent === "Collapsed island › Pixel pets", "A result says which page and group it is on");
   await act(async () => cat.click());
   await wait(60);
   check(openCategory() === "collapsed" && input().value === "" && document.querySelectorAll(".settings-sidebar__item[data-category]").length > 0,

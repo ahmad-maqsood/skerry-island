@@ -19,7 +19,7 @@ export type PixelCatText = {
 };
 
 export const en: PixelCatText = {
-  title: "Pixel cat",
+  title: "Pixel pets",
   show: "Show a pixel cat on the island",
   description: "A little cat walks along the island in place of the time, and the island gets a bit wider to give it room. It steps aside while a song plays.",
   showBarDog: "Show a pixel dog on the island",
@@ -34,6 +34,6 @@ export const en: PixelCatText = {
   callCat: "Cat",
   callDog: "Dog",
   callBoth: "Both",
-  stillWithSystem: "Keep the cats still when Windows animations are off",
-  descriptionStillWithSystem: "Off by default, so the cats move even when Animation effects is switched off in Windows. Turn this on if you prefer less motion.",
+  stillWithSystem: "Keep the pets still when Windows animations are off",
+  descriptionStillWithSystem: "Off by default, so the cat and the dog move even when Animation effects is switched off in Windows. Turn this on if you prefer less motion.",
 };

@@ -43,8 +43,7 @@ localStorage.setItem(LOCALE_STORAGE_KEY, "en");
 localStorage.setItem("skerry-current-date", date);
 // The clock is on by default and adds width; the exact 240px notch check needs it off (the clockWeather run turns it on itself).
 if (customNotch && !query.has("clockWeather")) localStorage.setItem("skerry-clock-weather", JSON.stringify({ showClock: false }));
-// This tour exercises the embedded settings page even though new users get a separate window.
-localStorage.setItem("skerry-detached-settings", "false");
+localStorage.setItem("skerry-detached-settings", "false"); // The tour exercises the embedded settings page.
 // Exercise the explicitly selected style after the one-time default migration.
 localStorage.setItem("skerry-todos", JSON.stringify(empty ? [] : TOUR_TODOS));
 localStorage.setItem("skerry-qq-notification-access-requested", "true");
@@ -116,6 +115,7 @@ mockIPC((command, payload) => {
 mockWindows("main");
 // Initialize the updater after IPC mocks exist, so ?update=1 exercises its real startup path.
 const { IslandApp } = await import("../../src/windows/island/IslandApp");
+await (await import("../../src/windows/island/LazySettingsPanel")).loadSettingsPanel(); // Fetched now so the fixed waits hold.
 // As main.tsx does: the attached / detached look follows the (mocked) native answer.
 trackIslandTopEdge();
 

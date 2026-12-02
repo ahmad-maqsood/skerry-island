@@ -35,6 +35,19 @@
   filter: drop-shadow(0 0 1.5px var(--widget-edge)) drop-shadow(var(--widget-shadow));
   transition: fill 0.8s ease;
 }
+/* The weekday in the user's installed Anurati (useInstalledWeekdayFont). The size fits the longest
+   weekday; its capitals are 0.8em high, and the line box is cut down to them. */
+.widget-clock__weekday-font {
+  font-family: "Skerry Installed Anurati";
+  font-size: 54px;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 0.8;
+  white-space: pre;
+  position: relative;
+  top: 0.1em;
+  text-shadow: 0 0 2px var(--widget-edge), var(--widget-shadow);
+}
 /* A picked colour should keep up with the picker as it is dragged. */
 .widget-clock--custom,
 .widget-clock--custom .widget-clock__weekday {
@@ -42,18 +55,17 @@
 }
 .widget-clock__date,
 .widget-clock__time {
-  font-size: 21px;
   line-height: 1.25;
-  letter-spacing: 0.04em;
-  word-spacing: 0.2em;
+  letter-spacing: 0.02em;
   text-shadow: 0 0 2px var(--widget-edge), var(--widget-shadow);
   white-space: nowrap;
 }
+/* Sizes and gaps in the Mond skin's proportions: both gaps look about half a weekday letter high. */
 .widget-clock__date {
-  margin-top: 24px;
+  margin-top: 15px;
+  font-size: 24px;
 }
 .widget-clock__time {
-  margin-top: 28px;
-  /* The dashes sit close to the time. */
-  word-spacing: 0;
+  margin-top: 8px;
+  font-size: 20px;
 }

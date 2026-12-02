@@ -36,6 +36,7 @@ export type MusicText = {
   progress: string;
   openSettings: string;
   waves: { title: string; still: string; stillHint: string };
+  sources: { label: string; pin: (name: string, playing: boolean) => string; unpin: (name: string) => string };
 };
 
 export const en: MusicText = {
@@ -77,5 +78,10 @@ export const en: MusicText = {
     title: "Music waves",
     still: "Keep the waves still when Windows animations are off",
     stillHint: "Off, they keep moving whatever Windows is set to.",
+  },
+  sources: {
+    label: "Players",
+    pin: (name, playing) => `Stay on ${name} (${playing ? "playing" : "paused"})`,
+    unpin: (name) => `Staying on ${name}. Click to switch automatically again`,
   },
 };

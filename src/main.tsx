@@ -1,15 +1,9 @@
-import React from "react";
+import React, { type ReactNode } from "react";
 import ReactDOM from "react-dom/client";
 import "./styles/tokens.css";
 import "./styles/fonts.css";
 import "./styles/base.css";
-import { IslandApp } from "./windows/island/IslandApp";
-import { TranslationWindow } from "./windows/translation/TranslationWindow";
-import { SettingsWindow } from "./windows/settings/SettingsWindow";
-import { ClipboardWindow } from "./windows/clipboard/ClipboardWindow";
-import { WidgetWindow } from "./windows/widgets/WidgetWindow";
 import { I18nProvider, loadLocale, TRANSLATIONS } from "./i18n";
-import { trackIslandTopEdge } from "./windows/island/topEdge";
 import { installSameWindowStorageEvents } from "./lib/sameWindowStorageEvents";
 import { shouldPreventContextMenu } from "./lib/contextMenu";
 import { applyDocumentTheme } from "./features/appearance/useDocumentTheme";
@@ -21,6 +15,32 @@ import { restoreConfigBeforeMount } from "./features/config-transfer/bootstrap";
 const windowKind = new URLSearchParams(window.location.search).get("window");
 // First, so errors while the window starts are in the diagnostic log when it is on.
 installAppLogCapture();
+
+/**
+ * The root of this window. Each window loads only its own code (a separate chunk), not the island,
+ * the settings pages and everything else the other windows need, which every window's renderer
+ * would otherwise parse and keep in memory.
+ */
+async function loadWindowRoot(kind: string | null): Promise<ReactNode> {
+  if (kind === "translation") {
+    const { TranslationWindow } = await import("./windows/translation/TranslationWindow");
+    return <TranslationWindow />;
+  }
+  if (kind === "settings") {
+    const { SettingsWindow } = await import("./windows/settings/SettingsWindow");
+    return <SettingsWindow />;
+  }
+  if (kind === "clipboard") {
+    const { ClipboardWindow } = await import("./windows/clipboard/ClipboardWindow");
+    return <ClipboardWindow />;
+  }
+  if (kind?.startsWith("widget-")) {
+    const { WidgetWindow } = await import("./windows/widgets/WidgetWindow");
+    return <WidgetWindow kind={kind} />;
+  }
+  const { IslandApp } = await import("./windows/island/IslandApp");
+  return <IslandApp />;
+}
 
 async function mountApp() {
   await restoreConfigBeforeMount();
@@ -36,6 +56,7 @@ async function mountApp() {
   }, true);
 
   if (windowKind === null) {
+    const { trackIslandTopEdge } = await import("./windows/island/topEdge");
     trackIslandTopEdge();
     // Settings can be shown inside the island, which then shares this window with it.
     installSameWindowStorageEvents();
@@ -59,21 +80,11 @@ async function mountApp() {
     true,
   );
 
+  // Loaded before the first render, so the window shows no loading state of its own.
+  const root = await loadWindowRoot(windowKind);
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <React.StrictMode>
-      <I18nProvider>
-        {windowKind === "translation" ? (
-          <TranslationWindow />
-        ) : windowKind === "settings" ? (
-          <SettingsWindow />
-        ) : windowKind === "clipboard" ? (
-          <ClipboardWindow />
-        ) : windowKind?.startsWith("widget-") ? (
-          <WidgetWindow kind={windowKind} />
-        ) : (
-          <IslandApp />
-        )}
-      </I18nProvider>
+      <I18nProvider>{root}</I18nProvider>
     </React.StrictMode>,
   );
 }

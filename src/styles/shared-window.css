@@ -1,0 +1,107 @@
+/*
+ * Styles the island shares with the standalone Settings and Clipboard windows. Each window loads
+ * only the CSS its own code imports (main.tsx), so each of them imports this file.
+ */
+.stage--font-pixel {
+  font-family: sans-serif;
+  font-synthesis: weight;
+  -webkit-font-smoothing: none;
+}
+
+.stage--font-pixel .todo-form input,
+.stage--font-pixel textarea,
+.stage--font-pixel .todo-title,
+.stage--font-pixel .todo-title-input,
+.stage--font-pixel .archive-card__date {
+  font-family: inherit;
+}
+
+.icon-button {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 0;
+  color: var(--text-2);
+  background: var(--color-white-a08);
+  border: 0;
+  border-radius: var(--radius-circle);
+  outline: none;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background 140ms ease,
+    transform 140ms ease;
+}
+
+/* One element selector above the single-modifier colour rules (settings active, reset, todo page),
+   so hover wins over them whatever order the stylesheets load in. */
+.icon-button:hover:is(button) {
+  color: var(--color-fg-strong);
+  background: rgba(var(--overlay-rgb), 0.15);
+}
+
+.icon-button:active {
+  transform: translateY(1px);
+}
+
+.icon-button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.save-check-icon {
+  flex: 0 0 auto;
+  animation: saveCheckPop 420ms ease both;
+}
+
+.save-check-icon path,
+.save-check-icon polyline,
+.save-check-icon line {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: saveCheckDraw 420ms ease forwards;
+}
+
+@keyframes saveButtonPop {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes saveCheckPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes saveCheckDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-button {
+    transition: none;
+  }
+
+  .save-check-icon,
+  .save-check-icon path,
+  .save-check-icon polyline,
+  .save-check-icon line {
+    animation: none;
+  }
+}

@@ -8,6 +8,7 @@ import { dockSettingsWindow, setSettingsWindowTheme, showSettingsWindow } from "
 import { saveDetachedSettings } from "./storage";
 import { SettingsPanel } from "./SettingsPanel";
 import { useSettingsPresentation } from "./useSettingsPresentation";
+import "../../styles/shared-window.css";
 import "./SettingsWindow.css";
 
 /** The standalone settings window, used when General → Separate settings window is on. */

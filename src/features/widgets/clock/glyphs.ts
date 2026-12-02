@@ -1,19 +1,19 @@
 /**
  * The big weekday's letters, as filled outlines on a 56-unit-high grid with 10-unit strokes. Our
- * own lettering in the style of the Mond desktop skin: bold, wide and far apart, with open joints
+ * own lettering in the style of the Mond desktop skin: bold, wide and spaced out, with open joints
  * whose ends are cut at an angle, and an A without a crossbar. Only the letters of the seven
  * weekdays exist. Holes (the O) need the even-odd fill rule (ClockWidget.css).
  */
 export const GLYPH_HEIGHT = 56;
-const LETTER_GAP = 40;
-const SPACE = 48;
+const LETTER_GAP = 26;
+const SPACE = 36;
 
 type Glyph = { width: number; path: string };
 
 const GLYPHS: Record<string, Glyph> = {
   A: { width: 50, path: "M0 56L19 0H31L50 56H39L25 14L11 56Z" },
   D: { width: 48, path: "M0 0H10V56H0ZM17 0H24C39 0 48 12 48 28S39 56 24 56H17L26 46C33.5 45 38 38 38 28S33.5 11 26 10Z" },
-  E: { width: 38, path: "M0 0H38V10H9ZM0 23H34V33H10V46H38V56H0Z" },
+  E: { width: 42, path: "M0 0H42V10H9ZM0 23H38V33H10V46H42V56H0Z" },
   F: { width: 38, path: "M0 0H38V10H9ZM0 23H36V33H10V56H0Z" },
   H: { width: 44, path: "M0 0H10V56H0ZM34 0H44V56H34ZM15 23H29V33H15Z" },
   I: { width: 10, path: "M0 0L10 9V56H0Z" },

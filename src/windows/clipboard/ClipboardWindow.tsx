@@ -5,6 +5,7 @@ import { useClipboardHistory } from "../../features/clipboard/useClipboardHistor
 import { useDocumentTheme, useStoredTheme } from "../../features/appearance/useDocumentTheme";
 import { closeClipboardWindow, dragClipboardWindow, resizeClipboardWindow, type ClipboardResizeDirection } from "./api";
 import { useClipboardWindow } from "./useClipboardWindow";
+import "../../styles/shared-window.css";
 import "./ClipboardWindow.css";
 
 const EDGES: ClipboardResizeDirection[] = ["North", "South", "East", "West", "NorthEast", "NorthWest", "SouthEast", "SouthWest"];

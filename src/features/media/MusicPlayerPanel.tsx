@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { MicVocal, Music2, Pause, Play, RefreshCcw, SkipBack, SkipForward } from "lucide-react";
 import { useTranslation } from "../../i18n";
-import type { MediaState } from "./api";
+import type { MediaSessionInfo, MediaState } from "./api";
+import { MusicSourceSwitcher } from "./MusicSourceSwitcher";
 import { MusicEqualizer } from "./MusicEqualizer";
 import { MusicIdle } from "./MusicIdle";
 import { MusicProgress } from "./MusicProgress";
@@ -37,6 +38,10 @@ type MusicPlayerPanelProps = {
   lyricsSettings?: LyricsSettings & { lyricsOffsetMs: number };
   /** Hold the equalizer still when Windows animations are off. */
   wavesStill?: boolean;
+  /** The players the switcher offers; it shows when there are at least two. */
+  sources?: MediaSessionInfo[];
+  pinnedSourceId?: string | null;
+  onSelectSource?: (id: string) => void;
 };
 
 /**
@@ -58,6 +63,9 @@ export function MusicPlayerPanel({
   onCalibrate,
   lyricsSettings = NO_LYRICS,
   wavesStill = false,
+  sources = [],
+  pinnedSourceId = null,
+  onSelectSource,
 }: MusicPlayerPanelProps) {
   const t = useTranslation();
   const { diagnostics } = useMediaDiagnostics(mediaState.activeSessionId ?? mediaState.sourceApp);
@@ -90,6 +98,10 @@ export function MusicPlayerPanel({
 
   return (
     <section className={className} style={style} aria-label={t.music.playerLabel}>
+      {onSelectSource && sources.length > 1 && (
+        <MusicSourceSwitcher sources={sources} activeId={mediaState.activeSessionId} pinnedId={pinnedSourceId} onSelect={onSelectSource} />
+      )}
+
       {hasTrack ? (
         <header className="music-player__head">
           <div className="music-player__cover" aria-hidden="true">
