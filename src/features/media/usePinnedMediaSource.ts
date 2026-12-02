@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MediaSessionInfo } from "./api";
+import { offeredSources } from "./offeredSources";
 import { rematchPin, type Pin } from "./pinMatch";
 import type { KnownMediaSource } from "./storage";
 
@@ -17,10 +18,7 @@ const samePin = (a: Pin | null, b: Pin | null) => a?.key === b?.key && a?.title 
  */
 export function usePinnedMediaSource(sessions: MediaSessionInfo[], archived: KnownMediaSource[]) {
   const [pick, setPick] = useState<Pin | null>(null);
-  const sources = useMemo(() => {
-    const hidden = new Set(archived.map((source) => source.id));
-    return sessions.filter((session) => !hidden.has(session.id));
-  }, [archived, sessions]);
+  const sources = useMemo(() => offeredSources(sessions, archived), [archived, sessions]);
   const isOpen = sources.some((source) => source.key === pick?.key);
 
   useEffect(() => {
