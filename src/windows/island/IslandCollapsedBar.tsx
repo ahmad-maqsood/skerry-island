@@ -220,11 +220,20 @@ export function IslandCollapsedBar({
           {collapsedCover && preview?.kind !== "music" && !previewLeaving && <img
             className="collapsed-cover"
             src={collapsedCover}
-            alt=""
+            alt={t.island.openMusic}
             draggable={false}
             // Like the waves: a click on the cover opens the music page (not after a window drag).
+            // It is a button for the keyboard and screen readers too, so Enter and Space open it.
+            role="button"
+            tabIndex={0}
             onClick={(event) => {
               if (event.detail !== 0 && didDragRef.current) return;
+              event.stopPropagation();
+              onOpenPage("music");
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
               event.stopPropagation();
               onOpenPage("music");
             }}

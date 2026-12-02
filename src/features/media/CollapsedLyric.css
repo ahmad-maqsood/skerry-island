@@ -39,3 +39,8 @@
   /* A click on it opens the music page (IslandCollapsedBar.tsx), unlike the rest of the bar. */
   cursor: pointer;
 }
+
+.collapsed-cover:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
