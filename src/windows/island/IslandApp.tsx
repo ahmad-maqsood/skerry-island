@@ -111,6 +111,7 @@ export function IslandApp() {
     clipboardHistory,
     ownCopyAtRef: clipboard.ownCopyAtRef,
     mediaState: media.mediaState,
+    pinnedSourceId: media.pinnedSourceId,
   });
 
   const { features, navigateToPage: openEnabledPage } = useIslandFeatures({
