@@ -113,10 +113,14 @@ pub(super) fn session_keys(ids: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// Every session Windows lists with its app id and key, in Windows' order.
+/// A session with its key and its app id, in that order (`keyed_sessions`).
+pub(super) type KeyedSession = (String, String, MediaSession);
+
+/// Every session Windows lists with its app id and key, in Windows' order. A state read lists them
+/// once and passes the list on, since each listing asks Windows again.
 pub(super) fn keyed_sessions(
     manager: &MediaSessionManager,
-) -> Result<Vec<(String, String, MediaSession)>, String> {
+) -> Result<Vec<KeyedSession>, String> {
     let sessions = manager
         .GetSessions()
         .map_err(|error| media_error("Failed to enumerate Windows media sessions", error))?;
@@ -140,18 +144,18 @@ pub(super) fn keyed_sessions(
         .collect())
 }
 
-/// The session to read or command: the one with key `target` when it is given and still open,
-/// else the one Windows is playing (`target_session_keyed`). Returns its key as well.
+/// The session to read or command among `keyed`: the one with key `target` when it is given and
+/// still open, else the one Windows is playing (`target_in`). Returns its key as well.
 pub(super) fn resolve_session(
     manager: &MediaSessionManager,
+    keyed: &[KeyedSession],
     target: Option<&str>,
-) -> Result<Option<(String, MediaSession)>, String> {
-    if let Some(key) = target.filter(|key| !key.is_empty()) {
-        if let Some(found) = session_by_key(manager, key)? {
-            return Ok(Some(found));
-        }
-    }
-    target_session_keyed(manager)
+) -> Option<(String, MediaSession)> {
+    target
+        .filter(|key| !key.is_empty())
+        .and_then(|key| keyed.iter().find(|(candidate, _, _)| candidate == key))
+        .map(|(key, _, session)| (key.clone(), session.clone()))
+        .or_else(|| target_in(manager, keyed))
 }
 
 /// The session with this key; see `session_keys`.
@@ -178,46 +182,46 @@ pub(super) fn target_session(
     Ok(target_session_keyed(manager)?.map(|(_, session)| session))
 }
 
-/// What the island follows when no player was picked: the session Windows calls current while it
-/// plays, else any playing one, else the current or first one. With several sessions of one app
-/// the first playing one of that app stands for the current one, since only its app id is told.
 pub(super) fn target_session_keyed(
     manager: &MediaSessionManager,
 ) -> Result<Option<(String, MediaSession)>, String> {
+    Ok(target_in(manager, &keyed_sessions(manager)?))
+}
+
+/// What the island follows when no player was picked: the session Windows calls current while it
+/// plays, else any playing one, else the current or first one. With several sessions of one app
+/// the first playing one of that app stands for the current one, since only its app id is told.
+fn target_in(manager: &MediaSessionManager, keyed: &[KeyedSession]) -> Option<(String, MediaSession)> {
     let current_session = manager.GetCurrentSession().ok();
-    let keyed = keyed_sessions(manager)?;
 
     if let Some(current) = current_session.as_ref().filter(|session| is_playing(session)) {
         let current_id = session_id(current);
         let same_app_playing = keyed
             .iter()
             .find(|(_, id, session)| Some(id) == current_id.as_ref() && is_playing(session));
-        return Ok(match (same_app_playing, current_id) {
+        return match (same_app_playing, current_id) {
             (Some((key, _, session)), _) => Some((key.clone(), session.clone())),
             (None, Some(id)) => Some((id, current.clone())),
             (None, None) => None,
-        });
+        };
     }
 
     if let Some((key, _, session)) = keyed.iter().find(|(_, _, session)| is_playing(session)) {
-        return Ok(Some((key.clone(), session.clone())));
+        return Some((key.clone(), session.clone()));
     }
 
     let current_id = current_session.as_ref().and_then(session_id);
     let current_entry = current_id
         .as_ref()
         .and_then(|id| keyed.iter().find(|(_, candidate, _)| candidate == id));
-    Ok(current_entry
+    current_entry
         .or_else(|| keyed.first())
-        .map(|(key, _, session)| (key.clone(), session.clone())))
+        .map(|(key, _, session)| (key.clone(), session.clone()))
 }
 
 /// Every open session with its own key; the app's id and label are the same for the sessions of
 /// one app, so a session of an app with more than one carries its song title to tell them apart.
-pub(super) fn list_sessions(manager: &MediaSessionManager) -> Vec<MediaSessionInfo> {
-    let Ok(keyed) = keyed_sessions(manager) else {
-        return Vec::new();
-    };
+pub(super) fn list_sessions(keyed: &[KeyedSession]) -> Vec<MediaSessionInfo> {
     keyed
         .iter()
         .map(|(key, id, session)| {
@@ -345,9 +349,10 @@ pub(super) fn read_media_state_from_manager(
     target: Option<&str>,
 ) -> Result<MediaState, String> {
     let volume = read_master_volume().unwrap_or(-1.0);
-    let sessions = list_sessions(manager);
+    let keyed = keyed_sessions(manager)?;
+    let sessions = list_sessions(&keyed);
 
-    let Some((session_key, session)) = resolve_session(manager, target)? else {
+    let Some((session_key, session)) = resolve_session(manager, &keyed, target) else {
         // Without a session the output level is the only sign of sound, so it is read here.
         let audio_peak = read_system_audio_peak().unwrap_or(0.0);
         let audio_active = audio_peak > AUDIO_ACTIVE_THRESHOLD;
