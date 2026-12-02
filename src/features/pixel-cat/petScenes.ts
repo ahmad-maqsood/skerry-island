@@ -40,7 +40,7 @@ export function chapterSteps<T extends { chapter?: boolean }>(steps: readonly T[
 
 /** How whoever is in a house takes what the other does outside: it wakes for a dash or a bark, peeks at a toy. */
 function reaction(pose: string, prop: CatProp | undefined, toy: boolean): HomeMood {
-  if (prop === "bark" || prop === "notice" || prop === "dust" || ["run", "leap", "bark", "growl", "arch"].includes(pose)) return "alert";
+  if (prop === "bark" || prop === "notice" || prop === "dust" || ["run", "leap", "bark", "growl", "arch", "howl"].includes(pose)) return "alert";
   return toy || ["sniff", "dig", "bow", "roll", "stalk", "crouch"].includes(pose) ? "peek" : "sleep";
 }
 
