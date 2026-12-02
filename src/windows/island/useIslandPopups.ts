@@ -4,6 +4,7 @@ import type { ClipboardHistorySnapshot } from "../../features/clipboard/api";
 import { copiedTextSince, copyPopupText, newestCopiedAt } from "../../features/clipboard/copyPopup";
 import { DEFAULT_CLIPBOARD_HISTORY } from "../../features/clipboard/settings";
 import type { MediaState } from "../../features/media/api";
+import { loadSourceNames, sourceDisplayName } from "../../features/media/sourceNames";
 import { isNewTrack, playingTrackKey } from "../../features/media/trackPopup";
 import { usePluginPopups } from "../../features/plugins";
 import type { SystemNotificationsController } from "../../features/messages/system-notifications/useSystemNotifications";
@@ -169,7 +170,7 @@ function useTrackPopup(enabled: boolean, showPreview: IslandPopupsOptions["showP
       showPreview({
         id: `music-${key}`,
         appId: "music",
-        appDisplayName: song.sourceApp || "Music",
+        appDisplayName: sourceDisplayName(loadSourceNames(), song.activeSessionId ?? song.sourceApp, null) || "Music",
         title: song.title ?? "",
         body: song.artist ?? "",
         timestamp: Date.now(),

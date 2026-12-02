@@ -28,13 +28,15 @@ export function withSourceName(names: MediaSourceNames, id: string, name: string
 }
 
 /**
- * What to call a player: the user's name for it, else the label saved for it, else the known
- * app's name or one read from its id. A label that only repeats the id counts as none, so rows
- * saved with a raw id read properly even while their app is closed.
+ * What to call a player: the user's name for it, else the known app's name (knownPlayers.ts, the
+ * one list of names), else the label saved for it, else a name read from its id. A label that
+ * only repeats the id counts as none, so rows saved with a raw id read properly even while their
+ * app is closed. The label comes from the native side, which only tidies an `.exe` name, so it
+ * never outranks the known name.
  */
 export function sourceDisplayName(names: MediaSourceNames, id: string | null, label: string | null | undefined): string {
   if (!id) return label || "";
-  return names[id] || (label && label !== id ? label : null) || knownPlayerName(id) || packagedAppName(id) || id;
+  return names[id] || knownPlayerName(id) || (label && label !== id ? label : null) || packagedAppName(id) || id;
 }
 
 export const loadSourceNames = () => normalizeSourceNames(readJson(MEDIA_SOURCE_NAMES_KEY));

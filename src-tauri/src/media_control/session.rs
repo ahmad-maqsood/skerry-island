@@ -647,49 +647,12 @@ pub(super) fn repeat_mode_label(mode: RepeatMode) -> &'static str {
     }
 }
 
-/// Turns a raw AppUserModelId (e.g. `Spotify.exe`, `chrome.exe`, a packaged app
-/// family name) into a short, human-friendly source label for the island.
+/// A short label for a raw AppUserModelId: an `.exe` name without the extension and with a capital
+/// letter (`spotify.exe` reads "Spotify"), any other id as it is. The names of known apps are not
+/// listed here: the page has the one list (`knownPlayers.ts`), reads names from the id itself and
+/// lets that list outrank this label (`sourceDisplayName`), so the two cannot drift apart.
 pub(super) fn friendly_app_label(id: &str) -> String {
     let lowered = id.to_ascii_lowercase();
-    let known = [
-        ("spotify", "Spotify"),
-        ("chrome", "Chrome"),
-        ("msedge", "Edge"),
-        ("edge", "Edge"),
-        ("firefox", "Firefox"),
-        ("librewolf", "LibreWolf"),
-        ("waterfox", "Waterfox"),
-        ("floorp", "Floorp"),
-        ("vivaldi", "Vivaldi"),
-        ("brave", "Brave"),
-        ("opera", "Opera"),
-        ("vlc", "VLC"),
-        ("itunes", "iTunes"),
-        ("apple.music", "Apple Music"),
-        ("applemusic", "Apple Music"),
-        ("music.ui", "Apple Music"),
-        ("tidal", "TIDAL"),
-        ("deezer", "Deezer"),
-        ("foobar", "foobar2000"),
-        ("aimp", "AIMP"),
-        ("potplayer", "PotPlayer"),
-        ("winamp", "Winamp"),
-        ("groove", "Groove"),
-    ];
-
-    for (needle, label) in known {
-        if lowered.contains(needle) {
-            return label.to_string();
-        }
-    }
-
-    // Firefox's id is a 16-digit hex hash of its install (e.g. `308046B0AF4A39CB`), which would
-    // otherwise be shown as the source. Other Firefox-based browsers use the same kind of id and
-    // are called Firefox too until the user names them (Settings > Music > Player compatibility).
-    if id.len() == 16 && id.chars().all(|c| c.is_ascii_hexdigit()) {
-        return "Firefox".to_string();
-    }
-
     if let Some(stripped) = lowered.strip_suffix(".exe") {
         if let Some(name) = stripped.rsplit(['\\', '/']).next() {
             if !name.is_empty() {
@@ -741,9 +704,10 @@ mod tests {
     }
 
     #[test]
-    fn firefox_is_named_even_though_its_id_is_a_hash() {
-        assert_eq!(friendly_app_label("308046B0AF4A39CB"), "Firefox");
+    fn the_label_only_tidies_an_exe_name_and_leaves_known_names_to_the_page() {
         assert_eq!(friendly_app_label("Spotify.exe"), "Spotify");
+        assert_eq!(friendly_app_label("C:\\Tools\\foobar2000.exe"), "Foobar2000");
+        assert_eq!(friendly_app_label("308046B0AF4A39CB"), "308046B0AF4A39CB");
         assert_eq!(friendly_app_label("SomeApp"), "SomeApp");
     }
 
