@@ -16,7 +16,7 @@ function withStorage(entries, run) {
   }
 }
 
-const session = (id, playing = false) => ({ id, label: id.toUpperCase(), playing });
+const session = (id, playing = false) => ({ id, key: id, label: id.toUpperCase(), title: null, playing });
 
 test("media states compare by value, including the session list", () => {
   const a = { ...DEFAULT_MEDIA_STATE, title: "Song", sessions: [session("spotify", true)] };

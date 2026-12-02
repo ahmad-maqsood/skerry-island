@@ -12,7 +12,7 @@ export const POSITION_JITTER_MS = 300;
 export const POSITION_JUMP_MS = 1500;
 
 type Timed = Pick<MediaState, "positionMs" | "durationMs" | "updatedAt" | "playbackStatus">;
-type Reading = Timed & Pick<MediaState, "title" | "artist" | "sourceApp" | "activeSessionId">;
+type Reading = Timed & Pick<MediaState, "title" | "artist" | "sourceApp" | "activeSessionId" | "activeSessionKey">;
 
 /**
  * The position and its time to keep after `next` is read: `current`'s when `next` agrees with it
@@ -27,7 +27,7 @@ export function steadyAnchor(current: Reading, next: Reading): Pick<MediaState, 
 /** Whether two readings are of the same track from the same player. */
 export function isSameTrack(a: Reading, b: Reading) {
   return a.title === b.title && a.artist === b.artist && a.sourceApp === b.sourceApp &&
-    a.activeSessionId === b.activeSessionId && a.durationMs === b.durationMs;
+    a.activeSessionId === b.activeSessionId && a.activeSessionKey === b.activeSessionKey && a.durationMs === b.durationMs;
 }
 
 /** Just the anchor of a reading. */

@@ -30,6 +30,8 @@ pub(super) fn get() -> Result<MediaDiagnostics, String> {
         for index in 0..sessions.Size().map_err(|error| error.to_string())? {
             let item = sessions.GetAt(index).map_err(|error| error.to_string())?;
             let Some(id) = session::session_id(&item) else { continue; };
+            // Tabs of one browser share an id and a row.
+            if players.iter().any(|player: &PlayerDiagnostic| player.source_app_id == id) { continue; }
             let timeline = session::timeline_sample(&item).is_some_and(|sample| sample.has_timeline(session::current_unix_millis()));
             players.push(PlayerDiagnostic {
                 label: session::friendly_app_label(&id),

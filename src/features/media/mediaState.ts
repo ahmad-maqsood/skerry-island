@@ -21,6 +21,7 @@ export const DEFAULT_MEDIA_STATE: MediaState = {
   volume: -1,
   sourceApp: null,
   activeSessionId: null,
+  activeSessionKey: null,
   sessions: [],
   updatedAt: 0,
 };
@@ -49,6 +50,7 @@ export function isSameMediaState(a: MediaState, b: MediaState): boolean {
     a.volume !== b.volume ||
     a.sourceApp !== b.sourceApp ||
     a.activeSessionId !== b.activeSessionId ||
+    a.activeSessionKey !== b.activeSessionKey ||
     a.sessions.length !== b.sessions.length
   ) {
     return false;
@@ -58,6 +60,8 @@ export function isSameMediaState(a: MediaState, b: MediaState): boolean {
     const other = b.sessions[index];
     return (
       session.id === other.id &&
+      session.key === other.key &&
+      session.title === other.title &&
       session.label === other.label &&
       session.playing === other.playing
     );

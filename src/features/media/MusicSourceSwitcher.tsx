@@ -12,9 +12,9 @@ import "./MusicSourceSwitcher.css";
  */
 export function MusicSourceSwitcher({ sources, activeId, pinnedId, onSelect }: {
   sources: MediaSessionInfo[];
-  /** The player on show. */
+  /** The key of the session on show. */
   activeId: string | null;
-  /** The player picked here, or null while the island chooses. */
+  /** The key of the session picked here, or null while the island chooses. */
   pinnedId: string | null;
   onSelect: (id: string) => void;
 }) {
@@ -24,17 +24,19 @@ export function MusicSourceSwitcher({ sources, activeId, pinnedId, onSelect }: {
   return (
     <div className="music-sources-switcher" role="group" aria-label={text.label}>
       {sources.map((source) => {
-        const name = sourceDisplayName(names, source.id, source.label);
-        const pinned = source.id === pinnedId;
+        // Two sessions of one app (browser tabs) are told apart by their song.
+        const appName = sourceDisplayName(names, source.id, source.label);
+        const name = source.title ? `${appName} · ${source.title}` : appName;
+        const pinned = source.key === pinnedId;
         return (
           <button
-            key={source.id}
+            key={source.key}
             className={`music-sources-switcher__chip${source.playing ? " music-sources-switcher__chip--playing" : ""}`}
             type="button"
-            aria-pressed={source.id === activeId}
+            aria-pressed={source.key === activeId}
             aria-label={pinned ? text.unpin(name) : text.pin(name, source.playing)}
             title={pinned ? text.unpin(name) : text.pin(name, source.playing)}
-            onClick={() => onSelect(source.id)}
+            onClick={() => onSelect(source.key)}
           >
             <span className="music-sources-switcher__dot" aria-hidden="true" />
             <span className="music-sources-switcher__name">{name}</span>

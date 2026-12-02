@@ -13,8 +13,13 @@ use super::timeline;
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct MediaSessionInfo {
+    /// The app's id, the same for every session of one app (the browser's tabs, say).
     pub(super) id: String,
+    /// Tells this session from others of the same app: the id for the first, `id#2` ... after.
+    pub(super) key: String,
     pub(super) label: String,
+    /// The song, given only for the sessions of an app that has several.
+    pub(super) title: Option<String>,
     pub(super) playing: bool,
 }
 
@@ -44,6 +49,7 @@ pub(crate) struct MediaState {
     pub(super) volume: f32,
     pub(super) source_app: Option<String>,
     pub(super) active_session_id: Option<String>,
+    pub(super) active_session_key: Option<String>,
     pub(super) sessions: Vec<MediaSessionInfo>,
     pub(super) updated_at: i64,
 }
@@ -137,10 +143,10 @@ pub(super) fn run_shortcut(command: MediaCommand, target: Option<String>) -> Res
 pub(crate) fn seek(position_ms: i64, target: Option<String>) -> Result<MediaState, String> {
     on_media_thread(move || {
         let manager = request_manager()?;
-        let session = match target.as_deref() {
-            Some(id) => session_by_id(&manager, id)?
+        let (session_key, session) = match target.as_deref() {
+            Some(key) => session_by_key(&manager, key)?
                 .ok_or_else(|| "The selected media source is no longer available.".to_string())?,
-            None => target_session(&manager)?
+            None => target_session_keyed(&manager)?
                 .ok_or_else(|| "No media is currently playing.".to_string())?,
         };
 
@@ -177,9 +183,7 @@ pub(crate) fn seek(position_ms: i64, target: Option<String>) -> Result<MediaStat
             return Err("The media source did not accept the seek.".to_string());
         }
         // Players that push no new timeline after a seek would otherwise snap back to the old one.
-        if let Some(id) = session_id(&session) {
-            timeline::seeked(&id, elapsed_ms, current_unix_millis());
-        }
+        timeline::seeked(&session_key, elapsed_ms, current_unix_millis());
         thread::sleep(Duration::from_millis(40));
         read_media_state_from_manager(&manager, target.as_deref())
     })

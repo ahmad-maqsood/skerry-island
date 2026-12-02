@@ -88,8 +88,9 @@ export function useMusicSourcePriority(sessions: MediaState["sessions"]) {
         return { ...source, label };
       });
       const known = new Set(refreshed.map((source) => source.id));
+      // The sessions of one app (browser tabs) are one player here.
       const additions = sessions
-        .filter((session) => !known.has(session.id))
+        .filter((session, index) => !known.has(session.id) && sessions.findIndex((other) => other.id === session.id) === index)
         .map((session) => ({ id: session.id, label: session.label }));
 
       if (additions.length > 0) return [...refreshed, ...additions];

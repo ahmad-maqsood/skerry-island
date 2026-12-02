@@ -21,8 +21,13 @@ export type MediaPlaybackStatus = "unavailable" | "playing" | "paused";
 export type MediaRepeatMode = "none" | "track" | "list" | "unknown";
 
 export type MediaSessionInfo = {
+  /** The app's id: the same for every session of one app, such as the tabs of a browser. */
   id: string;
+  /** Tells this session from the others of its app: the id for the first, `id#2` and so on after. */
+  key: string;
   label: string;
+  /** The song, given only for sessions of an app that has several. */
+  title: string | null;
   playing: boolean;
 };
 
@@ -49,6 +54,8 @@ export type MediaState = {
   volume: number;
   sourceApp: string | null;
   activeSessionId: string | null;
+  /** The key (MediaSessionInfo.key) of the session on show; what commands and picks address. */
+  activeSessionKey: string | null;
   sessions: MediaSessionInfo[];
   updatedAt: number;
 };
