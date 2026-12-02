@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
-import { Code, FileText, UserRound } from "lucide-react";
+import { Code, FileText, Globe, UserRound } from "lucide-react";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { useTranslation } from "../../i18n";
 import markUrl from "../../../src-tauri/icons/mark.svg";
 import { ProjectLink } from "./ProjectLink";
-import { DEVELOPER_PORTFOLIO_URL, PROJECT_NOTICE_URL, PROJECT_REPO_URL } from "./projectLinks";
+import { DEVELOPER_PORTFOLIO_URL, PROJECT_NOTICE_URL, PROJECT_REPO_URL, PROJECT_WEBSITE_URL } from "./projectLinks";
 import { getUpdateState, subscribeToUpdate } from "./updaterController";
 import "./ProjectSettingsSection.css";
 
@@ -41,6 +41,12 @@ export function ProjectLinksSection() {
 
   return (
     <SettingsGroup>
+      <ProjectLink
+        href={PROJECT_WEBSITE_URL}
+        title={text.website}
+        hint={text.websiteHint}
+        icon={<Globe className="project-link__icon" size={18} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />}
+      />
       <ProjectLink
         href={PROJECT_REPO_URL}
         title={text.repository}
