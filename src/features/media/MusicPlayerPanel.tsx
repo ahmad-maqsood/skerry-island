@@ -82,7 +82,7 @@ export function MusicPlayerPanel({
   const [songOffsetMs, setSongOffsetMs] = useSongOffset(lyrics ? songOffsetKey(mediaState) : null);
   const tint = useArtworkTint(mediaState.thumbnail);
   const { names: sourceNames } = useSourceNames();
-  const sourceLabel = mediaState.sessions.find((session) => session.id === mediaState.activeSessionId)?.label ?? mediaState.sourceApp;
+  const sourceLabel = mediaState.sessions.find((session) => session.key === mediaState.activeSessionKey)?.label ?? mediaState.sourceApp;
   const source = sourceDisplayName(sourceNames, currentId, sourceLabel);
   const artist = mediaState.artist || t.music.unknownArtist;
 
@@ -99,7 +99,7 @@ export function MusicPlayerPanel({
   return (
     <section className={className} style={style} aria-label={t.music.playerLabel}>
       {onSelectSource && sources.length > 1 && (
-        <MusicSourceSwitcher sources={sources} activeId={mediaState.activeSessionId} pinnedId={pinnedSourceId} onSelect={onSelectSource} />
+        <MusicSourceSwitcher sources={sources} activeId={mediaState.activeSessionKey} pinnedId={pinnedSourceId} onSelect={onSelectSource} />
       )}
 
       {hasTrack ? (

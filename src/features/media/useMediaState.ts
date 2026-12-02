@@ -20,7 +20,7 @@ import { useMusicShortcutRegistration } from "./useMusicShortcuts";
 export function useMediaState(enabled = true, showsLevel = true) {
   const [mediaState, setMediaState] =
     useState<MediaState>(DEFAULT_MEDIA_STATE);
-  useMusicShortcutRegistration(enabled, mediaState.activeSessionId ?? undefined);
+  useMusicShortcutRegistration(enabled, mediaState.activeSessionKey ?? undefined);
   const [isMediaTrackChanging, setIsMediaTrackChanging] = useState(false);
   const [mediaCommandError, setMediaCommandError] = useState<string | null>(
     null,

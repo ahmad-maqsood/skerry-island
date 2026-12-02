@@ -17,7 +17,7 @@ const UNAVAILABLE_MEDIA: MediaState = {
   available: false, audioActive: false, audioPeak: 0, playbackStatus: "unavailable",
   title: null, artist: null, album: null, thumbnail: null, positionMs: 0, durationMs: 0,
   canSeek: false, canNext: false, canPrevious: false, shuffleActive: null, canShuffle: false,
-  repeatMode: "unknown", canRepeat: false, volume: -1, sourceApp: null, activeSessionId: null,
+  repeatMode: "unknown", canRepeat: false, volume: -1, sourceApp: null, activeSessionId: null, activeSessionKey: null,
   sessions: [], updatedAt: 0,
 };
 async function update(action: () => void | Promise<void>) {
