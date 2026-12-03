@@ -4,7 +4,7 @@ import { PAGE_ICONS } from "../../features/appearance/pageIcons";
 import type { PageButtonStyle, PageDot } from "../../features/appearance/types";
 import { Bell, RotateCcw, Settings } from "lucide-react";
 import { useUpdatePending } from "../../features/updater/useUpdatePending";
-import { HeaderClock, useClockWeather } from "../../features/weather";
+import { CollapsedClock, useClockWeather } from "../../features/weather";
 import { useTranslation } from "../../i18n";
 import { isPageEnabled, type IslandFeatures } from "./features";
 import type { IslandPage } from "./types";
@@ -152,7 +152,14 @@ export function IslandHeader({
 
       <div className="window-actions">
         {pageActions}
-        {clock.showExpandedClock && <HeaderClock active={isExpanded} hourFormat={clock.hourFormat} />}
+        {clock.showExpandedClock && (
+          <CollapsedClock
+            active={isExpanded}
+            hourFormat={clock.hourFormat}
+            showSeconds={clock.showSeconds}
+            showDateOnHover={clock.showDateOnHover}
+          />
+        )}
         <button
           className={`icon-button island-settings-button${page === "settings" ? " island-settings-button--active" : ""}`}
           type="button"

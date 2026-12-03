@@ -59,17 +59,15 @@ export function ClockWeatherSettingsGroup({ onClockShown }: { onClockShown?: () 
         onChange={(showExpandedClock) => setClockWeatherSettings({ ...settings, showExpandedClock })}
       />
       {(settings.showClock || settings.showExpandedClock) && (
-        <SettingsRow title={t.hourFormat}>
-          <SettingsSelect
-            value={settings.hourFormat}
-            options={hourOptions}
-            ariaLabel={t.hourFormat}
-            onChange={(hourFormat) => setClockWeatherSettings({ ...settings, hourFormat })}
-          />
-        </SettingsRow>
-      )}
-      {settings.showClock && (
         <>
+          <SettingsRow title={t.hourFormat}>
+            <SettingsSelect
+              value={settings.hourFormat}
+              options={hourOptions}
+              ariaLabel={t.hourFormat}
+              onChange={(hourFormat) => setClockWeatherSettings({ ...settings, hourFormat })}
+            />
+          </SettingsRow>
           <SettingsToggleRow
             title={t.showSeconds}
             checked={settings.showSeconds}
