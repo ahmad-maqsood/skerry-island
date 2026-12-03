@@ -299,7 +299,7 @@ if (!automated) {
     await openPage("about");
     const identityCard = document.querySelector(".about-identity")?.closest(".settings-group__card");
     const developer = identityCard?.querySelector<HTMLAnchorElement>("a.project-link");
-    check(developer?.href === "https://ahmad-maqsood.github.io/ahmad-maqsood/", "About links the developer's portfolio under the island's name");
+    check(developer?.href === "https://github.com/ahmad-maqsood", "About links the developer's GitHub profile under the island's name");
     const linkCard = [...document.querySelectorAll<HTMLElement>(".settings-group__card")].find((card) => card !== identityCard && card.querySelector(".project-link"));
     const linkTitles = [...(linkCard?.querySelectorAll<HTMLElement>(".project-link__copy strong") ?? [])].map((title) => title.textContent);
     check(linkTitles.length === 3, `About lists the website, repository and licence/credits links (${linkTitles.join()})`);
