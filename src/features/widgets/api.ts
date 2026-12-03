@@ -4,9 +4,9 @@ import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import type { WidgetBackdrop } from "./clock/ink";
 
 /** Mirrors WidgetsState in src-tauri/src/widgets/model.rs. */
-export type WidgetsState = { clock: boolean; note: boolean };
+export type WidgetsState = { clock: boolean; note: boolean; nowPlaying: boolean };
 /** The widgets that can be switched on; each has a window labelled `widget-<id>`. */
-export type WidgetId = "clock" | "note";
+export type WidgetId = "clock" | "note" | "nowPlaying";
 /** CHANGED_EVENT in src-tauri/src/widgets/mod.rs. */
 const WIDGETS_CHANGED_EVENT = "widgets-changed";
 

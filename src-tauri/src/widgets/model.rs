@@ -14,16 +14,18 @@ pub(crate) struct Position {
 pub(crate) enum Kind {
     Clock,
     Note,
+    Playing,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Kind; 2] = [Kind::Clock, Kind::Note];
+    pub(crate) const ALL: [Kind; 3] = [Kind::Clock, Kind::Note, Kind::Playing];
 
     /// The name the front end uses; WidgetId in src/features/widgets/api.ts.
     pub(crate) fn id(self) -> &'static str {
         match self {
             Kind::Clock => "clock",
             Kind::Note => "note",
+            Kind::Playing => "nowPlaying",
         }
     }
 
@@ -32,6 +34,7 @@ impl Kind {
         match self {
             Kind::Clock => "widget-clock",
             Kind::Note => "widget-note",
+            Kind::Playing => "widget-playing",
         }
     }
 
@@ -49,6 +52,7 @@ impl Kind {
         match self {
             Kind::Clock => (true, 100.0),
             Kind::Note => (false, 80.0),
+            Kind::Playing => (false, 320.0),
         }
     }
 }
@@ -61,6 +65,8 @@ pub(crate) struct Settings {
     pub clock_position: Option<Position>,
     pub note: bool,
     pub note_position: Option<Position>,
+    pub now_playing: bool,
+    pub now_playing_position: Option<Position>,
 }
 
 /// What the settings page sees. Mirrored by WidgetsState in src/features/widgets/api.ts.
@@ -69,17 +75,19 @@ pub(crate) struct Settings {
 pub struct WidgetsState {
     pub clock: bool,
     pub note: bool,
+    pub now_playing: bool,
 }
 
 impl Settings {
     pub(crate) fn state(&self) -> WidgetsState {
-        WidgetsState { clock: self.clock, note: self.note }
+        WidgetsState { clock: self.clock, note: self.note, now_playing: self.now_playing }
     }
 
     pub(crate) fn enabled(&self, kind: Kind) -> bool {
         match kind {
             Kind::Clock => self.clock,
             Kind::Note => self.note,
+            Kind::Playing => self.now_playing,
         }
     }
 
@@ -87,6 +95,7 @@ impl Settings {
         match kind {
             Kind::Clock => self.clock = enabled,
             Kind::Note => self.note = enabled,
+            Kind::Playing => self.now_playing = enabled,
         }
     }
 
@@ -94,6 +103,7 @@ impl Settings {
         match kind {
             Kind::Clock => self.clock_position,
             Kind::Note => self.note_position,
+            Kind::Playing => self.now_playing_position,
         }
     }
 
@@ -101,6 +111,7 @@ impl Settings {
         match kind {
             Kind::Clock => self.clock_position = Some(position),
             Kind::Note => self.note_position = Some(position),
+            Kind::Playing => self.now_playing_position = Some(position),
         }
     }
 }

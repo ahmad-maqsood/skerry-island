@@ -30,6 +30,13 @@ export function WidgetsSettingsSection() {
         onChange={(enabled) => void toggle("note", enabled)}
       />
       {state?.note && <NoteField />}
+      <SettingsToggleRow
+        title={text.nowPlaying}
+        description={text.nowPlayingHint}
+        checked={state?.nowPlaying ?? false}
+        disabled={!state}
+        onChange={(enabled) => void toggle("nowPlaying", enabled)}
+      />
     </SettingsGroup>
   );
 }

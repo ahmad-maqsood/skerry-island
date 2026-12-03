@@ -3,6 +3,12 @@ export type SettingsWidgetsText = {
   /** Beside the folded group's title while something in it is switched on. */
   badgeOn: string;
   clock: string;
+  nowPlaying: string;
+  nowPlayingHint: string;
+  nowPlayingEmpty: string;
+  previousTrack: string;
+  playPause: string;
+  nextTrack: string;
   note: string;
   noteHint: string;
   noteEmpty: string;
@@ -25,6 +31,12 @@ export const en: SettingsWidgetsText = {
   title: "Widgets",
   badgeOn: "On",
   clock: "Clock",
+  nowPlaying: "Now playing",
+  nowPlayingHint: "Cover, controls and the current lyric line on your desktop. Lyrics follow your Music settings.",
+  nowPlayingEmpty: "Nothing is playing.",
+  previousTrack: "Previous track",
+  playPause: "Play or pause",
+  nextTrack: "Next track",
   note: "Sticky note",
   noteHint: "One pinned note on your desktop. Write it here or under Todos, Notes in the island.",
   noteEmpty: "Nothing pinned yet. Write a note in the island under Todos, Notes.",

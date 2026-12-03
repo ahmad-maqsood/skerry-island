@@ -252,6 +252,8 @@ Each published GitHub Release page also provides GitHub-generated source archive
 
 - **Sticky Note Widget** (Settings -> Advanced -> Widgets, off by default): one pinned note on the desktop, written under Todos -> Notes in the island or in Settings.
 
+- **Now Playing Widget** (Settings -> Advanced -> Widgets, off by default): cover, previous, play or pause, next, and the current synced lyric line, following your player order.
+
 - **Tasks, Notes, and Timers**
   - **Daily Checklist**: Quick task creation, completion toggles, and rotation.
   - **Focus Timer**: Pomodoro-style work sessions with audio cues and countdown badge in the island.

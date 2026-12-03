@@ -103,6 +103,23 @@
         "focusable": false,
         "visible": false,
         "shadow": false
+      },
+      {
+        "label": "widget-playing",
+        "create": false,
+        "title": "Skerry Now Playing",
+        "url": "index.html?window=widget-playing",
+        "width": 340,
+        "height": 170,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnBottom": true,
+        "skipTaskbar": true,
+        "focus": false,
+        "focusable": false,
+        "visible": false,
+        "shadow": false
       }
     ],
     "security": {
