@@ -24,6 +24,7 @@ export async function checkClockWeatherIsland(
   await act(async () => {
     setClockWeatherSettings({
       showClock: false,
+      showExpandedClock: true,
       showWeather: false,
       location: null,
       hourFormat: "24h",
@@ -37,6 +38,7 @@ export async function checkClockWeatherIsland(
   await act(async () => {
     setClockWeatherSettings({
       showClock: true,
+      showExpandedClock: true,
       showWeather: false,
       location: null,
       hourFormat: "24h",
@@ -51,6 +53,7 @@ export async function checkClockWeatherIsland(
   await act(async () => {
     setClockWeatherSettings({
       showClock: true,
+      showExpandedClock: true,
       showWeather: true,
       location: city,
       hourFormat: "24h",
@@ -77,6 +80,7 @@ export async function checkClockWeatherIsland(
   await act(async () => {
     setClockWeatherSettings({
       showClock: false,
+      showExpandedClock: true,
       showWeather: true,
       location: city,
       hourFormat: "24h",
@@ -89,6 +93,7 @@ export async function checkClockWeatherIsland(
   await act(async () => {
     localStorage.setItem(CLOCK_WEATHER_KEY, JSON.stringify({
       showClock: true,
+      showExpandedClock: true,
       showWeather: false,
       location: city,
       hourFormat: "24h",
@@ -107,6 +112,7 @@ export async function checkClockWeatherIsland(
   await act(async () => {
     setClockWeatherSettings({
       showClock: true,
+      showExpandedClock: true,
       showWeather: true,
       location: oldCity,
       hourFormat: "24h",
@@ -123,6 +129,7 @@ export async function checkClockWeatherIsland(
   await act(async () => {
     setClockWeatherSettings({
       showClock: true,
+      showExpandedClock: true,
       showWeather: true,
       location: city,
       hourFormat: "24h",

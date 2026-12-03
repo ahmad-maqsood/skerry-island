@@ -35,7 +35,7 @@ export function checkIdlePill(island: HTMLElement, check: ShapeTour["check"]) {
   const slot = island.querySelector<HTMLElement>(".island__text-slot")!;
   check(getComputedStyle(slot).visibility === "hidden", "Idle pill hides its text");
   const bounds = island.getBoundingClientRect();
-  const shown = [...island.querySelectorAll<HTMLElement>(".island__collapsed button, .collapsed-clock, .pixel-cat")]
+  const shown = [...island.querySelectorAll<HTMLElement>(".island__collapsed button, .island__collapsed .collapsed-clock, .pixel-cat")]
     .filter((item) => getComputedStyle(item).visibility !== "hidden").map((item) => item.getBoundingClientRect());
   check(shown.length >= 2 && shown.every((rect) => rect.left >= bounds.left && rect.right <= bounds.right)
     && shown.every((rect, index) => shown.every((other, at) => at === index || rect.right <= other.left + 0.5 || other.right <= rect.left + 0.5)),
