@@ -9,6 +9,17 @@ export type SettingsWidgetsText = {
   previousTrack: string;
   playPause: string;
   nextTrack: string;
+  focus: string;
+  focusHint: string;
+  focusPhaseFocus: string;
+  focusPhaseBreak: string;
+  focusStart: string;
+  focusPause: string;
+  focusReset: string;
+  focusSkip: string;
+  focusNoTasks: string;
+  /** Focus rounds finished, beside the phase name. */
+  focusRounds: (count: number) => string;
   note: string;
   noteHint: string;
   noteEmpty: string;
@@ -37,6 +48,16 @@ export const en: SettingsWidgetsText = {
   previousTrack: "Previous track",
   playPause: "Play or pause",
   nextTrack: "Next track",
+  focus: "Focus and tasks",
+  focusHint: "A 25 minute focus timer with a 5 minute break, and the first three todos you have still to do, on your desktop. Todos are changed in the island.",
+  focusPhaseFocus: "Focus",
+  focusPhaseBreak: "Break",
+  focusStart: "Start the timer",
+  focusPause: "Pause the timer",
+  focusReset: "Restart this round",
+  focusSkip: "Skip to the next round",
+  focusNoTasks: "No todos to do.",
+  focusRounds: (count) => (count === 1 ? "1 round" : `${count} rounds`),
   note: "Sticky note",
   noteHint: "One pinned note on your desktop. Write it here or under Todos, Notes in the island.",
   noteEmpty: "Nothing pinned yet. Write a note in the island under Todos, Notes.",

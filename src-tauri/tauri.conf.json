@@ -120,6 +120,23 @@
         "focusable": false,
         "visible": false,
         "shadow": false
+      },
+      {
+        "label": "widget-focus",
+        "create": false,
+        "title": "Skerry Focus and Tasks",
+        "url": "index.html?window=widget-focus",
+        "width": 340,
+        "height": 190,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnBottom": true,
+        "skipTaskbar": true,
+        "focus": false,
+        "focusable": false,
+        "visible": false,
+        "shadow": false
       }
     ],
     "security": {

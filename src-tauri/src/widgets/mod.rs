@@ -39,6 +39,8 @@ static SETTINGS: Mutex<Settings> = Mutex::new(Settings {
     note_position: None,
     now_playing: false,
     now_playing_position: None,
+    focus: false,
+    focus_position: None,
 });
 /// Whether the clock window could be left out of Desktop Duplication (Windows 10 1709 and later).
 static CLOCK_EXCLUDED: AtomicBool = AtomicBool::new(false);

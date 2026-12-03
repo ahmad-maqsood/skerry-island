@@ -37,6 +37,13 @@ export function WidgetsSettingsSection() {
         disabled={!state}
         onChange={(enabled) => void toggle("nowPlaying", enabled)}
       />
+      <SettingsToggleRow
+        title={text.focus}
+        description={text.focusHint}
+        checked={state?.focus ?? false}
+        disabled={!state}
+        onChange={(enabled) => void toggle("focus", enabled)}
+      />
     </SettingsGroup>
   );
 }

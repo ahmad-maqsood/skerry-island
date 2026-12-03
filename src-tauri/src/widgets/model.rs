@@ -15,10 +15,11 @@ pub(crate) enum Kind {
     Clock,
     Note,
     Playing,
+    Focus,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Kind; 3] = [Kind::Clock, Kind::Note, Kind::Playing];
+    pub(crate) const ALL: [Kind; 4] = [Kind::Clock, Kind::Note, Kind::Playing, Kind::Focus];
 
     /// The name the front end uses; WidgetId in src/features/widgets/api.ts.
     pub(crate) fn id(self) -> &'static str {
@@ -26,6 +27,7 @@ impl Kind {
             Kind::Clock => "clock",
             Kind::Note => "note",
             Kind::Playing => "nowPlaying",
+            Kind::Focus => "focus",
         }
     }
 
@@ -35,6 +37,7 @@ impl Kind {
             Kind::Clock => "widget-clock",
             Kind::Note => "widget-note",
             Kind::Playing => "widget-playing",
+            Kind::Focus => "widget-focus",
         }
     }
 
@@ -53,6 +56,7 @@ impl Kind {
             Kind::Clock => (true, 100.0),
             Kind::Note => (false, 80.0),
             Kind::Playing => (false, 320.0),
+            Kind::Focus => (true, 360.0),
         }
     }
 }
@@ -67,6 +71,8 @@ pub(crate) struct Settings {
     pub note_position: Option<Position>,
     pub now_playing: bool,
     pub now_playing_position: Option<Position>,
+    pub focus: bool,
+    pub focus_position: Option<Position>,
 }
 
 /// What the settings page sees. Mirrored by WidgetsState in src/features/widgets/api.ts.
@@ -76,11 +82,12 @@ pub struct WidgetsState {
     pub clock: bool,
     pub note: bool,
     pub now_playing: bool,
+    pub focus: bool,
 }
 
 impl Settings {
     pub(crate) fn state(&self) -> WidgetsState {
-        WidgetsState { clock: self.clock, note: self.note, now_playing: self.now_playing }
+        WidgetsState { clock: self.clock, note: self.note, now_playing: self.now_playing, focus: self.focus }
     }
 
     pub(crate) fn enabled(&self, kind: Kind) -> bool {
@@ -88,6 +95,7 @@ impl Settings {
             Kind::Clock => self.clock,
             Kind::Note => self.note,
             Kind::Playing => self.now_playing,
+            Kind::Focus => self.focus,
         }
     }
 
@@ -96,6 +104,7 @@ impl Settings {
             Kind::Clock => self.clock = enabled,
             Kind::Note => self.note = enabled,
             Kind::Playing => self.now_playing = enabled,
+            Kind::Focus => self.focus = enabled,
         }
     }
 
@@ -104,6 +113,7 @@ impl Settings {
             Kind::Clock => self.clock_position,
             Kind::Note => self.note_position,
             Kind::Playing => self.now_playing_position,
+            Kind::Focus => self.focus_position,
         }
     }
 
@@ -112,6 +122,7 @@ impl Settings {
             Kind::Clock => self.clock_position = Some(position),
             Kind::Note => self.note_position = Some(position),
             Kind::Playing => self.now_playing_position = Some(position),
+            Kind::Focus => self.focus_position = Some(position),
         }
     }
 }
