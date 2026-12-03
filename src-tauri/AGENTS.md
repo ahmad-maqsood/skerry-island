@@ -9,7 +9,7 @@ src-tauri/src/
 ├── main.rs                  # Calls skerry_lib::run() only
 ├── lib.rs                   # mod declarations and run() only: plugins, setup, tray, collect_commands! (aggregates tauri_commands! from each module)
 ├── tray.rs                  # Tray menu and events: show / hide combined into a single item, displayed according to whether the island is currently visible
-├── island/                  # Main window: commands, window state, geometric calculation, frosted glass, mouse click-through, tuck animations
+├── island/                  # Main window (lifecycle.rs builds it again if it is missing; a close request is refused): commands, window state, geometric calculation, frosted glass, mouse click-through, tuck animations
 ├── app_log/                 # Troubleshooting logs (disabled by default): pipes stderr to logs/ when enabled, frontend errors written via append_app_log; file.rs handles single-backup rotation
 ├── system/                  # Auto-start on boot (registry), updater proxy and configuration, todo Markdown export and restricted sync read/write (todo_sync), focusing own windows without synthesizing Alt keys (window_focus)
 ├── clipboard_history/
