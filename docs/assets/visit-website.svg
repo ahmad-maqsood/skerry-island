@@ -1,24 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="264" height="64" viewBox="0 0 264 64" role="img" aria-label="Visit the Skerry website">
-<defs>
-  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#192f49"/><stop offset=".55" stop-color="#0b192b"/><stop offset="1" stop-color="#081b35"/></linearGradient>
-  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b668d"/><stop offset=".55" stop-color="#138bd0"/><stop offset="1" stop-color="#27d8ed"/></linearGradient>
-  <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#138bd0"/><stop offset="1" stop-color="#27d8ed"/></linearGradient>
-</defs>
-  <rect x="1.2" y="1.2" width="261.6" height="61.6" rx="30.8" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.7"/>
-  <path d="M24 3h190c-27 6-40 12-62 12H39C29 15 21 10 24 3Z" fill="#fff" opacity=".045"/>
-  <circle cx="32" cy="32" r="23" fill="#142d49" stroke="#315575" stroke-width=".9"/>
-
-  <g fill="none" stroke="#f4f9ff" stroke-width="1.9">
-    <circle cx="32" cy="32" r="13"/><ellipse cx="32" cy="32" rx="6" ry="13"/>
-    <path d="M20 27h24M20 37h24"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="56" viewBox="0 0 200 56" role="img" aria-label="Visit the Skerry website">
+  <rect x="0.5" y="0.5" width="199" height="55" rx="10" fill="#161b22" stroke="#444c56"/>
+  <g transform="translate(47 14)">
+    <g fill="none" stroke="#f0f6fc" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="12.5"/><ellipse cx="14" cy="14" rx="5.5" ry="12.5"/><path d="M2.5 9.5h23M2.5 18.5h23"/></g>
+    <g font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif">
+      <text x="40" y="10" fill="#9da7b3" font-size="11">Visit the</text>
+      <text x="40" y="28" fill="#f0f6fc" font-size="16" font-weight="600">Website</text>
+    </g>
   </g>
-  <path d="M13 36c2-13 18-22 34-16" fill="none" stroke="#2bd5ee" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M72 15v34" stroke="url(#cyan)" stroke-width="1.3" opacity=".95"/>
-  <g font-family="Segoe UI,Arial,sans-serif">
-    <text x="86" y="25" fill="#c1d1e1" font-size="10">Visit our</text>
-    <text x="86" y="45" fill="#fff" font-size="15" font-weight="700">Website</text>
-  </g>
-  <circle cx="237" cy="32" r="14" fill="#102b49" stroke="#2587bf" stroke-width="1.2"/>
-  <path d="M230 32h14m-5.5-5.5L244 32l-5.5 5.5" fill="none" stroke="#f1fbff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M207 59h22" stroke="url(#cyan)" stroke-width="1.4" stroke-linecap="round"/>
 </svg>

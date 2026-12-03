@@ -7,13 +7,13 @@
 
   <p>
     <a href="https://github.com/ahmad-maqsood/skerry-island/releases/latest">
-      <img src="docs/assets/download-github.svg" alt="Download Skerry from GitHub" height="64"></a>
+      <img src="docs/assets/download-github.svg" alt="Download Skerry from GitHub" height="56"></a>
     &nbsp;&nbsp;
     <a href="https://apps.microsoft.com/detail/9MV21HG0T71J?mode=direct">
-      <img src="docs/assets/download-microsoft-store.svg" alt="Get Skerry from the Microsoft Store" height="64"></a>
+      <img src="docs/assets/download-microsoft-store.svg" alt="Get Skerry from the Microsoft Store" height="56"></a>
     &nbsp;&nbsp;
     <a href="https://ahmad-maqsood.github.io/skerry-island/">
-      <img src="docs/assets/visit-website.svg" alt="Visit the Skerry website" height="64"></a>
+      <img src="docs/assets/visit-website.svg" alt="Visit the Skerry website" height="56"></a>
   </p>
 
   <p>
