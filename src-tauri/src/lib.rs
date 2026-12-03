@@ -57,6 +57,10 @@ pub fn run() {
                 return;
             }
 
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                island::on_close_requested();
+            }
             if let WindowEvent::Moved(position) = event {
                 island::record_dragged_position(*position);
             }

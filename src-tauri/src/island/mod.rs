@@ -306,6 +306,16 @@ pub(crate) fn hide_island(app: &AppHandle) {
     }
 }
 
+/// Something asked the island window to close, which the caller refuses: a destroyed island
+/// cannot be shown again until the app restarts. With Alt held this is Alt+F4, usually pressed
+/// for the desktop while the island still had the focus (Windows can hand it over when the last
+/// app window closes), so the shut down dialog the user was after is opened instead.
+pub(crate) fn on_close_requested() {
+    if win32::input::is_alt_down() {
+        win32::shutdown_dialog::show();
+    }
+}
+
 // Mirrored in src/features/hide-shortcut/api.ts.
 const MINIMIZE_SHORTCUT_EVENT: &str = "island-minimize-shortcut";
 

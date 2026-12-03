@@ -27,6 +27,11 @@ pub(crate) fn is_left_button_down() -> bool {
     is_key_down(VK_LBUTTON)
 }
 
+/// Whether either Alt key is physically held right now.
+pub(crate) fn is_alt_down() -> bool {
+    is_key_down(VK_MENU)
+}
+
 /// Whether the left or right mouse button is physically held right now.
 pub(crate) fn is_any_button_down() -> bool {
     is_key_down(VK_LBUTTON) || is_key_down(VK_RBUTTON)
