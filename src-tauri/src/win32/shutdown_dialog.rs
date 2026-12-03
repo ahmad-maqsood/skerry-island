@@ -19,13 +19,17 @@ fn show_in_apartment() -> windows::core::Result<()> {
     // SAFETY: CoInitializeEx takes no pointers here. This is a fresh thread, and the success is
     // balanced by the CoUninitialize below.
     unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.ok()?;
-    // SAFETY: COM is initialized on this thread; the interface is released at the end of the
-    // closure, before COM is uninitialized.
-    let result = (|| unsafe {
-        let shell: IShellDispatch = CoCreateInstance(&Shell, None, CLSCTX_ALL)?;
-        shell.ShutdownWindows()
-    })();
+    let result = ask_shell();
     // SAFETY: pairs the successful CoInitializeEx above, on the same thread.
     unsafe { CoUninitialize() };
     result
+}
+
+/// The shell object is released on return, before the caller uninitializes COM.
+fn ask_shell() -> windows::core::Result<()> {
+    // SAFETY: COM is initialized on this thread; Shell and IShellDispatch are the matching class
+    // and interface, and no outer object is passed.
+    let shell: IShellDispatch = unsafe { CoCreateInstance(&Shell, None, CLSCTX_ALL) }?;
+    // SAFETY: `shell` is a live interface used on the thread that created it.
+    unsafe { shell.ShutdownWindows() }
 }
