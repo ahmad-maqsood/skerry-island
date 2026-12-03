@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { loadTodos, TODOS_STORAGE_KEY, type TodoItem } from "../../todos";
-import { nextPhase, resetPhase, sameTimer, settle, toggleRunning, type FocusTimer } from "./model";
+import { nextPhase, resetPhase, roundJustEnded, sameTimer, settle, toggleRunning, type FocusTimer } from "./model";
+import { playRoundEnd } from "./sound";
 import { FOCUS_TIMER_KEY, loadFocusTimer, saveFocusTimer } from "./storage";
 
 const TASK_COUNT = 3;
@@ -36,6 +37,7 @@ export function useFocus() {
       const stored = loadFocusTimer(timer);
       const settled = settle(stored, at);
       if (settled !== stored) saveFocusTimer(settled);
+      if (roundJustEnded(stored, settled, at)) playRoundEnd();
       if (!sameTimer(settled, timer)) setTimer(settled);
     }, TICK_MS);
     return () => window.clearInterval(id);

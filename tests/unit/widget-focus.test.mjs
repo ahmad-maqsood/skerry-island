@@ -9,6 +9,7 @@ import {
   progressOf,
   remainingAt,
   resetPhase,
+  roundJustEnded,
   sameTimer,
   settle,
   toggleRunning,
@@ -64,4 +65,13 @@ test("two timers are the same only when every field matches", () => {
   assert.equal(sameTimer(timer, { ...timer }), true);
   assert.equal(sameTimer(timer, { ...timer, rounds: 1 }), false);
   assert.equal(sameTimer(timer, toggleRunning(timer, 2000)), false);
+});
+
+test("a round is announced only when it ran out just now", () => {
+  const running = toggleRunning(freshTimer(), 0);
+  const ended = settle(running, PHASE_MS.focus);
+  assert.equal(roundJustEnded(running, ended, PHASE_MS.focus + 1000), true);
+  assert.equal(roundJustEnded(running, ended, PHASE_MS.focus + 60_000), false);
+  assert.equal(roundJustEnded(running, running, PHASE_MS.focus - 1), false);
+  assert.equal(roundJustEnded(freshTimer(), freshTimer("break"), PHASE_MS.focus), false);
 });

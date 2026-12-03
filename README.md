@@ -254,7 +254,7 @@ Each published GitHub Release page also provides GitHub-generated source archive
 
 - **Now Playing Widget** (Settings -> Advanced -> Widgets, off by default): cover, previous, play or pause, next, and the current synced lyric line, following your player order.
 
-- **Focus and Tasks Widget** (Settings -> Advanced -> Widgets, off by default): a ring timer with a 25 minute focus round and a 5 minute break (start or pause, restart, skip), and the first three todos you have still to do. A finished round waits for you to start the next one. Todos are changed in the island.
+- **Focus and Tasks Widget** (Settings -> Advanced -> Widgets, off by default): a ring timer with a 25 minute focus round and a 5 minute break (start or pause, restart, skip), and the first three todos you have still to do. A chime plays when a round ends, and the finished round waits for you to start the next one. Todos are changed in the island.
 
 - **Tasks, Notes, and Timers**
   - **Daily Checklist**: Quick task creation, completion toggles, and rotation.

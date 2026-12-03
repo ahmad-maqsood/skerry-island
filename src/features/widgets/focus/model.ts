@@ -67,6 +67,14 @@ export function settle(timer: FocusTimer, now: number): FocusTimer {
 export const sameTimer = (a: FocusTimer, b: FocusTimer) =>
   a.phase === b.phase && a.running === b.running && a.endsAt === b.endsAt && a.remainingMs === b.remainingMs && a.rounds === b.rounds;
 
+/** A round that ran out later than this ago is not announced: the computer was asleep or the widget was closed. */
+export const ANNOUNCE_WITHIN_MS = 5000;
+
+/** Whether `next` is `before` settled by a round running out just now, which is worth a sound. */
+export function roundJustEnded(before: FocusTimer, next: FocusTimer, now: number): boolean {
+  return before.running && !next.running && before.endsAt !== null && now - before.endsAt <= ANNOUNCE_WITHIN_MS;
+}
+
 /** Back to the start of the current phase. */
 export const resetPhase = (timer: FocusTimer): FocusTimer => freshTimer(timer.phase, timer.rounds);
 
