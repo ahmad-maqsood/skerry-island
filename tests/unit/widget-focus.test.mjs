@@ -9,6 +9,7 @@ import {
   progressOf,
   remainingAt,
   resetPhase,
+  sameTimer,
   settle,
   toggleRunning,
 } from "../../src/features/widgets/focus/model.ts";
@@ -56,4 +57,11 @@ test("the clock rounds up and the ring fills as time passes", () => {
   assert.equal(formatClock(-5), "0:00");
   assert.equal(progressOf(freshTimer(), 0), 0);
   assert.equal(progressOf(toggleRunning(freshTimer(), 0), PHASE_MS.focus / 2), 0.5);
+});
+
+test("two timers are the same only when every field matches", () => {
+  const timer = toggleRunning(freshTimer(), 1000);
+  assert.equal(sameTimer(timer, { ...timer }), true);
+  assert.equal(sameTimer(timer, { ...timer, rounds: 1 }), false);
+  assert.equal(sameTimer(timer, toggleRunning(timer, 2000)), false);
 });

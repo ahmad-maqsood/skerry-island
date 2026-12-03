@@ -64,6 +64,9 @@ export function settle(timer: FocusTimer, now: number): FocusTimer {
   return timer.running && remainingAt(timer, now) <= 0 ? nextPhase(timer, true) : timer;
 }
 
+export const sameTimer = (a: FocusTimer, b: FocusTimer) =>
+  a.phase === b.phase && a.running === b.running && a.endsAt === b.endsAt && a.remainingMs === b.remainingMs && a.rounds === b.rounds;
+
 /** Back to the start of the current phase. */
 export const resetPhase = (timer: FocusTimer): FocusTimer => freshTimer(timer.phase, timer.rounds);
 

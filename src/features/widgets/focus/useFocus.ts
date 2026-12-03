@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { loadTodos, TODOS_STORAGE_KEY, type TodoItem } from "../../todos";
-import { nextPhase, resetPhase, settle, toggleRunning, type FocusTimer } from "./model";
+import { nextPhase, resetPhase, sameTimer, settle, toggleRunning, type FocusTimer } from "./model";
 import { FOCUS_TIMER_KEY, loadFocusTimer, saveFocusTimer } from "./storage";
 
 const TASK_COUNT = 3;
@@ -32,18 +32,19 @@ export function useFocus() {
     const id = window.setInterval(() => {
       const at = Date.now();
       setNow(at);
-      const settled = settle(timer, at);
-      if (settled !== timer) {
-        saveFocusTimer(settled);
-        setTimer(settled);
-      }
+      // What is saved is the truth: another window may have changed the timer since the last read.
+      const stored = loadFocusTimer(timer);
+      const settled = settle(stored, at);
+      if (settled !== stored) saveFocusTimer(settled);
+      if (!sameTimer(settled, timer)) setTimer(settled);
     }, TICK_MS);
     return () => window.clearInterval(id);
   }, [timer]);
 
   const change = useCallback((make: (current: FocusTimer, at: number) => FocusTimer) => {
     const at = Date.now();
-    const next = make(timer, at);
+    // Built on what is saved, not on this window's copy, so a change made elsewhere is not undone.
+    const next = make(settle(loadFocusTimer(timer), at), at);
     saveFocusTimer(next);
     setNow(at);
     setTimer(next);
