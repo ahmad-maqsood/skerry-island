@@ -83,6 +83,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "collapsed", group: "Island display priority", title: "Show the song's cover" },
   { page: "collapsed", group: "Clock & Weather" },
   { page: "collapsed", group: "Clock & Weather", title: "Show time on the island" },
+  { page: "collapsed", group: "Clock & Weather", title: "Show time in the open island" },
   { page: "collapsed", group: "Clock & Weather", title: "Time format" },
   { page: "collapsed", group: "Clock & Weather", title: "Show seconds" },
   { page: "collapsed", group: "Clock & Weather", title: "Show date on hover" },

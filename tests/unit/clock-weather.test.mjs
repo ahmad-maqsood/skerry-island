@@ -26,6 +26,7 @@ test("clock is ON by default and weather stays OFF by default", () => {
   for (const value of [null, [], "bad", undefined]) {
     assert.deepEqual(normalizeClockWeatherSettings(value), {
       showClock: true,
+      showExpandedClock: true,
       showWeather: false,
       location: null,
       hourFormat: "auto",
@@ -33,8 +34,9 @@ test("clock is ON by default and weather stays OFF by default", () => {
       showDateOnHover: true,
     });
   }
-  assert.deepEqual(normalizeClockWeatherSettings({ showClock: false, showWeather: true, location, hourFormat: "12h", showSeconds: true, showDateOnHover: false }), {
+  assert.deepEqual(normalizeClockWeatherSettings({ showClock: false, showExpandedClock: false, showWeather: true, location, hourFormat: "12h", showSeconds: true, showDateOnHover: false }), {
     showClock: false,
+    showExpandedClock: false,
     showWeather: true,
     location,
     hourFormat: "12h",
