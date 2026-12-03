@@ -3,6 +3,10 @@ export type SettingsWidgetsText = {
   /** Beside the folded group's title while something in it is switched on. */
   badgeOn: string;
   clock: string;
+  note: string;
+  noteHint: string;
+  noteEmpty: string;
+  notePlaceholder: string;
   clockHint: string;
   footer: string;
   clockSize: string;
@@ -21,6 +25,10 @@ export const en: SettingsWidgetsText = {
   title: "Widgets",
   badgeOn: "On",
   clock: "Clock",
+  note: "Sticky note",
+  noteHint: "One pinned note on your desktop. Write it here or under Todos, Notes in the island.",
+  noteEmpty: "Nothing pinned yet. Write a note in the island under Todos, Notes.",
+  notePlaceholder: "Sticky note",
   clockHint: "The weekday, date and time on your desktop. Drag it anywhere.",
   clockSize: "Clock size",
   clockSizeHint: "How wide the clock is on the desktop, in pixels. The height follows.",

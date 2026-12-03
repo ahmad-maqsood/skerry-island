@@ -1,5 +1,5 @@
 //! Desktop widgets (Settings → Advanced → Widgets): small movable windows on the desktop, each off
-//! by default and created only while switched on. The first is the clock. A widget's window sits
+//! by default and created only while switched on. The clock came first. A widget's window sits
 //! at the bottom of the window order, takes no focus (so dragging it never lifts it over an app)
 //! and is left out of Desktop Duplication, which is how it reads what is behind it to pick colours.
 //! The desktop owns it, so "Show desktop" leaves it on screen.
@@ -19,27 +19,31 @@ use std::{
     time::Duration,
 };
 
-use tauri::{AppHandle, Manager, PhysicalPosition, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::HWND;
 
 use backdrop::Backdrop;
-use model::{reachable, Position, Settings, WidgetsState};
+use model::{reachable, Kind, Position, Settings, WidgetsState};
 
-/// The clock's window label, matched by the `widget-*` entry in capabilities/default.json.
-pub(crate) const CLOCK_LABEL: &str = "widget-clock";
+/// Told to every window when a switch changes. Mirrored in src/features/widgets/api.ts.
+const CHANGED_EVENT: &str = "widgets-changed";
 /// In the app data directory, read at startup.
 const SETTINGS_FILE: &str = "widgets.json";
-/// Gap from the screen's right and top edge where a widget first appears, in logical pixels.
-const FIRST_MARGIN_RIGHT: f64 = 80.0;
-const FIRST_MARGIN_TOP: f64 = 100.0;
+/// Gap from the screen's side edge where a widget first appears, in logical pixels.
+const FIRST_MARGIN_SIDE: f64 = 80.0;
 
-static SETTINGS: Mutex<Settings> = Mutex::new(Settings { clock: false, clock_position: None });
+static SETTINGS: Mutex<Settings> = Mutex::new(Settings {
+    clock: false,
+    clock_position: None,
+    note: false,
+    note_position: None,
+});
 /// Whether the clock window could be left out of Desktop Duplication (Windows 10 1709 and later).
 static CLOCK_EXCLUDED: AtomicBool = AtomicBool::new(false);
-/// Held while the clock window is opened or closed, so the watch cannot reopen one being closed.
+/// Held while a widget window is opened or closed, so the watch cannot reopen one being closed.
 static LIFECYCLE: Mutex<()> = Mutex::new(());
 static QUITTING: AtomicBool = AtomicBool::new(false);
-/// How often the watch checks that the clock exists and the running desktop owns it.
+/// How often the watch checks that each widget exists and the running desktop owns it.
 const WATCH_INTERVAL: Duration = Duration::from_secs(3);
 
 fn lifecycle() -> MutexGuard<'static, ()> {
@@ -64,8 +68,8 @@ fn save(app: &AppHandle, settings: &Settings) -> Result<(), String> {
 }
 
 /// Where the window goes: the saved place if it can still be reached, else near the top right of
-/// the screen it would open on.
-fn place(app: &AppHandle, window: &WebviewWindow) {
+/// the screen it would open on (the left for some widgets, so they do not start on each other).
+fn place(app: &AppHandle, window: &WebviewWindow, kind: Kind) {
     let scale = window.scale_factor().unwrap_or(1.0);
     let size = window.outer_size().map_or((560, 230), |size| (size.width as i32, size.height as i32));
     let monitors = app.available_monitors().unwrap_or_default();
@@ -76,22 +80,22 @@ fn place(app: &AppHandle, window: &WebviewWindow) {
             (position.x, position.y, position.x + extent.width as i32, position.y + extent.height as i32)
         })
         .collect();
-    let saved = settings().clock_position.filter(|position| reachable(*position, size, &screens));
+    let saved = settings().position(kind).filter(|position| reachable(*position, size, &screens));
     let target = saved.or_else(|| {
         let monitor = app.primary_monitor().ok().flatten().or_else(|| monitors.first().cloned())?;
         let area = monitor.work_area();
-        Some(Position {
-            x: area.position.x + area.size.width as i32 - size.0 - (FIRST_MARGIN_RIGHT * scale) as i32,
-            y: area.position.y + (FIRST_MARGIN_TOP * scale) as i32,
-        })
+        let (right, top) = kind.first_place();
+        let margin = (FIRST_MARGIN_SIDE * scale) as i32;
+        let x = if right { area.position.x + area.size.width as i32 - size.0 - margin } else { area.position.x + margin };
+        Some(Position { x, y: area.position.y + (top * scale) as i32 })
     });
     if let Some(target) = target {
         let _ = window.set_position(PhysicalPosition::new(target.x, target.y));
     }
 }
 
-fn open_clock(app: &AppHandle) -> Result<(), String> {
-    if let Some(window) = app.get_webview_window(CLOCK_LABEL) {
+fn open(app: &AppHandle, kind: Kind) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window(kind.label()) {
         return window.show().map_err(|error| error.to_string());
     }
     let config = app
@@ -99,26 +103,29 @@ fn open_clock(app: &AppHandle) -> Result<(), String> {
         .app
         .windows
         .iter()
-        .find(|window| window.label == CLOCK_LABEL)
-        .ok_or_else(|| "The clock widget's window config was not found.".to_string())?
+        .find(|window| window.label == kind.label())
+        .ok_or_else(|| format!("The {} widget's window config was not found.", kind.id()))?
         .clone();
     let window = WebviewWindowBuilder::from_config(app, &config)
         .map_err(|error| error.to_string())?
         .visible(false)
         .build()
         .map_err(|error| error.to_string())?;
-    let excluded = window.hwnd().is_ok_and(|handle| crate::win32::desktop_duplication::exclude_from_capture(handle, true));
-    CLOCK_EXCLUDED.store(excluded, Ordering::Relaxed);
-    place(app, &window);
+    // Only the clock picks its colour from what is behind it; the others are cards.
+    if kind == Kind::Clock {
+        let excluded = window.hwnd().is_ok_and(|handle| crate::win32::desktop_duplication::exclude_from_capture(handle, true));
+        CLOCK_EXCLUDED.store(excluded, Ordering::Relaxed);
+    }
+    place(app, &window, kind);
     // Queued ahead of the show below: the subclass can only be installed on the window's thread.
     let handle = window.hwnd().map_err(|error| error.to_string())?.0 as isize;
     app.run_on_main_thread(move || {
-        let clock = HWND(handle as *mut _);
-        if !crate::win32::bottom_window::hold_at_bottom(clock) {
-            eprintln!("widgets: could not hold the clock at the bottom of the window order");
+        let widget = HWND(handle as *mut _);
+        if !crate::win32::bottom_window::hold_at_bottom(widget) {
+            eprintln!("widgets: could not hold a widget at the bottom of the window order");
         }
-        if !crate::win32::bottom_window::own_by_desktop(clock) {
-            eprintln!("widgets: could not keep the clock on screen for Show desktop");
+        if !crate::win32::bottom_window::own_by_desktop(widget) {
+            eprintln!("widgets: could not keep a widget on screen for Show desktop");
         }
     })
     .map_err(|error| error.to_string())?;
@@ -127,14 +134,14 @@ fn open_clock(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// Keeps where the clock is now, for the next start.
-fn remember_clock_position(app: &AppHandle) {
-    let Some(window) = app.get_webview_window(CLOCK_LABEL) else { return };
+/// Keeps where a widget is now, for the next start.
+fn remember_position(app: &AppHandle, kind: Kind) {
+    let Some(window) = app.get_webview_window(kind.label()) else { return };
     let Ok(position) = window.outer_position() else { return };
     let mut current = settings();
-    let next = Some(Position { x: position.x, y: position.y });
-    if current.clock_position != next {
-        current.clock_position = next;
+    let next = Position { x: position.x, y: position.y };
+    if current.position(kind) != Some(next) {
+        current.set_position(kind, next);
         let copy = current.clone();
         drop(current);
         if let Err(error) = save(app, &copy) {
@@ -143,31 +150,33 @@ fn remember_clock_position(app: &AppHandle) {
     }
 }
 
-fn close_clock(app: &AppHandle) {
-    remember_clock_position(app);
-    if let Some(window) = app.get_webview_window(CLOCK_LABEL) {
+fn close(app: &AppHandle, kind: Kind) {
+    remember_position(app, kind);
+    if let Some(window) = app.get_webview_window(kind.label()) {
         let _ = window.destroy();
     }
 }
 
-/// Puts the clock back at the bottom of the window order if it is open. The island takes and gives
-/// back the keyboard focus as it is used, and the window that gets it can end up over the widget.
+/// Puts the open widgets back at the bottom of the window order. The island takes and gives
+/// back the keyboard focus as it is used, and the window that gets it can end up over a widget.
 pub(crate) fn keep_at_bottom(app: &AppHandle) {
-    if let Some(handle) = app.get_webview_window(CLOCK_LABEL).and_then(|window| window.hwnd().ok()) {
-        crate::win32::window::send_to_bottom(handle);
+    for kind in Kind::ALL {
+        if let Some(handle) = app.get_webview_window(kind.label()).and_then(|window| window.hwnd().ok()) {
+            crate::win32::window::send_to_bottom(handle);
+        }
     }
 }
 
-/// Restarting Explorer replaces the desktop that owns the clock, and can destroy the clock with
+/// Restarting Explorer replaces the desktop that owns a widget, and can destroy the widget with
 /// it. Gives a surviving window to the new desktop, and opens a destroyed one again.
-fn watch_clock(app: &AppHandle) {
+fn watch(app: &AppHandle, kind: Kind) {
     let _guard = lifecycle();
-    if QUITTING.load(Ordering::Relaxed) || !settings().clock {
+    if QUITTING.load(Ordering::Relaxed) || !settings().enabled(kind) {
         return;
     }
-    let Some(window) = app.get_webview_window(CLOCK_LABEL) else {
-        if let Err(error) = open_clock(app) {
-            eprintln!("widgets: failed to reopen the clock widget: {error}");
+    let Some(window) = app.get_webview_window(kind.label()) else {
+        if let Err(error) = open(app, kind) {
+            eprintln!("widgets: failed to reopen the {} widget: {error}", kind.id());
         }
         return;
     };
@@ -191,16 +200,18 @@ pub(crate) fn init(app: &AppHandle) {
         .and_then(|text| serde_json::from_str::<Settings>(&text).ok())
         .unwrap_or_default();
     *settings() = saved.clone();
-    if saved.clock {
-        if let Err(error) = open_clock(app) {
-            eprintln!("failed to open the clock widget: {error}");
+    for kind in Kind::ALL.into_iter().filter(|kind| saved.enabled(*kind)) {
+        if let Err(error) = open(app, kind) {
+            eprintln!("failed to open the {} widget: {error}", kind.id());
         }
     }
     let app = app.clone();
     thread::spawn(move || {
         while !QUITTING.load(Ordering::Relaxed) {
             thread::sleep(WATCH_INTERVAL);
-            watch_clock(&app);
+            for kind in Kind::ALL {
+                watch(&app, kind);
+            }
         }
     });
 }
@@ -208,7 +219,9 @@ pub(crate) fn init(app: &AppHandle) {
 /// Keeps the positions as the app exits.
 pub(crate) fn shutdown(app: &AppHandle) {
     QUITTING.store(true, Ordering::Relaxed);
-    remember_clock_position(app);
+    for kind in Kind::ALL {
+        remember_position(app, kind);
+    }
 }
 
 #[tauri::command]
@@ -218,29 +231,30 @@ pub async fn get_widgets() -> WidgetsState {
 
 #[tauri::command]
 pub async fn set_widget(app: AppHandle, widget: String, enabled: bool) -> Result<WidgetsState, String> {
-    if widget != "clock" {
-        return Err(format!("Unknown widget: {widget}"));
-    }
+    let kind = Kind::from_id(&widget).ok_or_else(|| format!("Unknown widget: {widget}"))?;
     let _guard = lifecycle();
     if !enabled {
-        close_clock(&app);
+        close(&app, kind);
     }
     let snapshot = {
         let mut current = settings();
-        current.clock = enabled;
+        current.set_enabled(kind, enabled);
         current.clone()
     };
     save(&app, &snapshot)?;
     if enabled {
-        open_clock(&app)?;
+        open(&app, kind)?;
     }
+    let _ = app.emit(CHANGED_EVENT, snapshot.state());
     Ok(snapshot.state())
 }
 
-/// Called by the widget after it has been dragged, so the place survives a restart.
+/// Called by a widget after it has been dragged, so the place survives a restart.
 #[tauri::command]
-pub async fn save_widget_position(app: AppHandle) {
-    remember_clock_position(&app);
+pub async fn save_widget_position(app: AppHandle, window: WebviewWindow) {
+    if let Some(kind) = Kind::from_label(window.label()) {
+        remember_position(&app, kind);
+    }
 }
 
 /// What is behind the clock right now; `None` where that cannot be read or while an app window is
@@ -250,7 +264,7 @@ pub async fn sample_widget_backdrop(app: AppHandle) -> Result<Option<Backdrop>, 
     if !CLOCK_EXCLUDED.load(Ordering::Relaxed) {
         return Ok(None);
     }
-    let window = app.get_webview_window(CLOCK_LABEL).ok_or_else(|| "The clock widget is not open.".to_string())?;
+    let window = app.get_webview_window(Kind::Clock.label()).ok_or_else(|| "The clock widget is not open.".to_string())?;
     let handle = window.hwnd().map_err(|error| error.to_string())?.0 as isize;
     tauri::async_runtime::spawn_blocking(move || sampler::sample(handle))
         .await

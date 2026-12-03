@@ -250,6 +250,8 @@ Each published GitHub Release page also provides GitHub-generated source archive
   - **Moving It**: Drag it anywhere on the desktop; the pointer turns into a hand over it, and its place is kept.
   - **Colour**: "Auto" is white, or near-black where the wallpaper behind the clock is clearly light, with a contrasting outline so it stays readable on busy and moving wallpapers. It looks only while no app window is open on that screen. It turns white at once, and turns dark only when two looks in a row agree. "Custom" keeps a colour you pick.
 
+- **Sticky Note Widget** (Settings -> Advanced -> Widgets, off by default): one pinned note on the desktop, written under Todos -> Notes in the island or in Settings.
+
 - **Tasks, Notes, and Timers**
   - **Daily Checklist**: Quick task creation, completion toggles, and rotation.
   - **Focus Timer**: Pomodoro-style work sessions with audio cues and countdown badge in the island.

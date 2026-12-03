@@ -86,6 +86,23 @@
         "focusable": false,
         "visible": false,
         "shadow": false
+      },
+      {
+        "label": "widget-note",
+        "create": false,
+        "title": "Skerry Sticky Note",
+        "url": "index.html?window=widget-note",
+        "width": 280,
+        "height": 200,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnBottom": true,
+        "skipTaskbar": true,
+        "focus": false,
+        "focusable": false,
+        "visible": false,
+        "shadow": false
       }
     ],
     "security": {
