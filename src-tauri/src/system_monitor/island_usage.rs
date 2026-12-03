@@ -3,7 +3,10 @@
 
 use std::{
     collections::{HashMap, HashSet},
-    sync::{Mutex, OnceLock, PoisonError},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Mutex, OnceLock, PoisonError,
+    },
     thread,
     time::{Duration, Instant},
 };
@@ -11,7 +14,11 @@ use serde::Serialize;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 use crate::{plugin_host, win32::process_memory::private_working_set};
 
-const WEBVIEW_IMAGE: &str = "msedgewebview2.exe";
+/// Part of every WebView2 process's image name (`msedgewebview2.exe`), matched in lower case.
+const WEBVIEW_MARK: &str = "webview2";
+/// Where no process is named like a web view, the island's own one is taken to be the child that
+/// started within this many seconds of the island and has helpers of its own with its image name.
+const FALLBACK_START_WINDOW: u64 = 60;
 /// A processor figure covers the time since the sample before it. Older than this, that sample
 /// is no longer "right now", so a new starting point is taken first.
 const STALE_AFTER: Duration = Duration::from_secs(5);
@@ -35,7 +42,49 @@ pub(super) struct Candidate {
     pub id: u32,
     pub parent: u32,
     pub started: u64,
+    /// The image name, in lower case.
+    pub image: String,
     pub is_webview: bool,
+}
+
+/// For when no process is named like a web view (the runtime is renamed or named differently):
+/// marks the island's web view by its shape instead. Chromium keeps its helpers (renderer, GPU,
+/// utility) under one browser process of the same image, and the island's is the one that
+/// starts with it, unlike a browser opened later for a link. Returns whether it marked any.
+pub(super) fn mark_fallback_web_views(processes: &mut [Candidate], root: u32) -> bool {
+    if processes.iter().any(|process| process.is_webview) {
+        return false;
+    }
+    let Some(root_started) = processes.iter().find(|process| process.id == root).map(|process| process.started) else {
+        return false;
+    };
+    let browsers: Vec<(u32, String)> = processes
+        .iter()
+        .filter(|process| {
+            process.parent == root
+                && process.started >= root_started
+                && process.started - root_started <= FALLBACK_START_WINDOW
+                && processes.iter().any(|other| other.parent == process.id && other.image == process.image)
+        })
+        .map(|process| (process.id, process.image.clone()))
+        .collect();
+    let mut marked: HashSet<u32> = browsers.iter().map(|(id, _)| *id).collect();
+    let images: HashSet<&String> = browsers.iter().map(|(_, image)| image).collect();
+    loop {
+        let more: Vec<u32> = processes
+            .iter()
+            .filter(|process| !marked.contains(&process.id) && marked.contains(&process.parent) && images.contains(&process.image))
+            .map(|process| process.id)
+            .collect();
+        if more.is_empty() {
+            break;
+        }
+        marked.extend(more);
+    }
+    for process in processes.iter_mut().filter(|process| marked.contains(&process.id)) {
+        process.is_webview = true;
+    }
+    !marked.is_empty()
 }
 
 /// The processes that make up the island: `root`, the web view processes below it, and each
@@ -76,6 +125,8 @@ struct Sampler {
 }
 
 static SAMPLER: OnceLock<Mutex<Sampler>> = OnceLock::new();
+/// Said once in the log, not at every sample.
+static FALLBACK_LOGGED: AtomicBool = AtomicBool::new(false);
 
 pub fn read() -> IslandUsage {
     let sampler = SAMPLER.get_or_init(Mutex::default);
@@ -84,18 +135,23 @@ pub fn read() -> IslandUsage {
     // Only the list first: reading every process on the PC in full each time would itself show
     // up in the processor figure below.
     system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
-    let candidates: Vec<Candidate> = system
+    let mut candidates: Vec<Candidate> = system
         .processes()
         .iter()
         .filter_map(|(id, process)| {
+            let image = process.name().to_string_lossy().to_ascii_lowercase();
             Some(Candidate {
                 id: id.as_u32(),
                 parent: process.parent()?.as_u32(),
                 started: process.start_time(),
-                is_webview: process.name().eq_ignore_ascii_case(WEBVIEW_IMAGE),
+                is_webview: image.contains(WEBVIEW_MARK),
+                image,
             })
         })
         .collect();
+    if mark_fallback_web_views(&mut candidates, std::process::id()) && !FALLBACK_LOGGED.swap(true, Ordering::Relaxed) {
+        eprintln!("island usage: no process is named like a web view; took the island's web view by its shape instead");
+    }
     let ours = own_ids(&candidates, std::process::id(), &plugin_host::running_process_ids());
     let pids: Vec<Pid> = ours.iter().map(|id| Pid::from_u32(*id)).collect();
     if at.is_none_or(|at| at.elapsed() > STALE_AFTER) {
@@ -131,11 +187,15 @@ pub fn read() -> IslandUsage {
 
 #[cfg(test)]
 mod tests {
-    use super::{machine_cpu_percent, own_ids, Candidate};
+    use super::{machine_cpu_percent, mark_fallback_web_views, own_ids, Candidate};
     use std::collections::HashSet;
 
     fn process(id: u32, parent: u32, started: u64, is_webview: bool) -> Candidate {
-        Candidate { id, parent, started, is_webview }
+        Candidate { id, parent, started, image: String::new(), is_webview }
+    }
+
+    fn named(id: u32, parent: u32, started: u64, image: &str) -> Candidate {
+        Candidate { id, parent, started, image: image.to_string(), is_webview: false }
     }
 
     fn sorted(ids: HashSet<u32>) -> Vec<u32> {
@@ -166,6 +226,35 @@ mod tests {
     fn a_reused_parent_id_is_not_a_child() {
         let processes = [process(10, 1, 100, false), process(11, 10, 50, true)];
         assert_eq!(sorted(own_ids(&processes, 10, &HashSet::new())), vec![10]);
+    }
+
+    #[test]
+    fn a_renamed_web_view_is_found_by_its_shape() {
+        // 10 is the island; 11 is a web view browser process of a name nothing matches, with
+        // helpers 12 and 13; 14 is a browser opened later with a helper of its own (15).
+        let mut processes = vec![
+            named(10, 1, 100, "skerry.exe"),
+            named(11, 10, 101, "runtime.exe"),
+            named(12, 11, 102, "runtime.exe"),
+            named(13, 12, 103, "runtime.exe"),
+            named(14, 10, 900, "browser.exe"),
+            named(15, 14, 901, "browser.exe"),
+        ];
+        assert!(mark_fallback_web_views(&mut processes, 10));
+        assert_eq!(sorted(own_ids(&processes, 10, &HashSet::new())), vec![10, 11, 12, 13]);
+    }
+
+    #[test]
+    fn the_shape_is_not_used_where_a_web_view_was_already_named() {
+        let mut processes = vec![named(10, 1, 100, "skerry.exe"), process(11, 10, 101, true), named(12, 10, 102, "x.exe"), named(13, 12, 103, "x.exe")];
+        assert!(!mark_fallback_web_views(&mut processes, 10));
+        assert!(!processes[2].is_webview);
+    }
+
+    #[test]
+    fn a_lone_child_with_no_helpers_is_not_taken_for_a_web_view() {
+        let mut processes = vec![named(10, 1, 100, "skerry.exe"), named(11, 10, 101, "player.exe")];
+        assert!(!mark_fallback_web_views(&mut processes, 10));
     }
 
     #[test]
