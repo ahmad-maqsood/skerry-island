@@ -110,7 +110,7 @@ if (!automated) {
         await checkTodoFileSync(panel, check);
       }
       // Per-page limits since the regrouping that added the Behavior and Collapsed island pages.
-      const rowLimits: Record<string, number> = { general: 13, behavior: 19, appearance: 26, collapsed: 14, clipboard: 13, system: 11, todos: 9, advanced: 10 };
+      const rowLimits: Record<string, number> = { general: 13, behavior: 19, appearance: 26, collapsed: 15, clipboard: 13, system: 11, todos: 9, advanced: 10 };
       const maxRows = rowLimits[category] ?? 8;
       if (category === "appearance") {
         const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("Top edge curves"))!;
@@ -299,7 +299,7 @@ if (!automated) {
     await openPage("about");
     const identityCard = document.querySelector(".about-identity")?.closest(".settings-group__card");
     const developer = identityCard?.querySelector<HTMLAnchorElement>("a.project-link");
-    check(developer?.href === "https://ahmad-maqsood.github.io/ahmad-maqsood/", "About links the developer's portfolio under the island's name");
+    check(developer?.href === "https://github.com/ahmad-maqsood", "About links the developer's GitHub profile under the island's name");
     const linkCard = [...document.querySelectorAll<HTMLElement>(".settings-group__card")].find((card) => card !== identityCard && card.querySelector(".project-link"));
     const linkTitles = [...(linkCard?.querySelectorAll<HTMLElement>(".project-link__copy strong") ?? [])].map((title) => title.textContent);
     check(linkTitles.length === 3, `About lists the website, repository and licence/credits links (${linkTitles.join()})`);

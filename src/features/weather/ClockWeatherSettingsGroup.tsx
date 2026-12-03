@@ -53,7 +53,12 @@ export function ClockWeatherSettingsGroup({ onClockShown }: { onClockShown?: () 
           if (showClock) onClockShown?.();
         }}
       />
-      {settings.showClock && (
+      <SettingsToggleRow
+        title={t.showExpandedClock}
+        checked={settings.showExpandedClock}
+        onChange={(showExpandedClock) => setClockWeatherSettings({ ...settings, showExpandedClock })}
+      />
+      {(settings.showClock || settings.showExpandedClock) && (
         <>
           <SettingsRow title={t.hourFormat}>
             <SettingsSelect

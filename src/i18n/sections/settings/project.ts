@@ -7,7 +7,7 @@ export type SettingsProjectText = {
   quit: string;
   quitHint: string;
   quitAction: string;
-  /** Under the island's name: who made it, linking to their portfolio. */
+  /** Under the island's name: who made it, linking to their GitHub profile. */
   developer: string;
   developerHint: string;
   website: string;
@@ -67,7 +67,7 @@ export const en: SettingsProjectText = {
   quitHint: "Same as Quit in the tray menu; start it again from the Start menu or a desktop shortcut.",
   quitAction: "Quit",
   developer: "Developed by Ahmad Maqsood",
-  developerHint: "View my portfolio",
+  developerHint: "View my GitHub profile",
   website: "Website",
   websiteHint: "Screenshots, features and downloads",
   repository: "Source code repository",

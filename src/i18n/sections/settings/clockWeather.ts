@@ -1,6 +1,6 @@
 export type ClockWeatherText = {
   title: string;
-  showClock: string; showWeather: string; city: string; chooseCity: string; cityPlaceholder: string;
+  showClock: string; showExpandedClock: string; showWeather: string; city: string; chooseCity: string; cityPlaceholder: string;
   hourFormat: string; hourFormatAuto: string; hourFormat12: string; hourFormat24: string;
   showSeconds: string; showDateOnHover: string;
   search: string; searching: string; noCities: string; searchFailed: string; privacy: string;
@@ -10,7 +10,7 @@ export type ClockWeatherText = {
 };
 export const en: ClockWeatherText = {
   title: "Clock & Weather",
-  showClock: "Show time on the island", showWeather: "Show weather on the island", city: "Weather location",
+  showClock: "Show time on the island", showExpandedClock: "Show time in the open island", showWeather: "Show weather on the island", city: "Weather location",
   hourFormat: "Time format", hourFormatAuto: "Regional default (system)", hourFormat12: "12-hour", hourFormat24: "24-hour",
   showSeconds: "Show seconds", showDateOnHover: "Show date on hover",
   chooseCity: "Choose a city to show weather", cityPlaceholder: "Enter a city name", search: "Search", searching: "Searching cities…",

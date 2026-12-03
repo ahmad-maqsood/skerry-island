@@ -2,6 +2,8 @@ export type WeatherLocation = { name: string; latitude: number; longitude: numbe
 export type ClockHourFormat = "auto" | "12h" | "24h";
 export type ClockWeatherSettings = {
   showClock: boolean;
+  /** The time beside the settings button in the open island. */
+  showExpandedClock: boolean;
   showWeather: boolean;
   location: WeatherLocation | null;
   hourFormat: ClockHourFormat;
@@ -40,6 +42,7 @@ export function normalizeClockWeatherSettings(value: unknown): ClockWeatherSetti
   const hourFormat: ClockHourFormat = item.hourFormat === "12h" || item.hourFormat === "24h" ? item.hourFormat : "auto";
   return {
     showClock: item.showClock !== false,
+    showExpandedClock: item.showExpandedClock !== false,
     showWeather: item.showWeather === true,
     location: normalizeWeatherLocation(item.location),
     hourFormat,
