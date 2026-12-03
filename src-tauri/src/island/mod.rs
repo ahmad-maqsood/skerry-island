@@ -318,7 +318,11 @@ pub(crate) fn hide_island(app: &AppHandle) {
 /// app window closes), so the shut down dialog the user was after is opened instead.
 pub(crate) fn on_close_requested() {
     if win32::input::is_alt_down() {
+        eprintln!("island: a close request with Alt held (Alt+F4) was refused; opening the shut down dialog");
         win32::shutdown_dialog::show();
+    } else {
+        // Nothing the person pressed: another program or a system tool asked the window to close.
+        eprintln!("island: a close request without Alt held was refused; the island keeps running");
     }
 }
 
