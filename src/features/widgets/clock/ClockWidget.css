@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: center;
   /* Room at the sides: the longest weekday is scaled down to fit inside it. */
-  padding: 0 14px;
+  padding: 0 8px;
   color: var(--widget-ink);
   font-family: "Quicksand", "Segoe UI Variable Display", "Segoe UI", sans-serif;
   font-weight: 700;
@@ -56,16 +56,20 @@
 .widget-clock__date,
 .widget-clock__time {
   line-height: 1.25;
-  letter-spacing: 0.02em;
+  /* Widely tracked capitals, as in the Mond skin. The trailing space after the last letter is
+     taken back so the line stays centred. */
+  letter-spacing: 0.1em;
+  margin-right: -0.1em;
   text-shadow: 0 0 2px var(--widget-edge), var(--widget-shadow);
   white-space: nowrap;
 }
-/* Sizes and gaps in the Mond skin's proportions: both gaps look about half a weekday letter high. */
+/* Sizes and gaps in the Mond skin's proportions: the date and time are small next to the weekday,
+   with a gap of about two thirds of a weekday letter above the date and a little more above the time. */
 .widget-clock__date {
-  margin-top: 15px;
-  font-size: 24px;
+  margin-top: 26px;
+  font-size: 18px;
 }
 .widget-clock__time {
-  margin-top: 8px;
-  font-size: 20px;
+  margin-top: 22px;
+  font-size: 15px;
 }

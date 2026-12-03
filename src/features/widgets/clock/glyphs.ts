@@ -5,7 +5,7 @@
  * weekdays exist. Holes (the O) need the even-odd fill rule (ClockWidget.css).
  */
 export const GLYPH_HEIGHT = 56;
-const LETTER_GAP = 26;
+const LETTER_GAP = 36;
 const SPACE = 36;
 
 type Glyph = { width: number; path: string };
