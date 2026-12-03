@@ -60,7 +60,7 @@ struct TrayState {
 fn island_visible(app: &AppHandle) -> bool {
     island::main_window(app)
         .and_then(|window| window.is_visible().map_err(|error| error.to_string()))
-        .unwrap_or(true)
+        .unwrap_or(false)
 }
 
 /// Names the toggle item for the island's visibility now.

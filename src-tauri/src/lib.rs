@@ -80,18 +80,7 @@ pub fn run() {
                 eprintln!("failed to initialize system notifications: {error}");
             }
             if let Ok(window) = island::main_window(app.handle()) {
-                if let Err(error) = island::apply_stage_geometry(
-                    &window,
-                    island::IslandWindowState::default(),
-                    false,
-                ) {
-                    eprintln!("failed to size and position island window: {error}");
-                }
-                if !window.hwnd().is_ok_and(win32::task_switcher::hide_from_task_switcher) {
-                    eprintln!("failed to keep the island window out of Alt+Tab");
-                }
-                island::start_monitor_follow_loop(window.clone());
-                island::start_cursor_passthrough_loop(window);
+                island::prepare_window(window, island::IslandWindowState::default());
             }
             system::fullscreen::start(app.handle());
             live_wallpaper::init(app.handle());

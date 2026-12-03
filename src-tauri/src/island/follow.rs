@@ -21,9 +21,10 @@ const POLL_INTERVAL: Duration = Duration::from_millis(300);
 const SETTLE_POLLS: u32 = 2;
 
 pub(crate) fn start_monitor_follow_loop(window: WebviewWindow) {
+    let generation = super::lifecycle::generation();
     thread::spawn(move || {
         let mut pending: Option<((i32, i32, i32, i32), u32)> = None;
-        loop {
+        while super::lifecycle::generation() == generation {
             thread::sleep(POLL_INTERVAL);
             let state = read_window_state();
             let Some(target) = followed_point(&window, state) else {

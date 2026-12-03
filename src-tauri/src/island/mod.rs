@@ -6,6 +6,7 @@ pub(crate) mod focus;
 mod follow;
 mod geometry;
 mod glass;
+mod lifecycle;
 pub(crate) mod hide_hotkey;
 pub(crate) mod outside_click;
 pub(crate) mod passthrough;
@@ -35,6 +36,7 @@ use crate::win32;
 use state::{mutate_window_state, read_window_state, window_state, CornerShape, IslandMode, MonitorFollow};
 
 pub(crate) use geometry::apply_stage_geometry;
+pub(crate) use lifecycle::prepare_window;
 pub(crate) use follow::start_monitor_follow_loop;
 pub(crate) use passthrough::start_cursor_passthrough_loop;
 pub(crate) use state::{record_dragged_position, IslandPosition, IslandWindowState};
@@ -283,6 +285,10 @@ pub(crate) fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
 }
 
 pub(crate) fn show_island(app: &AppHandle) -> Result<(), String> {
+    if main_window(app).is_err() {
+        lifecycle::rebuild(app);
+        return Ok(());
+    }
     show_island_window(app, true)
 }
 
@@ -325,8 +331,8 @@ const MINIMIZE_SHORTCUT_EVENT: &str = "island-minimize-shortcut";
 pub(crate) fn minimize_by_shortcut(app: &AppHandle) {
     let window = match main_window(app) {
         Ok(window) => window,
-        Err(error) => {
-            eprintln!("failed to minimize the island: {error}");
+        Err(_) => {
+            lifecycle::rebuild(app);
             return;
         }
     };
