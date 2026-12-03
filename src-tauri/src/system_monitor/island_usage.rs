@@ -4,12 +4,19 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::{Mutex, OnceLock, PoisonError},
+    thread,
+    time::{Duration, Instant},
 };
 use serde::Serialize;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 use crate::{plugin_host, win32::process_memory::private_working_set};
 
 const WEBVIEW_IMAGE: &str = "msedgewebview2.exe";
+/// A processor figure covers the time since the sample before it. Older than this, that sample
+/// is no longer "right now", so a new starting point is taken first.
+const STALE_AFTER: Duration = Duration::from_secs(5);
+/// How long a new starting point is measured over.
+const PRIME_FOR: Duration = Duration::from_millis(500);
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -18,7 +25,8 @@ pub struct IslandUsage {
     pub process_count: usize,
     /// Private working set of all of them together, the figure Task Manager shows per process.
     pub memory_bytes: u64,
-    /// Share of the whole CPU (all cores) in 0 to 100; 0 on the first read, which has nothing to compare with.
+    /// Share of the whole CPU (all cores) in 0 to 100, over the time since the previous read, or
+    /// over a short wait when there is no recent one.
     pub cpu_percent: f32,
 }
 
@@ -59,11 +67,20 @@ pub(super) fn machine_cpu_percent(per_core_total: f32, cores: usize) -> f32 {
     (per_core_total / cores.max(1) as f32).clamp(0.0, 100.0)
 }
 
-static SAMPLER: OnceLock<Mutex<System>> = OnceLock::new();
+#[derive(Default)]
+struct Sampler {
+    system: System,
+    /// The processes whose processor time has a recent starting point.
+    measured: HashSet<u32>,
+    at: Option<Instant>,
+}
+
+static SAMPLER: OnceLock<Mutex<Sampler>> = OnceLock::new();
 
 pub fn read() -> IslandUsage {
-    let sampler = SAMPLER.get_or_init(|| Mutex::new(System::new()));
-    let mut system = sampler.lock().unwrap_or_else(PoisonError::into_inner);
+    let sampler = SAMPLER.get_or_init(Mutex::default);
+    let mut sampler = sampler.lock().unwrap_or_else(PoisonError::into_inner);
+    let Sampler { system, measured, at } = &mut *sampler;
     // Only the list first: reading every process on the PC in full each time would itself show
     // up in the processor figure below.
     system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
@@ -81,6 +98,12 @@ pub fn read() -> IslandUsage {
         .collect();
     let ours = own_ids(&candidates, std::process::id(), &plugin_host::running_process_ids());
     let pids: Vec<Pid> = ours.iter().map(|id| Pid::from_u32(*id)).collect();
+    if at.is_none_or(|at| at.elapsed() > STALE_AFTER) {
+        // A process's first processor reading is its average since it started, not its use now.
+        system.refresh_processes_specifics(ProcessesToUpdate::Some(&pids), false, ProcessRefreshKind::nothing().with_cpu());
+        thread::sleep(PRIME_FOR);
+        measured.clone_from(&ours);
+    }
     system.refresh_processes_specifics(
         ProcessesToUpdate::Some(&pids),
         false,
@@ -94,10 +117,15 @@ pub fn read() -> IslandUsage {
             // processes share once in each of them. It is the fallback for a process Windows
             // will not report on.
             memory = memory.saturating_add(private_working_set(*id).unwrap_or_else(|| process.memory()));
-            cpu += process.cpu_usage();
+            // A process seen for the first time is left out until the next read.
+            if measured.contains(id) {
+                cpu += process.cpu_usage();
+            }
         }
     }
-    let cores = std::thread::available_parallelism().map_or(1, |cores| cores.get());
+    *measured = ours;
+    *at = Some(Instant::now());
+    let cores = thread::available_parallelism().map_or(1, |cores| cores.get());
     IslandUsage { process_count: count, memory_bytes: memory, cpu_percent: machine_cpu_percent(cpu, cores) }
 }
 
