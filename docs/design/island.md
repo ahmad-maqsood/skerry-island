@@ -202,3 +202,5 @@ Clock uses fixed tabular digit widths, updating on the minute in leaf components
 
 
 - **Centred clock**: while the collapsed island is quiet (no song playing, and the text shows at most the app name or the todo count), the clock sits in the exact centre, and the island widens if needed so nothing reaches under it. With a song, lyric line or task title it returns to its place in the Appearance arrangement; pop-ups still hide it. If centring would need more than 480px, it stays at the side.
+
+- **Alt+F4 and a missing window** (2026-12-03): the island never closes from a close request. With Alt held (Alt+F4) it opens the Windows "Shut Down Windows" dialog, as on the desktop; use Quit in the tray menu to exit. If the island window is ever missing, showing it builds a new one.

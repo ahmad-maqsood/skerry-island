@@ -19,6 +19,7 @@ const COLLAPSED_HIT_SLOP: f64 = 4.0;
 pub(crate) const ISLAND_HOVER_CHANGED_EVENT: &str = "island-hover-changed";
 
 pub(crate) fn start_cursor_passthrough_loop(window: WebviewWindow) {
+    let generation = super::lifecycle::generation();
     thread::spawn(move || {
         let mut ignoring_cursor = false;
         let mut was_inside = false;
@@ -27,7 +28,7 @@ pub(crate) fn start_cursor_passthrough_loop(window: WebviewWindow) {
         // handle stays the same for the window's life.
         let hwnd = window.hwnd().ok();
 
-        loop {
+        while super::lifecycle::generation() == generation {
             // A press that started on the island (selecting text, dragging a slider or a
             // scrollbar) keeps the window taking the mouse until it is released: passing clicks
             // through mid-drag ended the gesture and dropped the selection being made.

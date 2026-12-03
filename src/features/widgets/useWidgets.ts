@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getWidgets, setWidget, type WidgetId, type WidgetsState } from "./api";
+import { getWidgets, listenWidgetsChanged, setWidget, type WidgetId, type WidgetsState } from "./api";
 
 /** The widgets' switches as the native side has them; `state` is null until it has been read. */
 export function useWidgets() {
@@ -11,7 +11,12 @@ export function useWidgets() {
     getWidgets()
       .then((next) => { if (!cancelled) setState(next); })
       .catch((reason: unknown) => { if (!cancelled) setError(String(reason)); });
-    return () => { cancelled = true; };
+    const unlisten = listenWidgetsChanged((next) => { if (!cancelled) setState(next); });
+    unlisten.catch((reason: unknown) => console.warn("Could not follow the widget switches", reason));
+    return () => {
+      cancelled = true;
+      void unlisten.then((stop) => stop()).catch(() => {});
+    };
   }, []);
 
   const toggle = async (widget: WidgetId, enabled: boolean) => {

@@ -9,7 +9,7 @@ src-tauri/src/
 ├── main.rs                  # Calls skerry_lib::run() only
 ├── lib.rs                   # mod declarations and run() only: plugins, setup, tray, collect_commands! (aggregates tauri_commands! from each module)
 ├── tray.rs                  # Tray menu and events: show / hide combined into a single item, displayed according to whether the island is currently visible
-├── island/                  # Main window: commands, window state, geometric calculation, frosted glass, mouse click-through, tuck animations
+├── island/                  # Main window (lifecycle.rs builds it again if it is missing; a close request is refused): commands, window state, geometric calculation, frosted glass, mouse click-through, tuck animations
 ├── app_log/                 # Troubleshooting logs (disabled by default): pipes stderr to logs/ when enabled, frontend errors written via append_app_log; file.rs handles single-backup rotation
 ├── system/                  # Auto-start on boot (registry), updater proxy and configuration, todo Markdown export and restricted sync read/write (todo_sync), focusing own windows without synthesizing Alt keys (window_focus)
 ├── clipboard_history/
@@ -29,7 +29,7 @@ src-tauri/src/
                              # message_window (hidden message window with safe window procedure), hotkey, clipboard, shell_hook, input,
                              # com (COM / WinRT initialization guard), audio, ole (file drag-out), process / process_times, process_job (plugin process tree cleanup on exit), registry,
                              # notification_state (fullscreen application detection), shell_open (protocol opening without system error dialogs),
-                             # task_switcher (keeps main window out of Alt+Tab), known_folder (known folders such as Downloads),
+                             # task_switcher (keeps main window out of Alt+Tab), shutdown_dialog (the Shut Down Windows dialog, for Alt+F4 caught by the island), known_folder (known folders such as Downloads),
                              # icon, process_env / process_tree / process_memory, file_version (exe file version), desktop_layer (windows behind the desktop icons), bottom_window (holds desktop widgets under every app window), video_player (Media Foundation playback), std_handle (redirecting stderr, local time), uia_tabs / uia_list, caption_close, taskbar
 ```
 

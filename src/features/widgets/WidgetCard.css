@@ -1,0 +1,46 @@
+/* A card of its own colours: it sits on any wallpaper, whatever the island's theme. */
+.widget-card {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  overflow: hidden;
+  color: #f4f5f7;
+  background: rgb(20 22 27 / 88%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 18px;
+  font-size: 13px;
+  user-select: none;
+  cursor: grab;
+}
+.widget-card:active {
+  cursor: grabbing;
+}
+/* The card itself is the drag handle, so everything but a button lets the press through to it. */
+.widget-card * {
+  pointer-events: none;
+}
+.widget-card button,
+.widget-card button * {
+  pointer-events: auto;
+}
+.widget-card button * {
+  pointer-events: none;
+}
+.widget-card__title {
+  color: rgb(244 245 247 / 55%);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.widget-card__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

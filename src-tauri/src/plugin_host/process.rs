@@ -1,6 +1,29 @@
-use std::{io::{BufRead, BufReader, Read, Write}, path::{Path, PathBuf}, process::{Command, Stdio}, sync::{Arc, atomic::{AtomicBool, Ordering}, mpsc}, thread, time::{Duration, Instant}};
+use std::{collections::BTreeSet, io::{BufRead, BufReader, Read, Write}, path::{Path, PathBuf}, process::{Command, Stdio}, sync::{Arc, Mutex, PoisonError, atomic::{AtomicBool, Ordering}, mpsc}, thread, time::{Duration, Instant}};
 use serde_json::{json, Value};
 use super::{manifest::Manifest, protocol::{parse_publish, Contributions, MAX_LINE}};
+
+// Ids of the plugin processes running now, for the island's resource figures.
+static RUNNING: Mutex<BTreeSet<u32>> = Mutex::new(BTreeSet::new());
+
+pub(super) fn running_ids() -> Vec<u32> {
+    RUNNING.lock().unwrap_or_else(PoisonError::into_inner).iter().copied().collect()
+}
+
+/// Lists a plugin process as running until dropped.
+struct Listed(u32);
+
+impl Listed {
+    fn new(id: u32) -> Self {
+        RUNNING.lock().unwrap_or_else(PoisonError::into_inner).insert(id);
+        Self(id)
+    }
+}
+
+impl Drop for Listed {
+    fn drop(&mut self) {
+        RUNNING.lock().unwrap_or_else(PoisonError::into_inner).remove(&self.0);
+    }
+}
 
 pub type Publish = Arc<dyn Fn(Contributions, &str) + Send + Sync>;
 type Reply = mpsc::SyncSender<Result<Value, String>>;
@@ -74,6 +97,7 @@ fn run(directory: &Path, manifest: &Manifest, settings: &Value, log: &Path, stop
         command.creation_flags(0x08000000); // CREATE_NO_WINDOW
     }
     let mut child = command.spawn().map_err(|e| e.to_string())?;
+    let _listed = Listed::new(child.id());
     #[cfg(windows)]
     let _job = match crate::win32::process_job::ProcessJob::attach(&child) {
         Ok(job) => job,

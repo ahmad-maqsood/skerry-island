@@ -4,7 +4,7 @@
 
 | File | Event |
 |---|---|
-| `complete.wav` | Pomodoro / todo timer completed |
+| `complete.wav` | Pomodoro / todo timer completed, also when a focus widget round ends |
 | `idle.wav` | Timer paused or awaiting user |
 
 User-imported sound packs are not stored here; they are copied to `sound-packs/` in the application data directory.

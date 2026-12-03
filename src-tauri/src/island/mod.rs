@@ -6,6 +6,7 @@ pub(crate) mod focus;
 mod follow;
 mod geometry;
 mod glass;
+mod lifecycle;
 pub(crate) mod hide_hotkey;
 pub(crate) mod outside_click;
 pub(crate) mod passthrough;
@@ -35,6 +36,7 @@ use crate::win32;
 use state::{mutate_window_state, read_window_state, window_state, CornerShape, IslandMode, MonitorFollow};
 
 pub(crate) use geometry::apply_stage_geometry;
+pub(crate) use lifecycle::prepare_window;
 pub(crate) use follow::start_monitor_follow_loop;
 pub(crate) use passthrough::start_cursor_passthrough_loop;
 pub(crate) use state::{record_dragged_position, IslandPosition, IslandWindowState};
@@ -283,6 +285,10 @@ pub(crate) fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
 }
 
 pub(crate) fn show_island(app: &AppHandle) -> Result<(), String> {
+    if main_window(app).is_err() {
+        lifecycle::rebuild(app);
+        return Ok(());
+    }
     show_island_window(app, true)
 }
 
@@ -306,6 +312,20 @@ pub(crate) fn hide_island(app: &AppHandle) {
     }
 }
 
+/// Something asked the island window to close, which the caller refuses: a destroyed island
+/// cannot be shown again until the app restarts. With Alt held this is Alt+F4, usually pressed
+/// for the desktop while the island still had the focus (Windows can hand it over when the last
+/// app window closes), so the shut down dialog the user was after is opened instead.
+pub(crate) fn on_close_requested() {
+    if win32::input::is_alt_down() {
+        eprintln!("island: a close request with Alt held (Alt+F4) was refused; opening the shut down dialog");
+        win32::shutdown_dialog::show();
+    } else {
+        // Nothing the person pressed: another program or a system tool asked the window to close.
+        eprintln!("island: a close request without Alt held was refused; the island keeps running");
+    }
+}
+
 // Mirrored in src/features/hide-shortcut/api.ts.
 const MINIMIZE_SHORTCUT_EVENT: &str = "island-minimize-shortcut";
 
@@ -315,8 +335,8 @@ const MINIMIZE_SHORTCUT_EVENT: &str = "island-minimize-shortcut";
 pub(crate) fn minimize_by_shortcut(app: &AppHandle) {
     let window = match main_window(app) {
         Ok(window) => window,
-        Err(error) => {
-            eprintln!("failed to minimize the island: {error}");
+        Err(_) => {
+            lifecycle::rebuild(app);
             return;
         }
     };

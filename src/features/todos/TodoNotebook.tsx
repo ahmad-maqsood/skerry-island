@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "../../i18n";
 import { collectCalendarTodos } from "./calendar";
 import type { TodoMarkdownFileEntry } from "./api";
@@ -55,7 +55,10 @@ export function TodoNotebook({
   onListDayFiles = listNoDayFiles,
   onOpenPastDayFile = () => {},
   onOpenNotesFolder = () => {},
+  dailyFooter,
 }: {
+  /** Shown under the day's note on the Notes tab. */
+  dailyFooter?: ReactNode;
   todos: TodoItem[];
   dailyNote: string;
   draft: string;
@@ -153,16 +156,19 @@ export function TodoNotebook({
       )}
 
       {pageMode === "daily" ? (
-        <DailyNoteEditor
-          value={dailyNote}
-          today={currentDate}
-          expanded={notesExpanded}
-          onChange={onDailyNoteChange}
-          onToggleExpanded={onToggleNotesExpanded}
-          onListDayFiles={onListDayFiles}
-          onOpenPastDayFile={onOpenPastDayFile}
-          onOpenFolder={onOpenNotesFolder}
-        />
+        <>
+          <DailyNoteEditor
+            value={dailyNote}
+            today={currentDate}
+            expanded={notesExpanded}
+            onChange={onDailyNoteChange}
+            onToggleExpanded={onToggleNotesExpanded}
+            onListDayFiles={onListDayFiles}
+            onOpenPastDayFile={onOpenPastDayFile}
+            onOpenFolder={onOpenNotesFolder}
+          />
+          {dailyFooter}
+        </>
       ) : pageMode === "upcoming" ? (
         <ScheduledTodoList todos={scheduledTodos} onDelete={onDeleteScheduledTodo} />
       ) : calendarTodos ? (
