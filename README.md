@@ -30,6 +30,7 @@
   <p>
     <a href="#overview">Overview</a> &bull;
     <a href="#screenshots">Screenshots</a> &bull;
+    <a href="#highlights">Highlights</a> &bull;
     <a href="#installation">Installation</a> &bull;
     <a href="#building-from-source">Building from Source</a> &bull;
     <a href="#features">Features</a> &bull;
@@ -55,28 +56,6 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 | **Tiny and Fast** | Occupies less than 0.3% of system RAM on typical systems, launches instantly, and renders fluidly via native Windows Direct3D hardware acceleration. |
 | **Local-First with No Accounts** | All clipboard history, task lists, daily notes, and settings are stored locally on your machine with no registration or cloud dependencies. |
 | **Private by Design** | No tracking, telemetry, or analytics. The app goes online only for its own features, listed under [Privacy and Permissions](#privacy-and-permissions). |
-
-### Highlights
-
-- **Universal Windows Toast Feed**: Reads notifications from any app (WhatsApp, Telegram, Outlook, Teams, Chrome, Edge) with real-time one-line previews in the collapsed island.
-- **Glanceable Clock and Weather**: Optional tabular digits time display and Open-Meteo local weather forecasts when the island sits idle.
-- **Pixel Cat**: A cat that takes the clock's place on the collapsed island, on by default on a fresh install. It walks, washes itself, scratches, kneads, arches its back, stalks, looks up with a question mark, pounces on a ball of yarn, yawns, stretches, loafs, naps and dashes about. Move the cursor over the island and it perks up, chases it, swats at it, and purrs when you rest the cursor on it. A second cat, with its own switch and on by default, walks the floor of the open island on every tab: it carries on where it was as you switch tabs, pounces in high arcs, dashes end to end, rolls over, naps, and plays with a butterfly, a mouse, a ball of yarn, a laser dot and a feather.
-- **Stays Where You Want It**: Keep the island out while the desktop is in front (on by default), or keep it displayed all the time.
-- **Island Pop-ups**: Short notices for copied text, new songs, the charger, Bluetooth connections, airplane mode, Caps Lock, volume and brightness, each with its own switch.
-- **Optional Live Wallpaper**: A muted, looping video behind the desktop icons, played from your original file (MP4, MOV and more; HEVC, AV1 and VP9 may need Microsoft's video extensions) without re-encoding. It pauses while open windows, alone or together, hide the desktop, while the screen is off or locked, and on battery power or in Battery Saver (switchable), then carries on from the same point. Playback restarts by itself after an error, and the players close after a long hidden spell to free memory. Off by default (Settings -> Advanced -> Live wallpaper). Need a video? [Download a few live wallpapers](https://archive.org/details/live-wallpapers_202611).
-- **Desktop Widgets**: Small movable widgets that sit on the desktop under your windows, off by default (Settings -> Advanced -> Widgets). Each Advanced section folds shut by default, shows "On" beside its title when something in it is switched on, and opens by itself when a search result points into it. The first is a clock in the style of the Mond desktop skin, with the weekday in wide, cut geometric letters, the date and the 12-hour time (if you have installed the Anurati font, which is free for personal use only and so not shipped with Skerry, the weekday uses it; restart the widget after installing); drag it anywhere. It turns white or near-black to suit the wallpaper behind it, or you can pick your own colour.
-- **System Media and Synced Lyrics**: Global media controls via Windows GSMTC with real-time lyrics fetched from LRCLIB. With two or more players open, chips on the music page let you pick which one the island shows and controls (one per app, as Windows reports them).
-- **Today's To-Dos and Focus Timer**: Fast daily task management, Markdown file sync, and built-in Pomodoro timers.
-- **Searchable Clipboard History**: Standalone hotkey-activated window (`Ctrl + Shift + W` by default, changeable in Settings) storing text, images, and file paths in a local history file.
-- **Drag-and-Drop File Shelf**: Temporary staging area to drop files on the island and drag them into destination windows.
-- **Live PC Health**: Real-time CPU usage with sparklines, memory consumption, disk storage, and network speed cards on the island.
-- **Controls Tab**: An iPhone-style control centre: tall brightness (laptops) and volume sliders, the Windows power mode, and tiles that all act from the island itself: Wi-Fi, Bluetooth, Night light, Battery saver (while on battery), Mute, Mic mute, Stay awake, Dark mode, Screenshot, Screen off, Lock and the battery level. Press **Edit controls** to add, remove and reorder them. A PC without a battery or a radio gets other tiles in their place.
-- **Microphone and Camera Indicator**: A small dot on the collapsed island while an app is using the microphone or camera (on by default, switchable under Settings -> Collapsed island -> Privacy).
-- **Instant Translation**: Dedicated fast translation window (`Ctrl + Shift + F`) supporting free providers and custom OpenAI-compatible endpoints.
-- **Fluid Visual Styles**: Midnight (deep ink-indigo with a violet-to-rose horizon glow), Graphite, Liquid Glass, Frosted Glass, Aurora, Prism, and Onyx (solid black) materials, with Graphite as the default with adaptive dark and light themes.
-- **Pill Design**: The default, a phone-style floating island that keeps whichever theme you picked (Graphite by default) (the notch is under Settings → Appearance → Island design). Choosing it turns off the extra items (weather, CPU usage, todo count, shelf count) for a cleaner look; turn any back on and the pill shows it.
-- **Settings Search**: Type in the box above the settings pages to jump to a page, group or setting.
-- **In-App Changelog**: Read the release notes under Settings -> Changelog.
 
 ---
 
@@ -140,6 +119,30 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 | <img src="docs/assets/screenshots/screenshot-settings.png" alt="Skerry Settings window" width="460"><br><b>Settings Window</b>: Control toggles, behavior, shortcuts, and startup options. | <img src="docs/assets/screenshots/screenshot-themes.png" alt="Theme customization preview" width="460"><br><b>Visual Styles</b>: Midnight, Liquid Glass, and Frosted Glass. |
 
 <sub>*Note: All screenshots illustrate fictional demo data in accordance with [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).*</sub>
+
+---
+
+## Highlights
+
+- **Universal Windows Toast Feed**: Reads notifications from any app (WhatsApp, Telegram, Outlook, Teams, Chrome, Edge) with real-time one-line previews in the collapsed island.
+- **Glanceable Clock and Weather**: Optional tabular digits time display and Open-Meteo local weather forecasts when the island sits idle.
+- **Pixel Cat**: A cat that takes the clock's place on the collapsed island, on by default on a fresh install. It walks, washes itself, scratches, kneads, arches its back, stalks, looks up with a question mark, pounces on a ball of yarn, yawns, stretches, loafs, naps and dashes about. Move the cursor over the island and it perks up, chases it, swats at it, and purrs when you rest the cursor on it. A second cat, with its own switch and on by default, walks the floor of the open island on every tab: it carries on where it was as you switch tabs, pounces in high arcs, dashes end to end, rolls over, naps, and plays with a butterfly, a mouse, a ball of yarn, a laser dot and a feather.
+- **Stays Where You Want It**: Keep the island out while the desktop is in front (on by default), or keep it displayed all the time.
+- **Island Pop-ups**: Short notices for copied text, new songs, the charger, Bluetooth connections, airplane mode, Caps Lock, volume and brightness, each with its own switch.
+- **Optional Live Wallpaper**: A muted, looping video behind the desktop icons, played from your original file (MP4, MOV and more; HEVC, AV1 and VP9 may need Microsoft's video extensions) without re-encoding. It pauses while open windows, alone or together, hide the desktop, while the screen is off or locked, and on battery power or in Battery Saver (switchable), then carries on from the same point. Playback restarts by itself after an error, and the players close after a long hidden spell to free memory. Off by default (Settings -> Advanced -> Live wallpaper). Need a video? [Download a few live wallpapers](https://archive.org/details/live-wallpapers_202611).
+- **Desktop Widgets**: Small movable widgets that sit on the desktop under your windows, off by default (Settings -> Advanced -> Widgets). Each Advanced section folds shut by default, shows "On" beside its title when something in it is switched on, and opens by itself when a search result points into it. The first is a clock in the style of the Mond desktop skin, with the weekday in wide, cut geometric letters, the date and the 12-hour time (if you have installed the Anurati font, which is free for personal use only and so not shipped with Skerry, the weekday uses it; restart the widget after installing); drag it anywhere. It turns white or near-black to suit the wallpaper behind it, or you can pick your own colour.
+- **System Media and Synced Lyrics**: Global media controls via Windows GSMTC with real-time lyrics fetched from LRCLIB. With two or more players open, chips on the music page let you pick which one the island shows and controls (one per app, as Windows reports them).
+- **Today's To-Dos and Focus Timer**: Fast daily task management, Markdown file sync, and built-in Pomodoro timers.
+- **Searchable Clipboard History**: Standalone hotkey-activated window (`Ctrl + Shift + W` by default, changeable in Settings) storing text, images, and file paths in a local history file.
+- **Drag-and-Drop File Shelf**: Temporary staging area to drop files on the island and drag them into destination windows.
+- **Live PC Health**: Real-time CPU usage with sparklines, memory consumption, disk storage, and network speed cards on the island.
+- **Controls Tab**: An iPhone-style control centre: tall brightness (laptops) and volume sliders, the Windows power mode, and tiles that all act from the island itself: Wi-Fi, Bluetooth, Night light, Battery saver (while on battery), Mute, Mic mute, Stay awake, Dark mode, Screenshot, Screen off, Lock and the battery level. Press **Edit controls** to add, remove and reorder them. A PC without a battery or a radio gets other tiles in their place.
+- **Microphone and Camera Indicator**: A small dot on the collapsed island while an app is using the microphone or camera (on by default, switchable under Settings -> Collapsed island -> Privacy).
+- **Instant Translation**: Dedicated fast translation window (`Ctrl + Shift + F`) supporting free providers and custom OpenAI-compatible endpoints.
+- **Fluid Visual Styles**: Midnight (deep ink-indigo with a violet-to-rose horizon glow), Graphite, Liquid Glass, Frosted Glass, Aurora, Prism, and Onyx (solid black) materials, with Graphite as the default with adaptive dark and light themes.
+- **Pill Design**: The default, a phone-style floating island that keeps whichever theme you picked (Graphite by default) (the notch is under Settings → Appearance → Island design). Choosing it turns off the extra items (weather, CPU usage, todo count, shelf count) for a cleaner look; turn any back on and the pill shows it.
+- **Settings Search**: Type in the box above the settings pages to jump to a page, group or setting.
+- **In-App Changelog**: Read the release notes under Settings -> Changelog.
 
 ---
 
