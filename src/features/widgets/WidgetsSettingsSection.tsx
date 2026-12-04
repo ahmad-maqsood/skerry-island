@@ -2,6 +2,7 @@ import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { ClockColorRows } from "./clock/ClockColorRows";
 import { ClockSizeRow } from "./clock/ClockSizeRow";
+import { FocusLengthRows } from "./focus/FocusLengthRows";
 import { useTranslation } from "../../i18n";
 import { NoteField } from "./note/NoteField";
 import { useWidgets } from "./useWidgets";
@@ -44,6 +45,7 @@ export function WidgetsSettingsSection() {
         disabled={!state}
         onChange={(enabled) => void toggle("focus", enabled)}
       />
+      {state?.focus && <FocusLengthRows />}
     </SettingsGroup>
   );
 }

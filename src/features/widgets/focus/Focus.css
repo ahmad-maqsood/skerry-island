@@ -40,11 +40,34 @@
 .widget-focus__time {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  margin: 9px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: inherit;
   font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.widget-focus__time svg {
+  width: 10px;
+  height: 10px;
+  transform: none;
+  opacity: 0.45;
+}
+.widget-focus__time:hover {
+  background: rgb(255 255 255 / 8%);
+}
+.widget-focus__time:focus-visible {
+  outline: 2px solid #8ab4ff;
 }
 .widget-focus__controls {
   display: flex;
@@ -103,4 +126,44 @@
   .widget-focus__progress {
     transition: none;
   }
+}
+.widget-focus-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+.widget-focus-editor__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.widget-focus-editor__actions {
+  display: flex;
+  gap: 6px;
+}
+.widget-focus-editor__actions button {
+  padding: 4px 10px;
+  color: inherit;
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.widget-focus-editor__actions button:hover {
+  background: rgb(255 255 255 / 16%);
+}
+.widget-focus-editor__actions button[aria-pressed="true"] {
+  border-color: #8ab4ff;
+}
+.widget-focus-editor__actions .widget-focus-editor__done {
+  margin-left: auto;
+  color: #101319;
+  background: #8ab4ff;
+}
+.widget-focus-editor__actions .widget-focus-editor__done:hover {
+  background: #a8c6ff;
 }
