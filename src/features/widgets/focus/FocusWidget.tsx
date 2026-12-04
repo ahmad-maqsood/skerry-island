@@ -1,6 +1,8 @@
-import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
+import { Pause, Pencil, Play, RotateCcw, SkipForward } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "../../../i18n";
 import { WidgetCard } from "../WidgetCard";
+import { FocusLengthsEditor } from "./FocusLengthsEditor";
 import { formatClock, progressOf, remainingAt } from "./model";
 import { useFocus } from "./useFocus";
 import "./Focus.css";
@@ -11,11 +13,15 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 /** A focus timer with the first open todos beside it. The todos are read, never changed, here. */
 export function FocusWidget() {
   const text = useTranslation().settings.widgets;
-  const { timer, now, tasks, toggle, reset, skip } = useFocus();
+  const { timer, now, tasks, lengths, setLengths, toggle, reset, skip } = useFocus();
+  const [editing, setEditing] = useState(false);
   const phaseLabel = timer.phase === "focus" ? text.focusPhaseFocus : text.focusPhaseBreak;
 
   return (
     <WidgetCard title={text.focus}>
+      {editing ? (
+        <FocusLengthsEditor lengths={lengths} running={timer.running} onChange={setLengths} onDone={() => setEditing(false)} />
+      ) : (
       <div className="widget-focus">
         <div className="widget-focus__timer">
           <div className="widget-focus__ring" data-phase={timer.phase}>
@@ -30,9 +36,11 @@ export function FocusWidget() {
                 strokeDashoffset={CIRCUMFERENCE * (1 - progressOf(timer, now))}
               />
             </svg>
-            <span className="widget-focus__time" role="timer" aria-label={`${phaseLabel} ${formatClock(remainingAt(timer, now))}`}>
-              {formatClock(remainingAt(timer, now))}
-            </span>
+            <button type="button" className="widget-focus__time" title={text.focusEdit}
+              aria-label={`${phaseLabel} ${formatClock(remainingAt(timer, now))}. ${text.focusEdit}`} onClick={() => setEditing(true)}>
+              <span role="timer">{formatClock(remainingAt(timer, now))}</span>
+              <Pencil size={10} aria-hidden="true" />
+            </button>
           </div>
           <div className="widget-focus__controls">
             <button type="button" aria-label={timer.running ? text.focusPause : text.focusStart} onClick={toggle}>
@@ -55,6 +63,7 @@ export function FocusWidget() {
           </ol>
         )}
       </div>
+      )}
     </WidgetCard>
   );
 }

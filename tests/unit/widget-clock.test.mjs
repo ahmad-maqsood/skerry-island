@@ -34,10 +34,28 @@ test("every letter of the seven weekdays has a glyph and the layout is gapped", 
     assert.equal(layoutWord(day).glyphs.length, day.length);
   }
   const thursday = layoutWord("Thursday");
-  // T H U R S D A Y: the letters' own widths with seven gaps of 26.
-  assert.equal(thursday.width, 44 + 44 + 44 + 46 + 42 + 48 + 50 + 50 + 7 * 26);
-  assert.deepEqual(thursday.glyphs.slice(0, 2).map((glyph) => glyph.x), [0, 70]);
+  // T H U R S D A Y: the letters' own widths (28.4, 46.5, 47, 43.3, 46.25, 46, 56, 55) with seven gaps of 30.
+  assert.ok(Math.abs(thursday.width - (28.4 + 46.5 + 47 + 43.3 + 46.25 + 46 + 56 + 55 + 7 * 30)) < 1e-6);
+  assert.deepEqual(thursday.glyphs.slice(0, 2).map((glyph) => glyph.x), [0, 58.4]);
   assert.equal(layoutWord("Q").glyphs.length, 0);
+});
+
+test("the longest weekday still fits the clock window at the weekday's scale", () => {
+  // ClockWidget draws the weekday at 0.79 px per grid unit inside a 560 px wide face with 8 px of padding each side.
+  const widest = Math.max(...["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"].map((day) => layoutWord(day).width));
+  assert.equal(widest, layoutWord("WEDNESDAY").width);
+  assert.ok(widest * 0.79 <= 560 - 16);
+});
+
+test("every glyph is made of closed pieces and only the drawing commands the widget expects", () => {
+  for (const letter of "ADEFHIMNORSTUWY") {
+    const { glyphs } = layoutWord(letter);
+    const path = glyphs[0].path;
+    assert.match(path, /^[MLHVAZ\d.\s-]+$/, letter);
+    // Every piece starts with M and closes with Z.
+    const pieces = path.split("M").filter(Boolean);
+    assert.ok(pieces.length >= 1 && pieces.every((piece) => piece.trimEnd().endsWith("Z")), letter);
+  }
 });
 
 const paleBackdrop = { washesLight: 0.9, swallowsDark: 0.02 };
