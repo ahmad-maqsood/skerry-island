@@ -11,6 +11,7 @@ import { useTranslation } from "../../i18n";
 import type { IslandFeatures } from "./features";
 import { IslandCollapsedBar } from "./IslandCollapsedBar";
 import { IslandHeader } from "./IslandHeader";
+import { KeepAwakeGlow } from "./KeepAwakeGlow";
 import type { IslandMode, IslandPage, NativeGlassState } from "./types";
 import { useGlassPointer } from "./useGlassPointer";
 import { useIslandPreparing } from "./useIslandPreparing";
@@ -284,6 +285,7 @@ export function IslandShell({
           {(floorCat || floorDog) && <FloorCat active={isExpanded && !isTucked} withCat={floorCat} withDog={floorDog} />}
         </div>
       </div>
+      <KeepAwakeGlow />
     </section>
   );
 }

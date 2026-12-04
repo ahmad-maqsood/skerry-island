@@ -19,6 +19,7 @@ import {
   setRadioState,
   setSystemMute,
 } from "./api.ts";
+import { publishKeepAwake } from "./keepAwakeStore.ts";
 import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, SessionAction } from "./types.ts";
 
 /** How often the switches are read again while the page is open, so a change made in Windows shows. */
@@ -48,6 +49,9 @@ export function useDeviceControls(active: boolean) {
   const [darkMode, setDarkModeState] = useState<Reading<boolean>>(undefined);
   const [keepAwake, setKeepAwakeState] = useState<boolean | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (keepAwake !== undefined) publishKeepAwake(keepAwake);
+  }, [keepAwake]);
   // The switches with a change on its way: a read must not put the old value back over them.
   const changing = useRef(new Set<string>());
 
