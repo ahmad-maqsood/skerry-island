@@ -1,5 +1,5 @@
 //! Keep awake: while on, a thread holds Windows' "stay on" request, which keeps the PC from
-//! sleeping and the display from turning off. It is never saved: quitting Skerry ends it.
+//! sleeping and the display from turning off. It is never saved: quitting Skerry or shutting Windows down ends it.
 
 use std::{
     sync::{mpsc, Mutex, PoisonError},

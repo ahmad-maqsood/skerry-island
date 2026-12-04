@@ -756,6 +756,10 @@ impl WindowMessages for ClipboardWindow {
             if let Ok(service) = service() {
                 let _ = service.flush();
             }
+            // wparam is true only when the session really is ending (not when it was cancelled).
+            if wparam.0 != 0 {
+                crate::device_status::shutdown();
+            }
             return Some(LRESULT(0));
         }
 
