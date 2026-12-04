@@ -27,6 +27,7 @@ import { useIslandKeyboard } from "./useIslandKeyboard";
 import { useCtrlWheelPages, wheelPageOrder } from "./useCtrlWheelPages";
 import { useIslandFeatures } from "./useIslandFeatures";
 import { useIslandNavigation } from "./useIslandNavigation";
+import { useRestingPage } from "./useRestingPage";
 import { useIslandTodos } from "./useIslandTodos";
 import { useIslandTucking } from "./useIslandTucking";
 import { useIslandShelf } from "./useIslandShelf";
@@ -128,6 +129,7 @@ export function IslandApp() {
     [features, settings.clipboardDetached, settings.pageOrder],
   );
   const expandIsland = useCallback(() => openEnabledPage(tabOrder[0] ?? page), [openEnabledPage, page, tabOrder]);
+  useRestingPage(mode, page, tabOrder[0], setPage);
   const { fileShelf, isShelfDropping } = useIslandShelf(settings, navigation);
   const pickerOpen = useIslandPickerOpen();
   const expandedIslandHeight = Math.max(pickerOpen && page === "todo" ? TODO_DATE_PICKER_EXPANDED_ISLAND_HEIGHT : 0, getExpandedIslandHeight({
