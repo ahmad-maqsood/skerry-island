@@ -35,6 +35,10 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
   const [editing, setEditing] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   useContentHeight(contentRef, onContentHeight);
+  // The editor never gets shorter than the page it replaced, or than itself before a change: a
+  // shrinking island slips out from under the cursor, and in hover mode then closes and tucks.
+  const [heldHeight, setHeldHeight] = useState(0);
+  const holdHeight = () => setHeldHeight(contentRef.current?.offsetHeight ?? 0);
 
   const unavailable = unavailableTiles(readings);
   const tiles = resolveTiles(settings.tiles, unavailable);
@@ -54,7 +58,7 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
 
   return (
     <div className="controls-scroll">
-      <div ref={contentRef}>
+      <div ref={contentRef} style={editing ? { minHeight: heldHeight } : undefined}>
         {editing ? (
           <ControlsEditor
             settings={settings}
@@ -63,7 +67,10 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
             hasBrightness={brightness !== null}
             hasVolume={volume !== null}
             hasPowerMode={readings.powerMode !== null}
-            onChange={updateSettings}
+            onChange={(changes) => {
+              holdHeight();
+              updateSettings(changes);
+            }}
             onDone={() => setEditing(false)}
           />
         ) : (
@@ -84,7 +91,10 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
               </div>
             )}
             {error && <p className="controls-panel__error" role="alert">{error}</p>}
-            <button className="controls-panel__edit" type="button" onClick={() => setEditing(true)}>
+            <button className="controls-panel__edit" type="button" onClick={() => {
+              holdHeight();
+              setEditing(true);
+            }}>
               <Pencil size={12} strokeWidth={2} aria-hidden="true" />
               {t.editor.open}
             </button>
