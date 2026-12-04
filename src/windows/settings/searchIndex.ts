@@ -29,6 +29,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "behavior", group: "Opening & closing" },
   { page: "behavior", group: "Opening & closing", title: "Open the island by" },
   { page: "behavior", group: "Opening & closing", title: "Collapse the open island" },
+  { page: "behavior", group: "Opening & closing", title: "Reopen the last tab" },
   { page: "behavior", group: "Opening & closing", title: "Ctrl + wheel switches pages" },
   { page: "behavior", group: "Position" },
   { page: "behavior", group: "Position", title: "Distance from top" },
