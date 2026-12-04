@@ -20,7 +20,9 @@ import "./ControlsPanel.css";
  * Edit controls button, which swaps the page for the editor (ControlsEditor). A control the PC does
  * not have is left out.
  */
-export function ControlsPanel({ onContentHeight, onScreenshot }: {
+export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: {
+  /** Off while the island is closed on this tab: the switches are not polled. */
+  active?: boolean;
   /** Told the height the page needs, so the island can fit its rows. */
   onContentHeight?: (height: number) => void;
   /** Gets the island out of the way, then calls `capture`; without it the capture starts at once. */
@@ -29,10 +31,14 @@ export function ControlsPanel({ onContentHeight, onScreenshot }: {
   const t = useTranslation().controls;
   const { settings, updateSettings } = useControlsSettings();
   const { volume, brightness, changeVolume, changeBrightness } = useQuickControls();
-  const { readings, actions, choosePowerMode, error } = useDeviceControls();
+  const { readings, actions, choosePowerMode, error } = useDeviceControls(active);
   const [editing, setEditing] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   useContentHeight(contentRef, onContentHeight);
+  // The editor never gets shorter than the page it replaced, or than itself before a change: a
+  // shrinking island slips out from under the cursor, and in hover mode then closes and tucks.
+  const [heldHeight, setHeldHeight] = useState(0);
+  const holdHeight = () => setHeldHeight(contentRef.current?.offsetHeight ?? 0);
 
   const unavailable = unavailableTiles(readings);
   const tiles = resolveTiles(settings.tiles, unavailable);
@@ -52,7 +58,7 @@ export function ControlsPanel({ onContentHeight, onScreenshot }: {
 
   return (
     <div className="controls-scroll">
-      <div ref={contentRef}>
+      <div ref={contentRef} style={editing ? { minHeight: heldHeight } : undefined}>
         {editing ? (
           <ControlsEditor
             settings={settings}
@@ -61,7 +67,10 @@ export function ControlsPanel({ onContentHeight, onScreenshot }: {
             hasBrightness={brightness !== null}
             hasVolume={volume !== null}
             hasPowerMode={readings.powerMode !== null}
-            onChange={updateSettings}
+            onChange={(changes) => {
+              holdHeight();
+              updateSettings(changes);
+            }}
             onDone={() => setEditing(false)}
           />
         ) : (
@@ -82,7 +91,10 @@ export function ControlsPanel({ onContentHeight, onScreenshot }: {
               </div>
             )}
             {error && <p className="controls-panel__error" role="alert">{error}</p>}
-            <button className="controls-panel__edit" type="button" onClick={() => setEditing(true)}>
+            <button className="controls-panel__edit" type="button" onClick={() => {
+              holdHeight();
+              setEditing(true);
+            }}>
               <Pencil size={12} strokeWidth={2} aria-hidden="true" />
               {t.editor.open}
             </button>

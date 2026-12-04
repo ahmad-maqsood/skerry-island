@@ -19,6 +19,7 @@ import {
   setRadioState,
   setSystemMute,
 } from "./api.ts";
+import { publishKeepAwake } from "./keepAwakeStore.ts";
 import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, SessionAction } from "./types.ts";
 
 /** How often the switches are read again while the page is open, so a change made in Windows shows. */
@@ -37,7 +38,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
  * change shows at once and is put back, with the reason, if Windows refuses it. A switch being
  * changed is not overwritten by a read that started before the change.
  */
-export function useDeviceControls() {
+export function useDeviceControls(active: boolean) {
   const [radios, setRadios] = useState<Reading<RadioStates>>(undefined);
   const [nightLight, setNightLightState] = useState<Reading<boolean>>(undefined);
   const [muted, setMuted] = useState<Reading<boolean>>(undefined);
@@ -48,6 +49,9 @@ export function useDeviceControls() {
   const [darkMode, setDarkModeState] = useState<Reading<boolean>>(undefined);
   const [keepAwake, setKeepAwakeState] = useState<boolean | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (keepAwake !== undefined) publishKeepAwake(keepAwake);
+  }, [keepAwake]);
   // The switches with a change on its way: a read must not put the old value back over them.
   const changing = useRef(new Set<string>());
 
@@ -78,6 +82,7 @@ export function useDeviceControls() {
   }, []);
 
   useEffect(() => {
+    if (!active) return;
     let cancelled = false;
     const isCancelled = () => cancelled;
     refresh(isCancelled);
@@ -86,7 +91,7 @@ export function useDeviceControls() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [refresh]);
+  }, [active, refresh]);
 
   /** Applies `next` at once, sends it, and on a refusal puts `previous` back and says why. */
   const change = useCallback(

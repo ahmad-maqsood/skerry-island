@@ -125,6 +125,7 @@ pub fn run() {
                     plugin_host::shutdown(handle);
                     live_wallpaper::shutdown();
                     widgets::shutdown(handle);
+                    device_status::shutdown();
                 }
             })
         });

@@ -111,6 +111,11 @@ pub async fn set_mic_mute(muted: bool) -> Result<(), String> {
         .map_err(|error| format!("Failed to join the microphone task: {error}"))?
 }
 
+/// Ends keeping the PC awake as Skerry quits or Windows shuts down, so it never carries over.
+pub(crate) fn shutdown() {
+    let _ = keep_awake::set(false);
+}
+
 /// Whether Skerry is keeping the PC awake.
 #[tauri::command]
 pub async fn get_keep_awake() -> Result<bool, String> {

@@ -44,6 +44,12 @@ export function ExpandRows({ settings, onSettingsChange }: RowsProps) {
         onChange={(autoCollapseSeconds) => update({ autoCollapseSeconds })}
       />
       <SettingsToggleRow
+        title={expand.rememberPage}
+        description={expand.rememberPageHint}
+        checked={settings.rememberLastPage}
+        onChange={(rememberLastPage) => update({ rememberLastPage })}
+      />
+      <SettingsToggleRow
         title={expand.ctrlWheel}
         description={expand.ctrlWheelHint}
         checked={settings.ctrlWheelPages}

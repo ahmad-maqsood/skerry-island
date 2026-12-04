@@ -24,7 +24,7 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
   const shown = [...panel.querySelectorAll<HTMLElement>(".settings-group__title")].map((title) => title.textContent);
   check(shown.join("|") === expected.join("|"), `${category}: groups in order (${shown.join(" / ")})`);
   if (category === "behavior") {
-    check(titles(rowsOf(panel, "Opening & closing")).join() === "Open the island by,Collapse the open island,Ctrl + wheel switches pages", "Behavior: opening, auto-collapse and Ctrl + wheel share a group");
+    check(titles(rowsOf(panel, "Opening & closing")).join() === "Open the island by,Collapse the open island,Reopen the last tab,Ctrl + wheel switches pages", "Behavior: opening, auto-collapse and Ctrl + wheel share a group");
     const game = () => rowsOf(panel, "Game mode");
     check(titles(game()).join() === "Quiet in full screen,Still show notifications", "Behavior: game mode has its own group, its notifications indented under it");
     check(game()[1]?.classList.contains("settings-row--indent"), "Behavior: game-mode notifications hang indented under game mode");

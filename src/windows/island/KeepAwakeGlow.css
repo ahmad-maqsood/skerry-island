@@ -1,0 +1,57 @@
+/*
+ * Stay awake's sign: a soft lit edge that breathes slowly, in a colour of its own on each material.
+ * A layer of its own over the shape, so no material's background or shadow rules (several are
+ * !important) can drop it. Only its opacity animates, so the shadow is not repainted each frame.
+ */
+.island__awake-glow {
+  --awake-glow: 255, 184, 77;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  corner-shape: var(--island-corner-shape, round);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--awake-glow), 0.85),
+    inset 0 0 9px rgba(var(--awake-glow), 0.34),
+    0 0 10px rgba(var(--awake-glow), 0.42);
+  pointer-events: none;
+  animation: awakeGlowBreathe 3.6s ease-in-out infinite;
+}
+
+.island--material-midnight > .island__awake-glow { --awake-glow: 255, 184, 77; }
+.island--material-graphite > .island__awake-glow { --awake-glow: 255, 214, 140; }
+.island--material-onyx > .island__awake-glow { --awake-glow: 255, 149, 0; }
+.island--material-liquidGlass > .island__awake-glow { --awake-glow: 110, 215, 255; }
+.island--material-frostedGlass > .island__awake-glow { --awake-glow: 255, 171, 145; }
+.island--material-aurora > .island__awake-glow { --awake-glow: 92, 240, 180; }
+.island--material-prism > .island__awake-glow { --awake-glow: 214, 150, 255; }
+
+/* On a light island the pale colours need more body to be seen. */
+[data-tone="light"] .island__awake-glow {
+  filter: saturate(1.5) brightness(0.86);
+}
+
+/* Attached to the screen edge, the top side is pushed off screen: only the sides and bottom light up. */
+:root[data-island-top-edge="attached"] .island:not(.island--tuck-line) > .island__awake-glow,
+:root:not([data-island-top-edge]) .island--docked:not(.island--tuck-line) > .island__awake-glow {
+  top: -14px;
+}
+
+/* Tucked to the line, the whole short bar lights up. */
+.island--tuck-line > .island__awake-glow {
+  background: rgba(var(--awake-glow), 0.8);
+  box-shadow:
+    0 0 6px 1px rgba(var(--awake-glow), 0.75),
+    0 0 12px 2px rgba(var(--awake-glow), 0.35);
+}
+
+@keyframes awakeGlowBreathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island__awake-glow {
+    animation: none;
+  }
+}

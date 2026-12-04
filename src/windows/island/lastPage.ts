@@ -1,11 +1,11 @@
 import { readString, writeString } from "../../lib/storage.ts";
 import type { IslandPage } from "./types";
 
-/** The page the island had open when it was last used; a click on the collapsed text reopens it. */
+/** The tab the island had open when it was last used; expanding reopens it if that setting is on. */
 export const LAST_PAGE_KEY = "skerry-last-page";
 
-// Clipboard and settings open in their own windows when detached, so they are not remembered.
-const REMEMBERED_PAGES: readonly IslandPage[] = ["todo", "music", "shelf", "qq", "translation"];
+// Settings is not a tab, so it is not remembered.
+const REMEMBERED_PAGES: readonly IslandPage[] = ["todo", "music", "clipboard", "shelf", "qq", "translation", "system", "controls"];
 
 export function normalizeLastPage(value: unknown): IslandPage {
   return REMEMBERED_PAGES.find((page) => page === value) ?? "todo";

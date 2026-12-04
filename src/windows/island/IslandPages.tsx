@@ -130,8 +130,8 @@ export function IslandPages({
         />
       )}
       {page === "translation" && <TranslationPanel isOpen={mode === "expanded"} onOpenSettings={() => openSettingsWindow("translation")} />}
-      {page === "system" && <SystemPanel />}
-      {page === "controls" && <ControlsPanel onContentHeight={onControlsHeight} onScreenshot={onScreenshot} />}
+      {page === "system" && <SystemPanel active={mode === "expanded"} />}
+      {page === "controls" && <ControlsPanel active={mode === "expanded"} onContentHeight={onControlsHeight} onScreenshot={onScreenshot} />}
       {page === "shelf" && <FileShelfPanel shelf={fileShelf} isDropTarget={isShelfDropping} revealOnDoubleClick={settings.shelfDoubleClick === "reveal"} />}
       {page === "todo" && (
         <TodoNotebook

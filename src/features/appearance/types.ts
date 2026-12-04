@@ -211,6 +211,8 @@ export type IslandSettings = {
   gameDoNotDisturb: boolean;
   /** Ctrl + mouse wheel over the expanded island switches its page. */
   ctrlWheelPages: boolean;
+  /** Expanding reopens the tab last shown instead of the first one in the header (off by default). */
+  rememberLastPage: boolean;
   /** Clipboard: rows visible in the island before scrolling (3–8). */
   clipboardVisibleRows: number;
   /** Todos: rows the todo page shows before it scrolls (3–12), within the panel height limit. */

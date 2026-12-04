@@ -5,22 +5,30 @@ import type { IslandMode, IslandPage } from "./types";
 const REST_DELAY_MS = 450;
 
 /**
- * Expanding opens the first page of the header. After the island closes from another page, this
- * puts the first one back while it is hidden, so the next opening finds it already built at its
- * own height instead of mounting it and changing height as the shape starts to move.
+ * The page expanding the island opens: the first one of the header or, with `remember`, the tab
+ * shown last (settings is not a tab, so it is never the one reopened). After the island closes
+ * from another page, this puts that one back while it is hidden, so the next opening finds it
+ * already built at its own height instead of mounting it and changing height as the shape starts
+ * to move.
  */
-export function useRestingPage(mode: IslandMode, page: IslandPage, firstPage: IslandPage | undefined, setPage: (page: IslandPage) => void) {
+export function useRestingPage(mode: IslandMode, page: IslandPage, tabs: readonly IslandPage[], remember: boolean, setPage: (page: IslandPage) => void) {
+  const lastTab = useRef(page);
+  if (tabs.includes(page)) lastTab.current = page;
+  const restingPage = remember && tabs.includes(lastTab.current) ? lastTab.current : tabs[0];
   const lastMode = useRef(mode);
-  const pending = useRef(false);
+  // With nothing to remember, the page saved from the last run is put back to the first one too.
+  const pending = useRef(!remember && mode === "collapsed");
 
   useEffect(() => {
     if (lastMode.current !== mode) pending.current = mode === "collapsed";
     lastMode.current = mode;
-    if (!pending.current || !firstPage) return;
+    if (!pending.current || !restingPage) return;
     const timer = window.setTimeout(() => {
       pending.current = false;
-      if (page !== firstPage) setPage(firstPage);
+      if (page !== restingPage) setPage(restingPage);
     }, REST_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [firstPage, mode, page, setPage]);
+  }, [restingPage, mode, page, setPage]);
+
+  return restingPage;
 }
