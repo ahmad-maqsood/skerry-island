@@ -37,7 +37,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
  * change shows at once and is put back, with the reason, if Windows refuses it. A switch being
  * changed is not overwritten by a read that started before the change.
  */
-export function useDeviceControls() {
+export function useDeviceControls(active: boolean) {
   const [radios, setRadios] = useState<Reading<RadioStates>>(undefined);
   const [nightLight, setNightLightState] = useState<Reading<boolean>>(undefined);
   const [muted, setMuted] = useState<Reading<boolean>>(undefined);
@@ -78,6 +78,7 @@ export function useDeviceControls() {
   }, []);
 
   useEffect(() => {
+    if (!active) return;
     let cancelled = false;
     const isCancelled = () => cancelled;
     refresh(isCancelled);
@@ -86,7 +87,7 @@ export function useDeviceControls() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [refresh]);
+  }, [active, refresh]);
 
   /** Applies `next` at once, sends it, and on a refusal puts `previous` back and says why. */
   const change = useCallback(

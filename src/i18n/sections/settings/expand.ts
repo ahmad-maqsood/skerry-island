@@ -21,6 +21,8 @@ export type SettingsExpandText = {
   /** Unit after the number fields. */
   secondsUnit: string;
   /** Ctrl + mouse wheel over the open island switches its page. */
+  rememberPage: string;
+  rememberPageHint: string;
   ctrlWheel: string;
   ctrlWheelHint: string;
 };
@@ -41,6 +43,8 @@ export const en: SettingsExpandText = {
   tuckEdgeHeight: "Visible edge",
   tuckLookTitle: "Tucked appearance",
   secondsUnit: "s",
+  rememberPage: "Reopen the last tab",
+  rememberPageHint: "Expanding the island shows the tab you had open last, instead of the first one in the header.",
   ctrlWheel: "Ctrl + wheel switches pages",
   ctrlWheelHint: "On the open island, hold Ctrl and turn the mouse wheel to go to the previous or next page in the header's order.",
 };

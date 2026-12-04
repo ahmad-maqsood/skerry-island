@@ -123,13 +123,13 @@ export function IslandApp() {
     setPage,
     openIslandPage,
   });
-  // The island pages in the header's order; expanding the island always opens the first of them.
+  // The island pages in the header's order; expanding opens the first, or the last one shown if that is switched on.
   const tabOrder = useMemo(
     () => wheelPageOrder(settings.pageOrder, features, settings.clipboardDetached),
     [features, settings.clipboardDetached, settings.pageOrder],
   );
-  const expandIsland = useCallback(() => openEnabledPage(tabOrder[0] ?? page), [openEnabledPage, page, tabOrder]);
-  useRestingPage(mode, page, tabOrder[0], setPage);
+  const restingPage = useRestingPage(mode, page, tabOrder, settings.rememberLastPage, setPage);
+  const expandIsland = useCallback(() => openEnabledPage(restingPage ?? page), [openEnabledPage, page, restingPage]);
   const { fileShelf, isShelfDropping } = useIslandShelf(settings, navigation);
   const pickerOpen = useIslandPickerOpen();
   const expandedIslandHeight = Math.max(pickerOpen && page === "todo" ? TODO_DATE_PICKER_EXPANDED_ISLAND_HEIGHT : 0, getExpandedIslandHeight({

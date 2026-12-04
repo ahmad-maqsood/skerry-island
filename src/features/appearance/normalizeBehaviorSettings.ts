@@ -73,6 +73,7 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     musicWavesStillWithSystem: settings?.musicWavesStillWithSystem === true,
     // New in 3.2.6 and off unless switched on.
     ctrlWheelPages: settings?.ctrlWheelPages === true,
+    rememberLastPage: settings?.rememberLastPage === true,
     // Back in Settings → Behavior → Position (2026-11-23): whole pixels under the top of the screen.
     marginY: typeof settings?.marginY === "number" && Number.isFinite(settings.marginY)
       ? clamp(Math.round(settings.marginY), MARGIN_Y.min, MARGIN_Y.max) : MARGIN_Y.default,

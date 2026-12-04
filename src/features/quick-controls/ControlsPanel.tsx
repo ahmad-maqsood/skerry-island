@@ -20,7 +20,9 @@ import "./ControlsPanel.css";
  * Edit controls button, which swaps the page for the editor (ControlsEditor). A control the PC does
  * not have is left out.
  */
-export function ControlsPanel({ onContentHeight, onScreenshot }: {
+export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: {
+  /** Off while the island is closed on this tab: the switches are not polled. */
+  active?: boolean;
   /** Told the height the page needs, so the island can fit its rows. */
   onContentHeight?: (height: number) => void;
   /** Gets the island out of the way, then calls `capture`; without it the capture starts at once. */
@@ -29,7 +31,7 @@ export function ControlsPanel({ onContentHeight, onScreenshot }: {
   const t = useTranslation().controls;
   const { settings, updateSettings } = useControlsSettings();
   const { volume, brightness, changeVolume, changeBrightness } = useQuickControls();
-  const { readings, actions, choosePowerMode, error } = useDeviceControls();
+  const { readings, actions, choosePowerMode, error } = useDeviceControls(active);
   const [editing, setEditing] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   useContentHeight(contentRef, onContentHeight);

@@ -27,10 +27,11 @@ import { Sparkline } from "./Sparkline.tsx";
 import { useSystemMonitor } from "./useSystemMonitor.ts";
 import "./SystemPanel.css";
 
-export function SystemPanel(): ReactNode {
+/** `active` off (the island is closed on this tab) keeps the last readings and stops sampling. */
+export function SystemPanel({ active = true }: { active?: boolean }): ReactNode {
   const t = useTranslation().systemMonitor;
   const { snapshot, settings, cpuHistory, memoryHistory, downloadHistory, uploadHistory } =
-    useSystemMonitor(true);
+    useSystemMonitor(active);
   const [showCores, setShowCores] = useState(false);
 
   if (!snapshot) {
