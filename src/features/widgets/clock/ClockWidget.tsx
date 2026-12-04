@@ -14,10 +14,10 @@ import { customInk } from "./ink";
 import "./ClockWidget.css";
 
 /**
- * Pixels per grid unit of the weekday. The longest one (WEDNESDAY, with the wide gaps between the
- * letters) just fits the widget at this size, so every day's letters are the same height.
+ * Pixels per grid unit of the weekday. The longest one (WEDNESDAY, 684 units wide with the gaps
+ * between the letters) just fits the widget at this size, so every day's letters are the same height.
  */
-const WEEKDAY_SCALE = 0.75;
+const WEEKDAY_SCALE = 0.79;
 
 /**
  * The desktop clock: the weekday in big open letters, the date and the time under it, in one
