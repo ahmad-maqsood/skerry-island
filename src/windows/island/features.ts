@@ -10,6 +10,8 @@ export type IslandFeatures = {
   translation: boolean;
   system: boolean;
   controls: boolean;
+  /** At least one plugin is enabled. */
+  plugins: boolean;
 };
 
 const PAGE_ORDER: IslandPage[] = [
@@ -21,6 +23,7 @@ const PAGE_ORDER: IslandPage[] = [
   "translation",
   "system",
   "controls",
+  "plugins",
 ];
 
 export function isPageEnabled(page: IslandPage, features: IslandFeatures): boolean {

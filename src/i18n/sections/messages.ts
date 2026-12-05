@@ -34,13 +34,13 @@ export type MessagesText = {
   appNotifications: (app: string, count: number) => string;
   label: (text: string) => string;
   previewFormat: (app: string, title: string, body: string) => string;
-  /** The switch between the system notifications and what plugins report. */
-  sections: string;
-  sectionSystem: string;
-  sectionPlugins: string;
+  /** The Plugins page, its empty state, and the buttons on an event held on the island. */
+  pluginsTitle: string;
+  noPluginItems: string;
+  markSeen: string;
   /** Heading above what a plugin reports as running tasks, e.g. "GitHub activity". */
   pluginActivity: (plugin: string) => string;
-  /** Label of the dropdown that narrows the Plugins section to one plugin, and its choice for all of them. */
+  /** Label of the dropdown that narrows the Plugins page to one plugin, and its choice for all of them. */
   pluginFilter: string;
   allPlugins: string;
   /** The state of a plugin task (a workflow run, say). */
@@ -77,9 +77,9 @@ export const en: MessagesText = {
   appNotifications: (app, count) => `${app} (${count})`,
   label: (text) => `Notification: ${text}`,
   previewFormat: (app, title, body) => `${app} · ${title}: ${body}`,
-  sections: "Notification sections",
-  sectionSystem: "System",
-  sectionPlugins: "Plugins",
+  pluginsTitle: "Plugins",
+  noPluginItems: "Nothing from your plugins yet",
+  markSeen: "Mark as seen",
   pluginActivity: (plugin) => `${plugin} activity`,
   pluginFilter: "Show plugin",
   allPlugins: "All plugins",

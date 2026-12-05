@@ -177,7 +177,7 @@ JSON-RPC 2.0, one JSON object per line over the plugin's stdin and stdout (only 
 
 ### Where plugin data shows
 
-On the island, plugin notifications appear in the Messages page as cards grouped by `appName`, and sessions appear under "<plugin name> activity" (the newest 8 per plugin). The user can clear notifications; the island remembers each cleared one by plugin id and notification id, so a plugin should keep republishing the same ids while something is still current, and change the id when something new happens. A plugin publishes a full snapshot each time: what it leaves out is removed from the island. Quota items are not shown on the island yet.
+On the island, plugin notifications appear on the Plugins page as cards grouped by `appName`, and sessions appear under "<plugin name> activity" (the newest 8 per plugin). The user can clear notifications; the island remembers each cleared one by plugin id and notification id, so a plugin should keep republishing the same ids while something is still current, and change the id when something new happens. A plugin publishes a full snapshot each time: what it leaves out is removed from the island. Quota items are not shown on the island yet.
 
 ### Example: GitHub
 

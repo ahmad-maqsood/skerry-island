@@ -4,7 +4,7 @@ See your upcoming events on the island and get reminded before they start. The p
 
 ## What it shows
 
-Open the island's **Notifications** page and select **Plugins**.
+Open the island's **Plugins** tab (the puzzle piece). It appears while at least one plugin is enabled. With two or more enabled, a list at the top shows one plugin at a time.
 
 - **Calendar activity:** up to 8 events that are running or start within the next 7 days. The list puts the latest start first, so the soonest event is at the bottom.
 - **Reminders:** a notification when an event is due, which stays until the event ends or you clear it.

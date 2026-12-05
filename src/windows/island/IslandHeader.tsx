@@ -6,6 +6,7 @@ import { Bell, RotateCcw, Settings } from "lucide-react";
 import { useUpdatePending } from "../../features/updater/useUpdatePending";
 import { CollapsedClock, useClockWeather } from "../../features/weather";
 import { useTranslation } from "../../i18n";
+import { PluginsPageButton } from "./PluginsPageButton";
 import { isPageEnabled, type IslandFeatures } from "./features";
 import type { IslandPage } from "./types";
 import "./IslandHeader.css";
@@ -139,6 +140,9 @@ export function IslandHeader({
             {showIcons && <Bell size={16} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />}
             {notificationCount > 0 && <span className="island-message-button__dot" aria-hidden="true" />}
           </button>
+        )}
+        {isPageEnabled("plugins", features) && (
+          <PluginsPageButton active={page === "plugins"} showIcon={showIcons} onOpen={() => onPageChange("plugins")} />
         )}
       </div>
 
