@@ -1,20 +1,19 @@
 import type { PageDot } from "../../features/appearance/types";
-import { isPageEnabled, type IslandFeatures } from "./features.ts";
+import { completePageOrder } from "../../features/appearance/settingsLimits.ts";
+import type { IslandFeatures } from "./features.ts";
 import type { IslandPage } from "./types";
 
 /**
  * The pages Ctrl + wheel steps through, in the header's order: the page dots
  * (translation only while it opens inside the island, a detached clipboard not at all, since
- * both open a window of their own), then messages and plugins.
+ * both open a window of their own), with messages and plugins where they were dragged to.
  */
 export function wheelPageOrder(pageOrder: PageDot[], features: IslandFeatures, clipboardDetached: boolean): IslandPage[] {
   const pages: IslandPage[] = [];
-  for (const dot of pageOrder) {
+  for (const dot of completePageOrder(pageOrder)) {
     if (dot === "clipboard" && clipboardDetached) continue;
     if (features[dot]) pages.push(dot);
   }
-  if (isPageEnabled("qq", features)) pages.push("qq");
-  if (isPageEnabled("plugins", features)) pages.push("plugins");
   return pages;
 }
 

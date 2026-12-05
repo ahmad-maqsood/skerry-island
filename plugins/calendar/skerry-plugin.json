@@ -2,13 +2,15 @@
   "id": "calendar",
   "name": { "en": "Calendar" },
   "description": { "en": "Upcoming events and reminders from your Google Calendar or another iCal address (read-only)" },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "apiVersion": 1,
   "runtime": { "command": "calendar.exe" },
   "permissions": ["network", "sessions", "notifications"],
   "contributes": ["sessions", "notifications"],
   "settings": [
     { "key": "url", "label": { "en": "Calendar address (the secret address in iCal format)" }, "type": "secret", "default": "" },
+    { "key": "url_2", "label": { "en": "Second calendar address (optional)" }, "type": "secret", "default": "" },
+    { "key": "url_3", "label": { "en": "Third calendar address (optional)" }, "type": "secret", "default": "" },
     {
       "key": "lead", "label": { "en": "Remind me" }, "type": "select", "default": "10",
       "options": [

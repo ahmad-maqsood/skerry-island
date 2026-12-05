@@ -1,6 +1,6 @@
 # Calendar plugin guide
 
-See your upcoming events on the island and get reminded before they start. The plugin only reads your calendar.
+See your upcoming events on the island and get reminded before they start. The plugin only reads your calendar, and it can read up to three calendars at once.
 
 ## What it shows
 
@@ -24,16 +24,18 @@ Click an event or reminder to open that day in Google Calendar.
 
 Work or school accounts may hide the secret address. Another service's `https://` or `webcal://` iCal address also works for reading.
 
+Every calendar has its own address. To show more than one calendar, copy each one's address the same way (see [Using more than one calendar](#using-more-than-one-calendar)).
+
 ### 2. Add it to Skerry
 
-You need Skerry 2.0.4 or newer.
+You need Skerry 2.0.4 or newer. Reading more than one calendar needs Calendar plugin 0.2.0 or newer; update it under **Settings**, then **Plugins**.
 
 1. Open Skerry **Settings**, then **Plugins**.
 2. If Calendar is under **Available**, select **Install**.
 3. Turn on **Enable**.
 4. Paste the address into **Calendar address** and select **Save**. The box empties after saving. This is expected.
 
-The plugin reads one calendar.
+Paste a second or third calendar's address into **Second calendar address** or **Third calendar address** the same way.
 
 ### 3. Check that it works
 
@@ -47,7 +49,9 @@ The plugin reads one calendar.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| Calendar address | The calendar to read. Nothing is shown without it. | Empty |
+| Calendar address | The calendar to read. Nothing is shown without at least one address. | Empty |
+| Second calendar address | A second calendar to read together with the first. Optional. | Empty |
+| Third calendar address | A third calendar. Optional. | Empty |
 | Keep the island out when an event starts | Holds the island out until you mark the event as seen. When off, you only get the reminder. | On |
 | Remind me | How long before a timed event the reminder appears. | 10 minutes before |
 | Notify on all-day events | Reminds you from 9:00 on the day. | On |
@@ -57,12 +61,28 @@ The plugin reads one calendar.
 
 Skerry adds **Pop up on new notifications** to every plugin that sends notifications (on by default). Switching it off also stops the island being held out. During Game mode the island shows nothing unless Game mode allows notifications, and even then clicks pass through, so mark the event afterwards.
 
+## Using more than one calendar
+
+The plugin merges up to three calendars into one list, so events from all of them appear together under **Calendar activity** and get the same reminders. Each calendar is downloaded on its own, so one that cannot be reached does not hide the others: the plugin keeps showing what it last read from it. An address that is saved twice is read once, and an event that appears in two calendars is shown once.
+
+A good use is a separate calendar of your own for birthdays: create a calendar called "Birthdays" in Google Calendar, add each birthday to it as an all-day event that repeats every year, and put its secret address in **Second calendar address**.
+
+## What does not show
+
+The plugin reads the events in the calendar address, and nothing else.
+
+- **Google Tasks:** tasks you add in Google Calendar are stored in Google Tasks, which the calendar address does not include, so they never appear. To get a reminder, add it as an **Event** instead.
+- **Google's automatic Birthdays calendar** (the one filled from your contacts): as far as we know it has no iCal address, so it cannot be added. Add birthdays as yearly all-day events instead, as above.
+- **Birthday-type events:** an event you create with the **Birthday** event type is kept in that automatic calendar, not in yours.
+
 ## Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
 | Nothing appears | The plugin is enabled, the address is saved, and there is an event in the next 7 days. |
 | A new event is missing | Select **Refresh now**. Google can take a while to update the iCal address, which the plugin cannot speed up. |
+| Tasks or birthdays are missing | See [What does not show](#what-does-not-show). Only events in the calendar address are read. |
+| One of several calendars is missing | Check that calendar's address. The plugin's log says "Calendar 2 could not be read" (the number is its position: first, second or third). The other calendars keep working. |
 | Times are wrong | Events with a time zone name the plugin does not know are read in your computer's time zone. |
 | The island does not stay out | **Keep the island out when an event starts** and **Pop up on new notifications** are on. All-day events never hold the island. |
 | Add event does nothing | Update Skerry. Older versions do not open links from this settings button. |
@@ -71,6 +91,6 @@ Skerry adds **Pop up on new notifications** to every plugin that sends notificat
 
 Plugins run as programs with your Windows account's access. The permissions shown in Settings are not enforced limits. What follows describes what this plugin's code does.
 
-- The calendar address is stored in Windows Credential Manager.
-- The plugin downloads only that address, over HTTPS, following up to 3 redirects. Clicking an item opens `calendar.google.com` in your browser.
+- The calendar addresses are stored in Windows Credential Manager.
+- The plugin downloads only the addresses you saved, over HTTPS, following up to 3 redirects. Clicking an item opens `calendar.google.com` in your browser.
 - Events are kept in memory only and are not written to disk.

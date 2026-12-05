@@ -17,11 +17,25 @@ const RETRY: Duration = Duration::from_secs(60);
 const AHEAD_MS: i64 = 7 * 24 * 3_600_000;
 const MAX_FEED: u64 = 10 * 1024 * 1024;
 
+/// The settings that hold a calendar address, in the order they are read.
+const ADDRESS_KEYS: [&str; 3] = ["url", "url_2", "url_3"];
+
 /// The address to download. `webcal://` is the same thing over https; plain http is refused.
 fn feed_url(setting: &str) -> Option<String> {
     let text = setting.trim();
     let rest = text.strip_prefix("webcal://").or_else(|| text.strip_prefix("https://"))?;
     (!rest.is_empty()).then(|| format!("https://{rest}"))
+}
+
+/// Every address that is set and usable, in order, each once.
+fn addresses(settings: &Value) -> Vec<String> {
+    let mut found: Vec<String> = Vec::new();
+    for key in ADDRESS_KEYS {
+        if let Some(url) = feed_url(settings[key].as_str().unwrap_or_default()) {
+            if !found.contains(&url) { found.push(url); }
+        }
+    }
+    found
 }
 
 fn download(agent: &ureq::Agent, url: &str) -> Option<String> {
@@ -31,11 +45,18 @@ fn download(agent: &ureq::Agent, url: &str) -> Option<String> {
     (text.len() as u64 <= MAX_FEED).then_some(text)
 }
 
-struct State {
-    agent: ureq::Agent,
+/// One calendar address with what was last read from it.
+struct Source {
+    url: String,
     /// The last calendar read successfully, kept while the address cannot be reached.
     events: Vec<ics::Event>,
+    /// Each calendar has its own schedule, so one that cannot be reached does not slow the others.
     next_download: Option<Instant>,
+}
+
+struct State {
+    agent: ureq::Agent,
+    sources: Vec<Source>,
 }
 
 impl State {
@@ -46,24 +67,35 @@ impl State {
             .timeout_connect(Duration::from_secs(5))
             .timeout(Duration::from_secs(20))
             .build();
-        Self { agent, events: Vec::new(), next_download: None }
+        Self { agent, sources: Vec::new() }
     }
 
     fn refresh(&mut self, settings: &Value, forced: bool) -> Value {
-        let Some(url) = feed_url(settings["url"].as_str().unwrap_or_default()) else { return empty() };
-        if forced || self.next_download.is_none_or(|at| Instant::now() >= at) {
-            let every = settings["refresh"].as_str().and_then(|s| s.parse().ok()).unwrap_or(300u64).clamp(300, 3_600);
-            let wait = match download(&self.agent, &url).and_then(|text| ics::parse(&text, &Local)) {
-                Some(events) => { self.events = events; Duration::from_secs(every) }
-                None => { eprintln!("Calendar could not be read; check the address and the connection"); RETRY }
+        let urls = addresses(settings);
+        // Keep what was read from an address that is still set; one taken out takes its events with it.
+        self.sources.retain(|source| urls.contains(&source.url));
+        for url in &urls {
+            if !self.sources.iter().any(|source| &source.url == url) {
+                self.sources.push(Source { url: url.clone(), events: Vec::new(), next_download: None });
+            }
+        }
+        self.sources.sort_by_key(|source| urls.iter().position(|url| url == &source.url));
+        if self.sources.is_empty() { return empty(); }
+        let every = settings["refresh"].as_str().and_then(|s| s.parse().ok()).unwrap_or(300u64).clamp(300, 3_600);
+        for (number, source) in self.sources.iter_mut().enumerate() {
+            if !(forced || source.next_download.is_none_or(|at| Instant::now() >= at)) { continue; }
+            let wait = match download(&self.agent, &source.url).and_then(|text| ics::parse(&text, &Local)) {
+                Some(events) => { source.events = events; Duration::from_secs(every) }
+                None => { eprintln!("Calendar {} could not be read; check the address and the connection", number + 1); RETRY }
             };
-            self.next_download = Some(Instant::now() + wait);
+            source.next_download = Some(Instant::now() + wait);
         }
         let lead = settings["lead"].as_str().and_then(|s| s.parse().ok()).unwrap_or(10i64).clamp(0, 1_440);
         let options = feed::Options { lead_ms: lead * 60_000, all_day: settings["notify_all_day"].as_bool().unwrap_or(true),
                                       hold: settings["hold_start"].as_bool().unwrap_or(true) };
         let now = now();
-        let items = expand::occurrences(&self.events, now - feed::HOLD_MS, now + AHEAD_MS, &Local);
+        let events: Vec<ics::Event> = self.sources.iter().flat_map(|source| source.events.iter().cloned()).collect();
+        let items = expand::occurrences(&events, now - feed::HOLD_MS, now + AHEAD_MS, &Local);
         feed::publish_data(&items, options, now, &Local)
     }
 }
@@ -85,6 +117,17 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn up_to_three_addresses_are_read_once_each_in_order() {
+        let same = json!({"url": "webcal://a.example/x.ics", "url_2": " ", "url_3": "https://a.example/x.ics"});
+        assert_eq!(addresses(&same), ["https://a.example/x.ics"]);
+        let mixed = json!({"url": "https://a.example/1.ics", "url_2": "http://bad.example/2.ics", "url_3": "webcal://b.example/3.ics"});
+        assert_eq!(addresses(&mixed), ["https://a.example/1.ics", "https://b.example/3.ics"]);
+        let later = json!({"url_2": "https://b.example/2.ics"});
+        assert_eq!(addresses(&later), ["https://b.example/2.ics"]);
+        assert!(addresses(&json!({})).is_empty());
+    }
 
     #[test]
     fn only_secure_addresses_are_used() {

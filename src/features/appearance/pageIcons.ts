@@ -1,4 +1,4 @@
-import { Activity, Clipboard, FolderInput, Languages, ListChecks, Music2, SlidersVertical, type LucideIcon } from "lucide-react";
+import { Activity, Bell, Clipboard, FolderInput, Languages, ListChecks, Music2, Puzzle, SlidersVertical, type LucideIcon } from "lucide-react";
 import type { PageDot } from "./types";
 
 export const PAGE_ICONS: Record<PageDot, LucideIcon> = {
@@ -9,4 +9,6 @@ export const PAGE_ICONS: Record<PageDot, LucideIcon> = {
   translation: Languages,
   system: Activity,
   controls: SlidersVertical,
+  qq: Bell,
+  plugins: Puzzle,
 };

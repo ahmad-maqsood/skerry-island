@@ -39,7 +39,8 @@ export type CollapsedItem = "lyrics" | "todo";
  */
 export type CollapsedSlot = "pulse" | "text" | "shelf" | "music" | "clock" | "weather" | "system";
 /** The page dots in the expanded island's header, which the user can drag into any order. */
-export type PageDot = "todo" | "music" | "clipboard" | "shelf" | "translation" | "system" | "controls";
+/** The header's draggable buttons: the pages, then notifications (`qq`) and plugins. */
+export type PageDot = "todo" | "music" | "clipboard" | "shelf" | "translation" | "system" | "controls" | "qq" | "plugins";
 
 export type IslandSettings = {
   topEdgeLayoutVersion: 1;

@@ -12,6 +12,7 @@ import "../../src/styles/base.css";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
 import { trackIslandTopEdge } from "../../src/windows/island/topEdge";
 import { checkTuckMorph } from "./islandTourTuck";
+import { drag } from "./islandTourDrag";
 import { checkCollapsedShape, checkIdlePill } from "./islandTourShape";
 import { checkMaterial, checkTone } from "./islandTourTheme";
 import { TOUR_CLIPBOARD, TOUR_LRC, TOUR_SHELF, TOUR_TODOS, tourMediaState, type TourMedia } from "./islandTourMocks";
@@ -237,22 +238,17 @@ if (!automated) {
     // The page dots can be dragged into another order, which is saved; the drag opens no page.
     const dotOrder = () => [...document.querySelectorAll<HTMLElement>(".editor-dots .dot-button[data-reorder-id]")].map((dot) => dot.dataset.reorderId);
     const pageBefore = island().className;
-    const drag = async (from: string, to: string) => {
-      const source = document.querySelector<HTMLElement>(from)!;
-      const target = document.querySelector<HTMLElement>(to)!.getBoundingClientRect();
-      const start = source.getBoundingClientRect();
-      const fire = (type: string, x: number) => source.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, button: 0, clientX: x, clientY: start.top + start.height / 2 }));
-      await act(async () => { fire("pointerdown", start.left + 2); });
-      await act(async () => { fire("pointermove", start.left + 10); });
-      await act(async () => { fire("pointermove", target.left + target.width / 2); });
-      await act(async () => { fire("pointerup", target.left + target.width / 2); source.click(); });
-    };
     await drag(".dot-button--todo", ".dot-button--clipboard");
     const savedOrder = JSON.parse(localStorage.getItem("skerry-settings") ?? "{}").pageOrder as string[] | undefined;
-    check(dotOrder().join() === "music,clipboard,todo,shelf,translation,system,controls" && savedOrder?.join() === "music,clipboard,todo,shelf,translation,system,controls" && island().className === pageBefore,
+    // The bell (notifications) is one of the draggable dots; the plugins puzzle follows when plugins are on.
+    check(dotOrder().join() === "music,clipboard,todo,shelf,translation,system,controls,qq" && savedOrder?.join() === "music,clipboard,todo,shelf,translation,system,controls,qq,plugins" && island().className === pageBefore,
       `Dragging a page dot reorders and saves the pages without opening one (${dotOrder().join()})`);
     await drag(".dot-button--todo", ".dot-button--music");
     check(dotOrder()[0] === "todo", "Dot can be dragged back to original position");
+    await drag(".dot-button--qq", ".dot-button--todo");
+    check(dotOrder()[0] === "qq" && island().className === pageBefore, `The notifications bell can be dragged to another place without opening its page (${dotOrder().join()})`);
+    await drag(".dot-button--qq", ".dot-button--controls");
+    check(dotOrder().join() === "todo,music,clipboard,shelf,translation,system,controls,qq", `The bell can be dragged back to the end (${dotOrder().join()})`);
     // Translation is one of the page capsules on the left; the header's old button is gone.
     await click(".dot-button--translation");
     check(!document.querySelector(".island-translate-button")

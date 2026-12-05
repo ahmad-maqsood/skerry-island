@@ -139,6 +139,17 @@
   --dot-glow: rgba(229, 142, 226, 0.44);
 }
 
+/* The bell and the puzzle are page buttons like the others now; they keep the colour they always had. */
+.dot-button--qq {
+  --dot-color: #e58ee2;
+  --dot-glow: rgba(229, 142, 226, 0.44);
+}
+
+.dot-button--plugins {
+  --dot-color: #e58ee2;
+  --dot-glow: rgba(229, 142, 226, 0.44);
+}
+
 /* Out of the flow: as a grid item of the centred icon button it took a row of its own and
    pushed the bell above the other page icons. */
 .island-message-button__dot {

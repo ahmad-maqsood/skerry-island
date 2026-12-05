@@ -14,6 +14,11 @@ test("pages that open a window of their own are skipped", () => {
   assert.deepEqual(wheelPageOrder(order, { ...features, translation: true }, false), ["todo", "music", "clipboard", "translation", "qq"]);
 });
 
+test("messages and plugins step where they were dragged to", () => {
+  const dragged = ["qq", "todo", "plugins", "music", "clipboard", "shelf", "translation"];
+  assert.deepEqual(wheelPageOrder(dragged, { ...features, plugins: true }, false), ["qq", "todo", "plugins", "music", "clipboard"]);
+});
+
 test("the wheel steps one page and wraps round the ends", () => {
   const pages = ["todo", "music", "qq"];
   assert.equal(nextWheelPage(pages, "music", 1), "qq");
