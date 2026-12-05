@@ -2,7 +2,8 @@
 //! by default and created only while switched on. The clock came first. A widget's window sits
 //! at the bottom of the window order, takes no focus (so dragging it never lifts it over an app)
 //! and is left out of Desktop Duplication, which is how it reads what is behind it to pick colours.
-//! The desktop owns it, so "Show desktop" leaves it on screen.
+//! The desktop owns it, so "Show desktop" leaves it on screen. The sticky note alone takes the
+//! keyboard, only while its text box is focused, and still stays at the bottom of the order.
 
 mod backdrop;
 mod model;
@@ -275,12 +276,42 @@ pub async fn sample_widget_backdrop(app: AppHandle) -> Result<Option<Backdrop>, 
         .map_err(|error| error.to_string())?
 }
 
+/// Lets the sticky note take the keyboard while its text box is used, so it can be typed in on the
+/// desktop. A widget is not focusable otherwise (it would be raised over the apps it sits under);
+/// the bottom-of-order hold keeps it down even while it has the focus. Other widgets are ignored.
+#[tauri::command]
+pub async fn focus_widget(window: WebviewWindow) -> Result<(), String> {
+    if Kind::from_label(window.label()) != Some(Kind::Note) {
+        return Ok(());
+    }
+    window.set_focusable(true).map_err(|error| error.to_string())?;
+    crate::system::window_focus::focus_window(&window)?;
+    if let Ok(handle) = window.hwnd() {
+        crate::win32::window::send_to_bottom(handle);
+    }
+    Ok(())
+}
+
+/// Takes the keyboard from the sticky note again once its text box is left, and puts it back under
+/// the apps. Other widgets are ignored.
+#[tauri::command]
+pub async fn release_widget_focus(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+    if Kind::from_label(window.label()) != Some(Kind::Note) {
+        return Ok(());
+    }
+    window.set_focusable(false).map_err(|error| error.to_string())?;
+    keep_at_bottom(&app);
+    Ok(())
+}
+
 macro_rules! tauri_commands {
     ($next:ident [$($done:tt)*] $($rest:tt)*) => {
         $next!([$($done)*
             crate::widgets::get_widgets,
             crate::widgets::set_widget,
             crate::widgets::save_widget_position,
+            crate::widgets::focus_widget,
+            crate::widgets::release_widget_focus,
             crate::widgets::sample_widget_backdrop,
         ] $($rest)*)
     };

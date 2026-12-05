@@ -1,17 +1,13 @@
 import { useTranslation } from "../../../i18n";
 import { WidgetCard } from "../WidgetCard";
-import { useNote } from "./useNote";
-import "./Note.css";
+import { NoteField } from "./NoteField";
 
-/** The pinned note on the desktop. It is written in the island (Todos → Notes) or in Settings. */
+/** The pinned note on the desktop. It is written right there, or in the island (Todos → Notes) or in Settings. */
 export function NoteWidget() {
   const text = useTranslation().settings.widgets;
-  const { note } = useNote();
   return (
     <WidgetCard title={text.note}>
-      <p className={note.trim() ? "widget-note__text" : "widget-note__text widget-note__text--empty"}>
-        {note.trim() ? note : text.noteEmpty}
-      </p>
+      <NoteField onDesktop />
     </WidgetCard>
   );
 }
