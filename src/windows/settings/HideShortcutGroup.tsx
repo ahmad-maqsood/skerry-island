@@ -18,7 +18,7 @@ export function HideShortcutGroup({ settings }: { settings: IslandSettings }) {
   const [music] = useMusicShortcuts();
   const owners = useSettingsShortcutOwners(settings, clipboard, translation, music);
   return (
-    <SettingsGroup title={t.settings.shortcuts.hide.title} footer={t.settings.shortcuts.hide.footer}>
+    <SettingsGroup collapsible title={t.settings.shortcuts.hide.title} footer={t.settings.shortcuts.hide.footer}>
       <HideShortcutRows settings={hide} onChange={updateHide} takenBy={(shortcut) => findShortcutOwner(shortcut, owners, "hide")} />
     </SettingsGroup>
   );

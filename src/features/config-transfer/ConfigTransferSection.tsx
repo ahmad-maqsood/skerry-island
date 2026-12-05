@@ -51,8 +51,9 @@ export function ConfigTransferSection() {
   const clipboard = backup?.files.clipboard;
   const includesHistory = typeof clipboard === "object" && clipboard !== null && "history" in clipboard && clipboard.history !== null;
 
+  // Folded until opened, except while there is an import report to read.
   return (
-    <SettingsGroup title={t.title} footer={t.hint}>
+    <SettingsGroup collapsible={!report} title={t.title} footer={t.hint}>
       <div className="config-transfer">
         <div className="config-transfer__actions">
           <SettingsLinkButton disabled={busy || step !== "idle"} onClick={() => { setIncludeHistory(false); setMessage(""); setStep("export"); }}>
