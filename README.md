@@ -253,9 +253,7 @@ Each published GitHub Release page also provides GitHub-generated source archive
   - **Moving It**: Drag it anywhere on the desktop; the pointer turns into a hand over it, and its place is kept.
   - **Colour**: "Auto" is white, or near-black where the wallpaper behind the clock is clearly light, with a contrasting outline so it stays readable on busy and moving wallpapers. It looks only while no app window is open on that screen. It turns white at once, and turns dark only when two looks in a row agree. "Custom" keeps a colour you pick.
 
-- **Sticky Note Widget** (Settings -> Advanced -> Widgets, off by default): one pinned note on the desktop, written under Todos -> Notes in the island or in Settings.
 
-- **Now Playing Widget** (Settings -> Advanced -> Widgets, off by default): cover, previous, play or pause, next, and the current synced lyric line, following your player order.
 
 - **Focus and Tasks Widget** (Settings -> Advanced -> Widgets, off by default): a ring timer with a 25 minute focus round and a 5 minute break (start or pause, restart, skip), and the first three todos you have still to do. A chime plays when a round ends, and the finished round waits for you to start the next one. Todos are changed in the island.
 
@@ -270,8 +268,7 @@ Each published GitHub Release page also provides GitHub-generated source archive
   - **Drag-and-Drop Shelf**: Temporary staging area on the island to hold files when transferring across full-screen apps.
 
 - **Live PC Health Monitor**
-  - **Resource Usage**: Glanceable CPU load with a 60-second sparkline, RAM usage, and active per-drive storage. Skerry's own figure in Settings -> Advanced counts only Skerry, its WebView2 processes and its plugins, not programs it opened for you.
-  - **Network &amp; Wi-Fi**: Current upload/download throughput and active network connection details.
+  - **Resource Usage**: Glanceable CPU load with a 60-second sparkline, RAM usage, and active per-drive storage.  - **Network &amp; Wi-Fi**: Current upload/download throughput and active network connection details.
 
 - **Quick Translation**
   - **Instant Hotkey**: Press `Ctrl + Shift + F` to open a lightweight translation card.

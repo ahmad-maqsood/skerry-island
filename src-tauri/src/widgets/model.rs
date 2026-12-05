@@ -13,20 +13,16 @@ pub(crate) struct Position {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Kind {
     Clock,
-    Note,
-    Playing,
     Focus,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Kind; 4] = [Kind::Clock, Kind::Note, Kind::Playing, Kind::Focus];
+    pub(crate) const ALL: [Kind; 2] = [Kind::Clock, Kind::Focus];
 
     /// The name the front end uses; WidgetId in src/features/widgets/api.ts.
     pub(crate) fn id(self) -> &'static str {
         match self {
             Kind::Clock => "clock",
-            Kind::Note => "note",
-            Kind::Playing => "nowPlaying",
             Kind::Focus => "focus",
         }
     }
@@ -35,8 +31,6 @@ impl Kind {
     pub(crate) fn label(self) -> &'static str {
         match self {
             Kind::Clock => "widget-clock",
-            Kind::Note => "widget-note",
-            Kind::Playing => "widget-playing",
             Kind::Focus => "widget-focus",
         }
     }
@@ -54,8 +48,6 @@ impl Kind {
     pub(crate) fn first_place(self) -> (bool, f64) {
         match self {
             Kind::Clock => (true, 100.0),
-            Kind::Note => (false, 80.0),
-            Kind::Playing => (false, 320.0),
             Kind::Focus => (true, 360.0),
         }
     }
@@ -67,10 +59,6 @@ impl Kind {
 pub(crate) struct Settings {
     pub clock: bool,
     pub clock_position: Option<Position>,
-    pub note: bool,
-    pub note_position: Option<Position>,
-    pub now_playing: bool,
-    pub now_playing_position: Option<Position>,
     pub focus: bool,
     pub focus_position: Option<Position>,
 }
@@ -80,21 +68,17 @@ pub(crate) struct Settings {
 #[serde(rename_all = "camelCase")]
 pub struct WidgetsState {
     pub clock: bool,
-    pub note: bool,
-    pub now_playing: bool,
     pub focus: bool,
 }
 
 impl Settings {
     pub(crate) fn state(&self) -> WidgetsState {
-        WidgetsState { clock: self.clock, note: self.note, now_playing: self.now_playing, focus: self.focus }
+        WidgetsState { clock: self.clock, focus: self.focus }
     }
 
     pub(crate) fn enabled(&self, kind: Kind) -> bool {
         match kind {
             Kind::Clock => self.clock,
-            Kind::Note => self.note,
-            Kind::Playing => self.now_playing,
             Kind::Focus => self.focus,
         }
     }
@@ -102,8 +86,6 @@ impl Settings {
     pub(crate) fn set_enabled(&mut self, kind: Kind, enabled: bool) {
         match kind {
             Kind::Clock => self.clock = enabled,
-            Kind::Note => self.note = enabled,
-            Kind::Playing => self.now_playing = enabled,
             Kind::Focus => self.focus = enabled,
         }
     }
@@ -111,8 +93,6 @@ impl Settings {
     pub(crate) fn position(&self, kind: Kind) -> Option<Position> {
         match kind {
             Kind::Clock => self.clock_position,
-            Kind::Note => self.note_position,
-            Kind::Playing => self.now_playing_position,
             Kind::Focus => self.focus_position,
         }
     }
@@ -120,8 +100,6 @@ impl Settings {
     pub(crate) fn set_position(&mut self, kind: Kind, position: Position) {
         match kind {
             Kind::Clock => self.clock_position = Some(position),
-            Kind::Note => self.note_position = Some(position),
-            Kind::Playing => self.now_playing_position = Some(position),
             Kind::Focus => self.focus_position = Some(position),
         }
     }

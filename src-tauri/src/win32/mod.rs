@@ -22,7 +22,6 @@ pub(crate) mod open_windows;
 pub(crate) mod power;
 pub(crate) mod process;
 pub(crate) mod process_job;
-pub(crate) mod process_memory;
 #[cfg(test)]
 pub(crate) mod process_tree;
 pub(crate) mod registry;
@@ -32,5 +31,6 @@ pub(crate) mod std_handle;
 pub(crate) mod task_switcher;
 pub(crate) mod taskbar_edge;
 pub(crate) mod video_player;
+pub(crate) mod webview_memory;
 pub(crate) mod wifi;
 pub(crate) mod window;

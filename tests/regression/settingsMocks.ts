@@ -57,7 +57,6 @@ mockIPC((command, payload) => {
       { sourceAppId: "chrome.exe", label: "Google Chrome", hasSession: true, hasTimeline: false, hasPluginTrackId: false,
         exePath: null, directory: null, version: null, status: "ok", neteasePluginState: null },
     ] };
-    case "get_island_usage": return { processCount: 7, memoryBytes: 310 * 1024 * 1024, cpuPercent: 0.4 };
     case "get_audio_sessions": return [
       { processId: 4120, processName: "firefox", systemSounds: false, active: true, peak: 0.42 },
       { processId: 0, processName: null, systemSounds: true, active: false, peak: 0 },
@@ -130,7 +129,7 @@ mockIPC((command, payload) => {
     case "get_plugins_index": return [];
     case "get_clipboard_shortcut_error": return null;
     case "get_live_wallpaper": return { settings: { enabled: false, path: "", fit: "fill", pauseOnBattery: true, unloadAfter: "threeMinutes" }, status: { kind: "off" } };
-    case "get_widgets": return { clock: false, note: false, nowPlaying: false, focus: false };
+    case "get_widgets": return { clock: false, focus: false };
     case "get_app_log_state": return { enabled: false, path: "", bytes: 0 };
     default:
       // A command nobody mocked is a gap in this file, not a null: answering null hid a crash once.

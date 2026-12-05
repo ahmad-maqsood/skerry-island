@@ -18,7 +18,8 @@ import { useAppearanceRows } from "./useAppearanceRows";
 /**
  * Settings → Appearance (docs/design/settings.md): how the island looks, one kind of setting per
  * group: a preview; the theme; colours; the font; every size; every corner; and last the
- * whole-look presets. What the collapsed island shows is on its own page.
+ * whole-look presets. The font and corner groups start folded. What the collapsed island shows is on
+ * its own page.
  */
 export function AppearanceSettingsPage({
   settings,
@@ -47,7 +48,7 @@ export function AppearanceSettingsPage({
         <PageButtonsRow {...rows} />
       </SettingsGroup>
       <ColorSettingsSection {...rows} />
-      <SettingsGroup title={text.textSizeTitle}>
+      <SettingsGroup collapsible title={text.textSizeTitle}>
         <FontRows {...rows} onFontSizePreview={setFontSizePreview} />
       </SettingsGroup>
       <SettingsGroup title={text.sizeTitle} footer={text.collapsedDimensions.hint}>
@@ -55,7 +56,7 @@ export function AppearanceSettingsPage({
         <ExpandedScaleRow {...rows} onExpandedScalePreview={setExpandedScalePreview} />
         <CollapsedDimensionRows settings={settings} onChange={rows.onSettingsChange} />
       </SettingsGroup>
-      <SettingsGroup title={text.cornersTitle}>
+      <SettingsGroup collapsible title={text.cornersTitle}>
         <IslandCornerRows settings={settings} onChange={rows.onSettingsChange} />
         {!isFloatingShape(settings.islandShape) && <TopEdgeShoulderRows settings={settings} onChange={rows.onSettingsChange} />}
       </SettingsGroup>

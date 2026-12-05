@@ -109,7 +109,7 @@ if (!automated) {
         await checkTodoRotation(panel, check);
         await checkTodoFileSync(panel, check);
       }
-      // Per-page limits since the regrouping that added the Behavior and Collapsed island pages (Advanced: 13 since the sticky note, now playing and focus widgets each added a row).
+      // Per-page limits since the regrouping that added the Behavior and Collapsed island pages (Advanced: 13, from when the card widgets each added a row).
       const rowLimits: Record<string, number> = { general: 13, behavior: 19, appearance: 26, collapsed: 15, clipboard: 13, system: 11, todos: 9, advanced: 13 };
       const maxRows = rowLimits[category] ?? 8;
       if (category === "appearance") {

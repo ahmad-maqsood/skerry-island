@@ -35,10 +35,6 @@ const FIRST_MARGIN_SIDE: f64 = 80.0;
 static SETTINGS: Mutex<Settings> = Mutex::new(Settings {
     clock: false,
     clock_position: None,
-    note: false,
-    note_position: None,
-    now_playing: false,
-    now_playing_position: None,
     focus: false,
     focus_position: None,
 });

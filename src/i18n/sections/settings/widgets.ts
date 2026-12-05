@@ -3,12 +3,6 @@ export type SettingsWidgetsText = {
   /** Beside the folded group's title while something in it is switched on. */
   badgeOn: string;
   clock: string;
-  nowPlaying: string;
-  nowPlayingHint: string;
-  nowPlayingEmpty: string;
-  previousTrack: string;
-  playPause: string;
-  nextTrack: string;
   focus: string;
   focusHint: string;
   focusPhaseFocus: string;
@@ -26,10 +20,6 @@ export type SettingsWidgetsText = {
   focusAppliesNext: string;
   /** Focus rounds finished, beside the phase name. */
   focusRounds: (count: number) => string;
-  note: string;
-  noteHint: string;
-  noteEmpty: string;
-  notePlaceholder: string;
   clockHint: string;
   footer: string;
   clockSize: string;
@@ -48,12 +38,6 @@ export const en: SettingsWidgetsText = {
   title: "Widgets",
   badgeOn: "On",
   clock: "Clock",
-  nowPlaying: "Now playing",
-  nowPlayingHint: "Cover, controls and the current lyric line on your desktop. Lyrics follow your Music settings.",
-  nowPlayingEmpty: "Nothing is playing.",
-  previousTrack: "Previous track",
-  playPause: "Play or pause",
-  nextTrack: "Next track",
   focus: "Focus and tasks",
   focusHint: "A focus timer with breaks (25 and 5 minutes unless changed), and the first three todos you have still to do, on your desktop. Todos are changed in the island.",
   focusPhaseFocus: "Focus",
@@ -70,10 +54,6 @@ export const en: SettingsWidgetsText = {
   breakLength: "Break length",
   focusAppliesNext: "The running round keeps its length.",
   focusRounds: (count) => (count === 1 ? "1 round" : `${count} rounds`),
-  note: "Sticky note",
-  noteHint: "One pinned note on your desktop. Write it here or under Todos, Notes in the island.",
-  noteEmpty: "Nothing pinned yet. Write a note in the island under Todos, Notes.",
-  notePlaceholder: "Sticky note",
   clockHint: "The weekday, date and time on your desktop. Drag it anywhere.",
   clockSize: "Clock size",
   clockSizeHint: "How wide the clock is on the desktop, in pixels. The height follows.",

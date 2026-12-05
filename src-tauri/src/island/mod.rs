@@ -7,6 +7,7 @@ mod follow;
 mod geometry;
 mod glass;
 mod lifecycle;
+mod memory;
 pub(crate) mod hide_hotkey;
 pub(crate) mod outside_click;
 pub(crate) mod passthrough;
@@ -170,6 +171,7 @@ pub fn set_island_interaction(
             let _ = window.emit("island-position-changed", position);
         }
     }
+    memory::set_idle(&window, state.is_tucked || !window.is_visible().unwrap_or(true));
     apply_stage_geometry(
         &window,
         state,
@@ -296,6 +298,7 @@ fn show_island_window(app: &AppHandle, focus: bool) -> Result<(), String> {
     let window = main_window(app)?;
     apply_stage_geometry(&window, read_window_state(), false)?;
     window.show().map_err(|error| error.to_string())?;
+    memory::set_idle(&window, read_window_state().is_tucked);
     if focus {
         crate::system::window_focus::focus_window(&window)?;
     }
@@ -309,6 +312,7 @@ pub(crate) fn hide_island(app: &AppHandle) {
     POSITION_ANIMATION_GENERATION.fetch_add(1, Ordering::SeqCst);
     if let Ok(window) = main_window(app) {
         let _ = window.hide();
+        memory::set_idle(&window, true);
     }
 }
 
