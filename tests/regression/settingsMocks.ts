@@ -57,7 +57,6 @@ mockIPC((command, payload) => {
       { sourceAppId: "chrome.exe", label: "Google Chrome", hasSession: true, hasTimeline: false, hasPluginTrackId: false,
         exePath: null, directory: null, version: null, status: "ok", neteasePluginState: null },
     ] };
-    case "get_island_usage": return { processCount: 7, memoryBytes: 310 * 1024 * 1024, cpuPercent: 0.4 };
     case "get_audio_sessions": return [
       { processId: 4120, processName: "firefox", systemSounds: false, active: true, peak: 0.42 },
       { processId: 0, processName: null, systemSounds: true, active: false, peak: 0 },

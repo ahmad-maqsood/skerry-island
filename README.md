@@ -270,8 +270,7 @@ Each published GitHub Release page also provides GitHub-generated source archive
   - **Drag-and-Drop Shelf**: Temporary staging area on the island to hold files when transferring across full-screen apps.
 
 - **Live PC Health Monitor**
-  - **Resource Usage**: Glanceable CPU load with a 60-second sparkline, RAM usage, and active per-drive storage. Skerry's own figure in Settings -> Advanced counts only Skerry, its WebView2 processes and its plugins, not programs it opened for you.
-  - **Network &amp; Wi-Fi**: Current upload/download throughput and active network connection details.
+  - **Resource Usage**: Glanceable CPU load with a 60-second sparkline, RAM usage, and active per-drive storage.  - **Network &amp; Wi-Fi**: Current upload/download throughput and active network connection details.
 
 - **Quick Translation**
   - **Instant Hotkey**: Press `Ctrl + Shift + F` to open a lightweight translation card.
