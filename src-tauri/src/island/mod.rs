@@ -316,17 +316,18 @@ pub(crate) fn hide_island(app: &AppHandle) {
     }
 }
 
-/// Something asked the island window to close, which the caller refuses: a destroyed island
-/// cannot be shown again until the app restarts. With Alt held this is Alt+F4, usually pressed
-/// for the desktop while the island still had the focus (Windows can hand it over when the last
-/// app window closes), so the shut down dialog the user was after is opened instead.
+/// Something asked the island or a desktop widget to close, which the caller refuses: a destroyed
+/// island cannot be shown again until the app restarts, and a destroyed widget is gone from the
+/// screen until its watch opens it again. With Alt held this is Alt+F4, usually pressed for the
+/// desktop while one of these windows had the focus (Windows can hand it over when the last app
+/// window closes), so the shut down dialog the user was after is opened instead.
 pub(crate) fn on_close_requested() {
     if win32::input::is_alt_down() {
-        eprintln!("island: a close request with Alt held (Alt+F4) was refused; opening the shut down dialog");
+        eprintln!("a close request with Alt held (Alt+F4) was refused; opening the shut down dialog");
         win32::shutdown_dialog::show();
     } else {
         // Nothing the person pressed: another program or a system tool asked the window to close.
-        eprintln!("island: a close request without Alt held was refused; the island keeps running");
+        eprintln!("a close request without Alt held was refused; the window stays open");
     }
 }
 

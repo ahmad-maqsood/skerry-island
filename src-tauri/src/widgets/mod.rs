@@ -2,7 +2,8 @@
 //! by default and created only while switched on. The clock came first. A widget's window sits
 //! at the bottom of the window order, takes no focus (so dragging it never lifts it over an app)
 //! and is left out of Desktop Duplication, which is how it reads what is behind it to pick colours.
-//! The desktop owns it, so "Show desktop" leaves it on screen.
+//! The desktop owns it, so "Show desktop" leaves it on screen. A close request (Alt+F4) is
+//! refused in lib.rs; only switching the widget off removes it.
 
 mod backdrop;
 mod model;
@@ -155,6 +156,11 @@ fn close(app: &AppHandle, kind: Kind) {
     if let Some(window) = app.get_webview_window(kind.label()) {
         let _ = window.destroy();
     }
+}
+
+/// Whether `label` names a widget window.
+pub(crate) fn is_widget(label: &str) -> bool {
+    Kind::from_label(label).is_some()
 }
 
 /// Puts the open widgets back at the bottom of the window order. The island takes and gives
