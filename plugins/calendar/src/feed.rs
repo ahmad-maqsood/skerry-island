@@ -102,6 +102,11 @@ mod tests {
         Occurrence { uid: uid.into(), title: "Class".into(), location: String::new(), start_ms, end_ms: start_ms + HOUR_MS, all_day }
     }
 
+    /// An all-day event lasts the whole day, unlike [`item`], which lasts an hour.
+    fn day(uid: &str, start_ms: i64) -> Occurrence {
+        Occurrence { end_ms: start_ms + 24 * HOUR_MS, ..item(uid, start_ms, true) }
+    }
+
     #[test]
     fn reminders_appear_only_once_due() {
         let data = publish_data(&[item("a", NOW + 300_000, false), item("b", NOW + 3 * HOUR_MS, false)], OPTIONS, NOW, &Utc);
@@ -114,7 +119,7 @@ mod tests {
 
     #[test]
     fn all_day_reminders_start_at_nine_and_can_be_off() {
-        let items = [item("a", NOW - 10 * HOUR_MS, true)];
+        let items = [day("a", NOW - 10 * HOUR_MS)];
         assert_eq!(publish_data(&items, OPTIONS, NOW, &Utc)["notifications"].as_array().unwrap().len(), 1);
         let off = Options { all_day: false, ..OPTIONS };
         assert!(publish_data(&items, off, NOW, &Utc)["notifications"].as_array().unwrap().is_empty());
@@ -138,7 +143,7 @@ mod tests {
         assert_eq!(data["notifications"][0]["catchUp"], true);
         assert!(data["notifications"][0].get("persistent").is_none());
         // An all-day event keeps asking through its day, once its 9:00 reminder is due.
-        let all_day = publish_data(&[item("b", NOW - 10 * HOUR_MS, true)], OPTIONS, NOW, &Utc);
+        let all_day = publish_data(&[day("b", NOW - 10 * HOUR_MS)], OPTIONS, NOW, &Utc);
         assert_eq!(all_day["notifications"][0]["catchUp"], true);
         // A timed event that already started is held instead, and a running one with hold off is not caught up.
         let started = publish_data(&[item("c", NOW - HOUR_MS / 2, false)], OPTIONS, NOW, &Utc);
