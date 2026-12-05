@@ -71,6 +71,13 @@ New-Logo 'Square44x44Logo.png' 44
 New-Logo 'Square150x150Logo.png' 150
 New-Logo 'StoreLogo.png' 50
 
+# Unplated taskbar and Start icons: without these Windows draws a plate behind the logo.
+foreach ($size in 16, 24, 32, 48, 256) {
+  foreach ($form in 'unplated', 'lightunplated') {
+    New-Logo "Square44x44Logo.targetsize-${size}_altform-$form.png" $size
+  }
+}
+
 # --- Manifest ---------------------------------------------------------------
 function Esc([string]$s) { [System.Security.SecurityElement]::Escape($s) }
 $appId = $productName -replace '[^A-Za-z0-9]', ''
@@ -119,6 +126,16 @@ $manifest = @"
 </Package>
 "@
 Set-Content -Path (Join-Path $stage 'AppxManifest.xml') -Value $manifest -Encoding UTF8
+
+# --- Resource index (makes Windows pick up the qualified icon names) ----------
+$makepri = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makepri.exe" |
+  Sort-Object FullName | Select-Object -Last 1
+if (-not $makepri) { throw 'makepri.exe not found on this runner.' }
+$priConfig = Join-Path $OutDir 'priconfig.xml'
+& $makepri.FullName createconfig /cf $priConfig /dq en-US /o
+if ($LASTEXITCODE -ne 0) { throw "makepri createconfig failed with exit code $LASTEXITCODE." }
+& $makepri.FullName new /pr $stage /cf $priConfig /mn (Join-Path $stage 'AppxManifest.xml') /of (Join-Path $stage 'resources.pri') /o
+if ($LASTEXITCODE -ne 0) { throw "makepri new failed with exit code $LASTEXITCODE." }
 
 # --- Pack -------------------------------------------------------------------
 $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
