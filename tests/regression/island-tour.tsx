@@ -249,10 +249,15 @@ if (!automated) {
     };
     await drag(".dot-button--todo", ".dot-button--clipboard");
     const savedOrder = JSON.parse(localStorage.getItem("skerry-settings") ?? "{}").pageOrder as string[] | undefined;
-    check(dotOrder().join() === "music,clipboard,todo,shelf,translation,system,controls" && savedOrder?.join() === "music,clipboard,todo,shelf,translation,system,controls" && island().className === pageBefore,
+    // The bell (notifications) is one of the draggable dots; the plugins puzzle follows when plugins are on.
+    check(dotOrder().join() === "music,clipboard,todo,shelf,translation,system,controls,qq" && savedOrder?.join() === "music,clipboard,todo,shelf,translation,system,controls,qq,plugins" && island().className === pageBefore,
       `Dragging a page dot reorders and saves the pages without opening one (${dotOrder().join()})`);
     await drag(".dot-button--todo", ".dot-button--music");
     check(dotOrder()[0] === "todo", "Dot can be dragged back to original position");
+    await drag(".dot-button--qq", ".dot-button--todo");
+    check(dotOrder()[0] === "qq" && island().className === pageBefore, `The notifications bell can be dragged to another place without opening its page (${dotOrder().join()})`);
+    await drag(".dot-button--qq", ".dot-button--controls");
+    check(dotOrder().join() === "todo,music,clipboard,shelf,translation,system,controls,qq", `The bell can be dragged back to the end (${dotOrder().join()})`);
     // Translation is one of the page capsules on the left; the header's old button is gone.
     await click(".dot-button--translation");
     check(!document.querySelector(".island-translate-button")
