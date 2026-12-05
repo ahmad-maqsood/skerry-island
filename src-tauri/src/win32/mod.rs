@@ -22,7 +22,6 @@ pub(crate) mod open_windows;
 pub(crate) mod power;
 pub(crate) mod process;
 pub(crate) mod process_job;
-pub(crate) mod process_memory;
 #[cfg(test)]
 pub(crate) mod process_tree;
 pub(crate) mod registry;

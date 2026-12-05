@@ -14,9 +14,6 @@ use serde_json::Value;
 
 type PluginHost = Arc<Host>;
 
-/// Ids of the plugin processes running now.
-pub(crate) fn running_process_ids() -> std::collections::HashSet<u32> { process::running_ids().into_iter().collect() }
-
 pub fn init(app: &tauri::AppHandle) -> Result<(), String> {
     let host = Arc::new(Host::new(app.path().app_data_dir().map_err(|e| e.to_string())?, Some(app.clone()), crate::release_flags::PLUGINS_ENABLED)?);
     let registry = host.snapshot().registry;
