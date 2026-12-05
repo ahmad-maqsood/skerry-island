@@ -38,6 +38,7 @@ static SETTINGS: Mutex<Settings> = Mutex::new(Settings {
     clock_position: None,
     focus: false,
     focus_position: None,
+    locked: false,
 });
 /// Whether the clock window could be left out of Desktop Duplication (Windows 10 1709 and later).
 static CLOCK_EXCLUDED: AtomicBool = AtomicBool::new(false);
@@ -255,6 +256,21 @@ pub async fn set_widget(app: AppHandle, widget: String, enabled: bool) -> Result
     Ok(snapshot.state())
 }
 
+/// Holds every widget where it is, or lets them be dragged again. The widget pages follow the
+/// event and drop their drag regions.
+#[tauri::command]
+pub async fn set_widgets_locked(app: AppHandle, locked: bool) -> Result<WidgetsState, String> {
+    let _guard = lifecycle();
+    let snapshot = {
+        let mut current = settings();
+        current.locked = locked;
+        current.clone()
+    };
+    save(&app, &snapshot)?;
+    let _ = app.emit(CHANGED_EVENT, snapshot.state());
+    Ok(snapshot.state())
+}
+
 /// Called by a widget after it has been dragged, so the place survives a restart.
 #[tauri::command]
 pub async fn save_widget_position(app: AppHandle, window: WebviewWindow) {
@@ -282,6 +298,7 @@ macro_rules! tauri_commands {
         $next!([$($done)*
             crate::widgets::get_widgets,
             crate::widgets::set_widget,
+            crate::widgets::set_widgets_locked,
             crate::widgets::save_widget_position,
             crate::widgets::sample_widget_backdrop,
         ] $($rest)*)

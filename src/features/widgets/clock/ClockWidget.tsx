@@ -4,6 +4,7 @@ import "@fontsource/quicksand/latin-700.css";
 import { useTranslation } from "../../../i18n";
 import { resizeWidget } from "../api";
 import { useWidgetInk } from "../useWidgetInk";
+import { useWidgets } from "../useWidgets";
 import { GLYPH_HEIGHT, layoutWord } from "./glyphs";
 import { useClockLines } from "./useClockLines";
 import { useClockColor } from "./useClockColor";
@@ -27,6 +28,7 @@ const WEEKDAY_SCALE = 0.79;
 export function ClockWidget() {
   const names = useTranslation().settings.widgets.clockNames;
   const lines = useClockLines(names);
+  const locked = useWidgets().state?.locked ?? false;
   const { settings: colorSettings } = useClockColor();
   const isCustom = colorSettings.mode === "custom";
   const followed = useWidgetInk(!isCustom);
@@ -47,7 +49,7 @@ export function ClockWidget() {
   } as CSSProperties;
 
   return (
-    <div className={isCustom ? "widget-clock widget-clock--custom" : "widget-clock"} data-tauri-drag-region style={style} role="img" aria-label={`${lines.weekday} ${lines.date} ${lines.time}`}>
+    <div className={`widget-clock${isCustom ? " widget-clock--custom" : ""}${locked ? " widget-clock--locked" : ""}`} data-tauri-drag-region={locked ? undefined : true} style={style} role="img" aria-label={`${lines.weekday} ${lines.date} ${lines.time}`}>
       {useAnurati ? (
         // Spaced with real spaces, as the Mond skin does.
         <div className="widget-clock__weekday-font" aria-hidden="true">{[...lines.weekday].join(" ")}</div>

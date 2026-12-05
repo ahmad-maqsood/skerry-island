@@ -9,10 +9,10 @@ import { useWidgets } from "./useWidgets";
 /** Settings → Advanced → Widgets: small movable windows on the desktop, each off until switched on. */
 export function WidgetsSettingsSection() {
   const text = useTranslation().settings.widgets;
-  const { state, error, toggle } = useWidgets();
+  const { state, error, toggle, setLocked } = useWidgets();
 
   return (
-    <SettingsGroup title={text.title} footer={text.footer} collapsible badge={state && Object.values(state).some(Boolean) ? text.badgeOn : undefined}>
+    <SettingsGroup title={text.title} footer={text.footer} collapsible badge={state && (state.clock || state.focus) ? text.badgeOn : undefined}>
       <SettingsToggleRow
         title={text.clock}
         description={<>{text.clockHint}{error ? <><br /><span role="status">{error}</span></> : null}</>}
@@ -30,6 +30,14 @@ export function WidgetsSettingsSection() {
         onChange={(enabled) => void toggle("focus", enabled)}
       />
       {state?.focus && <FocusLengthRows />}
+      {state && (state.clock || state.focus) && (
+        <SettingsToggleRow
+          title={text.lock}
+          description={text.lockHint}
+          checked={state.locked}
+          onChange={(locked) => void setLocked(locked)}
+        />
+      )}
     </SettingsGroup>
   );
 }
