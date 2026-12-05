@@ -6,21 +6,26 @@ import type { useTodos } from "../../features/todos/useTodos";
 import { openSettingsWindow } from "../settings/api";
 import { LazySettingsPanel } from "./LazySettingsPanel";
 import "../settings/IslandSettingsPage.css";
-import { TranslationPanel } from "../../features/translation/TranslationPanel";
 import { usePluginFeed, usePluginFilter } from "../../features/plugins";
 import { PluginMessagesSection } from "./PluginMessagesSection";
 import type { IslandSettings } from "../../features/appearance/types";
-import { ClipboardHistoryPanel } from "../../features/clipboard/ClipboardHistoryPanel";
 import type { useClipboardHistory } from "../../features/clipboard/useClipboardHistory";
 import { MusicPlayerPanel } from "../../features/media/MusicPlayerPanel";
 import type { useMediaState } from "../../features/media/useMediaState";
-import { FileShelfPanel } from "../../features/file-shelf/FileShelfPanel";
 import type { useFileShelf } from "../../features/file-shelf/useFileShelf";
-import { SystemPanel } from "../../features/system-monitor/SystemPanel.tsx";
 import { ControlsPanel } from "../../features/quick-controls";
 import { getTodoScrollStartRows } from "./layout";
+import { lazyPanel } from "./lazyPanel";
 import type { useIslandFeatures } from "./useIslandFeatures";
 import type { useIslandNavigation } from "./useIslandNavigation";
+
+// Pages most sessions open rarely are fetched on first use (lazyPanel). Todos, Music, Messages and
+// Controls stay in the main bundle: they are the pages people open straight away, and Controls
+// reports the height the island resizes to.
+const TranslationPanel = lazyPanel(async () => (await import("../../features/translation/TranslationPanel")).TranslationPanel);
+const ClipboardHistoryPanel = lazyPanel(async () => (await import("../../features/clipboard/ClipboardHistoryPanel")).ClipboardHistoryPanel);
+const FileShelfPanel = lazyPanel(async () => (await import("../../features/file-shelf/FileShelfPanel")).FileShelfPanel);
+const SystemPanel = lazyPanel(async () => (await import("../../features/system-monitor/SystemPanel")).SystemPanel);
 
 type IslandPagesProps = {
   page: ReturnType<typeof useIslandNavigation>["page"];
