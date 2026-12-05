@@ -12,6 +12,7 @@ import "../../src/styles/base.css";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
 import { trackIslandTopEdge } from "../../src/windows/island/topEdge";
 import { checkTuckMorph } from "./islandTourTuck";
+import { drag } from "./islandTourDrag";
 import { checkCollapsedShape, checkIdlePill } from "./islandTourShape";
 import { checkMaterial, checkTone } from "./islandTourTheme";
 import { TOUR_CLIPBOARD, TOUR_LRC, TOUR_SHELF, TOUR_TODOS, tourMediaState, type TourMedia } from "./islandTourMocks";
@@ -237,16 +238,6 @@ if (!automated) {
     // The page dots can be dragged into another order, which is saved; the drag opens no page.
     const dotOrder = () => [...document.querySelectorAll<HTMLElement>(".editor-dots .dot-button[data-reorder-id]")].map((dot) => dot.dataset.reorderId);
     const pageBefore = island().className;
-    const drag = async (from: string, to: string) => {
-      const source = document.querySelector<HTMLElement>(from)!;
-      const target = document.querySelector<HTMLElement>(to)!.getBoundingClientRect();
-      const start = source.getBoundingClientRect();
-      const fire = (type: string, x: number) => source.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, button: 0, clientX: x, clientY: start.top + start.height / 2 }));
-      await act(async () => { fire("pointerdown", start.left + 2); });
-      await act(async () => { fire("pointermove", start.left + 10); });
-      await act(async () => { fire("pointermove", target.left + target.width / 2); });
-      await act(async () => { fire("pointerup", target.left + target.width / 2); source.click(); });
-    };
     await drag(".dot-button--todo", ".dot-button--clipboard");
     const savedOrder = JSON.parse(localStorage.getItem("skerry-settings") ?? "{}").pageOrder as string[] | undefined;
     // The bell (notifications) is one of the draggable dots; the plugins puzzle follows when plugins are on.
