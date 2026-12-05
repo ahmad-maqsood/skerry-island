@@ -1,0 +1,55 @@
+/* A plugin alert held on the collapsed island until marked seen. */
+.plugin-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 8px 0 14px;
+}
+
+.plugin-alert__icon {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.plugin-alert__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: calc(12.5px * var(--island-font-scale, 1));
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.plugin-alert__more {
+  color: var(--text-3);
+  font-size: calc(11px * var(--island-font-scale, 1));
+}
+
+.plugin-alert__seen {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-white-a12);
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: calc(11.5px * var(--island-font-scale, 1));
+  cursor: pointer;
+}
+
+.plugin-alert__text:focus-visible,
+.plugin-alert__seen:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}

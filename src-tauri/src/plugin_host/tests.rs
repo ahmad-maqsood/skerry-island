@@ -54,7 +54,22 @@ fn all_bundled_manifests_are_accepted() {
             count += 1;
         }
     }
-    assert_eq!(count, 1);
+    assert_eq!(count, 2, "GitHub and Calendar");
+}
+
+#[test]
+fn a_notification_may_ask_to_catch_up() {
+    let m = manifest();
+    let publish = |catch_up: bool| {
+        let mut n = json!({"id":"n","sourceId":"test","appName":"test","icon":"plugin","title":"test","body":"test","receivedAt":1,"action":null});
+        if catch_up { n["catchUp"] = json!(true); }
+        json!({"jsonrpc":"2.0","method":"publish","params":{"notifications":[n]}}).to_string()
+    };
+    let parsed = protocol::parse_publish(&publish(true), &m).unwrap().unwrap();
+    assert!(parsed.notifications[0].catch_up);
+    let plain = protocol::parse_publish(&publish(false), &m).unwrap().unwrap();
+    assert!(!plain.notifications[0].catch_up);
+    assert!(serde_json::to_value(&plain.notifications[0]).unwrap().get("catchUp").is_none());
 }
 
 #[test]

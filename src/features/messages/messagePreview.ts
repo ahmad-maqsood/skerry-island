@@ -16,6 +16,8 @@ export type MessagePreview = {
   level?: number;
   /** The level before this change: where a pop-up that just appeared starts its bar. */
   levelFrom?: number;
+  /** Set for a plugin alert held until marked seen: its key, and how many more wait behind it. */
+  alert?: { key: string; more: number };
 };
 
 export type PreviewKind = "clipboard" | "music" | "battery" | "bluetooth" | "airplane" | "capsLock" | "volume" | "brightness" | "plugin";

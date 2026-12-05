@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { nextPluginPopup, normalizePopupsOff, withPluginPopup } from "../../src/features/plugins/pluginPopups.ts";
+import { heldAlerts, nextPluginPopup, normalizePopupsOff, withPluginPopup } from "../../src/features/plugins/pluginPopups.ts";
 import { previewPage } from "../../src/windows/island/noticeRules.ts";
 import { previewPriority } from "../../src/features/messages/messagePreview.ts";
 
@@ -53,6 +53,22 @@ test("another plugin's pop-ups are not affected by one plugin being off", () => 
 });
 
 test("a plugin pop-up opens the Notifications page and ranks like a notification from an app", () => {
-  assert.equal(previewPage("plugin"), "qq");
+  assert.equal(previewPage("plugin"), "plugins");
   assert.equal(previewPriority("plugin"), previewPriority(undefined));
+});
+
+test("persistent notifications are held, oldest first, unless the plugin's pop-ups are off", () => {
+  const item = (id, receivedAt, persistent) => ({ pluginId: "calendar", id, receivedAt, persistent });
+  const list = [item("new", 3, true), item("plain", 2), item("old", 1, true)];
+  assert.deepEqual(heldAlerts(list, new Set()).map((entry) => entry.id), ["old", "new"]);
+  assert.deepEqual(heldAlerts(list, new Set(["calendar"])), []);
+});
+
+test("a catch-up reminder still pops up after the island starts, once, and only if pop-ups are on", () => {
+  const reminder = { ...note("remind-a", 500, "calendar"), catchUp: true };
+  const first = nextPluginPopup(none, [reminder], none, 1000);
+  assert.equal(first.popup?.id, "remind-a", "due before the island started, still shown");
+  assert.equal(nextPluginPopup(first.seen, [reminder], none, 1000).popup, null);
+  assert.equal(nextPluginPopup(none, [reminder], new Set(["calendar"]), 1000).popup, null);
+  assert.equal(nextPluginPopup(none, [note("remind-b", 500, "calendar")], none, 1000).popup, null, "without catchUp it is still not news");
 });

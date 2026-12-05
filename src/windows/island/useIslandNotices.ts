@@ -5,6 +5,7 @@ import type { PreviewKind } from "../../features/messages/messagePreview";
 import type { IslandMode } from "./types";
 import { canPreviewNotice, expandsPreview, previewSecondsFor } from "./noticeRules";
 import { useHeldPreview } from "./useHeldPreview";
+import { useAlertPreview } from "./useAlertPreview";
 
 /** What can pop up on the collapsed island: generic system notifications. */
 export function useIslandNotices(
@@ -21,7 +22,10 @@ export function useIslandNotices(
   // preview past its seconds, and a showing preview slides a tucked island back out, so without this
   // the minimize button only flickered.
   const [dismissedAt, setDismissedAt] = useState<number | null>(null);
-  const preview = heldPreview && heldPreview.receivedAt !== dismissedAt ? heldPreview : null;
+  // A plugin alert outranks other pop-ups and cannot be minimized away: only "Mark as seen" ends it.
+  // It ignores "reveal on message", but game mode still decides whether anything shows.
+  const alert = useAlertPreview(mode === "collapsed" && (!quiet || settings.gameShowNotices));
+  const preview = alert ?? (heldPreview && heldPreview.receivedAt !== dismissedAt ? heldPreview : null);
   const live = systemNotifications.preview;
   const hasMessagePreview = Boolean((live && live.receivedAt !== dismissedAt) || preview);
 

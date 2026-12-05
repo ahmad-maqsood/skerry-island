@@ -21,6 +21,7 @@ import { isTodoTimerEndingSoon, type TodoTimer } from "../../features/todos/time
 import { CollapsedTodoContent, type TodoRotationDisplay } from "./CollapsedTodoContent";
 import { isCollapsedFocused, focusedCollapsedSlots } from "./collapsedFocus.ts";
 import { previewPage } from "./noticeRules";
+import { PluginAlertBar } from "./PluginAlertBar";
 import { idlePillSlots } from "./pillIdle";
 import { wantsCentredClock } from "./clockPlacement";
 import type { IslandPage } from "./types";
@@ -153,6 +154,13 @@ export function IslandCollapsedBar({
     <div className="island__collapsed island__collapsed--notice">
       <MessageNoticeReader preview={preview} scrolls={noticeReader.scrolls} onMinimize={onMinimize}
         minimizeLabel={t.island.tuckToTop}
+        drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }} />
+    </div>
+  );
+
+  if (preview?.alert && !isExpanded && !isTucked) return (
+    <div className="island__collapsed island__collapsed--notice">
+      <PluginAlertBar preview={preview} onOpen={() => onOpenPage("plugins")}
         drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }} />
     </div>
   );

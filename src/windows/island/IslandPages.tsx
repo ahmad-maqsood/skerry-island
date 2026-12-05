@@ -7,7 +7,7 @@ import { openSettingsWindow } from "../settings/api";
 import { LazySettingsPanel } from "./LazySettingsPanel";
 import "../settings/IslandSettingsPage.css";
 import { usePluginFeed, usePluginFilter } from "../../features/plugins";
-import { PluginMessagesSection } from "./PluginMessagesSection";
+import { PluginsPanel } from "./PluginsPanel";
 import type { IslandSettings } from "../../features/appearance/types";
 import type { useClipboardHistory } from "../../features/clipboard/useClipboardHistory";
 import { MusicPlayerPanel } from "../../features/media/MusicPlayerPanel";
@@ -68,7 +68,6 @@ export function IslandPages({
   notebookProps,
 }: IslandPagesProps): ReactNode {
   const pluginFilter = usePluginFilter(usePluginFeed());
-  const pluginFeed = pluginFilter.feed;
   const { mediaState, isMediaTrackChanging, mediaCommandError, runMediaCommand, seekTo, calibrate } = media;
   const {
     clipboardHistory,
@@ -94,15 +93,12 @@ export function IslandPages({
       )}
       {page === "qq" && (
         <div className="message-panel">
-          <MessagesPanel
-            controller={systemNotifications}
-            extra={{
-              count: pluginFeed.notifications.length,
-              hasContent: pluginFeed.notifications.length + pluginFeed.sessions.length > 0,
-              node: <PluginMessagesSection filter={pluginFilter} />,
-              onClear: () => pluginFeed.dismissAll(pluginFeed.notifications),
-            }}
-          />
+          <MessagesPanel controller={systemNotifications} />
+        </div>
+      )}
+      {page === "plugins" && (
+        <div className="message-panel">
+          <PluginsPanel filter={pluginFilter} />
         </div>
       )}
       {page === "music" && (

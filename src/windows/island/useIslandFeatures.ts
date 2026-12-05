@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { IslandSettings } from "../../features/appearance/types";
+import { usePlugins } from "../../features/plugins";
 import { islandPageFor, resolveIslandPage, type IslandFeatures } from "./features";
 import type { IslandPage } from "./types";
 
@@ -23,6 +24,7 @@ export function useIslandFeatures({
   setPage,
   openIslandPage,
 }: IslandFeatureOptions) {
+  const pluginsEnabled = Object.values(usePlugins().registry.installed).some((plugin) => plugin.enabled);
   const features = useMemo<IslandFeatures>(
     () => ({
       todo: settings.todoEnabled,
@@ -33,9 +35,11 @@ export function useIslandFeatures({
       translation: settings.translationEnabled,
       system: settings.systemMonitorEnabled,
       controls: settings.controlsEnabled,
+      plugins: pluginsEnabled,
     }),
     [
       clipboardEnabled,
+      pluginsEnabled,
       settings.musicEnabled,
       settings.shelfEnabled,
       settings.systemMonitorEnabled,

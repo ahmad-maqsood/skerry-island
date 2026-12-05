@@ -177,7 +177,7 @@ JSON-RPC 2.0, one JSON object per line over the plugin's stdin and stdout (only 
 
 ### Where plugin data shows
 
-On the island, plugin notifications appear in the Messages page as cards grouped by `appName`, and sessions appear under "<plugin name> activity" (the newest 8 per plugin). The user can clear notifications; the island remembers each cleared one by plugin id and notification id, so a plugin should keep republishing the same ids while something is still current, and change the id when something new happens. A plugin publishes a full snapshot each time: what it leaves out is removed from the island. Quota items are not shown on the island yet.
+On the island, plugin notifications appear on the Plugins page as cards grouped by `appName`, and sessions appear under "<plugin name> activity" (the newest 8 per plugin). The user can clear notifications; the island remembers each cleared one by plugin id and notification id, so a plugin should keep republishing the same ids while something is still current, and change the id when something new happens. A notification may also set `persistent: true` (Skerry 2.0.4 or newer; older versions reject the publish): the island then holds it out until the user marks it seen or the plugin stops publishing it. A notification may also set `catchUp: true` (Skerry 2.0.4 or newer): it then still pops up if it came due before the island started, such as a reminder that fell due while the PC was off. Without it, anything older than the island's start is not shown as a pop-up. A plugin publishes a full snapshot each time: what it leaves out is removed from the island. Quota items are not shown on the island yet.
 
 ### Example: GitHub
 

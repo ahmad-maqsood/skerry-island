@@ -84,7 +84,7 @@ function Fixture() {
         material="graphite"
         nativeGlassState="disabled"
         mediaState={UNAVAILABLE_MEDIA}
-        features={{ todo: true, music: true, clipboard: true, shelf: true, qq: true, translation: false, system: false, controls: false }}
+        features={{ todo: true, music: true, clipboard: true, shelf: true, qq: true, translation: false, system: false, controls: false, plugins: false }}
         shelfCount={null}
         onOpenPage={() => {}}
         onExpand={() => { expandCalls += 1; }}

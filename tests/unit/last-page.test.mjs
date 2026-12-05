@@ -3,7 +3,7 @@ import test from "node:test";
 import { normalizeLastPage } from "../../src/windows/island/lastPage.ts";
 
 test("the remembered page must be one the island keeps; anything else falls back to Todo", () => {
-  for (const page of ["todo", "music", "clipboard", "shelf", "qq", "translation", "system", "controls"]) {
+  for (const page of ["todo", "music", "clipboard", "shelf", "qq", "translation", "system", "controls", "plugins"]) {
     assert.equal(normalizeLastPage(page), page);
   }
   for (const bad of ["settings", "agents", "", null, 1, "Music", {}]) {

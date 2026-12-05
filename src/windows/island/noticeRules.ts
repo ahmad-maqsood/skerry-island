@@ -42,7 +42,7 @@ export function previewPage(kind: PreviewKind): IslandPage {
   switch (kind) {
     case "clipboard": return "clipboard";
     case "music": return "music";
-    case "plugin": return "qq";
+    case "plugin": return "plugins";
     case "volume":
     case "brightness": return "controls";
     default: return "system";

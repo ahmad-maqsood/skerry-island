@@ -13,7 +13,7 @@ import { usePlugins, refreshPlugins } from "../../features/plugins/usePlugins";
 import { usePluginPopupSettings } from "../../features/plugins/usePluginPopupSettings";
 import { PLUGINS_ENABLED } from "../../features/plugins";
 import { catalogSource, loadCatalog, saveCatalog } from "../../features/plugins/catalogCache";
-import { configurePlugins, getPluginsIndex, installPlugin, loadDevelopmentPlugin, PLUGIN_INDEX_UNAVAILABLE, runPluginAction, setPluginEnabled, setPluginSetting, uninstallPlugin, type PluginIndexEntry } from "../../features/plugins/api";
+import { configurePlugins, getPluginsIndex, installPlugin, loadDevelopmentPlugin, openPluginLink, PLUGIN_INDEX_UNAVAILABLE, setPluginEnabled, setPluginSetting, uninstallPlugin, type PluginIndexEntry } from "../../features/plugins/api";
 import { useLocale, useTranslation } from "../../i18n";
 import { PluginDevelopmentPage } from "./PluginDevelopmentPage";
 import "./PluginsSettingsPage.css";
@@ -99,7 +99,7 @@ function EnabledPluginsSettingsPage() {
           <div className="plugins-settings__permissions">{p.manifest.permissions.map((permission) => <span key={permission} className="plugins-settings__permission">{t.permission[permission] ?? permission}</span>)}</div>
         </SettingsRow>
         {p.manifest.settings.map((s) => <PluginSettingRow key={`${p.manifest.id}/${s.key}/${JSON.stringify(p.settings[s.key])}`} setting={s} value={p.settings[s.key] ?? s.default} disabled={disabled} onSave={(value) => { void perform(() => setPluginSetting(p.manifest.id, s.key, value)); }} />)}
-        {p.manifest.actions.map((action) => <SettingsRow key={action.id} title={action.label[locale]} control={<SettingsLinkButton disabled={disabled || !p.enabled} onClick={() => { void perform(() => runPluginAction(p.manifest.id, action.id)); }}>{action.label[locale]}</SettingsLinkButton>} />)}
+        {p.manifest.actions.map((action) => <SettingsRow key={action.id} title={action.label[locale]} control={<SettingsLinkButton disabled={disabled || !p.enabled} onClick={() => { void perform(() => openPluginLink(p.manifest.id, action.id)); }}>{action.label[locale]}</SettingsLinkButton>} />)}
       </details>)}
     </SettingsGroup>}
     {section === "available" && <>

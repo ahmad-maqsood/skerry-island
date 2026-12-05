@@ -4,7 +4,7 @@ See your recent GitHub Actions runs on the island, and get notified about failed
 
 ## What it shows
 
-Open the island's **Notifications** page and select **Plugins**.
+Open the island's **Plugins** tab (the puzzle piece). It appears while at least one plugin is enabled. With two or more enabled, a list at the top shows one plugin at a time.
 
 - **GitHub activity:** recent workflow runs from the repositories you list. The plugin reads the newest 5 runs of each repository, and the island shows the newest 8 overall.
 - **Failed runs:** a notification for a listed run that failed, timed out or failed to start, if it was updated in the last 24 hours.
@@ -56,7 +56,7 @@ Pasted `https://github.com/owner/repo` addresses also work. The plugin uses the 
 | Notify on failed workflow runs | Shows failed runs from your listed repositories. | On |
 | Refresh interval | How often to check: 1, 2 or 5 minutes. | 2 minutes |
 
-Skerry adds one more switch to every plugin that sends notifications, **Pop up on new notifications** (on by default). While it is on, a new review request, mention or failed run slides a short notice out of the island, and clicking it opens Notifications. Only the newest of several new items pops up, and anything GitHub reported before Skerry started does not. Switch it off to keep them in Notifications without the pop-up.
+Skerry adds one more switch to every plugin that sends notifications, **Pop up on new notifications** (on by default). While it is on, a new review request, mention or failed run slides a short notice out of the island, and clicking it opens Plugins. Only the newest of several new items pops up, and anything GitHub reported before Skerry started does not. Switch it off to keep them on the Plugins tab without the pop-up.
 
 **Refresh now** checks without waiting for the next interval. Saving a setting restarts the plugin.
 
@@ -64,7 +64,7 @@ Skerry adds one more switch to every plugin that sends notifications, **Pop up o
 
 | Problem | What to check |
 | --- | --- |
-| Nothing appears | The plugin is enabled, a token is saved, and the **Plugins** section is selected on the Notifications page. |
+| Nothing appears | The plugin is enabled, a token is saved, and you are on the **Plugins** tab. |
 | No workflow runs | Each repository is written as `owner/repo`, has GitHub Actions runs, and your token can read it. Private repositories need `repo`. |
 | No review requests or mentions | The token is a classic token with `notifications` or `repo`, the matching toggle is on, and the notification is still unread on GitHub. |
 | Everything disappeared | GitHub may have rejected the token (expired or revoked). Save a new one. |

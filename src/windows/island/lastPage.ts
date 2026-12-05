@@ -5,7 +5,7 @@ import type { IslandPage } from "./types";
 export const LAST_PAGE_KEY = "skerry-last-page";
 
 // Settings is not a tab, so it is not remembered.
-const REMEMBERED_PAGES: readonly IslandPage[] = ["todo", "music", "clipboard", "shelf", "qq", "translation", "system", "controls"];
+const REMEMBERED_PAGES: readonly IslandPage[] = ["todo", "music", "clipboard", "shelf", "qq", "translation", "system", "controls", "plugins"];
 
 export function normalizeLastPage(value: unknown): IslandPage {
   return REMEMBERED_PAGES.find((page) => page === value) ?? "todo";

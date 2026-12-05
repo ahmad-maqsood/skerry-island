@@ -1,0 +1,37 @@
+{
+  "id": "calendar",
+  "name": { "en": "Calendar" },
+  "description": { "en": "Upcoming events and reminders from your Google Calendar or another iCal address (read-only)" },
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "runtime": { "command": "calendar.exe" },
+  "permissions": ["network", "sessions", "notifications"],
+  "contributes": ["sessions", "notifications"],
+  "settings": [
+    { "key": "url", "label": { "en": "Calendar address (the secret address in iCal format)" }, "type": "secret", "default": "" },
+    {
+      "key": "lead", "label": { "en": "Remind me" }, "type": "select", "default": "10",
+      "options": [
+        { "value": "0", "label": { "en": "At the start" } },
+        { "value": "10", "label": { "en": "10 minutes before" } },
+        { "value": "30", "label": { "en": "30 minutes before" } },
+        { "value": "60", "label": { "en": "1 hour before" } },
+        { "value": "1440", "label": { "en": "1 day before" } }
+      ]
+    },
+    { "key": "hold_start", "label": { "en": "Keep the island out when an event starts" }, "type": "toggle", "default": true },
+    { "key": "notify_all_day", "label": { "en": "Notify on all-day events (from 9:00)" }, "type": "toggle", "default": true },
+    {
+      "key": "refresh", "label": { "en": "Check for changes" }, "type": "select", "default": "300",
+      "options": [
+        { "value": "300", "label": { "en": "Every 5 minutes" } },
+        { "value": "900", "label": { "en": "Every 15 minutes" } },
+        { "value": "3600", "label": { "en": "Every hour" } }
+      ]
+    }
+  ],
+  "actions": [
+    { "id": "add", "label": { "en": "Add event" } },
+    { "id": "refresh", "label": { "en": "Refresh now" } }
+  ]
+}
