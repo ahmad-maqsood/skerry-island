@@ -105,6 +105,17 @@ svg {{
         resized.save(out_path, format="PNG")
         print(f"Saved {name} ({w}x{h})")
 
+    # Store and tile logos are full-bleed squares: Windows and the Store round the
+    # corners themselves, so transparent corners would show the surface behind.
+    square_svg = svg_content.replace('rx="230" fill="url(#bg)"', 'fill="url(#bg)"')
+    with open(temp_html, "w", encoding="utf-8") as f:
+        f.write(html_content.replace(svg_content, square_svg))
+    subprocess.run(cmd, check=True)
+    square = Image.open(temp_png).convert("RGBA")
+    for name in ("StoreLogo.png", "Square150x150Logo.png"):
+        square.resize(targets[name], Image.Resampling.LANCZOS).save(
+            os.path.join(icons_dir, name), format="PNG")
+
     # 2. Output multi-resolution icon.ico: 16, 24, 32, 48, 64, 256
     ico_sizes = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (256, 256)]
     ico_path = os.path.join(icons_dir, "icon.ico")
