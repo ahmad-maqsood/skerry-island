@@ -17,7 +17,6 @@ import type { useMediaState } from "../../features/media/useMediaState";
 import { FileShelfPanel } from "../../features/file-shelf/FileShelfPanel";
 import type { useFileShelf } from "../../features/file-shelf/useFileShelf";
 import { SystemPanel } from "../../features/system-monitor/SystemPanel.tsx";
-import { PinnedNoteField } from "../../features/widgets";
 import { ControlsPanel } from "../../features/quick-controls";
 import { getTodoScrollStartRows } from "./layout";
 import type { useIslandFeatures } from "./useIslandFeatures";
@@ -138,7 +137,6 @@ export function IslandPages({
           {...notebookProps}
           enableTodoReorder={settings.enableTodoReorder}
           scrollStartRows={getTodoScrollStartRows(settings.maxPanelHeight)}
-          dailyFooter={<PinnedNoteField />}
         />
       )}
     </>

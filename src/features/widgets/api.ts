@@ -4,9 +4,9 @@ import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import type { WidgetBackdrop } from "./clock/ink";
 
 /** Mirrors WidgetsState in src-tauri/src/widgets/model.rs. */
-export type WidgetsState = { clock: boolean; note: boolean; nowPlaying: boolean; focus: boolean };
+export type WidgetsState = { clock: boolean; focus: boolean };
 /** The widgets that can be switched on; each has a window labelled `widget-<id>`. */
-export type WidgetId = "clock" | "note" | "nowPlaying" | "focus";
+export type WidgetId = "clock" | "focus";
 /** CHANGED_EVENT in src-tauri/src/widgets/mod.rs. */
 const WIDGETS_CHANGED_EVENT = "widgets-changed";
 
@@ -26,16 +26,6 @@ export function listenWidgetsChanged(handler: (state: WidgetsState) => void) {
 /** Keeps where the widget is now, for the next start. */
 export function saveWidgetPosition() {
   return invoke<void>("save_widget_position");
-}
-
-/** Lets the sticky note take the keyboard while its box is used (the other widgets never do). */
-export function focusWidget() {
-  return invoke<void>("focus_widget");
-}
-
-/** Takes the keyboard from the sticky note again and puts it back under the apps. */
-export function releaseWidgetFocus() {
-  return invoke<void>("release_widget_focus");
 }
 
 /** What is behind the widget right now; null where the desktop cannot be read. */

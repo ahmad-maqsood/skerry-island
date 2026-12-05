@@ -18,7 +18,7 @@ src/
 │   ├── media/               # Media controls, global shortcuts (useMusicShortcuts), waveform, player diagnostic cards, and compatibility settings; lyrics/ for synced lyrics (LRC parsing, progress tracking, click-to-seek, settings)
 │   ├── clipboard/           # Clipboard history, shortcuts
 │   ├── hide-shortcut/       # The global shortcut that minimizes the island: setting, registration, settings rows
-│   ├── widgets/             # Settings → Advanced → Widgets: typed IPC, switches hook, settings section; clock/ is the desktop clock (glyphs.ts weekday letters, text.ts lines, ink.ts colour choice from the backdrop, ClockWidget); note/ is the sticky note; focus/ is the focus timer and first open todos (model.ts pure timer rules, storage.ts, useFocus, FocusWidget); the now playing widget lives in windows/widgets/ on top of features/media
+│   ├── widgets/             # Settings → Advanced → Widgets: typed IPC, switches hook, settings section; clock/ is the desktop clock (glyphs.ts weekday letters, text.ts lines, ink.ts colour choice from the backdrop, ClockWidget); focus/ is the focus timer and first open todos (model.ts pure timer rules, storage.ts, useFocus, FocusWidget)
 │   ├── live-wallpaper/      # Settings → Advanced live wallpaper: typed IPC, state hook, settings section (playback is native)
 │   ├── config-transfer/     # Configuration backup / transfer: format validation, prefix filtering, batch storage restoration, native dialogs, and startup restore
 │   ├── file-shelf/          # File shelf: files dragged to the island (stores paths only), drag-out, copy, open

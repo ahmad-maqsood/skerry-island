@@ -203,8 +203,6 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "advanced", group: "Live wallpaper", title: "Free memory when hidden for" },
   { page: "advanced", group: "Widgets" },
   { page: "advanced", group: "Widgets", title: "Clock" },
-  { page: "advanced", group: "Widgets", title: "Sticky note" },
-  { page: "advanced", group: "Widgets", title: "Now playing" },
   { page: "advanced", group: "Widgets", title: "Focus and tasks" },
   { page: "advanced", group: "Widgets", title: "Clock colour", conditional: true },
   { page: "advanced", group: "Widgets", title: "Custom colour", conditional: true },
