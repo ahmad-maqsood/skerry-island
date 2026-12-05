@@ -53,6 +53,14 @@ pub fn run() {
                 }
                 return;
             }
+            if widgets::is_widget(window.label()) {
+                // A widget is switched off from Settings, which destroys it without asking.
+                if let WindowEvent::CloseRequested { api, .. } = event {
+                    api.prevent_close();
+                    island::on_close_requested();
+                }
+                return;
+            }
             if window.label() != island::WINDOW_LABEL {
                 return;
             }

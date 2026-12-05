@@ -2,7 +2,8 @@
 //! by default and created only while switched on. The clock came first. A widget's window sits
 //! at the bottom of the window order, takes no focus (so dragging it never lifts it over an app)
 //! and is left out of Desktop Duplication, which is how it reads what is behind it to pick colours.
-//! The desktop owns it, so "Show desktop" leaves it on screen.
+//! The desktop owns it, so "Show desktop" leaves it on screen. A close request (Alt+F4) is
+//! refused in lib.rs; only switching the widget off removes it.
 
 mod backdrop;
 mod model;
@@ -37,6 +38,7 @@ static SETTINGS: Mutex<Settings> = Mutex::new(Settings {
     clock_position: None,
     focus: false,
     focus_position: None,
+    locked: false,
 });
 /// Whether the clock window could be left out of Desktop Duplication (Windows 10 1709 and later).
 static CLOCK_EXCLUDED: AtomicBool = AtomicBool::new(false);
@@ -157,6 +159,11 @@ fn close(app: &AppHandle, kind: Kind) {
     }
 }
 
+/// Whether `label` names a widget window.
+pub(crate) fn is_widget(label: &str) -> bool {
+    Kind::from_label(label).is_some()
+}
+
 /// Puts the open widgets back at the bottom of the window order. The island takes and gives
 /// back the keyboard focus as it is used, and the window that gets it can end up over a widget.
 pub(crate) fn keep_at_bottom(app: &AppHandle) {
@@ -249,6 +256,21 @@ pub async fn set_widget(app: AppHandle, widget: String, enabled: bool) -> Result
     Ok(snapshot.state())
 }
 
+/// Holds every widget where it is, or lets them be dragged again. The widget pages follow the
+/// event and drop their drag regions.
+#[tauri::command]
+pub async fn set_widgets_locked(app: AppHandle, locked: bool) -> Result<WidgetsState, String> {
+    let _guard = lifecycle();
+    let snapshot = {
+        let mut current = settings();
+        current.locked = locked;
+        current.clone()
+    };
+    save(&app, &snapshot)?;
+    let _ = app.emit(CHANGED_EVENT, snapshot.state());
+    Ok(snapshot.state())
+}
+
 /// Called by a widget after it has been dragged, so the place survives a restart.
 #[tauri::command]
 pub async fn save_widget_position(app: AppHandle, window: WebviewWindow) {
@@ -276,6 +298,7 @@ macro_rules! tauri_commands {
         $next!([$($done)*
             crate::widgets::get_widgets,
             crate::widgets::set_widget,
+            crate::widgets::set_widgets_locked,
             crate::widgets::save_widget_position,
             crate::widgets::sample_widget_backdrop,
         ] $($rest)*)

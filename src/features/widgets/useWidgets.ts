@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getWidgets, listenWidgetsChanged, setWidget, type WidgetId, type WidgetsState } from "./api";
+import { getWidgets, listenWidgetsChanged, setWidget, setWidgetsLocked, type WidgetId, type WidgetsState } from "./api";
 
 /** The widgets' switches as the native side has them; `state` is null until it has been read. */
 export function useWidgets() {
@@ -28,5 +28,14 @@ export function useWidgets() {
     }
   };
 
-  return { state, error, toggle };
+  const setLocked = async (locked: boolean) => {
+    setError(null);
+    try {
+      setState(await setWidgetsLocked(locked));
+    } catch (reason) {
+      setError(String(reason));
+    }
+  };
+
+  return { state, error, toggle, setLocked };
 }

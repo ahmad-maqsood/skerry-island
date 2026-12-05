@@ -21,6 +21,8 @@ export type SettingsWidgetsText = {
   /** Focus rounds finished, beside the phase name. */
   focusRounds: (count: number) => string;
   clockHint: string;
+  lock: string;
+  lockHint: string;
   footer: string;
   clockSize: string;
   clockSizeHint: string;
@@ -55,6 +57,8 @@ export const en: SettingsWidgetsText = {
   focusAppliesNext: "The running round keeps its length.",
   focusRounds: (count) => (count === 1 ? "1 round" : `${count} rounds`),
   clockHint: "The weekday, date and time on your desktop. Drag it anywhere.",
+  lock: "Lock widget positions",
+  lockHint: "Keeps every widget where it is, so it cannot be dragged by accident.",
   clockSize: "Clock size",
   clockSizeHint: "How wide the clock is on the desktop, in pixels. The height follows.",
   clockSizeUnit: "px",

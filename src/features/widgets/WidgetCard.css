@@ -19,6 +19,10 @@
 .widget-card:active {
   cursor: grabbing;
 }
+.widget-card--locked,
+.widget-card--locked:active {
+  cursor: default;
+}
 /* The card itself is the drag handle, so everything but a button lets the press through to it. */
 .widget-card * {
   pointer-events: none;

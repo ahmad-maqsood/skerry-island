@@ -22,6 +22,10 @@
 .widget-clock:active {
   cursor: grabbing;
 }
+.widget-clock--locked,
+.widget-clock--locked:active {
+  cursor: default;
+}
 /* The window itself is the drag handle (data-tauri-drag-region), so its contents must not take the click. */
 .widget-clock > * {
   pointer-events: none;

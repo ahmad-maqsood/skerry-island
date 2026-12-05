@@ -4,7 +4,7 @@ import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import type { WidgetBackdrop } from "./clock/ink";
 
 /** Mirrors WidgetsState in src-tauri/src/widgets/model.rs. */
-export type WidgetsState = { clock: boolean; focus: boolean };
+export type WidgetsState = { clock: boolean; focus: boolean; locked: boolean };
 /** The widgets that can be switched on; each has a window labelled `widget-<id>`. */
 export type WidgetId = "clock" | "focus";
 /** CHANGED_EVENT in src-tauri/src/widgets/mod.rs. */
@@ -18,7 +18,12 @@ export function setWidget(widget: WidgetId, enabled: boolean) {
   return invoke<WidgetsState>("set_widget", { widget, enabled });
 }
 
-/** Fires when any widget is switched on or off; resolves to the unlisten function. */
+/** Holds every widget where it is, or lets them be dragged again. */
+export function setWidgetsLocked(locked: boolean) {
+  return invoke<WidgetsState>("set_widgets_locked", { locked });
+}
+
+/** Fires when any widget is switched on or off, or the position lock changes; resolves to the unlisten function. */
 export function listenWidgetsChanged(handler: (state: WidgetsState) => void) {
   return listen<WidgetsState>(WIDGETS_CHANGED_EVENT, (event) => handler(event.payload));
 }

@@ -61,6 +61,8 @@ pub(crate) struct Settings {
     pub clock_position: Option<Position>,
     pub focus: bool,
     pub focus_position: Option<Position>,
+    /// Whether the widgets are held where they are, so that they cannot be dragged.
+    pub locked: bool,
 }
 
 /// What the settings page sees. Mirrored by WidgetsState in src/features/widgets/api.ts.
@@ -69,11 +71,12 @@ pub(crate) struct Settings {
 pub struct WidgetsState {
     pub clock: bool,
     pub focus: bool,
+    pub locked: bool,
 }
 
 impl Settings {
     pub(crate) fn state(&self) -> WidgetsState {
-        WidgetsState { clock: self.clock, focus: self.focus }
+        WidgetsState { clock: self.clock, focus: self.focus, locked: self.locked }
     }
 
     pub(crate) fn enabled(&self, kind: Kind) -> bool {
@@ -126,6 +129,7 @@ mod tests {
         assert_eq!(saved, Settings::default());
         assert!(!saved.clock && saved.clock_position.is_none());
         assert!(!saved.state().clock);
+        assert!(!saved.state().locked);
     }
 
     #[test]
