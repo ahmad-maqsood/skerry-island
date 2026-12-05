@@ -19,6 +19,7 @@
         { "value": "1440", "label": { "en": "1 day before" } }
       ]
     },
+    { "key": "hold_start", "label": { "en": "Keep the island out when an event starts" }, "type": "toggle", "default": true },
     { "key": "notify_all_day", "label": { "en": "Notify on all-day events (from 9:00)" }, "type": "toggle", "default": true },
     {
       "key": "refresh", "label": { "en": "Check for changes" }, "type": "select", "default": "300",

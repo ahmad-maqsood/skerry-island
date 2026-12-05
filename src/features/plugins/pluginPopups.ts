@@ -31,8 +31,17 @@ export function nextPluginPopup(
     const key = dismissKey(item);
     if (nextSeen.has(key)) continue;
     nextSeen.add(key);
-    if (off.has(item.pluginId) || item.receivedAt < startedAt) continue;
+    // A persistent one is held on the island instead (heldAlerts).
+    if (item.persistent || off.has(item.pluginId) || item.receivedAt < startedAt) continue;
     if (!popup || item.receivedAt > popup.receivedAt) popup = item;
   }
   return { popup, seen: nextSeen };
+}
+
+/**
+ * The notifications to hold on the island until marked seen, oldest first. One that came due before
+ * the island started still counts: nobody has seen it. Plugins with pop-ups off hold nothing.
+ */
+export function heldAlerts(notifications: readonly FeedNotification[], off: ReadonlySet<string>): FeedNotification[] {
+  return notifications.filter((item) => item.persistent && !off.has(item.pluginId)).sort((a, b) => a.receivedAt - b.receivedAt);
 }

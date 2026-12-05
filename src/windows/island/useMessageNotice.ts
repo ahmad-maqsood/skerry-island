@@ -8,6 +8,9 @@ import { MESSAGE_EXPAND_MAX_WIDTH } from "../../features/appearance/settingsLimi
 import type { IslandMode } from "./types";
 import type { IslandNotice } from "./useIslandWindow";
 
+/** The collapsed island's width while it holds an alert. */
+const ALERT_WIDTH = 420;
+
 type MessageNoticeOptions = { mode: IslandMode; isTucked: boolean; quiet: boolean; collapsedIslandWidth: number };
 
 /**
@@ -18,13 +21,16 @@ type MessageNoticeOptions = { mode: IslandMode; isTucked: boolean; quiet: boolea
 export function useMessageNotice(preview: MessagePreview | null, settings: IslandSettings, { mode, isTucked, quiet, collapsedIslandWidth }: MessageNoticeOptions) {
   const t = useTranslation();
   const shows = preview !== null && mode === "collapsed" && !isTucked;
-  const grows = shows && expandsPreview(settings, preview.kind);
+  const holds = shows && Boolean(preview.alert);
+  const grows = shows && !holds && expandsPreview(settings, preview.kind);
   // A short status pop-up that does not expand still widens the one-line bar to fit.
-  const widens = shows && !grows && widensToFit(preview.kind);
+  const widens = shows && !holds && !grows && widensToFit(preview.kind);
   // The width the laid-out one-line preview turned out to need, for this preview; see measuredWidth.
   const [measured, setMeasured] = useState({ at: -1, width: 0, tries: 0 });
   const measuredWidth = preview && measured.at === preview.receivedAt ? measured.width : 0;
   const size = useMemo(() => {
+    // A held alert needs room for its text and its button, at the bar's own height.
+    if (holds) return { width: Math.max(collapsedIslandWidth, ALERT_WIDTH), height: settings.collapsedHeight, reader: false, scrolls: false };
     if (!preview || !(grows || widens)) return null;
     const limits = {
       maxHeight: settings.messageExpandMaxHeight,
@@ -39,7 +45,7 @@ export function useMessageNotice(preview: MessagePreview | null, settings: Islan
     // Every source gets the selectable reader: the one-line bar is a button, whose text cannot be
     // selected and which opens the app on click (QQ / WeChat users wanted to copy too).
     return getNoticeSize(noticeText(preview, t.messages), { ...limits, maxWidth: settings.messageExpandMaxWidth, forceReader: true });
-  }, [collapsedIslandWidth, grows, widens, measuredWidth, preview, settings.collapsedHeight, settings.collapsedScale, settings.islandFontPercent,
+  }, [collapsedIslandWidth, holds, grows, widens, measuredWidth, preview, settings.collapsedHeight, settings.collapsedScale, settings.islandFontPercent,
     settings.messageExpandMaxHeight, settings.messageExpandMaxWidth, t.messages]);
   // The estimate can fall short of the island as drawn (real glyph widths): measure the one-line
   // preview after layout and grow by what is still cut off.

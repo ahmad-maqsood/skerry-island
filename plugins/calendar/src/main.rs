@@ -12,7 +12,7 @@ use skerry_plugin_sdk::{empty, now, run};
 use std::{cell::Cell, io::Read, time::{Duration, Instant}};
 
 /// How often reminders are re-checked. The calendar itself is downloaded far less often.
-const TICK: Duration = Duration::from_secs(30);
+const TICK: Duration = Duration::from_secs(15);
 const RETRY: Duration = Duration::from_secs(60);
 const AHEAD_MS: i64 = 7 * 24 * 3_600_000;
 const MAX_FEED: u64 = 10 * 1024 * 1024;
@@ -60,9 +60,10 @@ impl State {
             self.next_download = Some(Instant::now() + wait);
         }
         let lead = settings["lead"].as_str().and_then(|s| s.parse().ok()).unwrap_or(10i64).clamp(0, 1_440);
-        let options = feed::Options { lead_ms: lead * 60_000, all_day: settings["notify_all_day"].as_bool().unwrap_or(true) };
+        let options = feed::Options { lead_ms: lead * 60_000, all_day: settings["notify_all_day"].as_bool().unwrap_or(true),
+                                      hold: settings["hold_start"].as_bool().unwrap_or(true) };
         let now = now();
-        let items = expand::occurrences(&self.events, now, now + AHEAD_MS, &Local);
+        let items = expand::occurrences(&self.events, now - feed::HOLD_MS, now + AHEAD_MS, &Local);
         feed::publish_data(&items, options, now, &Local)
     }
 }

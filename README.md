@@ -284,7 +284,7 @@ Each published GitHub Release page also provides GitHub-generated source archive
 - **Privacy, Backup and Extensibility**
   - **Mic and Camera Indicator**: Reads the Windows privacy consent store, locally and read-only.
   - **Backup and Transfer**: Export and import your settings (clipboard history only if you opt in) from Settings -> General.
-  - **Plugin Host**: A stdio plugin API (Plugin API v1), switched on in Settings -> Plugins. Plugins are installed on demand and can show tasks and notifications on the island (quota data is not shown yet). The repository includes a [GitHub plugin](docs/plugins/github.md) and a read-only [Calendar plugin](docs/plugins/calendar.md); see the [Plugin Development Guide](docs/plugins/README.md).
+  - **Plugin Host**: A stdio plugin API (Plugin API v1), switched on in Settings -> Plugins. Plugins are installed on demand and can show tasks and notifications on the island (quota data is not shown yet). The repository includes a [GitHub plugin](docs/plugins/github.md) and a read-only [Calendar plugin](docs/plugins/calendar.md) that holds the island out when an event starts, until you mark it seen. Enabled plugins get their own island tab; see the [Plugin Development Guide](docs/plugins/README.md).
 
 ---
 

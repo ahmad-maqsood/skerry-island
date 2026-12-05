@@ -16,7 +16,12 @@ const HOUR_MS: i64 = 3_600_000;
 pub struct Options {
     pub lead_ms: i64,
     pub all_day: bool,
+    /// Hold the island out from the start of a timed event until it is marked seen.
+    pub hold: bool,
 }
+
+/// How long an event that was never marked seen keeps asking, if it is shorter than this.
+pub const HOLD_MS: i64 = 12 * 3_600_000;
 
 fn local_time<Z: TimeZone>(ms: i64, zone: &Z) -> chrono::NaiveDateTime {
     DateTime::<Utc>::from_timestamp_millis(ms).unwrap_or_default().with_timezone(zone).naive_local()
@@ -46,7 +51,7 @@ fn due(item: &Occurrence, options: Options) -> Option<i64> {
     options.all_day.then_some(item.start_ms + 9 * HOUR_MS)
 }
 
-/// `items` must be sorted soonest first and hold only occurrences that have not ended.
+/// `items` must be sorted soonest first. Ones that ended within [`HOLD_MS`] of their start only hold.
 pub fn publish_data<Z: TimeZone>(items: &[Occurrence], options: Options, now: i64, zone: &Z) -> Value {
     let mut sessions = Vec::new();
     let mut notifications = Vec::new();
@@ -58,14 +63,27 @@ pub fn publish_data<Z: TimeZone>(items: &[Occurrence], options: Options, now: i6
         let mut detail = when(item, now, zone);
         if !item.location.is_empty() { detail = format!("{detail} · {}", item.location); }
         let action = link::day_action(local_time(item.start_ms, zone).date());
-        if sessions.len() < MAX_SESSIONS {
+        let ended = item.end_ms.max(item.start_ms + 60_000) <= now;
+        if !ended && sessions.len() < MAX_SESSIONS {
             let status = if item.start_ms <= now { "running" } else { "waiting" };
             sessions.push(session(&format!("event-{id}"), title, Some(&detail), status, item.start_ms, Some(&action)));
         }
-        if let Some(due) = due(item, options).filter(|&due| due <= now && notifications.len() < MAX_NOTIFICATIONS) {
-            notifications.push(json!({"id": format!("remind-{id}"), "sourceId": SOURCE_ID, "appName": APP_NAME, "icon": "calendar",
-                                      "title": title, "body": detail, "receivedAt": due, "action": action}));
-        }
+        if notifications.len() >= MAX_NOTIFICATIONS { continue; }
+        let started = options.hold && !item.all_day && item.start_ms <= now;
+        let (prefix, due) = if started {
+            if ended && now >= item.start_ms + HOLD_MS { continue; }
+            ("start", item.start_ms)
+        } else {
+            match due(item, options) {
+                Some(due) if due <= now && !ended => ("remind", due),
+                _ => continue,
+            }
+        };
+        let mut entry = json!({"id": format!("{prefix}-{id}"), "sourceId": SOURCE_ID, "appName": APP_NAME, "icon": "calendar",
+                               "title": title, "body": detail, "receivedAt": due, "action": action});
+        // Only sent when set: older versions of Skerry reject fields they do not know.
+        if started { entry["persistent"] = Value::Bool(true); }
+        notifications.push(entry);
     }
     json!({"quota": [], "sessions": sessions, "notifications": notifications})
 }
@@ -75,7 +93,7 @@ mod tests {
     use super::*;
 
     const NOW: i64 = 1_796_637_600_000; // 2026-12-07 10:00 UTC
-    const OPTIONS: Options = Options { lead_ms: 600_000, all_day: true };
+    const OPTIONS: Options = Options { lead_ms: 600_000, all_day: true, hold: true };
 
     fn item(uid: &str, start_ms: i64, all_day: bool) -> Occurrence {
         Occurrence { uid: uid.into(), title: "Class".into(), location: String::new(), start_ms, end_ms: start_ms + HOUR_MS, all_day }
@@ -97,6 +115,16 @@ mod tests {
         assert_eq!(publish_data(&items, OPTIONS, NOW, &Utc)["notifications"].as_array().unwrap().len(), 1);
         let off = Options { all_day: false, ..OPTIONS };
         assert!(publish_data(&items, off, NOW, &Utc)["notifications"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_started_event_is_held_even_after_a_short_end() {
+        let data = publish_data(&[item("a", NOW - 2 * HOUR_MS, false)], OPTIONS, NOW, &Utc);
+        assert!(data["sessions"].as_array().unwrap().is_empty());
+        assert_eq!(data["notifications"][0]["persistent"], true);
+        assert!(data["notifications"][0]["id"].as_str().unwrap().starts_with("start-"));
+        let off = Options { hold: false, ..OPTIONS };
+        assert!(publish_data(&[item("a", NOW - 2 * HOUR_MS, false)], off, NOW, &Utc)["notifications"].as_array().unwrap().is_empty());
     }
 
     #[test]

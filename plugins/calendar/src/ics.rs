@@ -65,8 +65,11 @@ fn unfold(text: &str) -> Vec<String> {
     lines
 }
 
+/// A property's parameters, as name and value.
+type Params = Vec<(String, String)>;
+
 /// Splits `NAME;PARAM=x:value`. A colon inside a quoted parameter does not end the name.
-fn property(line: &str) -> Option<(String, Vec<(String, String)>, &str)> {
+fn property(line: &str) -> Option<(String, Params, &str)> {
     let mut quoted = false;
     let colon = line.char_indices().find(|&(_, c)| {
         if c == '"' { quoted = !quoted; }

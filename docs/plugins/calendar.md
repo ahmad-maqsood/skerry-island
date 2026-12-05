@@ -6,8 +6,9 @@ See your upcoming events on the island and get reminded before they start. The p
 
 Open the island's **Plugins** tab (the puzzle piece). It appears while at least one plugin is enabled. With two or more enabled, a list at the top shows one plugin at a time.
 
-- **Calendar activity:** up to 8 events that are running or start within the next 7 days. The list puts the latest start first, so the soonest event is at the bottom.
-- **Reminders:** a notification when an event is due, which stays until the event ends or you clear it.
+- **Calendar activity:** up to 8 events that are running or start within the next 7 days, soonest first.
+- **Reminders:** a notification when an event is due, which stays until the event ends or starts, or you clear it.
+- **Event start:** when a timed event starts, the collapsed island slides out and stays out until you select **Mark as seen**. Selecting the text opens the Plugins tab. Several waiting events show one at a time, oldest first. An unseen event stops asking when it ends, or 12 hours after it started if that is later.
 
 Click an event or reminder to open that day in Google Calendar.
 
@@ -25,6 +26,8 @@ Work or school accounts may hide the secret address. Another service's `https://
 
 ### 2. Add it to Skerry
 
+You need Skerry 2.0.4 or newer.
+
 1. Open Skerry **Settings**, then **Plugins**.
 2. If Calendar is under **Available**, select **Install**.
 3. Turn on **Enable**.
@@ -32,18 +35,26 @@ Work or school accounts may hide the secret address. Another service's `https://
 
 The plugin reads one calendar.
 
+### 3. Check that it works
+
+1. Select **Add event** and create an event in the calendar you copied, starting about 15 minutes from now.
+2. Select **Refresh now**. Google can be slow to update the address, so the event may take longer to appear.
+3. Open the island's **Plugins** tab. The event is listed under **Calendar activity**.
+4. At the reminder time a pop-up appears. At the start time the island stays out until you select **Mark as seen**.
+
 ## Settings
 
 | Setting | What it does | Default |
 | --- | --- | --- |
 | Calendar address | The calendar to read. Nothing is shown without it. | Empty |
+| Keep the island out when an event starts | Holds the island out until you mark the event as seen. When off, you only get the reminder. | On |
 | Remind me | How long before a timed event the reminder appears. | 10 minutes before |
 | Notify on all-day events | Reminds you from 9:00 on the day. | On |
 | Check for changes | How often the calendar is downloaded: 5 or 15 minutes, or an hour. | Every 5 minutes |
 
 **Add event** opens Google Calendar's new event page in your browser. Save the event there; it appears on the island after a later download. **Refresh now** downloads without waiting.
 
-Skerry adds **Pop up on new notifications** to every plugin that sends notifications (on by default).
+Skerry adds **Pop up on new notifications** to every plugin that sends notifications (on by default). Switching it off also stops the island being held out. During Game mode the island shows nothing unless Game mode allows notifications, and even then clicks pass through, so mark the event afterwards.
 
 ## Troubleshooting
 
@@ -52,6 +63,7 @@ Skerry adds **Pop up on new notifications** to every plugin that sends notificat
 | Nothing appears | The plugin is enabled, the address is saved, and there is an event in the next 7 days. |
 | A new event is missing | Select **Refresh now**. Google can take a while to update the iCal address, which the plugin cannot speed up. |
 | Times are wrong | Events with a time zone name the plugin does not know are read in your computer's time zone. |
+| The island does not stay out | **Keep the island out when an event starts** and **Pop up on new notifications** are on. All-day events never hold the island. |
 | Add event does nothing | Update Skerry. Older versions do not open links from this settings button. |
 
 ## Privacy
