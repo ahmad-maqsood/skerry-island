@@ -17,7 +17,9 @@ export function withPluginPopup(off: readonly string[], pluginId: string, on: bo
  * the notifications not seen before (the others are on the Notifications page). A notification
  * counts as seen once looked at, so switching a plugin's pop-ups on later does not bring old ones
  * back. Nothing pops up for a plugin whose pop-ups are off, or for a notification older than
- * `startedAt`: when a plugin starts it lists what it already knows, which is not news.
+ * `startedAt`: when a plugin starts it lists what it already knows, which is not news. A plugin can
+ * mark a notification `catchUp` when it is still worth showing after a start (a reminder for an event
+ * that has not happened yet); that one pops up once for each start of the island until cleared.
  */
 export function nextPluginPopup(
   seen: ReadonlySet<string>,
@@ -32,7 +34,8 @@ export function nextPluginPopup(
     if (nextSeen.has(key)) continue;
     nextSeen.add(key);
     // A persistent one is held on the island instead (heldAlerts).
-    if (item.persistent || off.has(item.pluginId) || item.receivedAt < startedAt) continue;
+    // One marked catchUp still pops up if it came due before the island started (the PC was off).
+    if (item.persistent || off.has(item.pluginId) || (item.receivedAt < startedAt && !item.catchUp)) continue;
     if (!popup || item.receivedAt > popup.receivedAt) popup = item;
   }
   return { popup, seen: nextSeen };

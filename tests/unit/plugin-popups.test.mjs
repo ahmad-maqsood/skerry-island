@@ -63,3 +63,12 @@ test("persistent notifications are held, oldest first, unless the plugin's pop-u
   assert.deepEqual(heldAlerts(list, new Set()).map((entry) => entry.id), ["old", "new"]);
   assert.deepEqual(heldAlerts(list, new Set(["calendar"])), []);
 });
+
+test("a catch-up reminder still pops up after the island starts, once, and only if pop-ups are on", () => {
+  const reminder = { ...note("remind-a", 500, "calendar"), catchUp: true };
+  const first = nextPluginPopup(none, [reminder], none, 1000);
+  assert.equal(first.popup?.id, "remind-a", "due before the island started, still shown");
+  assert.equal(nextPluginPopup(first.seen, [reminder], none, 1000).popup, null);
+  assert.equal(nextPluginPopup(none, [reminder], new Set(["calendar"]), 1000).popup, null);
+  assert.equal(nextPluginPopup(none, [note("remind-b", 500, "calendar")], none, 1000).popup, null, "without catchUp it is still not news");
+});

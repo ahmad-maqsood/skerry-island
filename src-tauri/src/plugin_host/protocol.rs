@@ -52,6 +52,9 @@ pub struct Notification {
     /// Held out on the island until the user marks it seen.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub persistent: bool,
+    /// Still pops up when it came due before the island started (for example while the PC was off).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub catch_up: bool,
 }
 
 pub fn parse_publish(line: &str, manifest: &Manifest) -> Result<Option<Contributions>, String> {

@@ -41,6 +41,7 @@ The plugin reads one calendar.
 2. Select **Refresh now**. Google can be slow to update the address, so the event may take longer to appear.
 3. Open the island's **Plugins** tab. The event is listed under **Calendar activity**.
 4. At the reminder time a pop-up appears. At the start time the island stays out until you select **Mark as seen**.
+5. If your PC was off at the reminder time, the reminder still pops up when you log in, as long as the event has not started yet. An event that already started is held out as described above. An all-day event reminds you whenever you log in during its day.
 
 ## Settings
 

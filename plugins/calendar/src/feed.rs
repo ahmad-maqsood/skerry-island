@@ -83,6 +83,9 @@ pub fn publish_data<Z: TimeZone>(items: &[Occurrence], options: Options, now: i6
                                "title": title, "body": detail, "receivedAt": due, "action": action});
         // Only sent when set: older versions of Skerry reject fields they do not know.
         if started { entry["persistent"] = Value::Bool(true); }
+        // A reminder that came due while the PC was off still pops up at the next login, as long as the
+        // event has not happened yet (an all-day event counts until its day is over).
+        if !started && (item.all_day || item.start_ms > now) { entry["catchUp"] = Value::Bool(true); }
         notifications.push(entry);
     }
     json!({"quota": [], "sessions": sessions, "notifications": notifications})
@@ -125,6 +128,24 @@ mod tests {
         assert!(data["notifications"][0]["id"].as_str().unwrap().starts_with("start-"));
         let off = Options { hold: false, ..OPTIONS };
         assert!(publish_data(&[item("a", NOW - 2 * HOUR_MS, false)], off, NOW, &Utc)["notifications"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_reminder_missed_while_the_pc_was_off_still_pops_up_for_an_event_not_yet_started() {
+        // Reminder fell due 40 minutes ago (lead of one day); the event starts in 20 minutes.
+        let day_before = Options { lead_ms: 24 * HOUR_MS, ..OPTIONS };
+        let data = publish_data(&[item("a", NOW + 1_200_000, false)], day_before, NOW, &Utc);
+        assert_eq!(data["notifications"][0]["catchUp"], true);
+        assert!(data["notifications"][0].get("persistent").is_none());
+        // An all-day event keeps asking through its day, once its 9:00 reminder is due.
+        let all_day = publish_data(&[item("b", NOW - 10 * HOUR_MS, true)], OPTIONS, NOW, &Utc);
+        assert_eq!(all_day["notifications"][0]["catchUp"], true);
+        // A timed event that already started is held instead, and a running one with hold off is not caught up.
+        let started = publish_data(&[item("c", NOW - HOUR_MS / 2, false)], OPTIONS, NOW, &Utc);
+        assert!(started["notifications"][0].get("catchUp").is_none());
+        let off = Options { hold: false, ..OPTIONS };
+        let running = publish_data(&[item("c", NOW - HOUR_MS / 2, false)], off, NOW, &Utc);
+        assert!(running["notifications"][0].get("catchUp").is_none());
     }
 
     #[test]
