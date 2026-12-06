@@ -24,7 +24,7 @@ export function FlyoutFrame({ title, busy, onBack, onRefresh, children }: {
           {busy ? <LoaderCircle className="network-flyout__spin" size={14} strokeWidth={2.2} aria-hidden="true" /> : <RefreshCw size={14} strokeWidth={2.2} aria-hidden="true" />}
         </button>
       </div>
-      {children}
+      <div className="network-flyout__body">{children}</div>
     </div>
   );
 }

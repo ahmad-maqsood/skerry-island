@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  height: 100%;
+  box-sizing: border-box;
   padding: 8px 8px 12px;
   color: var(--color-fg-strong);
   font-size: calc(12px * var(--island-font-scale, 1));
@@ -52,14 +54,42 @@
   text-transform: uppercase;
 }
 
+/* Everything under the header scrolls as one, so the page fills the height the Controls page had. */
+.network-flyout__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+/* Thin, track-less scrollbar like the messages list's, instead of the white system one with arrows. */
+.network-flyout__body::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+}
+
+.network-flyout__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.network-flyout__body::-webkit-scrollbar-thumb {
+  background: var(--color-white-a18);
+  border-radius: var(--radius-pill);
+}
+
+.network-flyout__body::-webkit-scrollbar-button {
+  display: none;
+}
+
 .network-flyout__list {
   display: flex;
   flex-direction: column;
+  flex: 0 0 auto;
   gap: 4px;
-  max-height: 188px;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 

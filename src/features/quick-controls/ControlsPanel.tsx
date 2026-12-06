@@ -16,6 +16,9 @@ import { useDeviceControls } from "./useDeviceControls.ts";
 import { useQuickControls } from "./useQuickControls.ts";
 import "./ControlsPanel.css";
 
+/** A flyout is never shorter than this, even when the page it replaced was (a few tiles and no sliders). */
+const FLYOUT_MIN_HEIGHT = 260;
+
 /**
  * The Controls tab, laid out like an iPhone's control centre: the brightness and volume sliders as tall
  * rounded bars, a grid of tiles for the switches, Windows' power mode as a segmented bar, and the
@@ -61,7 +64,10 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
 
   return (
     <div className="controls-scroll">
-      <div ref={contentRef} style={editing || flyout ? { minHeight: heldHeight } : undefined}>
+      <div
+        ref={contentRef}
+        style={flyout ? { height: Math.max(heldHeight, FLYOUT_MIN_HEIGHT) } : editing ? { minHeight: heldHeight } : undefined}
+      >
         {flyout ? (
           flyout === "wifi" ? (
             <WifiFlyout radioOn={readings.radios?.wifi} onTurnOn={() => actions.toggleRadio("wifi")} onBack={() => setFlyout(null)} />
