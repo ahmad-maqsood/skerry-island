@@ -34,7 +34,7 @@ export function tileFace(id: TileId, t: ControlsText): { icon: LucideIcon; title
 }
 
 /** The tile as it is now. A switch not read yet shows "…" and waits. */
-export function tileModel(id: TileId, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "wifi" | "bluetooth") => void): TileModel {
+export function tileModel(id: TileId, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "bluetooth") => void): TileModel {
   const { radios, nightLight, muted, micMuted, darkMode, keepAwake, battery, saver } = readings;
   const state = (value: boolean | null | undefined, on: string = t.on, off: string = t.off) =>
     typeof value === "boolean" ? (value ? on : off) : t.loading;
@@ -47,7 +47,8 @@ export function tileModel(id: TileId, readings: DeviceReadings, actions: DeviceA
       const value = radios?.[id];
       const offIcon = id === "wifi" ? WifiOff : BluetoothOff;
       return { icon: value === false ? offIcon : icon, title, detail: state(value), tone: "blue", on: value === true, onPress: toggle(value, () => actions.toggleRadio(id)),
-        onExpand: openFlyout && typeof value === "boolean" ? () => openFlyout(id) : undefined, expandLabel: t.networks.expand(title) };
+        // Only Bluetooth has a list to open; the Wi-Fi tile is a plain switch.
+        onExpand: openFlyout && id === "bluetooth" && typeof value === "boolean" ? () => openFlyout("bluetooth") : undefined, expandLabel: t.networks.expand(title) };
     }
     case "nightLight":
       return { icon, title, detail: state(nightLight), tone: "amber", on: nightLight === true, onPress: toggle(nightLight, actions.toggleNightLight) };

@@ -16,7 +16,7 @@ type ControlTileProps = {
   toggles?: boolean;
   /** A switch that cannot be set right now: shown faded. */
   unavailableNow?: boolean;
-  /** Wi-Fi and Bluetooth: a small arrow at the bottom right that opens the list of networks or devices. */
+  /** Bluetooth: a small arrow at the bottom right that opens the list of devices. */
   onExpand?: () => void;
   expandLabel?: string;
 };

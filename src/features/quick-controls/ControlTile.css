@@ -93,7 +93,7 @@ button.control-tile:focus-visible {
   font-weight: 500;
 }
 
-/* Wi-Fi and Bluetooth: the arrow sits over the tile's bottom right corner. */
+/* Bluetooth: the arrow sits over the tile's bottom right corner. */
 .control-tile-wrap {
   position: relative;
   display: grid;
