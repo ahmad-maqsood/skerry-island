@@ -48,7 +48,29 @@
   width: var(--music-progress, 0%);
   overflow: hidden;
   border-radius: var(--radius-pill);
+  /* The wave grows out of the start dot instead of being cut off mid-curve. */
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px);
   transition: width 480ms linear;
+}
+
+/* The same round dot closes both ends of the wave: here the start, the knob below the playhead. */
+.music-progress__track::before,
+.music-progress__knob {
+  width: 8px;
+  height: 8px;
+  background: var(--color-fg-strong);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--music-accent, transparent);
+}
+
+.music-progress__track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 /* One wave length wider than the fill, so sliding it by that length loops without a seam. */
@@ -81,35 +103,26 @@
   transition: none;
 }
 
-/* Only a player that takes seeks gets the pointer, the thicker bar and the knob. */
+/* Only a player that takes seeks gets the pointer and a knob that grows under it. */
 .music-progress--seekable .music-progress__hit {
   cursor: pointer;
 }
 
+/* Where the wave ends; kept inside the bar so it sits on the start dot at 0% and does not overhang at 100%. */
 .music-progress__knob {
   position: absolute;
   top: 50%;
-  left: var(--music-progress, 0%);
-  width: 4px;
-  height: 14px;
-  background: var(--color-fg-strong);
-  border-radius: var(--radius-pill);
-  box-shadow: 0 0 10px var(--music-accent, transparent);
-  opacity: 0;
-  transform: translate(-50%, -50%) scaleY(0.4);
-  transition: left 480ms linear, opacity 160ms ease, transform 160ms ease;
+  left: clamp(4px, var(--music-progress, 0%), calc(100% - 4px));
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  transition: left 480ms linear, transform 160ms ease;
   pointer-events: none;
-}
-
-.music-progress--seekable .music-progress__knob {
-  opacity: 1;
-  transform: translate(-50%, -50%) scaleY(1);
 }
 
 .music-progress--seekable .music-progress__hit:hover .music-progress__knob,
 .music-progress--seekable .music-progress__hit:focus-visible .music-progress__knob,
 .music-progress--dragging .music-progress__knob {
-  transform: translate(-50%, -50%) scaleY(1.35);
+  transform: translate(-50%, -50%) scale(1.45);
 }
 
 .music-progress--seekable .music-progress__hit:focus-visible .music-progress__knob {

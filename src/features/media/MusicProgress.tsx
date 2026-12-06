@@ -116,7 +116,7 @@ export function MusicProgress({ mediaState, durationMs, onSeek }: Props) {
         <div className="music-progress__track">
           <span className="music-progress__fill" />
         </div>
-        {seekable && <span className="music-progress__knob" aria-hidden="true" />}
+        <span className="music-progress__knob" aria-hidden="true" />
       </div>
       <span className="music-progress__time">{formatTrackTime(position)}</span>
       <span className="music-progress__time music-progress__time--left">−{formatTrackTime(durationMs - position)}</span>

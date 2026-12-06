@@ -1,0 +1,274 @@
+/* The Wi-Fi and Bluetooth flyouts: they take the Controls page's place, like the editor. */
+.network-flyout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 12px;
+  color: var(--color-fg-strong);
+  font-size: calc(12px * var(--island-font-scale, 1));
+}
+
+.network-flyout__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.network-flyout__title {
+  flex: 1;
+  margin: 0;
+  font-size: calc(13px * var(--island-font-scale, 1));
+  font-weight: 650;
+}
+
+.network-flyout__icon-button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--color-fg-strong);
+  background: var(--color-white-a10);
+  border: 0;
+  border-radius: var(--radius-circle);
+  cursor: pointer;
+}
+
+.network-flyout__icon-button:hover:not(:disabled) {
+  background: var(--color-white-a16);
+}
+
+.network-flyout__icon-button:disabled {
+  cursor: default;
+  opacity: .7;
+}
+
+.network-flyout__section {
+  margin: 4px 2px 0;
+  color: var(--color-text-muted);
+  font-size: calc(10.5px * var(--island-font-scale, 1));
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.network-flyout__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 188px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.network-flyout__item {
+  background: var(--color-white-a08);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--color-white-a04);
+}
+
+.network-flyout__item--on {
+  background: color-mix(in srgb, #0a84ff 26%, transparent);
+}
+
+.network-flyout__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+}
+
+.network-flyout__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 6px 4px 8px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.network-flyout__main:hover:not(:disabled) {
+  background: var(--color-white-a08);
+}
+
+.network-flyout__main:disabled {
+  cursor: default;
+}
+
+.network-flyout__main:focus-visible,
+.network-flyout__small:focus-visible,
+.network-flyout__pill:focus-visible,
+.network-flyout__icon-button:focus-visible,
+.network-flyout__eye:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.network-flyout__glyph {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  background: var(--color-white-a12);
+  border-radius: var(--radius-circle);
+}
+
+.network-flyout__item--on .network-flyout__glyph {
+  color: #fff;
+  background: #0a84ff;
+}
+
+.network-flyout__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.network-flyout__lock {
+  flex: 0 0 auto;
+  opacity: .6;
+}
+
+.network-flyout__status {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: calc(10.5px * var(--island-font-scale, 1));
+}
+
+.network-flyout__small,
+.network-flyout__pill {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 10px;
+  color: var(--color-fg-strong);
+  font: inherit;
+  font-size: calc(11px * var(--island-font-scale, 1));
+  background: var(--color-white-a12);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.network-flyout__pill {
+  height: 28px;
+  padding: 0 14px;
+  color: #fff;
+  font-weight: 600;
+  background: #0a84ff;
+}
+
+.network-flyout__small:hover:not(:disabled) {
+  background: var(--color-white-a18);
+}
+
+.network-flyout__small:disabled,
+.network-flyout__pill:disabled {
+  cursor: default;
+  opacity: .5;
+}
+
+.network-flyout__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 8px;
+}
+
+.network-flyout__field {
+  display: flex;
+  flex: 1 1 140px;
+  align-items: center;
+  min-width: 0;
+  background: var(--color-white-a10);
+  border-radius: var(--radius-pill);
+}
+
+.network-flyout__input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 4px 0 12px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.network-flyout__field:focus-within {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.network-flyout__eye {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-circle);
+  cursor: pointer;
+}
+
+.network-flyout__hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: calc(10.5px * var(--island-font-scale, 1));
+}
+
+.network-flyout__hint--pad {
+  padding: 0 10px 8px;
+}
+
+.network-flyout__note,
+.network-flyout__empty {
+  padding: 14px 8px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.network-flyout__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.network-flyout__empty p {
+  margin: 0;
+}
+
+.network-flyout__error {
+  margin: 0;
+  color: var(--color-warning);
+  text-align: center;
+}
+
+.network-flyout__spin {
+  animation: network-flyout-spin 900ms linear infinite;
+}
+
+@keyframes network-flyout-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-flyout__spin { animation-duration: 3s; }
+}

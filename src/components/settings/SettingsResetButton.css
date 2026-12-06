@@ -1,0 +1,46 @@
+/* Same look as the Appearance page's reset (features/appearance/ResetAppearanceButton.css). */
+.settings-reset {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0 10px;
+  color: var(--color-text-muted);
+  background: var(--color-white-a08);
+  border: 0;
+  border-radius: var(--radius-pill);
+  outline: none;
+  font: inherit;
+  font-size: calc(12px * var(--island-font-scale, 1));
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background 140ms ease;
+}
+
+.settings-reset:hover {
+  color: var(--color-text);
+  background: var(--color-white-a12);
+}
+
+.settings-reset:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.settings-reset--danger,
+.settings-reset--danger:hover {
+  color: var(--color-white);
+  background: var(--color-danger);
+}
+
+.settings-reset--danger:hover {
+  filter: brightness(1.1);
+}
+
+.settings-reset__confirm {
+  display: inline-flex;
+  gap: var(--space-sm);
+}

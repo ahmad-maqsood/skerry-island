@@ -19,6 +19,9 @@ export type TileModel = {
   /** A switch Windows will not let anyone set right now: shown faded. */
   unavailableNow?: boolean;
   onPress?: () => void;
+  /** Wi-Fi and Bluetooth: opens their flyout. */
+  onExpand?: () => void;
+  expandLabel?: string;
 };
 
 /** A tile's name and resting icon, as the editor lists it. */
@@ -31,7 +34,7 @@ export function tileFace(id: TileId, t: ControlsText): { icon: LucideIcon; title
 }
 
 /** The tile as it is now. A switch not read yet shows "…" and waits. */
-export function tileModel(id: TileId, readings: DeviceReadings, actions: DeviceActions, t: ControlsText): TileModel {
+export function tileModel(id: TileId, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "wifi" | "bluetooth") => void): TileModel {
   const { radios, nightLight, muted, micMuted, darkMode, keepAwake, battery, saver } = readings;
   const state = (value: boolean | null | undefined, on: string = t.on, off: string = t.off) =>
     typeof value === "boolean" ? (value ? on : off) : t.loading;
@@ -43,7 +46,8 @@ export function tileModel(id: TileId, readings: DeviceReadings, actions: DeviceA
     case "bluetooth": {
       const value = radios?.[id];
       const offIcon = id === "wifi" ? WifiOff : BluetoothOff;
-      return { icon: value === false ? offIcon : icon, title, detail: state(value), tone: "blue", on: value === true, onPress: toggle(value, () => actions.toggleRadio(id)) };
+      return { icon: value === false ? offIcon : icon, title, detail: state(value), tone: "blue", on: value === true, onPress: toggle(value, () => actions.toggleRadio(id)),
+        onExpand: openFlyout && typeof value === "boolean" ? () => openFlyout(id) : undefined, expandLabel: t.networks.expand(title) };
     }
     case "nightLight":
       return { icon, title, detail: state(nightLight), tone: "amber", on: nightLight === true, onPress: toggle(nightLight, actions.toggleNightLight) };

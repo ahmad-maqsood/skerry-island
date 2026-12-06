@@ -2,6 +2,7 @@ import type { SettingsFileShelfText } from "./fileShelf";
 import type { SettingsModulesText } from "./modules";
 import type { SettingsMessageSourcesText } from "./messageSources";
 import type { SettingsResetAppearanceText } from "./resetAppearance";
+import type { SettingsResetPageText } from "./resetPage";
 import type { SettingsCategoriesText } from "./categories";
 import type { SettingsPluginsText } from "./plugins";
 import type { SettingsBehaviorText } from "./behavior";
@@ -33,6 +34,7 @@ import * as fileShelf from "./fileShelf.ts";
 import * as modules from "./modules.ts";
 import * as messageSources from "./messageSources.ts";
 import * as resetAppearance from "./resetAppearance.ts";
+import * as resetPage from "./resetPage.ts";
 import * as categories from "./categories.ts";
 import * as plugins from "./plugins.ts";
 import * as behavior from "./behavior.ts";
@@ -69,6 +71,7 @@ export type SettingsText = {
   modules: SettingsModulesText;
   title: string;
   resetAppearance: SettingsResetAppearanceText;
+  resetPage: SettingsResetPageText;
 
   categories: SettingsCategoriesText;
   plugins: SettingsPluginsText;
@@ -125,6 +128,7 @@ export const en: SettingsText = {
   modules: modules.en,
   title: "Settings",
   resetAppearance: resetAppearance.en,
+  resetPage: resetPage.en,
 
   categories: categories.en,
   plugins: plugins.en,

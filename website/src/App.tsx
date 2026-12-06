@@ -85,10 +85,10 @@ export default function App() {
       : undefined;
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-[#111318] dark:bg-[#090B10] dark:text-[#F4F5F8] transition-colors duration-200">
+    <div className="min-h-screen overflow-x-clip bg-[#F6F7F9] text-[#111318] dark:bg-[#090B10] dark:text-[#F4F5F8] transition-colors duration-200">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-40 border-b border-[#E4E7EC]/90 bg-[#F6F7F9]/86 dark:border-white/8 dark:bg-[#090B10]/84 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-6">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-6 sm:gap-8">
           {/* Zone 1: Single clean brand wordmark */}
           <a
             href="#"
@@ -129,19 +129,20 @@ export default function App() {
           </nav>
 
           {/* Zone 3: repository link + 1 primary action */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* On phones only the Download button fits; GitHub stays reachable from the hero and footer. */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <a
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAE3] bg-white px-3 py-2 text-xs font-semibold text-[#111318] hover:border-[#94A3B8] dark:border-white/14 dark:bg-[#131722] dark:text-[#F4F5F8] dark:hover:border-white/28 transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#D4DAE3] bg-white px-3 py-2 text-xs font-semibold text-[#111318] hover:border-[#94A3B8] dark:border-white/14 dark:bg-[#131722] dark:text-[#F4F5F8] dark:hover:border-white/28 transition-colors whitespace-nowrap shrink-0"
             >
               <span>GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
             </a>
             <a
               href="#download"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#111318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF] dark:bg-[#F8FAFC] dark:text-[#090B10] dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#111318] px-3.5 sm:px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF] dark:bg-[#F8FAFC] dark:text-[#090B10] dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
             >
               <span>Download {release.tagName}</span>
             </a>

@@ -7,17 +7,21 @@
 mod airplane;
 mod battery_saver;
 mod bluetooth;
+mod bluetooth_pairing;
 mod dark_mode;
 mod keep_awake;
 mod microphone;
 mod night_light;
 mod power_mode;
 mod radios;
+mod wifi_networks;
 
 use battery_saver::BatterySaverState;
 use bluetooth::BluetoothDeviceInfo;
+use bluetooth_pairing::BluetoothDeviceEntry;
 use power_mode::PowerMode;
 use radios::{RadioStates, RadioToggle};
+use wifi_networks::WifiNetwork;
 use serde::Deserialize;
 use std::{thread, time::Duration};
 use tauri::{AppHandle, WebviewWindow};
@@ -57,6 +61,75 @@ pub async fn set_radio_state(kind: RadioToggle, on: bool) -> Result<(), String> 
     tauri::async_runtime::spawn_blocking(move || radios::set(kind, on))
         .await
         .map_err(|error| format!("Failed to join the radio task: {error}"))?
+}
+
+/// The Wi-Fi networks in range. With `rescan` the adapter looks again first; ask again a couple of seconds later for the new list.
+#[tauri::command]
+pub async fn list_wifi_networks(rescan: bool) -> Result<Vec<WifiNetwork>, String> {
+    tauri::async_runtime::spawn_blocking(move || wifi_networks::list(rescan))
+        .await
+        .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
+}
+
+/// Connects to a network: a saved one needs no password, a new secured one needs `password`.
+#[tauri::command]
+pub async fn connect_wifi_network(ssid: String, password: Option<String>) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || wifi_networks::connect(&ssid, password.as_deref()))
+        .await
+        .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
+}
+
+#[tauri::command]
+pub async fn disconnect_wifi() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(wifi_networks::disconnect)
+        .await
+        .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
+}
+
+/// Removes a saved network, so Windows forgets it and its password.
+#[tauri::command]
+pub async fn forget_wifi_network(ssid: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || wifi_networks::forget(&ssid))
+        .await
+        .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
+}
+
+/// The Bluetooth devices Windows has paired, the connected ones first.
+#[tauri::command]
+pub async fn list_paired_bluetooth_devices() -> Result<Vec<BluetoothDeviceEntry>, String> {
+    tauri::async_runtime::spawn_blocking(bluetooth_pairing::paired)
+        .await
+        .map_err(|error| format!("Failed to join the Bluetooth task: {error}"))?
+}
+
+/// The unpaired Bluetooth devices nearby. Windows looks for a few seconds first.
+#[tauri::command]
+pub async fn scan_nearby_bluetooth_devices() -> Result<Vec<BluetoothDeviceEntry>, String> {
+    tauri::async_runtime::spawn_blocking(bluetooth_pairing::nearby)
+        .await
+        .map_err(|error| format!("Failed to join the Bluetooth task: {error}"))?
+}
+
+#[tauri::command]
+pub async fn pair_bluetooth_device(id: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || bluetooth_pairing::pair(&id))
+        .await
+        .map_err(|error| format!("Failed to join the Bluetooth task: {error}"))?
+}
+
+#[tauri::command]
+pub async fn connect_bluetooth_device(id: String, name: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || bluetooth_pairing::connect(&id, &name))
+        .await
+        .map_err(|error| format!("Failed to join the Bluetooth task: {error}"))?
+}
+
+/// Removes a paired device: Windows forgets it.
+#[tauri::command]
+pub async fn forget_bluetooth_device(id: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || bluetooth_pairing::forget(&id))
+        .await
+        .map_err(|error| format!("Failed to join the Bluetooth task: {error}"))?
 }
 
 /// Whether Battery Saver is on and can be switched now; `None` on a PC without a battery.
@@ -190,6 +263,15 @@ macro_rules! tauri_commands {
             crate::device_status::get_caps_lock,
             crate::device_status::get_radio_states,
             crate::device_status::set_radio_state,
+            crate::device_status::list_wifi_networks,
+            crate::device_status::connect_wifi_network,
+            crate::device_status::disconnect_wifi,
+            crate::device_status::forget_wifi_network,
+            crate::device_status::list_paired_bluetooth_devices,
+            crate::device_status::scan_nearby_bluetooth_devices,
+            crate::device_status::pair_bluetooth_device,
+            crate::device_status::connect_bluetooth_device,
+            crate::device_status::forget_bluetooth_device,
             crate::device_status::get_battery_saver,
             crate::device_status::set_battery_saver,
             crate::device_status::get_night_light,

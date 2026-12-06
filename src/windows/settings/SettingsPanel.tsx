@@ -18,6 +18,9 @@ import { CollapsedIslandPage } from "./CollapsedIslandPage";
 import { AboutSettingsPage } from "./AboutSettingsPage";
 import { ChangelogSettingsPage } from "./ChangelogSettingsPage";
 import { SettingsErrorBoundary } from "./SettingsErrorBoundary";
+import { isResettablePage, withPageDefaults, type ResettablePage } from "./pageDefaults";
+import { resetPageStores } from "./pageResetStores";
+import { SettingsResetButton } from "../../components/settings/SettingsResetButton";
 import { SystemSettingsPage } from "../../features/system-monitor/SystemSettingsPage.tsx";
 import { ControlsSettingsPage } from "../../features/quick-controls/ControlsSettingsPage.tsx";
 import { DEFAULT_SETTINGS, withAppearanceFrom } from "../../features/appearance/settings";
@@ -28,7 +31,7 @@ import { withColorBackup } from "../../features/appearance/storage";
 import type { IslandSettings } from "../../features/appearance/types";
 import type { SystemNotificationsController } from "../../features/messages/system-notifications/useSystemNotifications";
 import { useSaveDirectorySetting } from "../../features/todos/useSaveDirectorySetting";
-import { useLocale } from "../../i18n";
+import { useLocale, useTranslation } from "../../i18n";
 
 /**
  * Every settings page with its sidebar. Shown as a page of the island or in the
@@ -52,6 +55,7 @@ export function SettingsPanel({
   onContentHeight?: (height: number) => void;
 }) {
   const { locale, setLocale } = useLocale();
+  const t = useTranslation();
   const setSettings = onSettingsChange;
   const saveDirectory = useSaveDirectorySetting();
   const [category, setCategory] = useState<SettingsCategory>(DEFAULT_SETTINGS_CATEGORY);
@@ -109,15 +113,35 @@ export function SettingsPanel({
     if (next !== settings) requestPanelPreview("collapsed");
   }, [applyPillExtras, settings, setSettings]);
 
+  // "Reset page" on the other pages: the page's island settings first, then what it keeps
+  // elsewhere. The page then mounts again, so every row reads what was just saved.
+  const [resetCount, setResetCount] = useState(0);
+  const resetPage = useCallback(async (page: ResettablePage) => {
+    setSettings(withPageDefaults(settings, page));
+    if (page === "collapsed") requestPanelPreview("collapsed");
+    try {
+      await resetPageStores(page, systemNotifications);
+    } catch (error) {
+      console.error("Failed to reset the page", error);
+    }
+    setResetCount((count) => count + 1);
+  }, [settings, setSettings, systemNotifications]);
+
+  const titleAction = category === "appearance"
+    ? <ResetAppearanceButton onReset={resetAppearance} />
+    : isResettablePage(category)
+      ? <SettingsResetButton hint={t.settings.resetPage.hints[category]} onReset={() => void resetPage(category)} />
+      : null;
+
   return (
     <LayoutEditor
       category={category}
       onCategoryChange={setCategory}
       onSearchJump={jumpToSearchResult}
       onContentHeight={onContentHeight}
-      titleAction={category === "appearance" && <ResetAppearanceButton onReset={resetAppearance} />}
+      titleAction={titleAction}
     >
-      <SettingsErrorBoundary key={category}>
+      <SettingsErrorBoundary key={`${category}-${resetCount}`}>
         {category === "general" && (
           <GeneralSettingsPage
             locale={locale}

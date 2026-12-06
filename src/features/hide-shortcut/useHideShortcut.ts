@@ -9,6 +9,12 @@ const SAVED_EVENT = "skerry-hide-shortcut-saved";
 
 const load = () => normalizeHideShortcut(readJson(STORAGE_KEY));
 
+/** Settings → Behavior → Reset page: the shortcut is on with its default keys again. */
+export function resetHideShortcut() {
+  writeJson(STORAGE_KEY, normalizeHideShortcut(undefined));
+  window.dispatchEvent(new Event(SAVED_EVENT));
+}
+
 export function useHideShortcut() {
   const [settings, setSettings] = useState(load);
   useEffect(() => {
