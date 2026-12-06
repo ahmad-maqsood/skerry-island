@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { STORAGE_KEY, loadSettings, saveTranslationSettings, type TranslationSettings } from "./storage";
+import { DEFAULT_SETTINGS, STORAGE_KEY, loadSettings, saveTranslationSettings, type TranslationSettings } from "./storage";
 
 /**
  * Told to the other copies in this window when one copy saves a change. One window can
@@ -9,6 +9,16 @@ import { STORAGE_KEY, loadSettings, saveTranslationSettings, type TranslationSet
  * `storage` events only reach other windows.
  */
 const SAVED_IN_THIS_WINDOW = "skerry-translation-settings-saved";
+
+/**
+ * Settings → Translation → Reset page: shortcut, target language and service go back to their
+ * defaults. The custom service's address and models stay, as does the key, which is stored apart.
+ */
+export function resetTranslationSettings() {
+  const { customBaseUrl, models } = loadSettings();
+  saveTranslationSettings({ ...DEFAULT_SETTINGS, customBaseUrl, models });
+  window.dispatchEvent(new Event(SAVED_IN_THIS_WINDOW));
+}
 
 /**
  * Translation settings, saved on every change and kept in sync between the settings

@@ -6,10 +6,16 @@ import {
   stopSystemSampling,
 } from "./api.ts";
 import { loadSystemSettings, saveSystemSettings, SYSTEM_SETTINGS_KEY } from "./storage.ts";
-import type { SystemSettings, SystemSnapshot } from "./types.ts";
+import { DEFAULT_SYSTEM_SETTINGS, type SystemSettings, type SystemSnapshot } from "./types.ts";
 
 const MAX_HISTORY_POINTS = 60;
 const SAVED_EVENT = "skerry-system-settings-saved";
+
+/** Settings → System → Reset page: sampling, what is shown and the collapsed chip as on a fresh install. */
+export function resetSystemSettings() {
+  saveSystemSettings(DEFAULT_SYSTEM_SETTINGS);
+  window.dispatchEvent(new Event(SAVED_EVENT));
+}
 
 function appendHistory(prev: number[], nextVal: number): number[] {
   const next = [...prev, nextVal];
