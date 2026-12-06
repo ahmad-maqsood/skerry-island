@@ -8,7 +8,7 @@ import { useBluetoothDevices } from "./useBluetoothDevices.ts";
 /** The Bluetooth flyout: paired devices to connect, and a search for new ones to pair. */
 export function BluetoothFlyout({ radioOn, onTurnOn, onBack }: {
   /** `undefined` while the switch has not been read. */
-  radioOn: boolean | undefined;
+  radioOn: boolean | null | undefined;
   onTurnOn: () => void;
   onBack: () => void;
 }): ReactNode {

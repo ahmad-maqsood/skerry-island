@@ -11,7 +11,7 @@ const BAR_ICONS: Record<1 | 2 | 3 | 4, LucideIcon> = { 1: WifiZero, 2: WifiLow, 
 /** The Wi-Fi flyout: networks in range, one press to connect, a password box for a new protected one. */
 export function WifiFlyout({ radioOn, onTurnOn, onBack }: {
   /** `undefined` while the switch has not been read. */
-  radioOn: boolean | undefined;
+  radioOn: boolean | null | undefined;
   onTurnOn: () => void;
   onBack: () => void;
 }): ReactNode {
