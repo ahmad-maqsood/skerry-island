@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {ArrowUpRight, Download, Moon, Sun} from 'lucide-react';
+import {ArrowUpRight, Download, Mail, Moon, Sun} from 'lucide-react';
 import {ArchitectureAndPrivacy} from './components/ArchitectureAndPrivacy';
 import {CapabilitiesBento} from './components/CapabilitiesBento';
 import {DownloadSection} from './components/DownloadSection';
@@ -8,6 +8,7 @@ import {MaterialStudio} from './components/MaterialStudio';
 import {ScreenshotLightbox, type LightboxImage} from './components/ScreenshotLightbox';
 import {
   BRAND_MARK,
+  CONTACT_EMAIL,
   HERO_SCREENSHOT_SLIDES,
   MICROSOFT_STORE_URL,
   PLUGIN_GUIDE_URL,
@@ -129,7 +130,7 @@ export default function App() {
           </nav>
 
           {/* Zone 3: repository link + 1 primary action */}
-          {/* On phones only the Download button fits; GitHub stays reachable from the hero and footer. */}
+          {/* On phones the email icon and the Download button fit; GitHub stays reachable from the hero and footer. */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <a
               href={REPO_URL}
@@ -139,6 +140,14 @@ export default function App() {
             >
               <span>GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+            </a>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              aria-label={`Email ${CONTACT_EMAIL}`}
+              title={CONTACT_EMAIL}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D4DAE3] bg-white text-[#111318] hover:border-[#94A3B8] dark:border-white/14 dark:bg-[#131722] dark:text-[#F4F5F8] dark:hover:border-white/28 transition-colors shrink-0"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href="#download"
@@ -318,6 +327,12 @@ export default function App() {
               className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
             >
               Security Policy
+            </a>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
+            >
+              {CONTACT_EMAIL}
             </a>
           </nav>
         </div>

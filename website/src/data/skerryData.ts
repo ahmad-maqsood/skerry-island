@@ -5,6 +5,8 @@ function assetUrl(relativePath: string): string {
   return `${BASE}${clean}`;
 }
 
+/** Where people reach the author: pinned in the top bar and listed in the footer. */
+export const CONTACT_EMAIL = 'ahmad.maqsood3516@gmail.com';
 export const REPO_URL = 'https://github.com/ahmad-maqsood/skerry-island';
 export const RELEASES_URL = 'https://github.com/ahmad-maqsood/skerry-island/releases/latest';
 export const MICROSOFT_STORE_URL = 'https://apps.microsoft.com/detail/9MV21HG0T71J';
