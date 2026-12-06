@@ -1,6 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { BluetoothDeviceEntry, WifiNetwork } from "./types.ts";
 
+/**
+ * What `list_wifi_networks` and `connect_wifi_network` fail with when Windows refuses to show networks
+ * to the app (Location is off). Mirrors `LOCATION_DENIED` in src-tauri/src/win32/wifi_networks.rs.
+ */
+export const WIFI_LOCATION_DENIED = "wifi-location-denied";
+
+// open_location_settings in src-tauri/src/device_status/mod.rs opens Windows' Location privacy page.
+export function openLocationSettings(): Promise<void> {
+  return invoke<void>("open_location_settings");
+}
+
 // The Wi-Fi commands are in src-tauri/src/device_status/mod.rs. `rescan` asks the adapter to look again first.
 export function listWifiNetworks(rescan: boolean): Promise<WifiNetwork[]> {
   return invoke<WifiNetwork[]>("list_wifi_networks", { rescan });

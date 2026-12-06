@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { connectWifiNetwork, disconnectWifi, forgetWifiNetwork, listWifiNetworks } from "./api.ts";
+import { connectWifiNetwork, disconnectWifi, forgetWifiNetwork, listWifiNetworks, WIFI_LOCATION_DENIED } from "./api.ts";
 import { sortWifi } from "./networkModel.ts";
 import type { WifiNetwork } from "./types.ts";
 
@@ -18,6 +18,8 @@ export function useWifiNetworks(enabled: boolean) {
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Windows 11 shows no networks to an app while Location is off: say so instead of an error.
+  const [needsLocation, setNeedsLocation] = useState(false);
   const alive = useRef(true);
   const working = useRef(false);
 
@@ -28,18 +30,27 @@ export function useWifiNetworks(enabled: boolean) {
     };
   }, []);
 
+  const reportFailure = useCallback((reason: unknown) => {
+    if (!alive.current) return;
+    if (messageOf(reason) === WIFI_LOCATION_DENIED) setNeedsLocation(true);
+    else setError(messageOf(reason));
+  }, []);
+
   const refresh = useCallback(async (rescan: boolean) => {
     if (working.current) return;
     setScanning(true);
     try {
       const found = await listWifiNetworks(rescan);
-      if (alive.current) setNetworks(sortWifi(found));
+      if (alive.current) {
+        setNetworks(sortWifi(found));
+        setNeedsLocation(false);
+      }
     } catch (reason) {
-      if (alive.current) setError(messageOf(reason));
+      reportFailure(reason);
     } finally {
       if (alive.current) setScanning(false);
     }
-  }, []);
+  }, [reportFailure]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -58,18 +69,18 @@ export function useWifiNetworks(enabled: boolean) {
       await run();
       done = true;
     } catch (reason) {
-      if (alive.current) setError(messageOf(reason));
+      reportFailure(reason);
     } finally {
       working.current = false;
       if (alive.current) setBusy(null);
     }
     await refresh(false);
     return done;
-  }, [refresh]);
+  }, [refresh, reportFailure]);
 
   const connect = useCallback((ssid: string, password: string | null) => change(ssid, () => connectWifiNetwork(ssid, password)), [change]);
   const disconnect = useCallback((ssid: string) => change(ssid, disconnectWifi), [change]);
   const forget = useCallback((ssid: string) => change(ssid, () => forgetWifiNetwork(ssid)), [change]);
 
-  return { networks, scanning, busy, error, refresh, connect, disconnect, forget };
+  return { networks, scanning, busy, error, needsLocation, refresh, connect, disconnect, forget };
 }

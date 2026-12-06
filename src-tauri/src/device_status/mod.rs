@@ -71,6 +71,15 @@ pub async fn list_wifi_networks(rescan: bool) -> Result<Vec<WifiNetwork>, String
         .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
 }
 
+/// Opens Windows' Location privacy page: Windows 11 only shows Wi-Fi networks to apps while it is on.
+#[tauri::command]
+pub fn open_location_settings(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url("ms-settings:privacy-location", None::<&str>)
+        .map_err(|error| format!("Failed to open the Windows location settings: {error}"))
+}
+
 /// Connects to a network: a saved one needs no password, a new secured one needs `password`.
 #[tauri::command]
 pub async fn connect_wifi_network(ssid: String, password: Option<String>) -> Result<(), String> {
@@ -264,6 +273,7 @@ macro_rules! tauri_commands {
             crate::device_status::get_radio_states,
             crate::device_status::set_radio_state,
             crate::device_status::list_wifi_networks,
+            crate::device_status::open_location_settings,
             crate::device_status::connect_wifi_network,
             crate::device_status::disconnect_wifi,
             crate::device_status::forget_wifi_network,

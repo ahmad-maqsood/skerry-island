@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Eye, EyeOff, Lock, LoaderCircle, Wifi, WifiHigh, WifiLow, WifiZero, type LucideIcon } from "lucide-react";
 import { useTranslation } from "../../../i18n";
+import { openLocationSettings } from "./api.ts";
 import { FlyoutFrame } from "./FlyoutFrame.tsx";
 import { isValidWifiPassword, signalBars, wifiAction } from "./networkModel.ts";
 import type { WifiNetwork } from "./types.ts";
@@ -16,7 +17,7 @@ export function WifiFlyout({ radioOn, onTurnOn, onBack }: {
   onBack: () => void;
 }): ReactNode {
   const text = useTranslation().controls.networks;
-  const { networks, scanning, busy, error, refresh, connect, disconnect, forget } = useWifiNetworks(radioOn === true);
+  const { networks, scanning, busy, error, needsLocation, refresh, connect, disconnect, forget } = useWifiNetworks(radioOn === true);
   // The network a password is being typed for, or one that only Windows can join.
   const [picked, setPicked] = useState<string | null>(null);
   const [password, setPassword] = useState("");
@@ -48,6 +49,11 @@ export function WifiFlyout({ radioOn, onTurnOn, onBack }: {
         <div className="network-flyout__empty">
           <p>{text.wifiOff}</p>
           <button className="network-flyout__pill" type="button" onClick={onTurnOn}>{text.turnOn}</button>
+        </div>
+      ) : needsLocation ? (
+        <div className="network-flyout__empty">
+          <p>{text.locationNeeded}</p>
+          <button className="network-flyout__pill" type="button" onClick={() => void openLocationSettings()}>{text.openLocationSettings}</button>
         </div>
       ) : (
         <ul className="network-flyout__list">

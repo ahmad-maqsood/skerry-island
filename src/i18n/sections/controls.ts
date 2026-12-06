@@ -63,6 +63,9 @@ export type ControlsText = {
     bluetoothOff: string;
     scanning: string;
     noNetworks: string;
+    /** Windows 11 shows no networks to an app while Location is off. */
+    locationNeeded: string;
+    openLocationSettings: string;
     connected: string;
     saved: string;
     open: string;
@@ -145,6 +148,8 @@ export const en: ControlsText = {
     bluetoothOff: "Bluetooth is off",
     scanning: "Searching…",
     noNetworks: "No networks in range",
+    locationNeeded: "Windows only lets apps see Wi-Fi networks while Location is on. Turn on Location services and Let desktop apps access your location, then come back.",
+    openLocationSettings: "Open location settings",
     connected: "Connected",
     saved: "Saved",
     open: "Open",

@@ -17,6 +17,14 @@ use super::wifi::WlanHandle;
 /// `WLAN_PROFILE_USER`: the profile belongs to the current user, which needs no elevation.
 const WLAN_PROFILE_USER: u32 = 2;
 
+/// What the Wi-Fi calls fail with when Windows refuses to show networks to this app. Since Windows 11
+/// 24H2 it does so unless Location is on for desktop apps. Mirrored by `WIFI_LOCATION_DENIED` in
+/// `src/features/quick-controls/networks/api.ts`, which turns it into a hint with a button.
+pub(crate) const LOCATION_DENIED: &str = "wifi-location-denied";
+
+/// `ERROR_ACCESS_DENIED`.
+const ACCESS_DENIED: u32 = 5;
+
 /// A network the adapter can see. The auth and cipher numbers are Windows' own
 /// (`DOT11_AUTH_ALGORITHM`, `DOT11_CIPHER_ALGORITHM`); the layer above names them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -96,6 +104,9 @@ pub(crate) fn available_networks() -> Result<Vec<AvailableNetwork>, String> {
     let mut raw_list: *mut WLAN_AVAILABLE_NETWORK_LIST = std::ptr::null_mut();
     // SAFETY: the session and the interface GUID are valid; raw_list receives an allocated list.
     let status = unsafe { WlanGetAvailableNetworkList(adapter.handle.0, &adapter.guid, 0, None, &mut raw_list) };
+    if status == ACCESS_DENIED {
+        return Err(LOCATION_DENIED.to_string());
+    }
     if status != 0 || raw_list.is_null() {
         return Err(describe(status, "list the networks"));
     }
