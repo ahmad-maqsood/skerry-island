@@ -62,14 +62,14 @@ export function MaterialStudio({materialCount, onInspectImage}: MaterialStudioPr
           <div
             role="tablist"
             aria-label="Appearance screenshot views"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#DCE1E8] bg-white p-1 dark:border-white/10 dark:bg-[#141824] shrink-0"
+            className="grid w-full grid-cols-2 items-stretch gap-1 rounded-xl border border-[#DCE1E8] bg-white p-1 sm:inline-flex sm:w-auto sm:items-center dark:border-white/10 dark:bg-[#141824] sm:shrink-0"
           >
             <button
               role="tab"
               aria-selected={view === 'materials'}
               type="button"
               onClick={() => setView('materials')}
-              className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`rounded-lg px-2 sm:px-3.5 py-2 text-center text-xs font-medium leading-tight transition-colors sm:whitespace-nowrap sm:shrink-0 cursor-pointer ${
                 view === 'materials'
                   ? 'bg-[#111318] text-white dark:bg-[#F8FAFC] dark:text-[#090B10]'
                   : 'text-[#4B5563] hover:text-[#111318] dark:text-[#9AA4B4] dark:hover:text-white'
@@ -82,7 +82,7 @@ export function MaterialStudio({materialCount, onInspectImage}: MaterialStudioPr
               aria-selected={view === 'settings'}
               type="button"
               onClick={() => setView('settings')}
-              className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`rounded-lg px-2 sm:px-3.5 py-2 text-center text-xs font-medium leading-tight transition-colors sm:whitespace-nowrap sm:shrink-0 cursor-pointer ${
                 view === 'settings'
                   ? 'bg-[#111318] text-white dark:bg-[#F8FAFC] dark:text-[#090B10]'
                   : 'text-[#4B5563] hover:text-[#111318] dark:text-[#9AA4B4] dark:hover:text-white'
