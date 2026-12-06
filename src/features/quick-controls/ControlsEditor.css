@@ -2,7 +2,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 2px 2px 4px;
+  /* Room on every side for the remove badges, which sit half outside their chip: the scroll area
+     around the page clips whatever pokes past it. */
+  padding: 8px 8px 12px;
 }
 
 .controls-editor__bar {
@@ -82,8 +84,8 @@
   align-items: center;
   gap: 7px;
   width: 100%;
-  height: 40px;
-  padding: 0 10px;
+  min-height: 40px;
+  padding: 6px 10px;
   color: var(--color-fg-strong);
   font-size: calc(12px * var(--island-font-scale, 1));
   font-weight: 600;
@@ -101,9 +103,10 @@
 
 .controls-editor__chip span {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  /* A long name wraps onto a second line instead of being cut with an ellipsis. */
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .controls-editor__chip--add {
@@ -118,8 +121,20 @@
   background: var(--color-white-a08);
 }
 
+/* The plus sits on the chip's corner like the remove badge, so the name keeps the whole width. */
 .controls-editor__plus {
-  opacity: .75;
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  box-sizing: border-box;
+  width: 17px;
+  height: 17px;
+  padding: 3px;
+  color: #fff;
+  background: #32d74b;
+  border-radius: var(--radius-circle);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  pointer-events: none;
 }
 
 .controls-editor__item--dragging .controls-editor__chip {
@@ -148,7 +163,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .controls-editor__extra {
