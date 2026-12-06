@@ -7,7 +7,6 @@ import { resolveTiles, unavailableTiles } from "./controlsLayout.ts";
 import { LevelSlider } from "./LevelSlider.tsx";
 import { PowerModeBar } from "./PowerModeBar.tsx";
 import { BluetoothFlyout } from "./networks/BluetoothFlyout.tsx";
-import { WifiFlyout } from "./networks/WifiFlyout.tsx";
 import { MIN_BRIGHTNESS_PERCENT } from "./quickControls.ts";
 import { tileModel } from "./tileModels.ts";
 import { useContentHeight } from "./useContentHeight.ts";
@@ -38,7 +37,7 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
   const { volume, brightness, changeVolume, changeBrightness } = useQuickControls();
   const { readings, actions, choosePowerMode, error } = useDeviceControls(active);
   const [editing, setEditing] = useState(false);
-  const [flyout, setFlyout] = useState<"wifi" | "bluetooth" | null>(null);
+  const [flyout, setFlyout] = useState<"bluetooth" | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   useContentHeight(contentRef, onContentHeight);
   // The editor never gets shorter than the page it replaced, or than itself before a change: a
@@ -69,11 +68,7 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
         style={flyout ? { height: Math.max(heldHeight, FLYOUT_MIN_HEIGHT) } : editing ? { minHeight: heldHeight } : undefined}
       >
         {flyout ? (
-          flyout === "wifi" ? (
-            <WifiFlyout radioOn={readings.radios?.wifi} onTurnOn={() => actions.toggleRadio("wifi")} onBack={() => setFlyout(null)} />
-          ) : (
-            <BluetoothFlyout radioOn={readings.radios?.bluetooth} onTurnOn={() => actions.toggleRadio("bluetooth")} onBack={() => setFlyout(null)} />
-          )
+          <BluetoothFlyout radioOn={readings.radios?.bluetooth} onTurnOn={() => actions.toggleRadio("bluetooth")} onBack={() => setFlyout(null)} />
         ) : editing ? (
           <ControlsEditor
             settings={settings}

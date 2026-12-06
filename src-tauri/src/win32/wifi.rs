@@ -18,22 +18,7 @@ pub(crate) struct WifiStatus {
 }
 
 /// An open WLAN client session, closed when dropped.
-pub(super) struct WlanHandle(pub(super) HANDLE);
-
-impl WlanHandle {
-    /// Opens a client session; the error is the Win32 code `WlanOpenHandle` returned.
-    pub(super) fn open() -> Result<Self, u32> {
-        let mut negotiated_version = 0u32;
-        let mut raw_handle = HANDLE::default();
-        // SAFETY: WlanOpenHandle initializes a WLAN client session handle.
-        let status = unsafe { WlanOpenHandle(2, None, &mut negotiated_version, &mut raw_handle) };
-        if status == 0 {
-            Ok(Self(raw_handle))
-        } else {
-            Err(status)
-        }
-    }
-}
+struct WlanHandle(HANDLE);
 
 impl Drop for WlanHandle {
     fn drop(&mut self) {

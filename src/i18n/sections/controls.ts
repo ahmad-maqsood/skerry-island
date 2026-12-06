@@ -53,30 +53,16 @@ export type ControlsText = {
   };
   networks: {
     back: string;
-    wifiTitle: string;
     bluetoothTitle: string;
-    /** The small arrow on the Wi-Fi and Bluetooth tiles. */
+    /** The small arrow on the Bluetooth tile. */
     expand: (name: string) => string;
     refresh: string;
     turnOn: string;
-    wifiOff: string;
     bluetoothOff: string;
-    scanning: string;
-    noNetworks: string;
     connected: string;
     saved: string;
-    open: string;
-    secured: string;
-    connect: string;
     connecting: string;
-    disconnect: string;
     forget: string;
-    password: string;
-    passwordNote: string;
-    showPassword: string;
-    hidePassword: string;
-    windowsOnly: string;
-    signal: (bars: number) => string;
     myDevices: string;
     noPaired: string;
     nearby: string;
@@ -136,29 +122,15 @@ export const en: ControlsText = {
   },
   networks: {
     back: "Back to controls",
-    wifiTitle: "Wi-Fi",
     bluetoothTitle: "Bluetooth",
-    expand: (name) => `Choose ${name} device or network`,
+    expand: (name) => `Choose a ${name} device`,
     refresh: "Search again",
     turnOn: "Turn on",
-    wifiOff: "Wi-Fi is off",
     bluetoothOff: "Bluetooth is off",
-    scanning: "Searching…",
-    noNetworks: "No networks in range",
     connected: "Connected",
     saved: "Saved",
-    open: "Open",
-    secured: "Secured",
-    connect: "Connect",
     connecting: "Connecting…",
-    disconnect: "Disconnect",
     forget: "Forget",
-    password: "Network password",
-    passwordNote: "8 to 63 characters",
-    showPassword: "Show password",
-    hidePassword: "Hide password",
-    windowsOnly: "Needs a work or school sign-in. Connect once from the Windows taskbar.",
-    signal: (bars) => `Signal ${bars} of 4`,
     myDevices: "My devices",
     noPaired: "No paired devices",
     nearby: "Nearby",

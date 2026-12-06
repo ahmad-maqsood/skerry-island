@@ -14,14 +14,12 @@ mod microphone;
 mod night_light;
 mod power_mode;
 mod radios;
-mod wifi_networks;
 
 use battery_saver::BatterySaverState;
 use bluetooth::BluetoothDeviceInfo;
 use bluetooth_pairing::BluetoothDeviceEntry;
 use power_mode::PowerMode;
 use radios::{RadioStates, RadioToggle};
-use wifi_networks::WifiNetwork;
 use serde::Deserialize;
 use std::{thread, time::Duration};
 use tauri::{AppHandle, WebviewWindow};
@@ -61,37 +59,6 @@ pub async fn set_radio_state(kind: RadioToggle, on: bool) -> Result<(), String> 
     tauri::async_runtime::spawn_blocking(move || radios::set(kind, on))
         .await
         .map_err(|error| format!("Failed to join the radio task: {error}"))?
-}
-
-/// The Wi-Fi networks in range. With `rescan` the adapter looks again first; ask again a couple of seconds later for the new list.
-#[tauri::command]
-pub async fn list_wifi_networks(rescan: bool) -> Result<Vec<WifiNetwork>, String> {
-    tauri::async_runtime::spawn_blocking(move || wifi_networks::list(rescan))
-        .await
-        .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
-}
-
-/// Connects to a network: a saved one needs no password, a new secured one needs `password`.
-#[tauri::command]
-pub async fn connect_wifi_network(ssid: String, password: Option<String>) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || wifi_networks::connect(&ssid, password.as_deref()))
-        .await
-        .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
-}
-
-#[tauri::command]
-pub async fn disconnect_wifi() -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(wifi_networks::disconnect)
-        .await
-        .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
-}
-
-/// Removes a saved network, so Windows forgets it and its password.
-#[tauri::command]
-pub async fn forget_wifi_network(ssid: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || wifi_networks::forget(&ssid))
-        .await
-        .map_err(|error| format!("Failed to join the Wi-Fi task: {error}"))?
 }
 
 /// The Bluetooth devices Windows has paired, the connected ones first.
@@ -263,10 +230,6 @@ macro_rules! tauri_commands {
             crate::device_status::get_caps_lock,
             crate::device_status::get_radio_states,
             crate::device_status::set_radio_state,
-            crate::device_status::list_wifi_networks,
-            crate::device_status::connect_wifi_network,
-            crate::device_status::disconnect_wifi,
-            crate::device_status::forget_wifi_network,
             crate::device_status::list_paired_bluetooth_devices,
             crate::device_status::scan_nearby_bluetooth_devices,
             crate::device_status::pair_bluetooth_device,
