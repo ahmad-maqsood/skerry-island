@@ -11,6 +11,11 @@
   corner-shape: var(--corner-shape);
 }
 
+/* After a group the notice needs its own gap above, as groups space themselves only from each other. */
+.settings-group + .settings-notice {
+  margin-top: var(--space-lg);
+}
+
 .settings-notice__icon {
   flex: 0 0 auto;
   margin-top: 1px;

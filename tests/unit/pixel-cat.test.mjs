@@ -39,8 +39,8 @@ test("the cat is never on the island while a song plays, whatever an older versi
   assert.equal(pixelCatShown({ enabled: false, expanded: true }, false), false);
 });
 
-test("a fresh install starts with the cat on, and a missing key on an older install stays off", () => {
-  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both" });
+test("a fresh install starts with the bar cat on and the open island's cat and dog off, and a missing key on an older install stays off", () => {
+  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, barDog: false, expanded: false, stillWithSystem: false, dog: false, call: "both" });
   assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both" });
 });
 

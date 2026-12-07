@@ -20,6 +20,7 @@ src/
 │   ├── hide-shortcut/       # The global shortcut that minimizes the island: setting, registration, settings rows
 │   ├── widgets/             # Settings → Advanced → Widgets: typed IPC, switches hook, settings section; clock/ is the desktop clock (glyphs.ts weekday letters, text.ts lines, ink.ts colour choice from the backdrop, ClockWidget); focus/ is the focus timer and first open todos (model.ts pure timer rules, storage.ts, useFocus, FocusWidget)
 │   ├── live-wallpaper/      # Settings → Advanced live wallpaper: typed IPC, state hook, settings section (playback is native)
+│   ├── memory-optimization/ # Settings → Advanced → Memory optimization: one switch (storage.ts, useMemoryOptimization, settings section) that hides the open island's floor cat and dog (floorPetsAllowed in model.ts); composed in windows/island/IslandShell.tsx
 │   ├── config-transfer/     # Configuration backup / transfer: format validation, prefix filtering, batch storage restoration, native dialogs, and startup restore
 │   ├── file-shelf/          # File shelf: files dragged to the island (stores paths only), drag-out, copy, open
 │   ├── messages/            # Notification cards, previews, and reader; system-notifications/ holds the Windows toast listener hook (useSystemNotifications.ts), api.ts, storage.ts, and types

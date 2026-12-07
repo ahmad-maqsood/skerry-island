@@ -7,5 +7,5 @@ export type SettingsAdvancedText = {
 
 export const en: SettingsAdvancedText = {
   resourceNoticeTitle: "Higher RAM and CPU use",
-  resourceNotice: "Turning on the features on this page increases RAM and CPU use. If you notice lag or crashes, try switching these off first.",
+  resourceNotice: "Turning on the features below increases RAM and CPU use. If you notice lag or crashes, try switching these off first.",
 };
