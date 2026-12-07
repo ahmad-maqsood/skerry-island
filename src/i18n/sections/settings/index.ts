@@ -11,6 +11,7 @@ import type { SettingsTranslationText } from "./translation";
 import type { SettingsPositionText } from "./position";
 import type { SettingsExpandText } from "./expand";
 import type { SettingsLyricsText } from "./lyrics";
+import type { SettingsAdvancedText } from "./advanced";
 import type { SettingsLiveWallpaperText } from "./liveWallpaper";
 import type { SettingsWidgetsText } from "./widgets";
 import type { SettingsMusicSourcesText } from "./musicSources";
@@ -43,6 +44,7 @@ import * as translation from "./translation.ts";
 import * as position from "./position.ts";
 import * as expand from "./expand.ts";
 import * as lyrics from "./lyrics.ts";
+import * as advanced from "./advanced.ts";
 import * as liveWallpaper from "./liveWallpaper.ts";
 import * as widgets from "./widgets.ts";
 import * as musicSources from "./musicSources.ts";
@@ -86,6 +88,7 @@ export type SettingsText = {
   expand: SettingsExpandText;
 
   lyrics: SettingsLyricsText;
+  advanced: SettingsAdvancedText;
   liveWallpaper: SettingsLiveWallpaperText;
   widgets: SettingsWidgetsText;
 
@@ -143,6 +146,7 @@ export const en: SettingsText = {
   expand: expand.en,
 
   lyrics: lyrics.en,
+  advanced: advanced.en,
   liveWallpaper: liveWallpaper.en,
   widgets: widgets.en,
   musicSources: musicSources.en,
