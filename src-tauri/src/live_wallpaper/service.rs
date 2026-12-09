@@ -102,7 +102,12 @@ fn build(
                 Some(surface) => surface,
                 None => DesktopSurface::new(layer, monitor)?,
             };
+            // The window is a child of Explorer's desktop: answer what Explorer sends it before
+            // the slow part, and again after it, so that opening several screens' players one
+            // after the other never leaves the desktop waiting on this thread for long.
+            desktop_layer::wait_and_pump(0);
             let player = VideoPlayer::open(runtime, surface.video_window(), path)?;
+            desktop_layer::wait_and_pump(0);
             Ok(Screen { player, surface, monitor, laid_out: None, resume_at })
         })
         .collect()
@@ -253,6 +258,7 @@ fn run(
                     drop(player);
                     surface.show_still(still.as_ref());
                     parked.push((monitor, surface));
+                    desktop_layer::wait_and_pump(0);
                 }
                 unloaded = true;
                 hidden_since = None;

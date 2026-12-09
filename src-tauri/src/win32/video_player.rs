@@ -8,6 +8,7 @@ use std::{
         atomic::{AtomicBool, AtomicU32, Ordering},
         Arc,
     },
+    time::{Duration, Instant},
 };
 
 use windows::{
@@ -20,10 +21,14 @@ use windows::{
             Direct3D11::{
                 D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext, ID3D11Texture2D,
                 D3D11_BIND_RENDER_TARGET, D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-                D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_MAPPED_SUBRESOURCE, D3D11_MAP_READ,
-                D3D11_SDK_VERSION, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT, D3D11_USAGE_STAGING,
+                D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_MAPPED_SUBRESOURCE, D3D11_MAP_FLAG_DO_NOT_WAIT,
+                D3D11_MAP_READ, D3D11_SDK_VERSION, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT,
+                D3D11_USAGE_STAGING,
             },
-            Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC},
+            Dxgi::{
+                Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC},
+                DXGI_ERROR_WAS_STILL_DRAWING,
+            },
         },
         Media::MediaFoundation::{
             CLSID_MFMediaEngineClassFactory, IMFAttributes, IMFDXGIDeviceManager,
@@ -42,7 +47,18 @@ use windows::{
     },
 };
 
-use super::com::ComApartment;
+use super::{com::ComApartment, desktop_layer};
+
+/// How long a picture read back from a busy graphics card is waited for before showing black.
+const STILL_READ_BUDGET: Duration = Duration::from_secs(2);
+/// How long to wait between two looks at whether the card has finished.
+const STILL_READ_POLL_MS: u32 = 10;
+
+/// Whether a failed read of the picture is worth another try: the card is only still drawing,
+/// and the wait has not run out.
+fn keep_waiting_for_card(error: windows::core::HRESULT, waited: Duration) -> bool {
+    error == DXGI_ERROR_WAS_STILL_DRAWING && waited < STILL_READ_BUDGET
+}
 
 /// COM and Media Foundation, started for this thread. Keep it alive longer than every player.
 pub(crate) struct MediaRuntime {
@@ -275,11 +291,29 @@ impl VideoPlayer {
         let black = MFARGB { rgbBlue: 0, rgbGreen: 0, rgbRed: 0, rgbAlpha: 255 };
         let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
         // SAFETY: both textures are `columns` by `rows` in the same format and belong to the
-        // engine's device. A successful Map is paired with the Unmap below.
+        // engine's device.
         unsafe {
             self.engine.TransferVideoFrame(&target, Some(&area), &whole, Some(&black)).ok()?;
             context.CopyResource(&staging, &target);
-            context.Map(&staging, 0, D3D11_MAP_READ, 0, Some(&mut mapped)).ok()?;
+        }
+        // A plain Map waits for the card as long as it takes, and a game can keep it busy for a
+        // long time. This thread owns windows inside Explorer's desktop, so it must not sit
+        // still that long: ask without waiting, answer the windows between asks, and give up
+        // (black) when the card stays busy.
+        let started = Instant::now();
+        loop {
+            // SAFETY: the staging texture is valid and `mapped` is a valid local. A successful
+            // Map is paired with the Unmap below.
+            let result = unsafe {
+                context.Map(&staging, 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT.0 as u32, Some(&mut mapped))
+            };
+            match result {
+                Ok(()) => break,
+                Err(error) if keep_waiting_for_card(error.code(), started.elapsed()) => {
+                    desktop_layer::wait_and_pump(STILL_READ_POLL_MS);
+                }
+                Err(_) => return None,
+            }
         }
         let row = columns as usize * 4;
         let mut bgra = vec![0u8; row * rows as usize];
@@ -301,5 +335,22 @@ impl Drop for VideoPlayer {
     fn drop(&mut self) {
         // SAFETY: stops the engine's threads and releases the file before the window goes.
         let _ = unsafe { self.engine.Shutdown() };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_busy_card_is_waited_for_until_the_budget_runs_out() {
+        assert!(keep_waiting_for_card(DXGI_ERROR_WAS_STILL_DRAWING, Duration::ZERO));
+        assert!(keep_waiting_for_card(DXGI_ERROR_WAS_STILL_DRAWING, STILL_READ_BUDGET - Duration::from_millis(1)));
+        assert!(!keep_waiting_for_card(DXGI_ERROR_WAS_STILL_DRAWING, STILL_READ_BUDGET));
+    }
+
+    #[test]
+    fn any_other_failure_is_not_retried() {
+        assert!(!keep_waiting_for_card(windows::Win32::Foundation::E_FAIL, Duration::ZERO));
     }
 }
