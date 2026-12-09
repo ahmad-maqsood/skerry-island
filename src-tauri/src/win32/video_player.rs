@@ -16,7 +16,7 @@ use windows::{
     Win32::{
         Foundation::{HMODULE, RECT},
         Graphics::{
-            Direct3D::D3D_DRIVER_TYPE_HARDWARE,
+            Direct3D::{D3D_DRIVER_TYPE, D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_UNKNOWN},
             Direct3D10::ID3D10Multithread,
             Direct3D11::{
                 D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext, ID3D11Texture2D,
@@ -27,7 +27,7 @@ use windows::{
             },
             Dxgi::{
                 Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC},
-                DXGI_ERROR_WAS_STILL_DRAWING,
+                CreateDXGIFactory1, IDXGIAdapter, IDXGIFactory1, DXGI_ERROR_WAS_STILL_DRAWING,
             },
         },
         Media::MediaFoundation::{
@@ -116,18 +116,62 @@ struct Gpu {
     context: ID3D11DeviceContext,
 }
 
-/// A Direct3D device the decoder can share, which is what turns hardware decoding on.
-fn device_manager() -> windows::core::Result<Gpu> {
+/// Whether the middle of `monitor` lies inside the desktop rectangle `coordinates` of a DXGI output.
+fn centre_inside(coordinates: RECT, monitor: RECT) -> bool {
+    let (x, y) = ((monitor.left + monitor.right) / 2, (monitor.top + monitor.bottom) / 2);
+    x >= coordinates.left && x < coordinates.right && y >= coordinates.top && y < coordinates.bottom
+}
+
+/// The graphics adapter that drives `monitor` (screen coordinates). The video is decoded and
+/// drawn on it, as the backdrop capture (desktop_duplication.rs) does. On a laptop with two cards,
+/// or screens on different cards, the default adapter can be another one, which makes every frame
+/// cross between cards. None when no adapter claims the screen: the default adapter is used then.
+fn adapter_driving(monitor: RECT) -> Option<IDXGIAdapter> {
+    // SAFETY: plain DXGI enumeration calls; every interface is a live local.
+    unsafe {
+        let factory: IDXGIFactory1 = CreateDXGIFactory1().ok()?;
+        let mut adapter_index = 0;
+        while let Ok(adapter) = factory.EnumAdapters1(adapter_index) {
+            adapter_index += 1;
+            let mut output_index = 0;
+            while let Ok(output) = adapter.EnumOutputs(output_index) {
+                output_index += 1;
+                let Ok(description) = output.GetDesc() else { continue };
+                if centre_inside(description.DesktopCoordinates, monitor) {
+                    return adapter.cast::<IDXGIAdapter>().ok();
+                }
+            }
+        }
+        None
+    }
+}
+
+/// A Direct3D device on `adapter` (the default hardware adapter when None) with its context.
+fn create_device(
+    adapter: Option<&IDXGIAdapter>,
+    driver: D3D_DRIVER_TYPE,
+) -> windows::core::Result<(ID3D11Device, ID3D11DeviceContext)> {
     let mut device: Option<ID3D11Device> = None;
     let mut context: Option<ID3D11DeviceContext> = None;
-    // SAFETY: the out pointers are valid locals; no adapter or software module is passed.
+    // SAFETY: the out pointers are valid locals; no software module is passed, and an adapter is
+    // only passed together with the driver type UNKNOWN, as Direct3D requires.
     unsafe {
-        D3D11CreateDevice(None, D3D_DRIVER_TYPE_HARDWARE, HMODULE::default(),
+        D3D11CreateDevice(adapter, driver, HMODULE::default(),
             D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT, None,
             D3D11_SDK_VERSION, Some(&mut device), None, Some(&mut context))?;
     }
+    device.zip(context).ok_or_else(|| windows::core::Error::from_hresult(windows::Win32::Foundation::E_FAIL))
+}
+
+/// A Direct3D device the decoder can share, which is what turns hardware decoding on. It is made
+/// on the adapter that drives `monitor`; when that fails, on the default adapter as before.
+fn device_manager(monitor: RECT) -> windows::core::Result<Gpu> {
     let failed = || windows::core::Error::from_hresult(windows::Win32::Foundation::E_FAIL);
-    let (device, context) = device.zip(context).ok_or_else(failed)?;
+    let driving = adapter_driving(monitor);
+    let (device, context) = driving
+        .as_ref()
+        .and_then(|adapter| create_device(Some(adapter), D3D_DRIVER_TYPE_UNKNOWN).ok())
+        .map_or_else(|| create_device(None, D3D_DRIVER_TYPE_HARDWARE), Ok)?;
     // SAFETY: the media threads use the device too, so it must lock itself; the manager and token
     // are valid locals.
     unsafe {
@@ -158,16 +202,17 @@ pub(crate) struct VideoPlayer {
 }
 
 impl VideoPlayer {
-    /// Opens `path` to be drawn into `window`, paused until [`VideoPlayer::set_playing`].
-    pub(crate) fn open(_runtime: &MediaRuntime, window: isize, path: &str) -> Result<Self, String> {
+    /// Opens `path` to be drawn into `window`, which covers `monitor` (screen coordinates), paused
+    /// until [`VideoPlayer::set_playing`].
+    pub(crate) fn open(_runtime: &MediaRuntime, window: isize, monitor: RECT, path: &str) -> Result<Self, String> {
         let events = Arc::new(Events::default());
-        Self::create(window, path, events).map_err(|error| format!("Could not open the video: {error}"))
+        Self::create(window, monitor, path, events).map_err(|error| format!("Could not open the video: {error}"))
     }
 
-    fn create(window: isize, path: &str, events: Arc<Events>) -> windows::core::Result<Self> {
+    fn create(window: isize, monitor: RECT, path: &str, events: Arc<Events>) -> windows::core::Result<Self> {
         let notify: IMFMediaEngineNotify = Notify(events.clone()).into();
         // A software-only machine (or a remote session) still plays, decoding on the processor.
-        let gpu = device_manager().ok();
+        let gpu = device_manager(monitor).ok();
         let mut attributes: Option<IMFAttributes> = None;
         // SAFETY: COM and Media Foundation are running on this thread (the caller holds a
         // MediaRuntime). Every pointer is a valid local or an interface alive for the call.
@@ -347,6 +392,17 @@ mod tests {
         assert!(keep_waiting_for_card(DXGI_ERROR_WAS_STILL_DRAWING, Duration::ZERO));
         assert!(keep_waiting_for_card(DXGI_ERROR_WAS_STILL_DRAWING, STILL_READ_BUDGET - Duration::from_millis(1)));
         assert!(!keep_waiting_for_card(DXGI_ERROR_WAS_STILL_DRAWING, STILL_READ_BUDGET));
+    }
+
+    #[test]
+    fn a_screen_belongs_to_the_output_that_holds_its_middle() {
+        let screen = RECT { left: 1920, top: 0, right: 3840, bottom: 1080 };
+        let left = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        assert!(centre_inside(screen, screen));
+        assert!(!centre_inside(left, screen));
+        // An output a few pixels off (scaling) still holds the middle of the same screen.
+        let nearby = RECT { left: 1900, top: -10, right: 3850, bottom: 1090 };
+        assert!(centre_inside(nearby, screen));
     }
 
     #[test]
