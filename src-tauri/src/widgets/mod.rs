@@ -60,7 +60,10 @@ fn with_backoff<T>(kind: Kind, change: impl FnOnce(&mut Backoff) -> T) -> T {
     let slot = Kind::ALL.iter().position(|candidate| *candidate == kind).unwrap_or(0);
     match all.get_mut(slot) {
         Some(backoff) => change(backoff),
-        None => change(&mut Backoff::NEW),
+        None => {
+            let mut unused = Backoff::NEW;
+            change(&mut unused)
+        }
     }
 }
 
