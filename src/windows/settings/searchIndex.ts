@@ -194,6 +194,8 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "controls", group: "Sliders and bar", title: "Brightness slider" },
   { page: "controls", group: "Sliders and bar", title: "Volume slider" },
   { page: "controls", group: "Sliders and bar", title: "Power mode" },
+  { page: "advanced", group: "Memory optimization" },
+  { page: "advanced", group: "Memory optimization", title: "Optimize memory use" },
   { page: "advanced", group: "Live wallpaper" },
   { page: "advanced", group: "Live wallpaper", title: "Enable live wallpaper" },
   { page: "advanced", group: "Live wallpaper", title: "Wallpaper video" },

@@ -94,7 +94,8 @@ pub fn extract(bytes: &[u8], destination: &Path, entry: &IndexEntry) -> Result<M
     let mut names = std::collections::HashSet::new();
     for i in 0..zip.len() {
         let mut file = zip.by_index(i).map_err(|e| e.to_string())?;
-        let name = file.name().trim_end_matches('/');
+        let raw_name = file.name().map_err(|e| e.to_string())?;
+        let name = raw_name.trim_end_matches('/');
         if !relative_path(name) || name.split('/').any(|s| s.ends_with(['.', ' ']) || s.eq_ignore_ascii_case("con") || s.eq_ignore_ascii_case("nul"))
             || !names.insert(name.to_lowercase()) || file.is_symlink() {
             return Err("Unsafe plugin archive path".into());

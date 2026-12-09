@@ -102,7 +102,12 @@ fn build(
                 Some(surface) => surface,
                 None => DesktopSurface::new(layer, monitor)?,
             };
-            let player = VideoPlayer::open(runtime, surface.video_window(), path)?;
+            // The window is a child of Explorer's desktop: answer what Explorer sends it before
+            // the slow part, and again after it, so that opening several screens' players one
+            // after the other never leaves the desktop waiting on this thread for long.
+            desktop_layer::wait_and_pump(0);
+            let player = VideoPlayer::open(runtime, surface.video_window(), monitor, path)?;
+            desktop_layer::wait_and_pump(0);
             Ok(Screen { player, surface, monitor, laid_out: None, resume_at })
         })
         .collect()
@@ -170,6 +175,15 @@ fn run(
                 // Explorer restarted or the screens changed: carry on from the same place.
                 if let Some(screen) = screens.first().filter(|screen| screen.player.is_loaded()) {
                     position = screen.player.position();
+                }
+                if !screens.is_empty() {
+                    // In the log, so a crash that follows a rebuild can be tied to it.
+                    let reason = if monitors == built_for {
+                        "the desktop window was lost (Explorer restarted?)"
+                    } else {
+                        "the screens changed"
+                    };
+                    eprintln!("live wallpaper: rebuilding because {reason}");
                 }
                 screens.clear();
                 if monitors != built_for {
@@ -253,6 +267,7 @@ fn run(
                     drop(player);
                     surface.show_still(still.as_ref());
                     parked.push((monitor, surface));
+                    desktop_layer::wait_and_pump(0);
                 }
                 unloaded = true;
                 hidden_since = None;

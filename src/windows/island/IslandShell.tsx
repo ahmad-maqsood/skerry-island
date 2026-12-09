@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { CollapsedItem, CollapsedSlot, IslandShape, Material, PageButtonStyle, PageDot, TuckStyle } from "../../features/appearance/types";
 import type { MediaState } from "../../features/media/api";
 import { MusicBackdrop } from "../../features/media/MusicBackdrop";
+import { floorPetsAllowed, useMemoryOptimization } from "../../features/memory-optimization";
 import type { MessagePreview } from "../../features/messages/messagePreview";
 import type { SystemNotificationsController } from "../../features/messages/system-notifications/useSystemNotifications";
 import { FloorCat, usePixelCatDog, usePixelCatExpanded } from "../../features/pixel-cat";
@@ -150,9 +151,11 @@ export function IslandShell({
 }: IslandShellProps) {
   const t = useTranslation();
   const isExpanded = mode === "expanded";
+  // Memory optimization hides the floor pets without touching their own switches, so they return when it is off.
+  const petsAllowed = floorPetsAllowed(useMemoryOptimization());
   // Its own switch: the cat on the floor of the open island, whatever the collapsed bar shows.
-  const floorCat = usePixelCatExpanded();
-  const floorDog = usePixelCatDog();
+  const floorCat = usePixelCatExpanded() && petsAllowed;
+  const floorDog = usePixelCatDog() && petsAllowed;
   const glass = isGlass(material);
   const floating = isFloatingShape(islandShape);
   // Liquid glass and prism catch the pointer's light; aurora and prism draw a rim (and a streak) too.

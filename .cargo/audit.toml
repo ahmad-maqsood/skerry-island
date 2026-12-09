@@ -1,0 +1,23 @@
+# Advisories that cannot be fixed from this repository today. Each one is either not
+# compiled into the Windows build (Linux-only desktop stack) or arrives through Tauri's
+# build tooling with no patched release. Revisit when Tauri is next upgraded.
+[advisories]
+ignore = [
+    # quick-xml via plist via tauri-utils (build time only); fixed in quick-xml 0.41.
+    "RUSTSEC-2026-0194",
+    "RUSTSEC-2026-0195",
+    # Not in the Windows dependency graph (cargo tree --target x86_64-pc-windows-msvc):
+    # chrono, proc-macro-error, zbus_names, zvariant, glib. No fixed release for most.
+    "RUSTSEC-2026-0543", # chrono
+    "RUSTSEC-2024-0370", # proc-macro-error, unmaintained
+    # unic-* is unmaintained (no known exploit), reached through tauri-utils.
+    "RUSTSEC-2025-0081",
+    "RUSTSEC-2025-0075",
+    "RUSTSEC-2025-0080",
+    "RUSTSEC-2025-0100",
+    "RUSTSEC-2025-0098",
+    "RUSTSEC-2026-0371", # zbus_names, zvariant, zvariant_derive (Linux D-Bus)
+    "RUSTSEC-2026-0370",
+    "RUSTSEC-2026-0372",
+    "RUSTSEC-2024-0429", # glib 0.18 (Linux GTK)
+]

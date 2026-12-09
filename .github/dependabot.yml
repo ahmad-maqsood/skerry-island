@@ -1,0 +1,41 @@
+# Weekly version-update pull requests, grouped so a week of bumps is one PR per ecosystem
+# instead of a dozen. Security alerts are separate and stay on in the repository settings.
+# Major versions (TypeScript, Vite, React and so on) are left out of the groups on purpose:
+# each one gets its own PR so it can be reviewed and rolled back on its own.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      frontend-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      app-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /plugins
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      plugins-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        update-types: [minor, patch]

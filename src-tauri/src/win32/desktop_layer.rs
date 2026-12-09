@@ -32,7 +32,7 @@ use windows::{
             CreateWindowExW, DispatchMessageW, EnumWindows, FindWindowExW, FindWindowW, GetClientRect,
             GetParent, GetWindow, GetWindowLongPtrW, IsWindow, MsgWaitForMultipleObjects, PeekMessageW, SendMessageTimeoutW,
             SetLayeredWindowAttributes, SetParent, SetWindowLongPtrW, SetWindowPos, TranslateMessage,
-            GWLP_USERDATA, GWL_STYLE, GW_HWNDPREV, HWND_TOP, LWA_ALPHA, MSG, PM_REMOVE, QS_ALLINPUT, SMTO_NORMAL,
+            GWLP_USERDATA, GWL_STYLE, GW_HWNDPREV, HWND_TOP, LWA_ALPHA, MSG, PM_REMOVE, QS_ALLINPUT, SMTO_ABORTIFHUNG, SMTO_NORMAL,
             SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, WINDOW_EX_STYLE, WM_ERASEBKGND, WS_CHILD,
             WS_CLIPCHILDREN, WS_DISABLED, WS_EX_LAYERED, WS_EX_NOACTIVATE,
             WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_POPUP, WS_VISIBLE,
@@ -168,9 +168,13 @@ pub(crate) struct DesktopLayer {
 impl DesktopLayer {
     pub(crate) fn find() -> Result<Self, String> {
         let progman = progman().ok_or("The Windows desktop was not found (is Explorer running?).")?;
-        // SAFETY: plain values only; the timeout keeps a hung Explorer from blocking this thread.
+        // SAFETY: plain values only; the timeout, and returning at once when Explorer is already
+        // hung, keep a stuck Explorer from blocking this thread (whose windows Explorer's own
+        // thread may be waiting on).
         unsafe {
-            SendMessageTimeoutW(progman, SPAWN_WORKER, WPARAM(0xD), LPARAM(1), SMTO_NORMAL, 1000, None);
+            SendMessageTimeoutW(
+                progman, SPAWN_WORKER, WPARAM(0xD), LPARAM(1), SMTO_NORMAL | SMTO_ABORTIFHUNG, 1000, None,
+            );
         }
         if window::styles(progman).1 & WS_EX_NOREDIRECTIONBITMAP.0 != 0 {
             let icons = find_child(Some(progman), None, "SHELLDLL_DefView")

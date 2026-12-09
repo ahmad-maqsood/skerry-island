@@ -108,6 +108,61 @@ impl Settings {
     }
 }
 
+/// Waits longer between tries to bring back a widget that keeps failing, so a webview that cannot
+/// be built (out of memory, a broken WebView2 Runtime) or whose renderer dies at once is not asked
+/// for again every few seconds forever, which would start and drop a renderer each time. Counted
+/// in checks of the watch (`widgets::WATCH_INTERVAL` apart).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Backoff {
+    failures: u32,
+    ticks_to_skip: u32,
+    healthy_ticks: u32,
+}
+
+impl Backoff {
+    pub(crate) const NEW: Self = Self { failures: 0, ticks_to_skip: 0, healthy_ticks: 0 };
+    /// The most checks skipped between two tries.
+    const MOST_SKIPPED: u32 = 20;
+    /// Checks the widget must have stayed open for before its failures are forgotten.
+    const HEALTHY_TICKS_TO_FORGIVE: u32 = 10;
+
+    /// Call at each check where the widget is missing, before trying: true when this check is to
+    /// be skipped.
+    pub(crate) fn skip(&mut self) -> bool {
+        if self.ticks_to_skip == 0 {
+            return false;
+        }
+        self.ticks_to_skip -= 1;
+        true
+    }
+
+    /// The widget could not be opened, or stopped working soon after it was. The first failure
+    /// is tried again at the next check, the next after one skipped check, then three, seven and
+    /// so on, up to [`Self::MOST_SKIPPED`].
+    pub(crate) fn failed(&mut self) {
+        self.failures = self.failures.saturating_add(1);
+        self.healthy_ticks = 0;
+        let doubled = 1_u32 << self.failures.saturating_sub(1).min(5);
+        self.ticks_to_skip = (doubled - 1).min(Self::MOST_SKIPPED);
+    }
+
+    /// Call at each check where the widget is open and working.
+    pub(crate) fn healthy_tick(&mut self) {
+        if self.failures == 0 {
+            return;
+        }
+        self.healthy_ticks += 1;
+        if self.healthy_ticks >= Self::HEALTHY_TICKS_TO_FORGIVE {
+            *self = Self::NEW;
+        }
+    }
+
+    /// Forgets every failure, as when the person switches the widget on again.
+    pub(crate) fn reset(&mut self) {
+        *self = Self::NEW;
+    }
+}
+
 /// Whether a top-left corner leaves enough of a window of `size` on one of the `screens`
 /// (left, top, right, bottom) for the person to find and grab it.
 pub(crate) fn reachable(position: Position, size: (i32, i32), screens: &[(i32, i32, i32, i32)]) -> bool {
@@ -157,5 +212,49 @@ mod tests {
         assert!(!reachable(Position { x: 5000, y: 100 }, size, &screens));
         assert!(!reachable(Position { x: 100, y: 1070 }, size, &screens));
         assert!(!reachable(Position { x: 100, y: 100 }, size, &[]));
+    }
+
+    #[test]
+    fn a_widget_that_keeps_failing_is_tried_less_and_less_often() {
+        let mut backoff = Backoff::NEW;
+        assert!(!backoff.skip());
+        let mut skipped = Vec::new();
+        for _ in 0..8 {
+            backoff.failed();
+            let mut count = 0;
+            while backoff.skip() {
+                count += 1;
+            }
+            skipped.push(count);
+        }
+        assert_eq!(skipped, [0, 1, 3, 7, 15, 20, 20, 20]);
+    }
+
+    #[test]
+    fn failures_are_forgiven_only_after_a_long_healthy_stretch() {
+        let mut backoff = Backoff::NEW;
+        backoff.failed();
+        backoff.failed();
+        for _ in 0..Backoff::HEALTHY_TICKS_TO_FORGIVE - 1 {
+            backoff.healthy_tick();
+        }
+        assert_ne!(backoff, Backoff::NEW);
+        // A failure in the middle of the stretch starts it again.
+        backoff.failed();
+        backoff.healthy_tick();
+        assert_ne!(backoff, Backoff::NEW);
+        for _ in 0..Backoff::HEALTHY_TICKS_TO_FORGIVE {
+            backoff.healthy_tick();
+        }
+        assert_eq!(backoff, Backoff::NEW);
+    }
+
+    #[test]
+    fn switching_a_widget_on_again_forgets_its_failures() {
+        let mut backoff = Backoff::NEW;
+        backoff.failed();
+        backoff.failed();
+        backoff.reset();
+        assert_eq!(backoff, Backoff::NEW);
     }
 }

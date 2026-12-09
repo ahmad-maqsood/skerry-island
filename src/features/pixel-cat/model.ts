@@ -28,11 +28,13 @@ const MAX_ISLAND_WIDTH = 480;
 const LANE_GAP = 8;
 
 /**
- * What a fresh install starts with: the cat is on (and the time off, see weather/model.ts), and
- * so is the cat in the open island. Settings saved by an older version are not touched: a missing
- * `enabled` still reads as off, while a missing `expanded` reads as on, as the switch is new.
+ * What a fresh install starts with: the cat is on the collapsed bar (and the time off, see
+ * weather/model.ts), while the cat and the dog on the open island's floor are off, as they keep
+ * animating for as long as the island is open. Settings saved by an older version are not touched:
+ * a missing `enabled` still reads as off, while a missing `expanded` or `dog` reads as on, as those
+ * switches are new.
  */
-export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both" };
+export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, barDog: false, expanded: false, stillWithSystem: false, dog: false, call: "both" };
 
 export function normalizePixelCatSettings(value: unknown): PixelCatSettings {
   const item = value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
