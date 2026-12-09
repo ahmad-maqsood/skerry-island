@@ -25,7 +25,7 @@ use windows::Win32::Foundation::HWND;
 
 use backdrop::Backdrop;
 use crate::win32::webview_recovery::{self, Failure};
-use model::{reachable, Kind, Position, Settings, WidgetsState};
+use model::{reachable, Backoff, Kind, Position, Settings, WidgetsState};
 
 /// Told to every window when a switch changes. Mirrored in src/features/widgets/api.ts.
 const CHANGED_EVENT: &str = "widgets-changed";
@@ -46,11 +46,22 @@ static CLOCK_EXCLUDED: AtomicBool = AtomicBool::new(false);
 /// Held while a widget window is opened or closed, so the watch cannot reopen one being closed.
 static LIFECYCLE: Mutex<()> = Mutex::new(());
 static QUITTING: AtomicBool = AtomicBool::new(false);
+/// How long the watch waits before it tries to bring back a widget that keeps failing, one for each widget.
+static BACKOFF: Mutex<[Backoff; Kind::ALL.len()]> = Mutex::new([Backoff::NEW; Kind::ALL.len()]);
 /// How often the watch checks that each widget exists and the running desktop owns it.
 const WATCH_INTERVAL: Duration = Duration::from_secs(3);
 
 fn lifecycle() -> MutexGuard<'static, ()> {
     LIFECYCLE.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn with_backoff<T>(kind: Kind, change: impl FnOnce(&mut Backoff) -> T) -> T {
+    let mut all = BACKOFF.lock().unwrap_or_else(PoisonError::into_inner);
+    let slot = Kind::ALL.iter().position(|candidate| *candidate == kind).unwrap_or(0);
+    match all.get_mut(slot) {
+        Some(backoff) => change(backoff),
+        None => change(&mut Backoff::NEW),
+    }
 }
 
 fn settings() -> MutexGuard<'static, Settings> {
@@ -150,6 +161,9 @@ fn reopen_when_renderer_dies(app: &AppHandle, window: &WebviewWindow, kind: Kind
             if failure != Failure::Renderer {
                 return;
             }
+            // Counted as a failure, so a renderer that dies again and again is not rebuilt every
+            // few seconds forever.
+            with_backoff(kind, Backoff::failed);
             // Closing a window from inside its own webview's callback is not safe: do it elsewhere.
             let app = app.clone();
             thread::spawn(move || {
@@ -213,7 +227,11 @@ fn watch(app: &AppHandle, kind: Kind) {
         return;
     }
     let Some(window) = app.get_webview_window(kind.label()) else {
+        if with_backoff(kind, Backoff::skip) {
+            return;
+        }
         if let Err(error) = open(app, kind) {
+            with_backoff(kind, Backoff::failed);
             eprintln!("widgets: failed to reopen the {} widget: {error}", kind.id());
         }
         return;
@@ -221,9 +239,11 @@ fn watch(app: &AppHandle, kind: Kind) {
     let Ok(handle) = window.hwnd() else { return };
     if !crate::win32::bottom_window::exists(handle) {
         // The next check opens a new one.
+        with_backoff(kind, Backoff::failed);
         let _ = window.destroy();
         return;
     }
+    with_backoff(kind, Backoff::healthy_tick);
     let handle = handle.0 as isize;
     let _ = app.run_on_main_thread(move || {
         crate::win32::bottom_window::own_by_desktop(HWND(handle as *mut _));
@@ -281,6 +301,7 @@ pub async fn set_widget(app: AppHandle, widget: String, enabled: bool) -> Result
     };
     save(&app, &snapshot)?;
     if enabled {
+        with_backoff(kind, Backoff::reset);
         open(&app, kind)?;
     }
     let _ = app.emit(CHANGED_EVENT, snapshot.state());
