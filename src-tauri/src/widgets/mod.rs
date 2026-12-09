@@ -24,6 +24,7 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewWindow, Webvie
 use windows::Win32::Foundation::HWND;
 
 use backdrop::Backdrop;
+use crate::win32::webview_recovery::{self, Failure};
 use model::{reachable, Kind, Position, Settings, WidgetsState};
 
 /// Told to every window when a switch changes. Mirrored in src/features/widgets/api.ts.
@@ -119,6 +120,7 @@ fn open(app: &AppHandle, kind: Kind) -> Result<(), String> {
         CLOCK_EXCLUDED.store(excluded, Ordering::Relaxed);
     }
     place(app, &window, kind);
+    reopen_when_renderer_dies(app, &window, kind);
     // Queued ahead of the show below: the subclass can only be installed on the window's thread.
     let handle = window.hwnd().map_err(|error| error.to_string())?.0 as isize;
     app.run_on_main_thread(move || {
@@ -134,6 +136,35 @@ fn open(app: &AppHandle, kind: Kind) -> Result<(), String> {
     window.show().map_err(|error| error.to_string())?;
     keep_at_bottom(app);
     Ok(())
+}
+
+/// A widget whose page process has died stays on screen as a blank, frozen window: its handle
+/// still exists, so `watch` would never notice. Closing it lets the next `watch` open a new one.
+/// Other failures are only logged: the graphics process restarts by itself, and a dead browser
+/// process takes every window with it, so a new window could not be built before a restart.
+fn reopen_when_renderer_dies(app: &AppHandle, window: &WebviewWindow, kind: Kind) {
+    let app = app.clone();
+    let result = window.with_webview(move |webview| {
+        let on_failure = move |failure: Failure| {
+            eprintln!("widgets: the {} widget's webview had a process fail: {failure:?}", kind.id());
+            if failure != Failure::Renderer {
+                return;
+            }
+            // Closing a window from inside its own webview's callback is not safe: do it elsewhere.
+            let app = app.clone();
+            thread::spawn(move || {
+                if let Some(window) = app.get_webview_window(kind.label()) {
+                    let _ = window.destroy();
+                }
+            });
+        };
+        if let Err(error) = webview_recovery::on_process_failed(&webview.controller(), on_failure) {
+            eprintln!("widgets: could not watch the {} widget's webview: {error}", kind.id());
+        }
+    });
+    if let Err(error) = result {
+        eprintln!("widgets: failed to reach the {} widget's webview: {error}", kind.id());
+    }
 }
 
 /// Keeps where a widget is now, for the next start.

@@ -32,5 +32,6 @@ pub(crate) mod task_switcher;
 pub(crate) mod taskbar_edge;
 pub(crate) mod video_player;
 pub(crate) mod webview_memory;
+pub(crate) mod webview_recovery;
 pub(crate) mod wifi;
 pub(crate) mod window;
