@@ -1,0 +1,68 @@
+name: Audit
+
+# Checks the lockfiles against published security advisories. It is its own workflow, not a
+# job in ci.yml, on purpose: a new advisory against an old package would otherwise turn every
+# unrelated pull request red. It runs when a lockfile changes and once a week, so a package
+# that becomes vulnerable after it was added is still found.
+on:
+  pull_request:
+    paths:
+      - pnpm-lock.yaml
+      - package.json
+      - src-tauri/Cargo.lock
+      - plugins/Cargo.lock
+      - .github/workflows/audit.yml
+  push:
+    branches: [main]
+    paths:
+      - pnpm-lock.yaml
+      - package.json
+      - src-tauri/Cargo.lock
+      - plugins/Cargo.lock
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      # Production dependencies only: that is what ships in the app.
+      - name: pnpm audit
+        run: pnpm audit --prod
+
+  cargo:
+    name: cargo audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # cargo-audit only reads Cargo.lock files and compiles nothing, so the repository's
+      # pinned compiler (rust-toolchain.toml) is not needed here.
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: cargo audit (app)
+        run: cargo audit --file src-tauri/Cargo.lock
+
+      - name: cargo audit (plugins)
+        run: cargo audit --file plugins/Cargo.lock
