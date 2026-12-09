@@ -48,7 +48,7 @@ jobs:
       # A manual run builds the ref typed in; a run started by Release or Screenshots builds the branch
       # that run was on (the latest commit, with the screenshots or version bump it pushed).
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.event.workflow_run.head_branch || github.ref }}
 
