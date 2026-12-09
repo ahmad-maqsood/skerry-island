@@ -52,7 +52,7 @@ windows = { version = "0.61", features = ["ApplicationModel", "Devices_Bluetooth
 windows-core = "0.61"
 windows-future = { version = "0.2", features = ["std"] }
 wmi = { version = "0.18", default-features = false }
-zstd = { version = "0.13", default-features = false }
+zstd = { version = "0.14", default-features = false }
 
 # Release builds only (CI's clippy and test runs use the dev profile). Thin LTO with 4 codegen
 # units keeps most of what whole-program optimisation gains (a smaller executable, so less code is
