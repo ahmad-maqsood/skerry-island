@@ -35,7 +35,7 @@ pub(crate) fn set_enabled(enabled: bool) -> Result<Change, String> {
         if enabled {
             // No prompt for a full-trust app. Returns the unchanged state when the user or a
             // policy has turned the task off.
-            let state = task.RequestEnableAsync()?.get()?;
+            let state = task.RequestEnableAsync()?.join()?;
             Ok(if is_on(state) {
                 Change::Applied
             } else if state == StartupTaskState::DisabledByPolicy {
@@ -65,7 +65,7 @@ fn with_task<T: Send + 'static>(
 ) -> Result<T, String> {
     thread::spawn(move || {
         let _apartment = WinRtApartment::multithreaded()?;
-        let task = StartupTask::GetAsync(&HSTRING::from(TASK_ID))?.get()?;
+        let task = StartupTask::GetAsync(&HSTRING::from(TASK_ID))?.join()?;
         action(&task)
     })
     .join()
