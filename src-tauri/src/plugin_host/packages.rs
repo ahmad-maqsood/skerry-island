@@ -80,7 +80,7 @@ fn read_local(path: &Path, limit: u64) -> Result<Vec<u8>, String> {
 }
 
 pub fn verify(bytes: &[u8], entry: &IndexEntry) -> Result<(), String> {
-    if bytes.len() as u64 != entry.size || format!("{:x}", Sha256::digest(bytes)) != entry.sha256.to_lowercase() {
+    if bytes.len() as u64 != entry.size || Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>() != entry.sha256.to_lowercase() {
         return Err("Plugin SHA-256 or size mismatch".into());
     }
     Ok(())

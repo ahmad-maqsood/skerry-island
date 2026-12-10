@@ -93,9 +93,13 @@ fn snapshot(path: &Path, file: Option<&mut File>) -> Result<TodoMarkdownSnapshot
         .modified()
         .ok()
         .and_then(|time| time.duration_since(UNIX_EPOCH).ok());
+    let content_hash = Sha256::digest(content.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     result.version = Some(format!(
-        "{:x}-{}",
-        Sha256::digest(content.as_bytes()),
+        "{}-{}",
+        content_hash,
         modified.map_or(0, |time| time.as_nanos())
     ));
     result.modified_at = modified.map(|time| time.as_millis().min(u64::MAX as u128) as u64);
