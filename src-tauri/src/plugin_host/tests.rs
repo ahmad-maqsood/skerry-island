@@ -157,7 +157,7 @@ fn zip(files: &[(&str, &[u8])]) -> Vec<u8> {
 }
 fn entry(bytes: &[u8], url: String) -> IndexEntry {
     let m = manifest();
-    IndexEntry { id: m.id, version: m.version, name: m.name, description: m.description, api_version: 1, url, sha256: format!("{:x}", Sha256::digest(bytes)), size: bytes.len() as u64, min_app_version: env!("CARGO_PKG_VERSION").into() }
+    IndexEntry { id: m.id, version: m.version, name: m.name, description: m.description, api_version: 1, url, sha256: Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>(), size: bytes.len() as u64, min_app_version: env!("CARGO_PKG_VERSION").into() }
 }
 fn temporary(name: &str) -> std::path::PathBuf {
     let root = std::env::temp_dir().join("skerry-plugin-tests").join(format!("{name}-{}", std::process::id()));
