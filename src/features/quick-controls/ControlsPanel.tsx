@@ -5,6 +5,7 @@ import { ControlTile } from "./ControlTile.tsx";
 import { ControlsEditor } from "./ControlsEditor.tsx";
 import { resolveTiles, unavailableTiles } from "./controlsLayout.ts";
 import { LevelSlider } from "./LevelSlider.tsx";
+import { MusicTile, type MusicControl } from "./MusicTile.tsx";
 import { PowerModeBar } from "./PowerModeBar.tsx";
 import { BluetoothFlyout } from "./networks/BluetoothFlyout.tsx";
 import { MIN_BRIGHTNESS_PERCENT } from "./quickControls.ts";
@@ -24,9 +25,11 @@ const FLYOUT_MIN_HEIGHT = 260;
  * Edit controls button, which swaps the page for the editor (ControlsEditor). A control the PC does
  * not have is left out.
  */
-export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: {
+export function ControlsPanel({ active = true, music, onContentHeight, onScreenshot }: {
   /** Off while the island is closed on this tab: the switches are not polled. */
   active?: boolean;
+  /** The music tile's state and buttons; without it (music switched off) the tile is not offered. */
+  music?: MusicControl;
   /** Told the height the page needs, so the island can fit its rows. */
   onContentHeight?: (height: number) => void;
   /** Gets the island out of the way, then calls `capture`; without it the capture starts at once. */
@@ -46,6 +49,7 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
   const holdHeight = () => setHeldHeight(contentRef.current?.offsetHeight ?? 0);
 
   const unavailable = unavailableTiles(readings);
+  if (!music) unavailable.add("music");
   const tiles = resolveTiles(settings.tiles, unavailable);
   const VolumeIcon = readings.muted || volume === 0 ? VolumeX : volume !== null && volume < 50 ? Volume1 : Volume2;
   const showBrightness = settings.showBrightness && brightness !== null;
@@ -93,10 +97,12 @@ export function ControlsPanel({ active = true, onContentHeight, onScreenshot }: 
             )}
             {showVolume && <LevelSlider icon={VolumeIcon} label={t.volume} tone="volume" value={volume} onChange={changeVolume} />}
             <div className="controls-panel__tiles">
-              {tiles.map((id) => <ControlTile key={id} {...tileModel(id, readings, tileActions, t, (target) => {
-                holdHeight();
-                setFlyout(target);
-              })} />)}
+              {tiles.map((id) => id === "music" ? (music && <MusicTile key={id} {...music} />) : (
+                <ControlTile key={id} {...tileModel(id, readings, tileActions, t, (target) => {
+                  holdHeight();
+                  setFlyout(target);
+                })} />
+              ))}
             </div>
             {settings.showPowerMode && readings.powerMode !== null && (
               <div className="controls-panel__power">

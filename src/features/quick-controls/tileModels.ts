@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BatteryCharging, BatteryFull, Bluetooth, BluetoothOff, Camera, Coffee, Leaf, Lock, Mic, MicOff, Moon, MonitorOff,
-  SunMoon, Volume2, VolumeX, Wifi, WifiOff,
+  Music2, SunMoon, Volume2, VolumeX, Wifi, WifiOff,
 } from "lucide-react";
 import type { ControlsText } from "../../i18n/sections/controls.ts";
 import type { TileId } from "./controlsLayout.ts";
@@ -29,12 +29,13 @@ export function tileFace(id: TileId, t: ControlsText): { icon: LucideIcon; title
   const icons: Record<TileId, LucideIcon> = {
     wifi: Wifi, bluetooth: Bluetooth, nightLight: Moon, batterySaver: Leaf, mute: VolumeX, battery: BatteryFull,
     keepAwake: Coffee, darkMode: SunMoon, micMute: MicOff, screenshot: Camera, screenOff: MonitorOff, lock: Lock,
+    music: Music2,
   };
   return { icon: icons[id], title: t.tiles[id] };
 }
 
-/** The tile as it is now. A switch not read yet shows "…" and waits. */
-export function tileModel(id: TileId, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "bluetooth") => void): TileModel {
+/** The tile as it is now. A switch not read yet shows "…" and waits. The music tile has its own component (MusicTile). */
+export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "bluetooth") => void): TileModel {
   const { radios, nightLight, muted, micMuted, darkMode, keepAwake, battery, saver } = readings;
   const state = (value: boolean | null | undefined, on: string = t.on, off: string = t.off) =>
     typeof value === "boolean" ? (value ? on : off) : t.loading;

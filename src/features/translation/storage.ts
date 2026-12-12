@@ -1,3 +1,4 @@
+import { writeJson } from "../../lib/storage.ts";
 import { isTargetLanguage } from "./languages.ts";
 
 /** Where translations go before the user picks a language. */
@@ -86,6 +87,7 @@ export function loadSettings(): TranslationSettings {
   }
 }
 
-export function saveTranslationSettings(settings: TranslationSettings) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+/** Saves the settings; returns false when storage is unavailable or full instead of throwing. */
+export function saveTranslationSettings(settings: TranslationSettings): boolean {
+  return writeJson(STORAGE_KEY, settings);
 }

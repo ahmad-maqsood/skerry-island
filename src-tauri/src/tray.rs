@@ -29,6 +29,7 @@ struct Labels {
     toggle: &'static str,
     settings: &'static str,
     updates: &'static str,
+    reload: &'static str,
     hide_icon: &'static str,
     quit: &'static str,
 }
@@ -37,7 +38,7 @@ struct Labels {
 fn labels(island_visible: bool) -> Labels {
     Labels {
         toggle: if island_visible { "Hide Island" } else { "Show Island" },
-        settings: "Settings", updates: "Check for updates", hide_icon: "Hide tray icon", quit: "Quit",
+        settings: "Settings", updates: "Check for updates", reload: "Reload Island", hide_icon: "Hide tray icon", quit: "Quit",
     }
 }
 
@@ -45,6 +46,7 @@ struct TrayMenu {
     toggle: MenuItem<Wry>,
     settings: MenuItem<Wry>,
     updates: MenuItem<Wry>,
+    reload: MenuItem<Wry>,
     hide_icon: MenuItem<Wry>,
     quit: MenuItem<Wry>,
     state: Mutex<TrayState>,
@@ -81,11 +83,12 @@ pub(crate) fn build_tray(app: &App) -> tauri::Result<()> {
     let toggle = MenuItem::with_id(app, "toggle", text.toggle, true, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", text.settings, true, None::<&str>)?;
     let updates = MenuItem::with_id(app, "updates", text.updates, true, None::<&str>)?;
+    let reload = MenuItem::with_id(app, "reload", text.reload, true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let hide_icon = MenuItem::with_id(app, "hide-icon", text.hide_icon, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", text.quit, true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&toggle, &settings, &updates, &separator, &hide_icon, &quit])?;
-    app.manage(TrayMenu { toggle, settings, updates, hide_icon, quit, state: Mutex::new(TrayState {
+    let menu = Menu::with_items(app, &[&toggle, &settings, &updates, &reload, &separator, &hide_icon, &quit])?;
+    app.manage(TrayMenu { toggle, settings, updates, reload, hide_icon, quit, state: Mutex::new(TrayState {
         language: Language::English, shown: true, visibility: Visibility::default(),
     }) });
 
@@ -108,6 +111,7 @@ pub(crate) fn build_tray(app: &App) -> tauri::Result<()> {
                 }
             }
             "updates" => { let _ = app.emit_to(island::WINDOW_LABEL, CHECK_UPDATES_EVENT, ()); }
+            "reload" => reload_island(app),
             "hide-icon" => {
                 if let Err(error) = update_visibility(app, Some(false)) { eprintln!("failed to hide tray icon: {error}"); }
             }
@@ -146,6 +150,25 @@ pub(crate) fn build_tray(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Reloads the island's page, the way out of a blank or stuck island short of quitting. The
+/// native window and its position stay as they are; only the page starts again, reading its
+/// saved settings. A missing window is built again, which already starts from a fresh page.
+fn reload_island(app: &AppHandle) {
+    let existed = island::main_window(app).is_ok();
+    if let Err(error) = island::show_island(app) {
+        eprintln!("failed to show the island before reloading: {error}");
+        return;
+    }
+    if !existed {
+        return;
+    }
+    let reloaded = island::main_window(app)
+        .and_then(|window| window.eval("window.location.reload()").map_err(|error| error.to_string()));
+    if let Err(error) = reloaded {
+        eprintln!("failed to reload the island: {error}");
+    }
+}
+
 /// All decisions and tray mutations run together on the UI thread: a late frontend sync cannot
 /// race with a timeout queued earlier. The timeout never writes a saved preference.
 fn update_visibility(app: &AppHandle, preference: Option<bool>) -> Result<(), String> {
@@ -179,7 +202,7 @@ pub async fn set_tray_language(app: AppHandle, _language: String) -> Result<(), 
         let mut state = menu.state.lock().unwrap_or_else(PoisonError::into_inner);
         let visible = island_visible(app);
         let text = labels(visible);
-        for (item, label) in [(&menu.toggle, text.toggle), (&menu.settings, text.settings), (&menu.updates, text.updates), (&menu.hide_icon, text.hide_icon), (&menu.quit, text.quit)] {
+        for (item, label) in [(&menu.toggle, text.toggle), (&menu.settings, text.settings), (&menu.updates, text.updates), (&menu.reload, text.reload), (&menu.hide_icon, text.hide_icon), (&menu.quit, text.quit)] {
             item.set_text(label).map_err(|error| error.to_string())?;
         }
         state.language = Language::English;
@@ -211,6 +234,12 @@ mod tests {
     fn the_toggle_names_what_it_will_do() {
         assert_eq!(labels(true).toggle, "Hide Island");
         assert_eq!(labels(false).toggle, "Show Island");
+    }
+
+    #[test]
+    fn the_menu_offers_a_reload() {
+        assert_eq!(labels(true).reload, "Reload Island");
+        assert_eq!(labels(false).reload, "Reload Island");
     }
 
     #[test]

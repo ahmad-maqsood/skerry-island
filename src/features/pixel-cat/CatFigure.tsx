@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { CAT_WIDTH, PIXEL_SIZE, type CatFrame, type CatProp } from "./brain";
 import { PixelArt, pixelRects } from "./PixelArt";
-import { POSES, PROPS, SPRITE_HEIGHT, SPRITE_WIDTH, spriteRuns, type PoseArt } from "./sprite";
+import { POSES, PROPS, SPRITE_HEIGHT, SPRITE_WIDTH, poseArt, spriteRuns, type PoseArt } from "./sprite";
 import "./PixelCat.css";
 
 /** The size of the cat on screen; a lane sets these for the figure to fill. */
@@ -32,7 +32,7 @@ function Above({ prop }: { prop: CatProp }) {
  */
 export function CatFigure({ frame, poses = POSES }: { frame: CatFrame<string>; poses?: Readonly<Record<string, PoseArt>> }) {
   const { pose, x, moveMs, facing, prop } = frame;
-  const art = poses[pose];
+  const art = poseArt(poses, pose);
   return (
     <div className="pixel-cat__walker" style={{ translate: `${x}px 0`, transitionDuration: `${moveMs}ms`, "--pixel-cat-move-ms": `${moveMs}ms` } as CSSProperties}>
       <div className={`pixel-cat__hop${pose === "leap" ? " pixel-cat__hop--leaping" : ""}`}>

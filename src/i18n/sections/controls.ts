@@ -17,6 +17,16 @@ export type ControlsText = {
     screenshot: string;
     screenOff: string;
     lock: string;
+    music: string;
+  };
+  /** The music tile: its buttons and the line under its name. */
+  musicTile: {
+    previous: string;
+    next: string;
+    play: string;
+    pause: string;
+    /** Under the tile's name while nothing is playing. */
+    idle: string;
   };
   on: string;
   off: string;
@@ -91,6 +101,14 @@ export const en: ControlsText = {
     screenshot: "Screenshot",
     screenOff: "Screen off",
     lock: "Lock",
+    music: "Music",
+  },
+  musicTile: {
+    previous: "Previous song",
+    next: "Next song",
+    play: "Play",
+    pause: "Pause",
+    idle: "Nothing playing",
   },
   on: "On",
   off: "Off",

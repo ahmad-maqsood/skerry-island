@@ -59,6 +59,7 @@ export const PAGES = [
   "lyric-word-fill.html",
   "notification-startup.html",
   "panel-preview.html",
+  "pixel-pet-switch.html",
   "release-features.html",
   "plugins-settings.html",
   "plugins-settings.html?lang=en",

@@ -18,6 +18,7 @@
 //   TAURI_UPDATER_ENDPOINTS  comma or newline separated list, overrides the
 //                            endpoints from tauri.conf.json (self-hosting, forks)
 import { readFileSync, writeFileSync } from "node:fs";
+import { describePubkeyProblem } from "./pubkey.mjs";
 
 const TARGET = "src-tauri/tauri.release.conf.json";
 
@@ -27,6 +28,15 @@ if (!pubkey) {
     "TAURI_UPDATER_PUBKEY is missing.\n" +
       "Generate a key pair once with `pnpm tauri signer generate -w <path>`, then export the public key:\n" +
       "  TAURI_UPDATER_PUBKEY=$(cat <path>.pub)",
+  );
+  process.exit(1);
+}
+
+const pubkeyProblem = describePubkeyProblem(pubkey);
+if (pubkeyProblem) {
+  console.error(
+    `TAURI_UPDATER_PUBKEY is not a valid updater public key: ${pubkeyProblem}.\n` +
+      "A build with it would fail to start. Export the content of the .pub file made by `pnpm tauri signer generate`.",
   );
   process.exit(1);
 }

@@ -1,0 +1,40 @@
+/* The windows are transparent, so the fallback draws its own opaque card. */
+.window-error {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: var(--space-2xl);
+  border-radius: var(--corner-xl);
+  background: rgba(24, 22, 19, 0.96);
+  color: rgb(var(--ink-rgb));
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.window-error-title {
+  font-weight: 600;
+}
+
+.window-error-hint {
+  opacity: var(--text-2-alpha);
+}
+
+.window-error-reload {
+  padding: var(--space-sm) var(--space-xl);
+  border: 1px solid rgba(var(--ink-rgb), 0.3);
+  border-radius: var(--corner-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.window-error-reload:hover,
+.window-error-reload:focus-visible {
+  background: rgba(var(--ink-rgb), 0.12);
+}

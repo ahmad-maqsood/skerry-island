@@ -24,6 +24,10 @@ Please provide:
 
 ### Response Timeline
 
-- Initial acknowledgment within 48 hours
-- Assessment and patch development within 7 business days
-- Coordinated public disclosure after a patched release is published
+Skerry is maintained by one person alongside other commitments, so these are goals, not guarantees:
+
+- I aim to acknowledge a report within about a week
+- I aim to assess it and tell you what I plan to do within a few weeks, and sooner for serious issues
+- Coordinated public disclosure happens after a patched release is published, and I will agree the timing with you
+
+If you have heard nothing after a week, please follow up on the advisory.

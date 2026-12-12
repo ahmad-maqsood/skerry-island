@@ -12,6 +12,7 @@
     "bump": "node scripts/release/bump-version.mjs",
     "tauri": "tauri",
     "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" \"tests/**/*.test.mjs\"",
     "check:size": "node scripts/check-file-size.mjs",
     "test:regression": "node scripts/run-regression.mjs",
     "screenshots": "node scripts/capture-screenshots.mjs",

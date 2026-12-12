@@ -1,4 +1,4 @@
-import { readString, writeJson, writeString } from "../../lib/storage.ts";
+import { readString, removeItem, writeJson, writeString } from "../../lib/storage.ts";
 import type { PanelPreviewMode } from "./panelPreview";
 export { parsePanelPreview } from "./panelPreview.ts";
 export type { PanelPreviewMode } from "./panelPreview";
@@ -45,13 +45,13 @@ export type SettingsFocusSection = "savePath" | "translation" | "music" | "mail"
 export const FOCUS_REQUEST_MAX_AGE_MS = 10_000;
 
 export function takeFocusRequest(): SettingsFocusSection | null {
-  const stored = window.localStorage.getItem(SETTINGS_FOCUS_STORAGE_KEY);
+  const stored = readString(SETTINGS_FOCUS_STORAGE_KEY);
 
   if (stored === null) {
     return null;
   }
 
-  window.localStorage.removeItem(SETTINGS_FOCUS_STORAGE_KEY);
+  removeItem(SETTINGS_FOCUS_STORAGE_KEY);
 
   try {
     const request = JSON.parse(stored) as {
@@ -70,10 +70,7 @@ export function takeFocusRequest(): SettingsFocusSection | null {
 }
 
 export function requestSettingsFocus(section: SettingsFocusSection) {
-  window.localStorage.setItem(
-    SETTINGS_FOCUS_STORAGE_KEY,
-    JSON.stringify({ section, requestedAt: Date.now() }),
-  );
+  writeJson(SETTINGS_FOCUS_STORAGE_KEY, { section, requestedAt: Date.now() });
 }
 
 // Settings window -> island: put the island back at the top center of the primary

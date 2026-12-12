@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { readString } from "../../lib/storage.ts";
 import { DEFAULT_SETTINGS, STORAGE_KEY, loadSettings, saveTranslationSettings, type TranslationSettings } from "./storage";
 
 /**
@@ -31,9 +32,12 @@ export function useTranslationSettings() {
   // Writing back a value that came from another copy stores the same string, which
   // announces nothing further, so the copies do not echo each other.
   useEffect(() => {
-    const before = localStorage.getItem(STORAGE_KEY);
+    const before = readString(STORAGE_KEY);
+    // Mounting writes back what was just read, and every copy of this hook does it: skip the
+    // write when the stored string already is what would be saved.
+    if (before === JSON.stringify(settings)) return;
     saveTranslationSettings(settings);
-    if (localStorage.getItem(STORAGE_KEY) !== before) window.dispatchEvent(new Event(SAVED_IN_THIS_WINDOW));
+    if (readString(STORAGE_KEY) !== before) window.dispatchEvent(new Event(SAVED_IN_THIS_WINDOW));
   }, [settings]);
 
   useEffect(() => {

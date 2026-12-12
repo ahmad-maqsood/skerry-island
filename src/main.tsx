@@ -4,6 +4,7 @@ import "./styles/tokens.css";
 import "./styles/fonts.css";
 import "./styles/base.css";
 import { I18nProvider, loadLocale, TRANSLATIONS } from "./i18n";
+import { WindowErrorBoundary } from "./components/WindowErrorBoundary";
 import { installSameWindowStorageEvents } from "./lib/sameWindowStorageEvents";
 import { shouldPreventContextMenu } from "./lib/contextMenu";
 import { applyDocumentTheme } from "./features/appearance/useDocumentTheme";
@@ -84,7 +85,9 @@ async function mountApp() {
   const root = await loadWindowRoot(windowKind);
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <React.StrictMode>
-      <I18nProvider>{root}</I18nProvider>
+      <I18nProvider>
+        <WindowErrorBoundary>{root}</WindowErrorBoundary>
+      </I18nProvider>
     </React.StrictMode>,
   );
 }
