@@ -17,7 +17,14 @@ test("the default tiles are three rows, with Stay awake among them", () => {
 test("a desktop PC gets other tiles where a laptop has its battery ones", () => {
   const tiles = resolveTiles(null, unavailableTiles({ ...LAPTOP, battery: null, radios: { wifi: null, bluetooth: null } }));
   for (const gone of ["wifi", "bluetooth", "batterySaver", "battery"]) assert.ok(!tiles.includes(gone), gone);
-  assert.deepEqual(tiles, ["nightLight", "mute", "keepAwake", "darkMode", "micMute", "screenshot", "screenOff", "lock"]);
+  assert.deepEqual(tiles, ["nightLight", "mute", "keepAwake", "darkMode", "micMute", "screenshot", "screenOff", "lock", "music"]);
+});
+
+test("the music tile is last, so a laptop's first three rows stay as they were", () => {
+  assert.equal(TILE_IDS.at(-1), "music");
+  assert.ok(!resolveTiles(null, unavailableTiles(LAPTOP)).includes("music"));
+  assert.deepEqual(resolveTiles(["music", "lock"], new Set(["music"])), ["lock"]);
+  assert.deepEqual(tilesToSave(["music", "lock"], ["lock"], new Set(["music"])), ["lock", "music"]);
 });
 
 test("readings that are not in yet rule nothing out", () => {

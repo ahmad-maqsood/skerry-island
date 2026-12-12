@@ -131,7 +131,22 @@ export function IslandPages({
       )}
       {page === "translation" && <TranslationPanel isOpen={mode === "expanded"} onOpenSettings={() => openSettingsWindow("translation")} />}
       {page === "system" && <SystemPanel active={mode === "expanded"} />}
-      {page === "controls" && <ControlsPanel active={mode === "expanded"} onContentHeight={onControlsHeight} onScreenshot={onScreenshot} />}
+      {page === "controls" && (
+        <ControlsPanel
+          active={mode === "expanded"}
+          music={settings.musicEnabled ? {
+            playing: mediaState.playbackStatus === "playing",
+            title: mediaState.title,
+            canPrevious: !mediaState.available || mediaState.canPrevious,
+            canNext: !mediaState.available || mediaState.canNext,
+            onPlayPause: () => void runMediaCommand("media_play_pause"),
+            onNext: () => void runMediaCommand("media_next"),
+            onPrevious: () => void runMediaCommand("media_previous"),
+          } : undefined}
+          onContentHeight={onControlsHeight}
+          onScreenshot={onScreenshot}
+        />
+      )}
       {page === "shelf" && <FileShelfPanel shelf={fileShelf} isDropTarget={isShelfDropping} revealOnDoubleClick={settings.shelfDoubleClick === "reveal"} />}
       {page === "todo" && (
         <TodoNotebook

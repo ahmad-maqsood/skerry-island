@@ -17,6 +17,7 @@ export const TILE_IDS = [
   "screenshot",
   "screenOff",
   "lock",
+  "music",
 ] as const;
 
 export type TileId = (typeof TILE_IDS)[number];
