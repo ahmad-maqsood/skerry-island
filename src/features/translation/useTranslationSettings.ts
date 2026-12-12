@@ -33,6 +33,9 @@ export function useTranslationSettings() {
   // announces nothing further, so the copies do not echo each other.
   useEffect(() => {
     const before = readString(STORAGE_KEY);
+    // Mounting writes back what was just read, and every copy of this hook does it: skip the
+    // write when the stored string already is what would be saved.
+    if (before === JSON.stringify(settings)) return;
     saveTranslationSettings(settings);
     if (readString(STORAGE_KEY) !== before) window.dispatchEvent(new Event(SAVED_IN_THIS_WINDOW));
   }, [settings]);
