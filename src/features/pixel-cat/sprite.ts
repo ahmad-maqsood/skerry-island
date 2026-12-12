@@ -197,6 +197,16 @@ export type PoseArt = {
 
 const EYE = { x: 11, y: 3 } as const;
 
+/**
+ * The picture for `pose` from one pet's table. The cat and the dog have poses of their own (the cat
+ * grooms and kneads, the dog barks and digs), so a frame made for one pet can reach the other's table
+ * for a moment, for example while the bar's cat is switched for the dog. That used to throw while
+ * drawing and take the whole window with it; the picture falls back to sitting, which both have.
+ */
+export function poseArt(poses: Readonly<Record<string, PoseArt>>, pose: string): PoseArt {
+  return Object.prototype.hasOwnProperty.call(poses, pose) ? poses[pose] : poses.sit;
+}
+
 export const POSES: Record<CatPose, PoseArt> = {
   walk: { frames: [WALK_STRIDE, WALK_TOGETHER], frameMs: 480, blink: EYE },
   run: { frames: [LEAP, WALK_TOGETHER], frameMs: 240 },

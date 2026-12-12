@@ -4,6 +4,7 @@ import { barPetOf, normalizePixelCatSettings, pixelCatShown } from "../../src/fe
 import { TRAVEL } from "../../src/features/pixel-cat/brain.ts";
 import { BAR_DOG_RESUME_STEP, BAR_DOG_ROUTINE, dogCursorFrame, dogHomeFrame, dogRoutineFrame } from "../../src/features/pixel-cat/barDog.ts";
 import { DOG_POSES } from "../../src/features/pixel-cat/dogSprite.ts";
+import { POSES, poseArt } from "../../src/features/pixel-cat/sprite.ts";
 
 test("the dog on the bar is off unless it was switched on, and never shares the bar with the cat", () => {
   for (const value of [undefined, null, [], "bad", 1, {}, { barDog: "true" }, { barDog: 1 }, { barDog: false }]) {
@@ -45,4 +46,14 @@ test("the bar dog answers the cursor in its own poses and runs home from outside
   assert.equal(dogCursorFrame(500, 0, 1, 0).pose, "run");
   assert.equal(dogHomeFrame(5), null);
   assert.equal(dogHomeFrame(-20)?.pose, "run");
+});
+
+test("a pose from the other pet's table draws as sitting instead of throwing", () => {
+  // Switching the bar's cat for the dog left the cat's pose ("groom") in front of the dog's table.
+  assert.equal(poseArt(DOG_POSES, "groom"), DOG_POSES.sit);
+  assert.equal(poseArt(POSES, "bark"), POSES.sit);
+  assert.equal(poseArt(DOG_POSES, "bark"), DOG_POSES.bark);
+  assert.equal(poseArt(POSES, "groom"), POSES.groom);
+  // Names on Object.prototype are not poses.
+  assert.equal(poseArt(DOG_POSES, "constructor"), DOG_POSES.sit);
 });
