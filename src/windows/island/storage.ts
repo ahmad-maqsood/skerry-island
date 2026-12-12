@@ -1,3 +1,5 @@
+import { readString, removeItem, writeJson } from "../../lib/storage.ts";
+
 export type IslandPosition = {
   x: number;
   y: number;
@@ -6,7 +8,7 @@ export type IslandPosition = {
 export const ISLAND_POSITION_STORAGE_KEY = "skerry-position";
 
 export function loadIslandPosition(): IslandPosition | null {
-  const stored = window.localStorage.getItem(ISLAND_POSITION_STORAGE_KEY);
+  const stored = readString(ISLAND_POSITION_STORAGE_KEY);
 
   if (!stored) {
     return null;
@@ -29,13 +31,11 @@ export function loadIslandPosition(): IslandPosition | null {
   }
 }
 
-export function saveIslandPosition(position: IslandPosition) {
-  window.localStorage.setItem(
-    ISLAND_POSITION_STORAGE_KEY,
-    JSON.stringify(position),
-  );
+/** Saves the position; returns false when storage is unavailable or full instead of throwing. */
+export function saveIslandPosition(position: IslandPosition): boolean {
+  return writeJson(ISLAND_POSITION_STORAGE_KEY, position);
 }
 
 export function clearIslandPosition() {
-  window.localStorage.removeItem(ISLAND_POSITION_STORAGE_KEY);
+  removeItem(ISLAND_POSITION_STORAGE_KEY);
 }
