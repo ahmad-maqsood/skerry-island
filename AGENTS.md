@@ -60,6 +60,7 @@ Code is organized according to the target structure: Rust-side `unsafe` blocks o
 | Desktop dev mode | `pnpm tauri dev` |
 | Typecheck and build frontend | `pnpm build` |
 | Frontend unit tests | `pnpm test` |
+| Frontend unit test coverage (Node built-in, report only, not part of `pnpm check`) | `pnpm test:coverage` |
 | Frontend static analysis | `pnpm lint` |
 | File size check | `pnpm check:size` |
 | Regression test typecheck | `pnpm check:tests-types` |
