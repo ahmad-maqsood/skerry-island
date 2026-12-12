@@ -180,7 +180,7 @@ Rule established: **One setting category per group, each category in one place o
 - Dimension rows under "Size": "Notch width / Notch height" renamed to "Width / Height"; "Island font size" renamed to "Font size" since group is Typography.
 - Since 2026-11-30 tuck style and reveal height are not part of "Restore default appearance" or appearance presets (`APPEARANCE_SETTING_KEYS`), because they are set on the Behavior page. A tucked look saved in an older preset is ignored. Applying legacy presets preserves current values when fields are absent.
 - Regression page max rows: General 16 -> 15, Appearance 22 -> 23.
-- **Tray icon** : tray menu follows interface language, ordering: Show / Hide Island, Settings, Check for updates, separator, Hide tray icon, Exit; hover tooltip is Skerry. General -> Startup & language adds "Show icon in notification area", default on; restored here when hidden, or recovered by launching Skerry again to open Settings. Windows determines tray placement (overflow vs taskbar); app controls visibility only.
+- **Tray icon** : tray menu follows interface language, ordering: Show / Hide Island, Settings, Check for updates, Reload Island, separator, Hide tray icon, Exit; hover tooltip is Skerry. General -> Startup & language adds "Show icon in notification area", default on; restored here when hidden, or recovered by launching Skerry again to open Settings. Windows determines tray placement (overflow vs taskbar); app controls visibility only.
 
 #
 
