@@ -27,7 +27,7 @@ clipboard-win = "5"
 getrandom = "0.4"
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 keyring = { version = "4.2", default-features = false, features = ["v1", "windows-native-keyring-store"] }
-pollster = "0.4"
+pollster = "1.0"
 regex = "1"
 ring = "0.17"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
