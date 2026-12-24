@@ -14,6 +14,7 @@ import { TodosSettingsPage } from "./TodosSettingsPage";
 import { TranslationSettingsPage } from "./TranslationSettingsPage";
 import { AdvancedSettingsPage } from "./AdvancedSettingsPage";
 import { IslandBehaviorPage } from "./IslandBehaviorPage";
+import { ShortcutsSettingsPage } from "./ShortcutsSettingsPage";
 import { CollapsedIslandPage } from "./CollapsedIslandPage";
 import { AboutSettingsPage } from "./AboutSettingsPage";
 import { ChangelogSettingsPage } from "./ChangelogSettingsPage";
@@ -154,6 +155,7 @@ export function SettingsPanel({
           />
         )}
         {category === "behavior" && <IslandBehaviorPage settings={settings} onSettingsChange={setSettings} />}
+        {category === "shortcuts" && <ShortcutsSettingsPage settings={settings} />}
         {category === "collapsed" && <CollapsedIslandPage settings={settings} onSettingsChange={setSettings} />}
         {category === "appearance" && (
           <AppearanceSettingsPage settings={settings} onSettingsChange={setSettings} />

@@ -4,21 +4,23 @@ import { ShortcutResetButton } from "../../components/controls/ShortcutResetButt
 import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { useTranslation } from "../../i18n";
 import { buildShortcutFromEvent } from "../clipboard/shortcut";
-import { getIslandHideShortcutError, listenIslandHideShortcutStatus, setIslandHideShortcut } from "./api";
-import { DEFAULT_HIDE_SHORTCUT, type HideShortcutSettings } from "./model";
+import { SHORTCUT_KINDS, type ShortcutKind } from "./kinds";
+import type { HideShortcutSettings } from "./model";
 import "../clipboard/ClipboardSettingsSection.css";
 
 /**
  * The switch for the hide shortcut and its keys, recorded in place like the other shortcuts.
  * New keys are saved only once Windows accepts them; refused ones leave the old keys in place.
  */
-export function HideShortcutRows({ settings, onChange, takenBy }: {
+export function HideShortcutRows({ kind, settings, onChange, takenBy }: {
+  kind: ShortcutKind;
   settings: HideShortcutSettings;
   onChange: (settings: HideShortcutSettings) => void;
   takenBy: (shortcut: string) => string | null;
 }) {
   const t = useTranslation();
-  const text = t.settings.shortcuts.hide;
+  const text = kind === "minimize" ? t.settings.shortcuts.hide : t.settings.shortcuts.visibility;
+  const { defaultShortcut, set, getError, listenStatus } = SHORTCUT_KINDS[kind];
   const [registerError, setRegisterError] = useState<string | null>(null);
   /** Why the latest recording was not taken. */
   const [rejected, setRejected] = useState("");
@@ -28,16 +30,16 @@ export function HideShortcutRows({ settings, onChange, takenBy }: {
     let cancelled = false;
     let stop: (() => void) | undefined;
     let received = false;
-    void listenIslandHideShortcutStatus((error) => {
+    void listenStatus((error) => {
       received = true;
       if (!cancelled) setRegisterError(error);
     }).then((unlisten) => {
       if (cancelled) { unlisten(); return; }
       stop = unlisten;
-      return getIslandHideShortcutError().then((error) => { if (!cancelled && !received) setRegisterError(error); });
+      return getError().then((error) => { if (!cancelled && !received) setRegisterError(error); });
     }).catch((error) => console.error("Failed to read the hide shortcut status", error));
     return () => { cancelled = true; stop?.(); };
-  }, []);
+  }, [getError, listenStatus]);
 
   const apply = (next: string) => {
     const owner = takenBy(next);
@@ -45,7 +47,7 @@ export function HideShortcutRows({ settings, onChange, takenBy }: {
     if (owner) return;
     // The old keys are still in use unless they had already failed to register.
     const kept = registerError ? undefined : shortcut;
-    void setIslandHideShortcut(true, next)
+    void set(true, next)
       .then(() => {
         setRegisterError(null);
         onChange({ enabled: true, shortcut: next });
@@ -71,8 +73,8 @@ export function HideShortcutRows({ settings, onChange, takenBy }: {
         <div className={`shortcut-control${enabled ? "" : " shortcut-control--disabled"}`}>
           <div className="shortcut-control__meta"><span>{text.keys}</span></div>
           <div className="shortcut-control__actions">
-            <ShortcutResetButton label={t.settings.shortcuts.reset(DEFAULT_HIDE_SHORTCUT)}
-              isDefault={shortcut === DEFAULT_HIDE_SHORTCUT} disabled={!enabled} onReset={() => apply(DEFAULT_HIDE_SHORTCUT)} />
+            <ShortcutResetButton label={t.settings.shortcuts.reset(defaultShortcut)}
+              isDefault={shortcut === defaultShortcut} disabled={!enabled} onReset={() => apply(defaultShortcut)} />
             <ShortcutRecordButton
               shortcut={shortcut}
               pressKeysLabel={t.settings.clipboard.pressKeys}

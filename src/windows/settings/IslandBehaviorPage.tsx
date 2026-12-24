@@ -5,12 +5,11 @@ import { KeepVisibleRows } from "../../features/appearance/KeepVisibleRows";
 import { TuckLookRows } from "../../features/appearance/TuckLookRows";
 import type { IslandSettings } from "../../features/appearance/types";
 import { requestIslandPositionReset, requestPanelPreview } from "./storage";
-import { HideShortcutGroup } from "./HideShortcutGroup";
 
 /**
  * Settings → Behavior (docs/design/settings.md): what the island does, most used first: opening and
  * closing; the position; everything about tucking to the edge, split into when it tucks and how it
- * looks tucked; the minimize shortcut; and game mode. The rarely changed groups start folded.
+ * looks tucked; and game mode. The rarely changed groups start folded.
  */
 export function IslandBehaviorPage({
   settings,
@@ -37,7 +36,6 @@ export function IslandBehaviorPage({
       <SettingsGroup collapsible title={t.settings.expand.tuckLookTitle}>
         <TuckLookRows {...rows} onPreviewTuck={() => requestPanelPreview("tucked")} />
       </SettingsGroup>
-      <HideShortcutGroup settings={settings} />
       <SettingsGroup collapsible title={t.settings.layout.gameTitle}>
         <GameModeRow {...rows} />
       </SettingsGroup>

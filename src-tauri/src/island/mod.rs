@@ -4,6 +4,7 @@
 pub(crate) mod glass_capture;
 pub(crate) mod focus;
 mod follow;
+mod game_hide;
 mod geometry;
 mod glass;
 mod lifecycle;
@@ -19,7 +20,7 @@ mod tests;
 
 use serde::Deserialize;
 use std::{
-    sync::{atomic::Ordering, PoisonError},
+    sync::{atomic::Ordering, Mutex, MutexGuard, PoisonError},
     thread,
     time::Duration,
 };
@@ -43,6 +44,12 @@ pub(crate) use passthrough::start_cursor_passthrough_loop;
 pub(crate) use state::{record_dragged_position, IslandPosition, IslandWindowState};
 
 pub(crate) const WINDOW_LABEL: &str = "main";
+
+static GAME_HIDE: Mutex<game_hide::GameHide> = Mutex::new(game_hide::GameHide::new());
+
+fn game_hide_state() -> MutexGuard<'static, game_hide::GameHide> {
+    GAME_HIDE.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -276,6 +283,9 @@ pub fn minimize_island(app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub fn show_ready_island(app: AppHandle) -> Result<(), String> {
+    if game_hide_state().defer_first_show() {
+        return Ok(());
+    }
     // At sign-in the island appears without taking the focus: forcing the foreground there
     // (AttachThreadInput into whatever is starting up) only fights the desktop and other apps.
     show_island_window(&app, !crate::system::startup::launched_at_startup())
@@ -287,6 +297,7 @@ pub(crate) fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
 }
 
 pub(crate) fn show_island(app: &AppHandle) -> Result<(), String> {
+    game_hide_state().user_changed();
     if main_window(app).is_err() {
         lifecycle::rebuild(app);
         return Ok(());
@@ -309,6 +320,11 @@ fn show_island_window(app: &AppHandle, focus: bool) -> Result<(), String> {
 }
 
 pub(crate) fn hide_island(app: &AppHandle) {
+    game_hide_state().user_changed();
+    hide_island_window(app);
+}
+
+fn hide_island_window(app: &AppHandle) {
     POSITION_ANIMATION_GENERATION.fetch_add(1, Ordering::SeqCst);
     if let Ok(window) = main_window(app) {
         let _ = window.hide();
@@ -346,12 +362,45 @@ pub(crate) fn minimize_by_shortcut(app: &AppHandle) {
         }
     };
     if !window.is_visible().unwrap_or(false) {
+        game_hide_state().user_changed();
         if let Err(error) = show_island_window(app, false) {
             eprintln!("failed to show the island: {error}");
         }
     }
     if let Err(error) = window.emit(MINIMIZE_SHORTCUT_EVENT, ()) {
         eprintln!("failed to minimize the island: {error}");
+    }
+}
+
+/// The hide / show shortcut. Showing does not take the focus, so typing (or a game) carries on.
+pub(crate) fn toggle_visibility_by_shortcut(app: &AppHandle) {
+    let visible = main_window(app).is_ok_and(|window| window.is_visible().unwrap_or(false));
+    if visible {
+        hide_island(app);
+        return;
+    }
+    game_hide_state().user_changed();
+    if main_window(app).is_err() {
+        lifecycle::rebuild(app);
+    } else if let Err(error) = show_island_window(app, false) {
+        eprintln!("failed to show the island: {error}");
+    }
+}
+
+/// Game mode's "Hide island in games": `covering` while a full-screen app fills the island's
+/// monitor, `notice` while a notification should be seen over it.
+#[tauri::command]
+pub fn set_island_game_hide(app: AppHandle, covering: bool, notice: bool) -> Result<(), String> {
+    let window = main_window(&app)?;
+    let visible = window.is_visible().map_err(|error| error.to_string())?;
+    let action = game_hide_state().update(covering, notice, visible);
+    match action {
+        game_hide::Action::Keep => Ok(()),
+        game_hide::Action::Hide => {
+            hide_island_window(&app);
+            Ok(())
+        }
+        game_hide::Action::Show => show_island_window(&app, false),
     }
 }
 
@@ -377,10 +426,13 @@ macro_rules! tauri_commands {
             crate::island::reset_island_position,
             crate::island::get_island_top_attachment,
             crate::island::set_island_game_quiet,
+            crate::island::set_island_game_hide,
             crate::island::show_ready_island,
             crate::island::minimize_island,
             crate::island::hide_hotkey::set_island_hide_shortcut,
             crate::island::hide_hotkey::get_island_hide_shortcut_error,
+            crate::island::hide_hotkey::set_island_visibility_shortcut,
+            crate::island::hide_hotkey::get_island_visibility_shortcut_error,
             crate::island::focus::take_island_hover_focus,
             crate::island::focus::release_island_hover_focus,
             crate::island::outside_click::set_island_outside_click_watch,

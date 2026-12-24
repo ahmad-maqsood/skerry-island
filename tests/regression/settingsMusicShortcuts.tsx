@@ -14,33 +14,32 @@ export async function checkMusicShortcuts(check: (value: unknown, message: strin
   const render = (enabled: boolean) => act(async () => root.render(<Registration enabled={enabled} />));
   const stored = () => JSON.parse(localStorage.getItem("skerry-music-shortcuts") ?? "{}") as Record<string, string>;
   const lastCall = () => mediaShortcutCalls[mediaShortcutCalls.length - 1];
-  const buttons = () => [...document.querySelectorAll<HTMLButtonElement>(".editor-panel .shortcut-record-button")];
-  const record = async (index: number, key: string, mods: KeyboardEventInit = { ctrlKey: true, altKey: true }) => {
-    await act(async () => buttons()[index].click());
+  const group = (title: string) => [...document.querySelectorAll<HTMLElement>(".editor-panel .settings-group")]
+    .find((item) => item.querySelector(".settings-group__title")?.textContent === title)!;
+  const buttons = (title = "Music") => [...group(title).querySelectorAll<HTMLButtonElement>(".shortcut-record-button")];
+  const error = (title = "Music") => group(title).querySelector(".shortcut-control__error")?.textContent;
+  const record = async (index: number, key: string, mods: KeyboardEventInit = { ctrlKey: true, altKey: true }, title = "Music") => {
+    await act(async () => buttons(title)[index].click());
     await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key, code: `Key${key.toUpperCase()}`, ...mods, bubbles: true })));
   };
   try {
     await render(true);
     check(lastCall()?.enabled && Object.values(lastCall()!.shortcuts).every((key) => !key), "Music: main startup sends empty default shortcuts without opening Settings");
-    await openPage("music");
+    await openPage("shortcuts");
     check(buttons().length === 3 && buttons().every((button) => button.textContent === "Not set"), "Music: play/pause, previous and next default to unassigned");
     await record(0, "P");
     check(stored().playPause === "Ctrl+Alt+P" && lastCall()?.shortcuts.playPause === "Ctrl+Alt+P", "Music: recording immediately saves and registers through the main window");
     await record(1, "P");
-    check(document.querySelectorAll(".shortcut-control__error")[0]?.textContent?.includes("Play / pause"), "Music: another music action cannot take the same keys");
+    check(error()?.includes("Play / pause"), "Music: another music action cannot take the same keys");
     await record(1, "V", { ctrlKey: true, shiftKey: true });
-    check(document.querySelector(".shortcut-control__error")?.textContent?.includes("Expand shortcut"), "Music: clipboard keys are refused");
-    await openPage("translation");
-    await record(0, "P");
-    check(document.querySelector(".shortcut-control__error")?.textContent?.includes("Play / pause"), "Translation: music keys are refused in the reverse direction");
-    await openPage("clipboard");
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    await record(0, "P");
-    check(document.querySelector(".shortcut-control__error")?.textContent?.includes("Play / pause"), "Clipboard: music keys are refused in the reverse direction");
-    await openPage("music");
+    check(error()?.includes("Expand shortcut"), "Music: clipboard keys are refused");
+    await record(0, "P", undefined, "Translation");
+    check(error("Translation")?.includes("Play / pause"), "Translation: music keys are refused in the reverse direction");
+    await record(0, "P", undefined, "Clipboard & files");
+    check(error("Clipboard & files")?.includes("Play / pause"), "Clipboard: music keys are refused in the reverse direction");
     await act(async () => emit("media-shortcut-status", { playPause: "Already registered by another app" }));
-    check(document.querySelector(".shortcut-control__error")?.textContent?.includes("could not be set as a global shortcut"), "Music: native registration failures show the existing translated error style");
-    await act(async () => document.querySelector<HTMLButtonElement>(".editor-panel .shortcut-reset-button:not([disabled])")!.click());
+    check(error()?.includes("could not be set as a global shortcut"), "Music: native registration failures show the existing translated error style");
+    await act(async () => group("Music").querySelector<HTMLButtonElement>(".shortcut-reset-button:not([disabled])")!.click());
     check(stored().playPause === "" && lastCall()?.shortcuts.playPause === "", "Music: clearing releases the keys immediately");
     await render(false);
     check(lastCall()?.enabled === false, "Music: disabling the module releases all keys");

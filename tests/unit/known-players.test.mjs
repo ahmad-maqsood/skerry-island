@@ -30,3 +30,9 @@ test("an unknown app keeps a readable label, and the user's own name wins", () =
   assert.equal(sourceDisplayName({}, "C:\\Steam\\tunes.exe", "Tunes"), "Tunes");
   assert.equal(sourceDisplayName({ "chrome.exe": "YouTube" }, "chrome.exe", "Chrome"), "YouTube");
 });
+
+test("Metrolist's desktop id reads as its name", () => {
+  for (const id of ["Metrolist.Desktop", "Metrolist.exe"]) {
+    assert.equal(sourceDisplayName({}, id, id), "Metrolist");
+  }
+});

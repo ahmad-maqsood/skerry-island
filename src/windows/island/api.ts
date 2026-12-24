@@ -131,12 +131,19 @@ export type ForegroundFullscreen = {
   onIslandMonitor: boolean;
   /** The Windows desktop is in front. */
   onDesktop: boolean;
+  /** Executable name of the full-screen app, when it can be read. */
+  app: string | null;
 };
 
 /** The full-screen state at the last native check (every 800 ms). */
 /** Tells the native side game mode's quiet, so a tucked island lets the cursor through over a game. */
 export function setIslandGameQuiet(quiet: boolean) {
   return invoke("set_island_game_quiet", { quiet });
+}
+
+/** Hides or restores the island for a full-screen app; see set_island_game_hide in island/mod.rs. */
+export function setIslandGameHide(covering: boolean, notice: boolean) {
+  return invoke("set_island_game_hide", { covering, notice });
 }
 
 export function getForegroundFullscreen() {

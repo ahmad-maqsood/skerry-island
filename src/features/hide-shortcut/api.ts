@@ -15,3 +15,12 @@ export function getIslandHideShortcutError() {
 export function listenIslandHideShortcutStatus(handler: (error: string | null) => void) {
   return listen<string | null>("island-hide-shortcut-status", (event) => handler(event.payload));
 }
+export function setIslandVisibilityShortcut(enabled: boolean, shortcut: string) {
+  return invoke<void>("set_island_visibility_shortcut", { enabled, shortcut });
+}
+export function getIslandVisibilityShortcutError() {
+  return invoke<string | null>("get_island_visibility_shortcut_error");
+}
+export function listenIslandVisibilityShortcutStatus(handler: (error: string | null) => void) {
+  return listen<string | null>("island-visibility-shortcut-status", (event) => handler(event.payload));
+}

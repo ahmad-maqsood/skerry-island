@@ -4,11 +4,11 @@ import { act } from "react";
 
 const GROUPS: Record<string, string[]> = {
   general: ["Startup & language", "Island tabs", "Backup & transfer"],
-  behavior: ["Opening & closing", "Position", "Tuck to the edge", "Tucked appearance", "Minimize the island", "Game mode"],
+  behavior: ["Opening & closing", "Position", "Tuck to the edge", "Tucked appearance", "Game mode"],
   appearance: ["Theme", "Colors", "Text", "Size", "Corners", "Appearance presets"],
   collapsed: ["On the island", "Island display priority", "Clock & Weather", "Pixel pets", "Privacy"],
   todos: ["Tasks", "Focus timer", "Collapsed island", "Save location"],
-  clipboard: ["What's saved", "Display & window", "Shortcuts", "Storage", "File shelf"],
+  clipboard: ["What's saved", "Display & window", "Storage", "File shelf"],
 };
 
 /** Row titles of the group with this title. */
@@ -26,12 +26,12 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
   if (category === "behavior") {
     check(titles(rowsOf(panel, "Opening & closing")).join() === "Open the island by,Collapse the open island,Reopen the last tab,Ctrl + wheel switches pages", "Behavior: opening, auto-collapse and Ctrl + wheel share a group");
     const game = () => rowsOf(panel, "Game mode");
-    check(titles(game()).join() === "Quiet in full screen,Still show notifications", "Behavior: game mode has its own group, its notifications indented under it");
-    check(game()[1]?.classList.contains("settings-row--indent"), "Behavior: game-mode notifications hang indented under game mode");
-    const quiet = game()[0].querySelector<HTMLInputElement>("[role='switch']")!;
-    await act(async () => quiet.click());
-    check(game().length === 1, "Behavior: game-mode notifications hide while game mode is off");
-    await act(async () => quiet.click());
+    check(titles(game()).join() === "Hide island in games,Keep the island over,Quiet in full screen,Still show notifications", "Behavior: game mode has its own group, its notifications indented under it");
+    check(game()[3]?.classList.contains("settings-row--indent"), "Behavior: game-mode notifications hang indented under game mode");
+    const switches = [game()[0], game()[2]].map((row) => row.querySelector<HTMLInputElement>("[role='switch']")!);
+    for (const toggle of switches) await act(async () => toggle.click());
+    check(game().length === 2, "Behavior: game-mode notifications hide while both game switches are off");
+    for (const toggle of switches) await act(async () => toggle.click());
     const tuck = () => rowsOf(panel, "Tuck to the edge");
     check(titles(tuck()).join() === "Show minimize button,Tuck to the edge when idle,Always display island on the desktop,Tuck the collapsed island,Stay out while lyrics show,Stay out while a to-do is timed"
       && tuck().slice(2).every((row) => row.classList.contains("settings-row--indent")), "Behavior: the minimize button first, then auto-tuck with the desktop switch, its delay and when not to tuck indented under it");
