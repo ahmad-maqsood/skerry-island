@@ -313,7 +313,7 @@ if (!automated) {
     const linkTitles = [...(linkCard?.querySelectorAll<HTMLElement>(".project-link__copy strong") ?? [])].map((title) => title.textContent);
     check(linkTitles.length === 3, `About lists the website, repository and licence/credits links (${linkTitles.join()})`);
     const websiteLink = linkCard?.querySelector<HTMLAnchorElement>("a.project-link");
-    check(websiteLink?.href === "https://ahmad-maqsood.github.io/skerry-island/", "About links the project website first");
+    check(websiteLink?.href === "https://skerry.qd.je/", "About links the project website first");
 
     const aboutLink = (label: string) =>
       [...document.querySelectorAll<HTMLButtonElement>(".settings-link-button")].find((button) => button.textContent === label);

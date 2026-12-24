@@ -12,7 +12,7 @@
     <a href="https://apps.microsoft.com/detail/9MV21HG0T71J?mode=direct">
       <img src="docs/assets/download-microsoft-store.svg" alt="Get Skerry from the Microsoft Store" height="56"></a>
     &nbsp;&nbsp;
-    <a href="https://ahmad-maqsood.github.io/skerry-island/">
+    <a href="https://skerry.qd.je/">
       <img src="docs/assets/visit-website.svg" alt="Visit the Skerry website" height="56"></a>
   </p>
 
