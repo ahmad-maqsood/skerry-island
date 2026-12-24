@@ -22,6 +22,8 @@ Hide / show shortcut: added `skerry-visibility-shortcut`, with `set_island_visib
 
 Game hide: `skerry-settings` `gameHideIsland` (boolean, default true). The main window calls `set_island_game_hide({ covering, notice })`; the native side restores only an island it hid itself, and a manual show or hide wins until the full-screen app is left.
 
+Game hide exceptions: `skerry-settings` `gameHideExceptions` (string array of executable names, default empty). `skerry-fullscreen-apps` (string array, newest first, at most 8) holds the apps seen full screen, for Settings to offer.
+
 Clock and weather : `skerry-settings.collapsedLayout` slots add `clock` / `weather`, full default order is `text,shelf,music,clock,weather`. When reading legacy arrays, preserves original valid order and appends missing slots at the end; unknown and duplicate items are discarded. Hides these two slots when plugin is not installed; reordering remaining slots preserves hidden positions.
 
 Layout on the island : `collapsedLayout` further adds slot `pulse` (status light, previously part of text), default order `pulse,text,shelf,music,clock,weather`; when reading legacy arrays without `pulse`, inserts it before `text` (matching legacy display position), preserving original position if present. Added `collapsedHidden` (slot array, default `[]`): slots dragged into the lower editor box and hidden on the island; recognizes only known slots, deduplicated, `text` cannot be hidden. Added `collapsedPadding` (integer px, 4-32, default 18): padding on left and right sides of collapsed island, belongs to appearance fields, saved with appearance presets. `collapsedHeight` lower bound changed from 32 to 26 (synchronized between frontend and Rust `MIN_COLLAPSED_ISLAND_HEIGHT`). Legacy versions reading `pulse` will discard it as unknown, display unaffected.
@@ -130,7 +132,7 @@ New command `get_media_diagnostics()` returns `{ players }`: per-session `source
 | `island-top-attachment-changed` (payload `bool`: whether island is attached to top edge of its monitor) | `island/top_edge.rs` | Broadcast (invoking `emit` via main window object) |
 | `island-hover-changed` (payload `bool`: whether cursor is inside island shape, for hover expansion) | `island/passthrough.rs` | Broadcast (invoking `emit` via main window object) |
 | `island-cursor-moved` (payload `{ x, y }`: cursor position in main window CSS pixels, also outside window; sent only after `set_island_cursor_tracking(true)` when cursor moves, approx 28 times/sec, for center emblem eye following) | `island/passthrough.rs` | Broadcast (invoking `emit` via main window object) |
-| `foreground-fullscreen-changed` (payload `{ active, onIslandMonitor }`: whether foreground has fullscreen app and occupies island monitor, for game mode) | `system/fullscreen.rs` | Broadcast |
+| `foreground-fullscreen-changed` (payload `{ active, onIslandMonitor, onDesktop, app }`: whether foreground has fullscreen app and occupies island monitor, whether no app window is open, and the full-screen app's executable name or null) | `system/fullscreen.rs` | Broadcast |
 | `media-session-changed` (no payload: timeline, playback status, or track changed for some media session, or sessions added/removed; main window immediately re-reads `get_media_state` upon receipt. Starting 2026-11-11) | `media_control/watcher.rs` | Broadcast |
 | `clipboard-history-changed` | `clipboard_history/service.rs` (constant in `mod.rs`) | Broadcast |
 | `clipboard-history-shortcut` | `clipboard_history/service.rs` (constant in `hotkey.rs`) | Broadcast |
