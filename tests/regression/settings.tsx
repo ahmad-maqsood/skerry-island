@@ -257,6 +257,8 @@ if (!automated) {
     const storedShortcut = () => (JSON.parse(localStorage.getItem("skerry-translation-settings") ?? "{}") as { shortcut?: string }).shortcut;
     // The default provider (Google) needs no model; the model field only exists for a keyed one.
     localStorage.setItem("skerry-translation-settings", JSON.stringify({ provider: "openai" }));
+    // The music checks end on the shortcuts page: leave it, so it mounts again and reads the provider.
+    await openPage("general");
     await openPage("shortcuts");
     await record({ key: "!", code: "Digit1", ctrlKey: true, shiftKey: true }, { focusMoves: false });
     check(translationShortcutCalls[translationShortcutCalls.length - 1] === "Ctrl+Shift+1" && storedShortcut() === "Ctrl+Shift+1",
