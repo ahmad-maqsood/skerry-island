@@ -34,16 +34,23 @@ test("game mode stops the island taking the focus but still lets it go", () => {
 
 const here = { active: true, onIslandMonitor: true };
 const elsewhere = { active: true, onIslandMonitor: false };
-const on = { gameDoNotDisturb: true };
+const on = { gameDoNotDisturb: true, gameHideIsland: false, gameHideExceptions: [] };
 
 test("game mode only acts while a full-screen app is in front", () => {
-  assert.deepEqual(gameModeEffects({ active: false, onIslandMonitor: false }, on), { quiet: false });
-  assert.deepEqual(gameModeEffects(here, on), { quiet: true });
-  assert.deepEqual(gameModeEffects(here, { gameDoNotDisturb: false }), { quiet: false });
+  assert.deepEqual(gameModeEffects({ active: false, onIslandMonitor: false }, on), { quiet: false, hidden: false });
+  assert.deepEqual(gameModeEffects(here, on), { quiet: true, hidden: false });
+  assert.deepEqual(gameModeEffects(here, { gameDoNotDisturb: false, gameHideIsland: false, gameHideExceptions: [] }), { quiet: false, hidden: false });
 });
 
 test("a game on another monitor keeps the island quiet too", () => {
-  assert.deepEqual(gameModeEffects(elsewhere, on), { quiet: true });
+  assert.deepEqual(gameModeEffects(elsewhere, on), { quiet: true, hidden: false });
+});
+
+test("hiding in games applies on the island's monitor only, and a hidden island is quiet", () => {
+  const hideOnly = { gameDoNotDisturb: false, gameHideIsland: true, gameHideExceptions: ["vlc.exe"] };
+  assert.deepEqual(gameModeEffects({ ...here, app: "vlc.exe" }, hideOnly), { quiet: false, hidden: false });
+  assert.deepEqual(gameModeEffects(here, hideOnly), { quiet: true, hidden: true });
+  assert.deepEqual(gameModeEffects(elsewhere, hideOnly), { quiet: false, hidden: false });
 });
 
 test("hovering a tucked island opens it in one step only in hover mode, never in game mode", async () => {

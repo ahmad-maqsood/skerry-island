@@ -6,6 +6,7 @@ import { SettingsNumberRow } from "../../components/settings/SettingsNumberRow";
 import { SettingsSliderRow } from "../../components/settings/SettingsSliderRow";
 import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { AUTO_COLLAPSE_SECONDS, GAME_NOTICE_SECONDS, MARGIN_Y, TUCK_DELAY_SECONDS } from "./settingsLimits";
+import { GameExceptionRows } from "./GameExceptionRows";
 import type { ExpandTrigger, IslandSettings } from "./types";
 
 type RowsProps = {
@@ -115,15 +116,22 @@ export function GameModeRow({ settings, onSettingsChange }: RowsProps) {
   return (
     <>
     <SettingsToggleRow
+      title={layout.gameHide}
+      description={layout.gameHideHint}
+      checked={settings.gameHideIsland}
+      onChange={(gameHideIsland) => onSettingsChange({ ...settings, gameHideIsland })}
+    />
+    {settings.gameHideIsland && <GameExceptionRows settings={settings} onSettingsChange={onSettingsChange} />}
+    <SettingsToggleRow
       title={layout.gameQuiet}
       description={layout.gameQuietHint}
       checked={settings.gameDoNotDisturb}
       onChange={(gameDoNotDisturb) => onSettingsChange({ ...settings, gameDoNotDisturb })}
     />
     {/* Notices in game mode only matter while it is on (noticeRules.ts), so they hang under it. */}
-    {settings.gameDoNotDisturb && <SettingsToggleRow indent title={labels.gameNotices} description={labels.gameNoticesHint} checked={settings.gameShowNotices}
+    {(settings.gameDoNotDisturb || settings.gameHideIsland) && <SettingsToggleRow indent title={labels.gameNotices} description={labels.gameNoticesHint} checked={settings.gameShowNotices}
       onChange={(gameShowNotices) => onSettingsChange({ ...settings, gameShowNotices })} />}
-    {settings.gameDoNotDisturb && settings.gameShowNotices && <SettingsSliderRow indent title={labels.gameNoticeSeconds} value={settings.gameNoticeSeconds}
+    {(settings.gameDoNotDisturb || settings.gameHideIsland) && settings.gameShowNotices && <SettingsSliderRow indent title={labels.gameNoticeSeconds} value={settings.gameNoticeSeconds}
       min={GAME_NOTICE_SECONDS.min} max={GAME_NOTICE_SECONDS.max} step={GAME_NOTICE_SECONDS.step}
       format={(value) => `${value} ${t.settings.expand.secondsUnit}`} defaultValue={GAME_NOTICE_SECONDS.default}
       resetLabel={layout.resetToDefault} onChange={(gameNoticeSeconds) => onSettingsChange({ ...settings, gameNoticeSeconds })} />}

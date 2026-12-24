@@ -3651,7 +3651,7 @@ name = "skerry"
 version = "2.3.0"
 dependencies = [
  "arboard",
- "base64 0.22.1",
+ "base64 0.23.1",
  "clipboard-win",
  "flate2",
  "getrandom 0.4.3",

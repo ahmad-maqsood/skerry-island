@@ -115,6 +115,8 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   ...DEFAULT_LYRICS_SETTINGS,
   autoCopyOtp: DEFAULT_AUTO_COPY_OTP,
   gameDoNotDisturb: true,
+  gameHideIsland: true,
+  gameHideExceptions: [],
   ctrlWheelPages: false,
   rememberLastPage: false,
   // Clipboard: keep the original four-row island height on first launch.

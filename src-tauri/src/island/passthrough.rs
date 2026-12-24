@@ -32,7 +32,8 @@ pub(crate) fn start_cursor_passthrough_loop(window: WebviewWindow) {
             // A press that started on the island (selecting text, dragging a slider or a
             // scrollbar) keeps the window taking the mouse until it is released: passing clicks
             // through mid-drag ended the gesture and dropped the selection being made.
-            let is_inside = hwnd.is_none_or(cursor_is_inside_island)
+            // A hidden island is never hovered: it would open unseen and take the focus.
+            let is_inside = hwnd.is_none_or(|hwnd| win32::window::is_visible(hwnd) && cursor_is_inside_island(hwnd))
                 || (!ignoring_cursor && win32::input::is_left_button_down());
             let should_ignore = !is_inside;
 
