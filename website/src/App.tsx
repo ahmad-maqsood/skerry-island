@@ -289,6 +289,12 @@ export default function App() {
             className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#4B5563] dark:text-[#9AA4B4]"
           >
             <a
+              href={`${import.meta.env.BASE_URL}privacy/`}
+              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
+            >
+              Privacy Policy
+            </a>
+            <a
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
