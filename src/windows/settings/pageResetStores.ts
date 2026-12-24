@@ -22,8 +22,9 @@ import type { ResettablePage } from "./pageDefaults";
  */
 export async function resetPageStores(page: ResettablePage, notifications: SystemNotificationsController): Promise<void> {
   switch (page) {
-    case "behavior":
+    case "shortcuts":
       resetHideShortcut();
+      saveMusicShortcuts(normalizeMusicShortcuts(undefined));
       return;
     case "collapsed":
       // As on a fresh install: the cat walks where the time would be (they share the spot).

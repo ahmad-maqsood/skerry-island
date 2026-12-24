@@ -42,6 +42,16 @@ fn labels(island_visible: bool) -> Labels {
     }
 }
 
+/// The show / hide item with the hide / show keys on its right, where Windows puts shortcuts.
+fn toggle_text(island_visible: bool, keys: Option<&str>) -> String {
+    let toggle = labels(island_visible).toggle;
+    keys.map_or_else(|| toggle.to_string(), |keys| format!("{toggle}\t{keys}"))
+}
+
+fn current_toggle_text(island_visible: bool) -> String {
+    toggle_text(island_visible, island::hide_hotkey::visibility_keys().as_deref())
+}
+
 struct TrayMenu {
     toggle: MenuItem<Wry>,
     settings: MenuItem<Wry>,
@@ -54,8 +64,8 @@ struct TrayMenu {
 
 struct TrayState {
     language: Language,
-    /// The visibility the toggle text was last set for.
-    shown: bool,
+    /// The toggle item's text as last set.
+    shown: String,
     visibility: Visibility,
 }
 
@@ -65,16 +75,16 @@ fn island_visible(app: &AppHandle) -> bool {
         .unwrap_or(false)
 }
 
-/// Names the toggle item for the island's visibility now.
+/// Names the toggle item for the island's visibility and shortcut now.
 fn refresh(app: &AppHandle) {
     let Some(menu) = app.try_state::<TrayMenu>() else { return };
-    let visible = island_visible(app);
+    let text = current_toggle_text(island_visible(app));
     let mut state = menu.state.lock().unwrap_or_else(PoisonError::into_inner);
-    if state.shown == visible {
+    if state.shown == text {
         return;
     }
-    if menu.toggle.set_text(labels(visible).toggle).is_ok() {
-        state.shown = visible;
+    if menu.toggle.set_text(&text).is_ok() {
+        state.shown = text;
     }
 }
 
@@ -89,7 +99,7 @@ pub(crate) fn build_tray(app: &App) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", text.quit, true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&toggle, &settings, &updates, &reload, &separator, &hide_icon, &quit])?;
     app.manage(TrayMenu { toggle, settings, updates, reload, hide_icon, quit, state: Mutex::new(TrayState {
-        language: Language::English, shown: true, visibility: Visibility::default(),
+        language: Language::English, shown: text.toggle.to_string(), visibility: Visibility::default(),
     }) });
 
     let mut tray = TrayIconBuilder::with_id(TRAY_ID)
@@ -202,11 +212,13 @@ pub async fn set_tray_language(app: AppHandle, _language: String) -> Result<(), 
         let mut state = menu.state.lock().unwrap_or_else(PoisonError::into_inner);
         let visible = island_visible(app);
         let text = labels(visible);
-        for (item, label) in [(&menu.toggle, text.toggle), (&menu.settings, text.settings), (&menu.updates, text.updates), (&menu.reload, text.reload), (&menu.hide_icon, text.hide_icon), (&menu.quit, text.quit)] {
+        for (item, label) in [(&menu.settings, text.settings), (&menu.updates, text.updates), (&menu.reload, text.reload), (&menu.hide_icon, text.hide_icon), (&menu.quit, text.quit)] {
             item.set_text(label).map_err(|error| error.to_string())?;
         }
+        let toggle = current_toggle_text(visible);
+        menu.toggle.set_text(&toggle).map_err(|error| error.to_string())?;
         state.language = Language::English;
-        state.shown = visible;
+        state.shown = toggle;
         Ok(())
     }).await
 }
@@ -234,6 +246,12 @@ mod tests {
     fn the_toggle_names_what_it_will_do() {
         assert_eq!(labels(true).toggle, "Hide Island");
         assert_eq!(labels(false).toggle, "Show Island");
+    }
+
+    #[test]
+    fn the_toggle_shows_the_shortcut_when_there_is_one() {
+        assert_eq!(toggle_text(true, Some("Ctrl+Alt+H")), "Hide Island\tCtrl+Alt+H");
+        assert_eq!(toggle_text(false, None), "Show Island");
     }
 
     #[test]

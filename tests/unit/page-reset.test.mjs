@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS } from "../../src/features/appearance/settingsDefaults
 import { APPEARANCE_SETTING_KEYS } from "../../src/features/appearance/settings.ts";
 import { isResettablePage, pageIslandKeys, withPageDefaults } from "../../src/windows/settings/pageDefaults.ts";
 
-const PAGES = ["behavior", "collapsed", "todos", "music", "translation", "clipboard", "messages", "system", "controls"];
+const PAGES = ["behavior", "shortcuts", "collapsed", "todos", "music", "translation", "clipboard", "messages", "system", "controls"];
 
 test("the pages with a reset button are the ones with settings of their own", () => {
   for (const page of PAGES) assert.equal(isResettablePage(page), true, page);
