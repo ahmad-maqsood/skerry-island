@@ -26,9 +26,9 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
   if (category === "behavior") {
     check(titles(rowsOf(panel, "Opening & closing")).join() === "Open the island by,Collapse the open island,Reopen the last tab,Ctrl + wheel switches pages", "Behavior: opening, auto-collapse and Ctrl + wheel share a group");
     const game = () => rowsOf(panel, "Game mode");
-    check(titles(game()).join() === "Hide island in games,Quiet in full screen,Still show notifications", "Behavior: game mode has its own group, its notifications indented under it");
-    check(game()[2]?.classList.contains("settings-row--indent"), "Behavior: game-mode notifications hang indented under game mode");
-    const switches = game().slice(0, 2).map((row) => row.querySelector<HTMLInputElement>("[role='switch']")!);
+    check(titles(game()).join() === "Hide island in games,Keep the island over,Quiet in full screen,Still show notifications", "Behavior: game mode has its own group, its notifications indented under it");
+    check(game()[3]?.classList.contains("settings-row--indent"), "Behavior: game-mode notifications hang indented under game mode");
+    const switches = [game()[0], game()[2]].map((row) => row.querySelector<HTMLInputElement>("[role='switch']")!);
     for (const toggle of switches) await act(async () => toggle.click());
     check(game().length === 2, "Behavior: game-mode notifications hide while both game switches are off");
     for (const toggle of switches) await act(async () => toggle.click());

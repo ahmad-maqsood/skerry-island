@@ -3,10 +3,12 @@ export type GameModeSettings = {
   gameDoNotDisturb: boolean;
   /** While a full-screen app fills the island's monitor: the island is not shown at all. */
   gameHideIsland: boolean;
+  /** Full-screen apps the island is not hidden for. */
+  gameHideExceptions: string[];
 };
 
 /** Same shape as ForegroundFullscreen in api.ts, kept here so tests can import this file alone. */
-export type FullscreenState = { active: boolean; onIslandMonitor: boolean };
+export type FullscreenState = { active: boolean; onIslandMonitor: boolean; app?: string | null };
 
 export type GameModeEffects = {
   /** Hold back hover opening, hover focus and message previews. */
@@ -21,7 +23,8 @@ export type GameModeEffects = {
  * monitor, and a hidden island is always quiet.
  */
 export function gameModeEffects(fullscreen: FullscreenState, settings: GameModeSettings): GameModeEffects {
-  const hidden = fullscreen.active && fullscreen.onIslandMonitor && settings.gameHideIsland;
+  const excepted = Boolean(fullscreen.app) && settings.gameHideExceptions.includes(fullscreen.app!);
+  const hidden = fullscreen.active && fullscreen.onIslandMonitor && settings.gameHideIsland && !excepted;
   return {
     quiet: hidden || (fullscreen.active && settings.gameDoNotDisturb),
     hidden,

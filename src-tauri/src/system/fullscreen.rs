@@ -17,7 +17,7 @@ pub(crate) const FOREGROUND_FULLSCREEN_CHANGED_EVENT: &str = "foreground-fullscr
 const POLL_INTERVAL: Duration = Duration::from_millis(800);
 
 /// Mirrored by ForegroundFullscreen in src/windows/island/api.ts.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ForegroundFullscreen {
     /// A full-screen app (game, full-screen video, slides) is in the foreground.
@@ -27,6 +27,9 @@ pub struct ForegroundFullscreen {
     /// The desktop is clear: no app window is open on screen, however small (Win+D, or nothing
     /// running). One window anywhere, even a small one beside the desktop, makes this false.
     on_desktop: bool,
+    /// Executable name of the full-screen app, such as "vlc.exe"; None without one, or when its
+    /// process cannot be read.
+    app: Option<String>,
 }
 
 impl ForegroundFullscreen {
@@ -40,6 +43,7 @@ static STATE: Mutex<ForegroundFullscreen> = Mutex::new(ForegroundFullscreen {
     active: false,
     on_island_monitor: false,
     on_desktop: false,
+    app: None,
 });
 
 /// Shell windows that can sit in front covering a whole monitor without being an app in
@@ -98,7 +102,13 @@ fn read(app: &AppHandle) -> ForegroundFullscreen {
             .map_or(true, |island| {
                 win32::window::share_monitor(win32::window::foreground_window(), island)
             });
-    ForegroundFullscreen { active, on_island_monitor, on_desktop }
+    let app_name = active.then(|| executable_name(win32::process::window_process_id(foreground))).flatten();
+    ForegroundFullscreen { active, on_island_monitor, on_desktop, app: app_name }
+}
+
+fn executable_name(process_id: u32) -> Option<String> {
+    let path = win32::process::image_path(process_id)?;
+    path.rsplit('\\').next().map(str::to_owned)
 }
 
 pub(crate) fn start(app: &AppHandle) {
@@ -107,7 +117,7 @@ pub(crate) fn start(app: &AppHandle) {
         let next = read(&app);
         let changed = {
             let mut state = STATE.lock().unwrap_or_else(|poison| poison.into_inner());
-            std::mem::replace(&mut *state, next) != next
+            std::mem::replace(&mut *state, next.clone()) != next
         };
         if changed {
             let _ = app.emit(FOREGROUND_FULLSCREEN_CHANGED_EVENT, next);
@@ -119,7 +129,7 @@ pub(crate) fn start(app: &AppHandle) {
 /// The state at the last check.
 #[tauri::command]
 pub fn get_foreground_fullscreen() -> ForegroundFullscreen {
-    *STATE.lock().unwrap_or_else(|poison| poison.into_inner())
+    STATE.lock().unwrap_or_else(|poison| poison.into_inner()).clone()
 }
 
 #[cfg(test)]

@@ -12,6 +12,9 @@ export type SettingsLayoutText = {
   gameTitle: string;
   gameHide: string;
   gameHideHint: string;
+  gameExceptions: string;
+  gameExceptionsHint: string;
+  gameExceptionsEmpty: string;
   gameQuiet: string;
   gameQuietHint: string;
   resetToDefault: string;
@@ -31,6 +34,9 @@ export const en: SettingsLayoutText = {
   gameTitle: "Game mode",
   gameHide: "Hide island in games",
   gameHideHint: "While a full-screen game, video or slideshow fills the island's screen, the island is hidden. It comes back when you leave.",
+  gameExceptions: "Keep the island over",
+  gameExceptionsHint: "Switch on an app, such as a video player, to leave the island showing while it is full screen.",
+  gameExceptionsEmpty: "Apps you use in full screen are listed here, ready to switch on.",
   gameQuiet: "Quiet in full screen",
   gameQuietHint: "While a full-screen game, video or slideshow is in front, the island doesn't open on hover, take the focus or pop up messages.",
   resetToDefault: "Reset to default",

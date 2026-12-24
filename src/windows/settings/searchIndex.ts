@@ -50,6 +50,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "behavior", group: "Hide the island", title: "Hide / show shortcut" },
   { page: "behavior", group: "Game mode" },
   { page: "behavior", group: "Game mode", title: "Hide island in games" },
+  { page: "behavior", group: "Game mode", title: "Keep the island over", conditional: true },
   { page: "behavior", group: "Game mode", title: "Quiet in full screen" },
   { page: "behavior", group: "Game mode", title: "Still show notifications" },
   { page: "behavior", group: "Game mode", title: "Notification duration", conditional: true },

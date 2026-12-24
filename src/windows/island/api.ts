@@ -131,6 +131,8 @@ export type ForegroundFullscreen = {
   onIslandMonitor: boolean;
   /** The Windows desktop is in front. */
   onDesktop: boolean;
+  /** Executable name of the full-screen app, when it can be read. */
+  app: string | null;
 };
 
 /** The full-screen state at the last native check (every 800 ms). */

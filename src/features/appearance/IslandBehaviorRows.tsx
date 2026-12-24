@@ -6,6 +6,7 @@ import { SettingsNumberRow } from "../../components/settings/SettingsNumberRow";
 import { SettingsSliderRow } from "../../components/settings/SettingsSliderRow";
 import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { AUTO_COLLAPSE_SECONDS, GAME_NOTICE_SECONDS, MARGIN_Y, TUCK_DELAY_SECONDS } from "./settingsLimits";
+import { GameExceptionRows } from "./GameExceptionRows";
 import type { ExpandTrigger, IslandSettings } from "./types";
 
 type RowsProps = {
@@ -120,6 +121,7 @@ export function GameModeRow({ settings, onSettingsChange }: RowsProps) {
       checked={settings.gameHideIsland}
       onChange={(gameHideIsland) => onSettingsChange({ ...settings, gameHideIsland })}
     />
+    {settings.gameHideIsland && <GameExceptionRows settings={settings} onSettingsChange={onSettingsChange} />}
     <SettingsToggleRow
       title={layout.gameQuiet}
       description={layout.gameQuietHint}

@@ -71,6 +71,9 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     // Game mode: on unless turned off. Tucking while full screen stays at its default (off).
     gameDoNotDisturb: settings?.gameDoNotDisturb !== false,
     gameHideIsland: settings?.gameHideIsland !== false,
+    gameHideExceptions: Array.isArray(settings?.gameHideExceptions)
+      ? [...new Set(settings.gameHideExceptions.filter((app): app is string => typeof app === "string" && app !== ""))]
+      : [],
     musicWavesStillWithSystem: settings?.musicWavesStillWithSystem === true,
     // New in 3.2.6 and off unless switched on.
     ctrlWheelPages: settings?.ctrlWheelPages === true,

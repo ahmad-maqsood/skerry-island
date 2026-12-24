@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { rememberFullscreenApp } from "../../features/appearance/fullscreenApps";
 import { getForegroundFullscreen, listenForegroundFullscreen, setIslandGameHide, setIslandGameQuiet } from "./api";
 import { gameModeEffects, type FullscreenState, type GameModeEffects, type GameModeSettings } from "./gameMode";
 import type { IslandMode } from "./types";
@@ -49,6 +50,11 @@ export function useGameMode(
       unlisten?.();
     };
   }, [watching]);
+
+  const seenApp = settings.gameHideIsland && fullscreen.active && fullscreen.onIslandMonitor ? fullscreen.app : null;
+  useEffect(() => {
+    if (seenApp) rememberFullscreenApp(seenApp);
+  }, [seenApp]);
 
   useEffect(() => {
     if (effects.quiet && modeRef.current === "expanded") collapseIsland();
