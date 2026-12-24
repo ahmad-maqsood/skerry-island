@@ -11,9 +11,9 @@ export type SettingsShortcutsText = {
   music: { playPause: string; previous: string; next: string };
   clear: string;
   unassigned: string;
-  /** Settings → Behavior → Minimize the island. */
+  /** Settings → Shortcuts → Minimize the island. */
   hide: { title: string; enable: string; enableHint: (shortcut: string) => string; keys: string; footer: string };
-  /** Settings → Behavior → Hide the island. */
+  /** Settings → Shortcuts → Hide the island. */
   visibility: SettingsShortcutsText["hide"];
 };
 

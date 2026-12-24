@@ -19,6 +19,8 @@ const PAGE_ISLAND_KEYS = {
     "tuckStyle", "tuckEdgeHeight",
     "gameHideIsland", "gameHideExceptions", "gameDoNotDisturb", "gameShowNotices", "gameNoticeSeconds",
   ],
+  // The keys live outside the island settings (pageResetStores.ts).
+  shortcuts: [],
   collapsed: [
     "collapsedLayout", "collapsedHidden", "collapsedPriority", "collapsedShowCover",
     "collapsedAutoWidth", "collapsedWidth", "collapsedHeight", "collapsedPadding",

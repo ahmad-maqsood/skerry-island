@@ -12,7 +12,7 @@ function load(kind: ShortcutKind) {
   return normalizeHideShortcut(readJson(storageKey), defaultShortcut);
 }
 
-/** Settings → Behavior → Reset page: both shortcuts are on with their default keys again. */
+/** Settings → Shortcuts → Reset page: both shortcuts are on with their default keys again. */
 export function resetHideShortcut() {
   for (const { storageKey, defaultShortcut } of Object.values(SHORTCUT_KINDS)) {
     writeJson(storageKey, normalizeHideShortcut(undefined, defaultShortcut));

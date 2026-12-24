@@ -238,8 +238,13 @@ if (!automated) {
     // In the app, clicking into a window that was not active makes WebView2 put the focus
     // back where it was before (wry's WM_SETFOCUS handler), so the keys arrive somewhere
     // other than the record button: they go to the focused sidebar item here.
+    const group = (title: string) => [...document.querySelectorAll<HTMLElement>(".editor-panel .settings-group")]
+      .find((item) => item.querySelector(".settings-group__title")?.textContent === title)!;
+    let shortcutGroup = "Translation";
+    const recordButton = () => group(shortcutGroup).querySelector<HTMLButtonElement>(".shortcut-record-button")!;
+    const errorText = () => group(shortcutGroup).querySelector(".shortcut-control__error")?.textContent ?? "";
     const record = async (init: KeyboardEventInit, { focusMoves = true, releaseOnly = false } = {}) => {
-      const button = element<HTMLButtonElement>(".editor-panel .shortcut-record-button");
+      const button = recordButton();
       await act(async () => { button.focus(); button.click(); });
       if (focusMoves) await act(async () => { element<HTMLButtonElement>(".settings-sidebar__item[data-category='general']").focus(); });
       const target = document.activeElement ?? document.body;
@@ -248,11 +253,11 @@ if (!automated) {
       await act(async () => { if (!releaseOnly) press("keydown"); press("keyup"); });
       await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
     };
-    const recordButtonText = () => element(".editor-panel .shortcut-record-button").textContent;
+    const recordButtonText = () => recordButton().textContent;
     const storedShortcut = () => (JSON.parse(localStorage.getItem("skerry-translation-settings") ?? "{}") as { shortcut?: string }).shortcut;
     // The default provider (Google) needs no model; the model field only exists for a keyed one.
     localStorage.setItem("skerry-translation-settings", JSON.stringify({ provider: "openai" }));
-    await openPage("translation");
+    await openPage("shortcuts");
     await record({ key: "!", code: "Digit1", ctrlKey: true, shiftKey: true }, { focusMoves: false });
     check(translationShortcutCalls[translationShortcutCalls.length - 1] === "Ctrl+Shift+1" && storedShortcut() === "Ctrl+Shift+1",
       "Recording Ctrl+Shift+1 registers and saves Ctrl+Shift+1, not the shifted symbol");
@@ -265,35 +270,37 @@ if (!automated) {
     check(storedShortcut() === "Ctrl+Alt+J", "Keys pressed with IME input on record by their physical key");
     await record({ key: "q", code: "KeyQ", ctrlKey: true, altKey: true });
     check(storedShortcut() === "Ctrl+Alt+J" && recordButtonText() === "Ctrl+Alt+J"
-      && element(".shortcut-control__error").textContent === "Ctrl+Alt+Q could not be set as a global shortcut; another program may be using it. Choose another. Still using Ctrl+Alt+J.",
+      && errorText() === "Ctrl+Alt+Q could not be set as a global shortcut; another program may be using it. Choose another. Still using Ctrl+Alt+J.",
       "Keys Windows refuses keep the old shortcut and say so in the interface language");
     // Another program's hotkey (NetEase Cloud Music's Ctrl+Alt+M) brings up its window mid-combination.
-    await act(async () => { element<HTMLButtonElement>(".editor-panel .shortcut-record-button").click(); });
+    await act(async () => { recordButton().click(); });
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", code: "AltLeft", ctrlKey: true, altKey: true, bubbles: true, cancelable: true }));
       window.dispatchEvent(new Event("blur"));
       await new Promise(resolve => setTimeout(resolve, 300));
     });
     check(storedShortcut() === "Ctrl+Alt+J" && recordButtonText() === "Ctrl+Alt+J"
-      && element(".shortcut-control__error").textContent?.startsWith("That combination belongs to another program"),
+      && errorText().startsWith("That combination belongs to another program"),
       "Another program taking the keys mid-combination stops recording and says so");
+    await openPage("translation");
     await type(element<HTMLInputElement>("input[aria-label='Model']"), "demo-model");
+    await openPage("shortcuts");
     check(storedShortcut() === "Ctrl+Alt+J" && recordButtonText() === "Ctrl+Alt+J",
       "Editing the model afterwards keeps the new translation shortcut");
-    await openPage("clipboard");
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+    shortcutGroup = "Clipboard & files";
     await record({ key: "?", code: "Slash", ctrlKey: true, shiftKey: true });
     const clipboardSaved = commands.lastIndexOf("set_clipboard_history_settings") >= 0;
     check(clipboardSaved && recordButtonText() === "Ctrl+Shift+/",
       "Recording Ctrl+Shift+/ for clipboard history saves it");
     await record({ key: "J", code: "KeyJ", ctrlKey: true, altKey: true });
-    check(element(".shortcut-control__error").textContent?.includes("Ctrl+Alt+J"), "Keys translation already uses are refused for clipboard history");
-    // Reopening the pages reads the keys back from where they are kept.
-    await openPage("translation");
-    check(recordButtonText() === "Ctrl+Alt+J", "The translation page shows the recorded shortcut when opened again");
-    await openPage("clipboard");
+    check(errorText().includes("Ctrl+Alt+J"), "Keys translation already uses are refused for clipboard history");
+    // Reopening the page reads the keys back from where they are kept.
+    await openPage("general");
+    await openPage("shortcuts");
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
-    check(recordButtonText() === "Ctrl+Shift+/", `The clipboard page shows the recorded shortcut when opened again (${recordButtonText()})`);
+    check(recordButtonText() === "Ctrl+Shift+/", `The shortcuts page shows the recorded clipboard shortcut when opened again (${recordButtonText()})`);
+    shortcutGroup = "Translation";
+    check(recordButtonText() === "Ctrl+Alt+J", "The shortcuts page shows the recorded translation shortcut when opened again");
 
     // About: links section and quit button
     await openPage("about");

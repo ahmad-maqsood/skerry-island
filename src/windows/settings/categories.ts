@@ -2,6 +2,7 @@
 const ALL_SETTINGS_CATEGORIES = [
   "general",
   "behavior",
+  "shortcuts",
   "appearance",
   "collapsed",
   "todos",
@@ -28,7 +29,7 @@ export type SettingsGroup = "basics" | "features";
  * of the list.
  */
 export const SETTINGS_GROUPS: readonly { label: SettingsGroup | null; categories: readonly SettingsCategory[] }[] = [
-  { label: "basics", categories: ["general", "behavior", "appearance", "collapsed"] },
+  { label: "basics", categories: ["general", "behavior", "shortcuts", "appearance", "collapsed"] },
   { label: "features", categories: ["todos", "music", "translation", "clipboard", "messages", "system", "controls", "advanced"] },
   { label: null, categories: ["plugins", "changelog", "about"] },
 ];

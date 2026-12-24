@@ -4,11 +4,11 @@ import { act } from "react";
 
 const GROUPS: Record<string, string[]> = {
   general: ["Startup & language", "Island tabs", "Backup & transfer"],
-  behavior: ["Opening & closing", "Position", "Tuck to the edge", "Tucked appearance", "Minimize the island", "Hide the island", "Game mode"],
+  behavior: ["Opening & closing", "Position", "Tuck to the edge", "Tucked appearance", "Game mode"],
   appearance: ["Theme", "Colors", "Text", "Size", "Corners", "Appearance presets"],
   collapsed: ["On the island", "Island display priority", "Clock & Weather", "Pixel pets", "Privacy"],
   todos: ["Tasks", "Focus timer", "Collapsed island", "Save location"],
-  clipboard: ["What's saved", "Display & window", "Shortcuts", "Storage", "File shelf"],
+  clipboard: ["What's saved", "Display & window", "Storage", "File shelf"],
 };
 
 /** Row titles of the group with this title. */
