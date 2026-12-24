@@ -31,6 +31,7 @@ const KNOWN: readonly (readonly [RegExp, string])[] = [
   [/pandora/, "Pandora"],
   [/audible/, "Audible"],
   [/musicbee/, "MusicBee"],
+  [/metrolist/, "Metrolist"],
   [/^cider(\.exe)?$|\.cider_/, "Cider"],
   [/foobar/, "foobar2000"],
   [/aimp/, "AIMP"],
