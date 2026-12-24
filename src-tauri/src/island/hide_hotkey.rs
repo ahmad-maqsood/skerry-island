@@ -54,10 +54,12 @@ struct State {
     pending: Vec<Request>,
     registered: [Option<Keys>; 2],
     error: [Option<String>; 2],
+    /// The registered hide / show keys as written in menus, for the tray.
+    visibility_keys: Option<String>,
 }
 
 static STATE: Mutex<State> = Mutex::new(State {
-    app: None, window: None, started: false, pending: Vec::new(), registered: [None; 2], error: [None, None],
+    app: None, window: None, started: false, pending: Vec::new(), registered: [None; 2], error: [None, None], visibility_keys: None,
 });
 
 fn state() -> MutexGuard<'static, State> {
@@ -82,6 +84,11 @@ pub fn get_island_visibility_shortcut_error() -> Result<Option<String>, String> 
 #[tauri::command]
 pub async fn set_island_hide_shortcut(app: AppHandle, enabled: bool, shortcut: String) -> Result<(), String> {
     change(app, Slot::Minimize, enabled, shortcut).await
+}
+
+/// The hide / show keys that work right now, if any.
+pub(crate) fn visibility_keys() -> Option<String> {
+    state().visibility_keys.clone()
 }
 
 /// The same contract as `set_island_hide_shortcut`, for the hide / show shortcut.
@@ -128,6 +135,7 @@ fn fail(error: &str) {
     state.started = false;
     state.window = None;
     state.registered = [None; 2];
+    state.visibility_keys = None;
     state.error = [Some(error.to_string()), Some(error.to_string())];
     for request in state.pending.drain(..) {
         let _ = request.reply.send(Err(error.to_string()));
@@ -198,6 +206,14 @@ fn apply(window: HWND) {
             hotkey::register(window, id, modifiers, key_code).map_err(|error| error.to_string())
         });
         state.registered[slot] = registered;
+        if matches!(request.slot, Slot::Visibility) {
+            // A refused change leaves the old keys, and their label, in place.
+            if registered.is_none() {
+                state.visibility_keys = None;
+            } else if outcome.is_ok() {
+                state.visibility_keys = parse_shortcut_binding(&request.shortcut).map(|binding| binding.label);
+            }
+        }
         // The lasting status is about having no working keys; a refused change that left the
         // old ones working is only reported to whoever asked for it.
         state.error[slot] = if registered.is_none() { outcome.clone().err() } else { None };
