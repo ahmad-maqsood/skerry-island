@@ -115,15 +115,21 @@ export function GameModeRow({ settings, onSettingsChange }: RowsProps) {
   return (
     <>
     <SettingsToggleRow
+      title={layout.gameHide}
+      description={layout.gameHideHint}
+      checked={settings.gameHideIsland}
+      onChange={(gameHideIsland) => onSettingsChange({ ...settings, gameHideIsland })}
+    />
+    <SettingsToggleRow
       title={layout.gameQuiet}
       description={layout.gameQuietHint}
       checked={settings.gameDoNotDisturb}
       onChange={(gameDoNotDisturb) => onSettingsChange({ ...settings, gameDoNotDisturb })}
     />
     {/* Notices in game mode only matter while it is on (noticeRules.ts), so they hang under it. */}
-    {settings.gameDoNotDisturb && <SettingsToggleRow indent title={labels.gameNotices} description={labels.gameNoticesHint} checked={settings.gameShowNotices}
+    {(settings.gameDoNotDisturb || settings.gameHideIsland) && <SettingsToggleRow indent title={labels.gameNotices} description={labels.gameNoticesHint} checked={settings.gameShowNotices}
       onChange={(gameShowNotices) => onSettingsChange({ ...settings, gameShowNotices })} />}
-    {settings.gameDoNotDisturb && settings.gameShowNotices && <SettingsSliderRow indent title={labels.gameNoticeSeconds} value={settings.gameNoticeSeconds}
+    {(settings.gameDoNotDisturb || settings.gameHideIsland) && settings.gameShowNotices && <SettingsSliderRow indent title={labels.gameNoticeSeconds} value={settings.gameNoticeSeconds}
       min={GAME_NOTICE_SECONDS.min} max={GAME_NOTICE_SECONDS.max} step={GAME_NOTICE_SECONDS.step}
       format={(value) => `${value} ${t.settings.expand.secondsUnit}`} defaultValue={GAME_NOTICE_SECONDS.default}
       resetLabel={layout.resetToDefault} onChange={(gameNoticeSeconds) => onSettingsChange({ ...settings, gameNoticeSeconds })} />}

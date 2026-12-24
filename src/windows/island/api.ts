@@ -139,6 +139,11 @@ export function setIslandGameQuiet(quiet: boolean) {
   return invoke("set_island_game_quiet", { quiet });
 }
 
+/** Hides or restores the island for a full-screen app; see set_island_game_hide in island/mod.rs. */
+export function setIslandGameHide(covering: boolean, notice: boolean) {
+  return invoke("set_island_game_hide", { covering, notice });
+}
+
 export function getForegroundFullscreen() {
   return invoke<ForegroundFullscreen>("get_foreground_fullscreen");
 }

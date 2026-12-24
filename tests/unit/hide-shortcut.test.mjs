@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_HIDE_SHORTCUT, normalizeHideShortcut } from "../../src/features/hide-shortcut/model.ts";
+import { DEFAULT_HIDE_SHORTCUT, DEFAULT_VISIBILITY_SHORTCUT, normalizeHideShortcut } from "../../src/features/hide-shortcut/model.ts";
 import { collectShortcutOwners, findShortcutOwner } from "../../src/windows/settings/shortcutConflicts.ts";
 
 test("the hide shortcut is on with its default keys until changed", () => {
@@ -17,4 +17,9 @@ test("the hide shortcut's keys are taken only while it is on", () => {
   });
   assert.equal(findShortcutOwner(DEFAULT_HIDE_SHORTCUT, owners(true), "clipboard"), "Hide");
   assert.equal(findShortcutOwner(DEFAULT_HIDE_SHORTCUT, owners(false), "clipboard"), null);
+});
+
+test("the hide / show shortcut has its own default keys", () => {
+  assert.notEqual(DEFAULT_VISIBILITY_SHORTCUT, DEFAULT_HIDE_SHORTCUT);
+  assert.deepEqual(normalizeHideShortcut(undefined, DEFAULT_VISIBILITY_SHORTCUT), { enabled: true, shortcut: DEFAULT_VISIBILITY_SHORTCUT });
 });

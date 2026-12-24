@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getForegroundFullscreen, listenForegroundFullscreen, setIslandGameQuiet } from "./api";
+import { getForegroundFullscreen, listenForegroundFullscreen, setIslandGameHide, setIslandGameQuiet } from "./api";
 import { gameModeEffects, type FullscreenState, type GameModeEffects, type GameModeSettings } from "./gameMode";
 import type { IslandMode } from "./types";
 
@@ -23,7 +23,7 @@ export function useGameMode(
   settings: GameModeSettings,
   { mode, collapseIsland }: GameModeActions,
 ): GameModeEffects {
-  const watching = settings.gameDoNotDisturb;
+  const watching = settings.gameDoNotDisturb || settings.gameHideIsland;
   const [fullscreen, setFullscreen] = useState<FullscreenState>(NOT_FULLSCREEN);
   const effects = gameModeEffects(watching ? fullscreen : NOT_FULLSCREEN, settings);
   const modeRef = useRef(mode);
@@ -60,4 +60,11 @@ export function useGameMode(
   }, [effects.quiet]);
 
   return effects;
+}
+
+/** Hides the island's window over a game, bringing it out while `notice` needs to be seen. */
+export function useGameHide(hidden: boolean, notice: boolean) {
+  useEffect(() => {
+    void setIslandGameHide(hidden, hidden && notice).catch(logError);
+  }, [hidden, notice]);
 }

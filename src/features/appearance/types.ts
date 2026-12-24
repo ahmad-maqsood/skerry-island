@@ -210,6 +210,7 @@ export type IslandSettings = {
   pageOrder: PageDot[];
   /** While a full-screen app (game, video, slides) is in front: no hover opening or focus, no message pop-ups. */
   gameDoNotDisturb: boolean;
+  gameHideIsland: boolean;
   /** Ctrl + mouse wheel over the expanded island switches its page. */
   ctrlWheelPages: boolean;
   /** Expanding reopens the tab last shown instead of the first one in the header (off by default). */

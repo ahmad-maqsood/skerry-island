@@ -1,6 +1,7 @@
-//! The global shortcut that minimizes the island, owned by a message-only window. It works while
-//! the island is hidden. The "hide" in the module and command names is from when it hid the
-//! island; they are kept as external contracts.
+//! The island's two global shortcuts, owned by one message-only window: minimize to the edge, and
+//! hide / show. Both work while the island is hidden. The "hide" in the module name and in the
+//! minimize command names is from when that shortcut hid the island; they are kept as external
+//! contracts, and the hide / show shortcut is named "visibility".
 
 use std::{sync::{Mutex, MutexGuard, PoisonError}, thread};
 use tauri::{AppHandle, Emitter};
@@ -15,14 +16,32 @@ use crate::{clipboard_history::parse_shortcut_binding, win32::{hotkey, message_w
 // Mirrored in src/features/hide-shortcut/api.ts.
 const STATUS_EVENT: &str = "island-hide-shortcut-status";
 const REFRESH_MESSAGE: u32 = WM_APP + 0x65;
+const VISIBILITY_STATUS_EVENT: &str = "island-visibility-shortcut-status";
 const HOTKEY_ID: i32 = 0x4648;
+const VISIBILITY_HOTKEY_ID: i32 = 0x4649;
 const CLASS_NAME: &str = "SkerryIslandHideHotkey";
 
 /// `MOD_*` bits and the virtual key code of a registered combination.
 type Keys = (u32, u32);
 
+#[derive(Clone, Copy)]
+enum Slot { Minimize, Visibility }
+
+const SLOTS: [Slot; 2] = [Slot::Minimize, Slot::Visibility];
+
+impl Slot {
+    fn id(self) -> i32 {
+        match self { Slot::Minimize => HOTKEY_ID, Slot::Visibility => VISIBILITY_HOTKEY_ID }
+    }
+
+    fn status_event(self) -> &'static str {
+        match self { Slot::Minimize => STATUS_EVENT, Slot::Visibility => VISIBILITY_STATUS_EVENT }
+    }
+}
+
 /// A change waiting for the hotkey thread, and where to report how it went.
 struct Request {
+    slot: Slot,
     enabled: bool,
     shortcut: String,
     reply: oneshot::Sender<Result<(), String>>,
@@ -33,12 +52,12 @@ struct State {
     window: Option<isize>,
     started: bool,
     pending: Vec<Request>,
-    registered: Option<Keys>,
-    error: Option<String>,
+    registered: [Option<Keys>; 2],
+    error: [Option<String>; 2],
 }
 
 static STATE: Mutex<State> = Mutex::new(State {
-    app: None, window: None, started: false, pending: Vec::new(), registered: None, error: None,
+    app: None, window: None, started: false, pending: Vec::new(), registered: [None; 2], error: [None, None],
 });
 
 fn state() -> MutexGuard<'static, State> {
@@ -48,7 +67,13 @@ fn state() -> MutexGuard<'static, State> {
 /// Why the keys could not be registered, or null while they are registered or switched off.
 #[tauri::command]
 pub fn get_island_hide_shortcut_error() -> Result<Option<String>, String> {
-    Ok(state().error.clone())
+    Ok(state().error[Slot::Minimize as usize].clone())
+}
+
+/// The same for the hide / show shortcut.
+#[tauri::command]
+pub fn get_island_visibility_shortcut_error() -> Result<Option<String>, String> {
+    Ok(state().error[Slot::Visibility as usize].clone())
 }
 
 /// The main webview supplies the saved setting at startup and whenever it changes; Settings
@@ -56,6 +81,16 @@ pub fn get_island_hide_shortcut_error() -> Result<Option<String>, String> {
 /// registered leave the previous ones working.
 #[tauri::command]
 pub async fn set_island_hide_shortcut(app: AppHandle, enabled: bool, shortcut: String) -> Result<(), String> {
+    change(app, Slot::Minimize, enabled, shortcut).await
+}
+
+/// The same contract as `set_island_hide_shortcut`, for the hide / show shortcut.
+#[tauri::command]
+pub async fn set_island_visibility_shortcut(app: AppHandle, enabled: bool, shortcut: String) -> Result<(), String> {
+    change(app, Slot::Visibility, enabled, shortcut).await
+}
+
+async fn change(app: AppHandle, slot: Slot, enabled: bool, shortcut: String) -> Result<(), String> {
     let (reply, result) = oneshot::channel();
     let (window, start) = {
         let mut state = state();
@@ -64,7 +99,7 @@ pub async fn set_island_hide_shortcut(app: AppHandle, enabled: bool, shortcut: S
         if !state.started && !enabled {
             return Ok(());
         }
-        state.pending.push(Request { enabled, shortcut, reply });
+        state.pending.push(Request { slot, enabled, shortcut, reply });
         let start = !state.started;
         state.started = true;
         (state.window, start)
@@ -92,8 +127,8 @@ fn fail(error: &str) {
     let mut state = state();
     state.started = false;
     state.window = None;
-    state.registered = None;
-    state.error = Some(error.to_string());
+    state.registered = [None; 2];
+    state.error = [Some(error.to_string()), Some(error.to_string())];
     for request in state.pending.drain(..) {
         let _ = request.reply.send(Err(error.to_string()));
     }
@@ -102,7 +137,9 @@ fn fail(error: &str) {
 
 fn publish(state: &State) {
     if let Some(app) = &state.app {
-        let _ = app.emit(STATUS_EVENT, &state.error);
+        for slot in SLOTS {
+            let _ = app.emit(slot.status_event(), &state.error[slot as usize]);
+        }
     }
 }
 
@@ -145,9 +182,10 @@ fn swap_keys(
 fn apply(window: HWND) {
     let mut state = state();
     for request in std::mem::take(&mut state.pending) {
-        let previous = state.registered.take();
+        let (slot, id) = (request.slot as usize, request.slot.id());
+        let previous = state.registered[slot].take();
         if previous.is_some() {
-            let _ = hotkey::unregister(window, HOTKEY_ID);
+            let _ = hotkey::unregister(window, id);
         }
         let wanted = if request.enabled {
             parse_shortcut_binding(&request.shortcut)
@@ -157,23 +195,27 @@ fn apply(window: HWND) {
             Ok(None)
         };
         let (registered, outcome) = swap_keys(previous, wanted, |(modifiers, key_code)| {
-            hotkey::register(window, HOTKEY_ID, modifiers, key_code).map_err(|error| error.to_string())
+            hotkey::register(window, id, modifiers, key_code).map_err(|error| error.to_string())
         });
-        state.registered = registered;
+        state.registered[slot] = registered;
         // The lasting status is about having no working keys; a refused change that left the
         // old ones working is only reported to whoever asked for it.
-        state.error = if registered.is_none() { outcome.clone().err() } else { None };
+        state.error[slot] = if registered.is_none() { outcome.clone().err() } else { None };
         let _ = request.reply.send(outcome);
     }
     publish(&state);
 }
 
-fn pressed() {
+fn pressed(slot: Slot) {
     let Some(app) = state().app.clone() else { return };
     // Window changes run on the UI thread, as the tray's Show / Hide item does.
     let queued = app.clone();
-    if let Err(error) = app.run_on_main_thread(move || super::minimize_by_shortcut(&queued)) {
-        eprintln!("failed to minimize the island: {error}");
+    let action = move || match slot {
+        Slot::Minimize => super::minimize_by_shortcut(&queued),
+        Slot::Visibility => super::toggle_visibility_by_shortcut(&queued),
+    };
+    if let Err(error) = app.run_on_main_thread(action) {
+        eprintln!("failed to run an island shortcut: {error}");
     }
 }
 
@@ -181,7 +223,8 @@ struct HideHotkeyWindow;
 impl WindowMessages for HideHotkeyWindow {
     fn handle(window: HWND, message: u32, wparam: WPARAM, _: LPARAM) -> Option<LRESULT> {
         match message {
-            WM_HOTKEY if wparam.0 == HOTKEY_ID as usize => pressed(),
+            WM_HOTKEY if wparam.0 == HOTKEY_ID as usize => pressed(Slot::Minimize),
+            WM_HOTKEY if wparam.0 == VISIBILITY_HOTKEY_ID as usize => pressed(Slot::Visibility),
             REFRESH_MESSAGE => apply(window),
             _ => return None,
         }

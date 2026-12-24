@@ -17,7 +17,7 @@ const PAGE_ISLAND_KEYS = {
     "autoTuck", "alwaysShowOnDesktop", "showMinimizeButton", "tuckDelaySeconds",
     "keepVisibleWhileLyrics", "keepVisibleWhileTodoRunning",
     "tuckStyle", "tuckEdgeHeight",
-    "gameDoNotDisturb", "gameShowNotices", "gameNoticeSeconds",
+    "gameHideIsland", "gameDoNotDisturb", "gameShowNotices", "gameNoticeSeconds",
   ],
   collapsed: [
     "collapsedLayout", "collapsedHidden", "collapsedPriority", "collapsedShowCover",
