@@ -441,7 +441,7 @@ For instructions on reporting security vulnerabilities, please refer to [SECURIT
 
 ## Licence and Credits
 
-Developed by [Ahmad Maqsood](https://ahmad-maqsood.github.io/ahmad-maqsood/).
+Developed by [Ahmad Maqsood](https://github.com/ahmad-maqsood).
 
 Skerry's main application is a modified derivative of [Fly Island](https://github.com/flyl1u/fly-island) and is distributed under [GNU GPL-3.0-only](LICENSE). The project-origin and modification history are recorded in [NOTICE.md](NOTICE.md).
 
