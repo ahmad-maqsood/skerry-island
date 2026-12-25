@@ -8,7 +8,8 @@
 //   pnpm screenshots --push              then commit the new pictures into docs/assets/screenshots and push
 //                                        the checked-out branch (--branch=<name> names another; push-screenshots.mjs)
 //
-// Every picture is 16:9 (the Microsoft Store gallery shows that shape; the README uses the same files).
+// Every picture is 16:9 (the Microsoft Store gallery shows that shape). The README shows a close crop
+// of each, written to a "readme" folder beside them, so the island is not lost in empty desktop.
 //
 // The production React components render over the fictional fixtures in
 // tests/screenshots/demoData.ts (the OS-facing Tauri commands are mocked). Each page is drawn at
@@ -52,9 +53,27 @@ const THEMES = [
   { material: "liquidGlass", label: "Liquid Glass" },
   { material: "frostedGlass", label: "Frosted Glass" },
 ];
+/** Desktop left around the island in the README crop, in CSS px. */
+const README_PADDING = 24;
 const SCENE_TIMEOUT_MS = 60_000;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The README crop: the island with a little desktop around it, never outside the page. */
+export function readmeClip(box, viewport = VIEWPORT) {
+  const x = Math.max(box.x - README_PADDING, 0);
+  const y = Math.max(box.y - README_PADDING, 0);
+  const right = Math.min(box.x + box.width + README_PADDING, viewport.width);
+  const bottom = Math.min(box.y + box.height + README_PADDING, viewport.height);
+  return snapClip({ x, y, width: right - x, height: bottom - y });
+}
+
+/** The current page's pixels inside `clip`, as a PNG. */
+async function capture(session, clip, name) {
+  const { data } = await session.send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 }, captureBeyondViewport: false });
+  if (!data) throw new Error(`The browser returned no image for "${name}".`);
+  return Buffer.from(data, "base64");
+}
 
 export function parseArgs(argv) {
   const options = {};
@@ -145,9 +164,8 @@ async function shoot(session, shot, extra, scale, tight = false) {
   // Fonts and the last transitions settle before the pixels are taken.
   await evaluate(session, "document.fonts.ready.then(() => true)", true);
   await sleep(400);
-  const { data } = await session.send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 }, captureBeyondViewport: false });
-  if (!data) throw new Error(`The browser returned no image for "${shot.scene}".`);
-  return Buffer.from(data, "base64");
+  const png = await capture(session, clip, shot.scene);
+  return { png, readme: tight ? png : await capture(session, readmeClip(box), shot.scene) };
 }
 
 /** The desktop colour the scenes draw with ?wallpaper=1 (tests/screenshots/scene.html). */
@@ -177,8 +195,9 @@ async function composeThemes(session, parts, scale) {
     document.body.innerHTML = ${JSON.stringify(cards)};
     Promise.all([...document.images].map((image) => image.decode())).then(() => document.fonts.ready).then(() => true)`, true);
   await sleep(200);
-  const { data } = await session.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width, height, scale: 1 } });
-  return Buffer.from(data, "base64");
+  const png = await capture(session, { x: 0, y: 0, width, height }, "themes");
+  const row = { x: gap - README_PADDING, y: top - README_PADDING, width: width - 2 * (gap - README_PADDING), height: cardHeight + 60 + 2 * README_PADDING };
+  return { png, readme: await capture(session, snapClip(row), "themes") };
 }
 
 async function main() {
@@ -190,7 +209,9 @@ async function main() {
   // With --push the branch is settled before the capture, so a detached HEAD fails now, not after minutes of work.
   const push = argv.includes("--push") ? { run: gitRunner(root) } : null;
   if (push) push.branch = resolveBranch(push.run, options.branch);
+  const readmeOut = path.join(out, "..", path.basename(out) === "screenshots" ? "readme" : `${path.basename(out)}-readme`);
   mkdirSync(out, { recursive: true });
+  mkdirSync(readmeOut, { recursive: true });
   // The regression helper serves this checkout with Vite and drives a headless browser over the
   // DevTools protocol. Its first page only proves the server answers.
   await withRegressionBrowser(root, "island-tour.html", async ({ session, base }) => {
@@ -198,24 +219,27 @@ async function main() {
       const started = Date.now();
       const target = path.join(out, shot.file);
       const look = { wallpaper: "1" };
-      let png;
+      let images;
       if (shot.scene === "themes") {
         const parts = [];
         for (const { material, label } of THEMES) {
           const messages = { scene: "messages" };
-          parts.push({ label, png: await shoot(session, messages, { url: sceneUrl(base, messages, { ...look, material }) }, scale, true) });
+          const { png } = await shoot(session, messages, { url: sceneUrl(base, messages, { ...look, material }) }, scale, true);
+          parts.push({ label, png });
         }
-        png = await composeThemes(session, parts, Math.min(scale, 2));
+        images = await composeThemes(session, parts, Math.min(scale, 2));
       } else {
-        png = await shoot(session, shot, { url: sceneUrl(base, shot, look) }, scale);
+        images = await shoot(session, shot, { url: sceneUrl(base, shot, look) }, scale);
       }
+      const { png, readme } = images;
       writeFileSync(target, png);
+      writeFileSync(path.join(readmeOut, shot.file), readme);
       const { width, height } = pngSize(png);
       console.log(`✓ ${shot.file}  ${width}×${height}px  ${Math.round(statSync(target).size / 1024)} KB  ${((Date.now() - started) / 1000).toFixed(1)}s`);
     }
   });
   console.log(`Captured ${shots.length} screenshot(s) at ${scale}x into ${path.relative(root, out) || "."}.`);
-  if (push) pushScreenshots({ root, files: shots.map((shot) => path.join(out, shot.file)), branch: push.branch, run: push.run });
+  if (push) pushScreenshots({ root, files: shots.map((shot) => path.join(out, shot.file)), readmeFiles: shots.map((shot) => path.join(readmeOut, shot.file)), branch: push.branch, run: push.run });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

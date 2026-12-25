@@ -81,6 +81,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: skerry-screenshots
-          path: screenshots-out/*.png
+          path: |
+            screenshots-out/*.png
+            screenshots-out-readme/*.png
           if-no-files-found: error
           retention-days: 14

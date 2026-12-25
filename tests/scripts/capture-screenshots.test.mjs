@@ -20,7 +20,7 @@ test("the shots are the ones the README shows and docs/SCREENSHOTS.md lists", ()
   const readme = readFileSync(path.join(root, "README.md"), "utf8");
   const guide = readFileSync(path.join(root, "docs/SCREENSHOTS.md"), "utf8");
   for (const { file } of SHOTS) {
-    assert.ok(readme.includes(`docs/assets/screenshots/${file}`), `README shows ${file}`);
+    assert.ok(readme.includes(`docs/assets/readme/${file}`), `README shows ${file}`);
     assert.ok(guide.includes(file), `docs/SCREENSHOTS.md lists ${file}`);
   }
 });
@@ -29,7 +29,7 @@ test("there are 10 shots, the pixel cat first in the script and the README", () 
   assert.equal(SHOTS.length, 10);
   assert.equal(SHOTS[0].file, "screenshot-pixel-cat.png");
   const readme = readFileSync(path.join(root, "README.md"), "utf8");
-  assert.equal(/docs\/assets\/screenshots\/(screenshot-[a-z-]+\.png)/.exec(readme)[1], SHOTS[0].file);
+  assert.equal(/docs\/assets\/readme\/(screenshot-[a-z-]+\.png)/.exec(readme)[1], SHOTS[0].file);
 });
 
 test("the scene page the shots open exists", () => {

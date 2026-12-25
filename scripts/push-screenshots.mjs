@@ -6,7 +6,9 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
-/** Where the README looks for its pictures; --push puts the new ones there whatever --out says. */
+/** Where the README looks for its close crops. */
+export const README_DIR = "docs/assets/readme";
+/** Where the full 16:9 pictures live; --push puts the new ones there whatever --out says. */
 export const SCREENSHOTS_DIR = "docs/assets/screenshots";
 export const COMMIT_MESSAGE = "doc: update screenshots";
 
@@ -40,14 +42,17 @@ export function resolveBranch(run, requested) {
  * the ones that changed and pushes `branch`. When the branch has moved on since this checkout, the
  * commit is rebased onto it once and pushed again. Returns the paths that were committed.
  */
-export function pushScreenshots({ root, files, branch, run = gitRunner(root), log = console.log }) {
-  const target = path.join(root, SCREENSHOTS_DIR);
-  mkdirSync(target, { recursive: true });
-  const relative = files.map((file) => {
-    const destination = path.join(target, path.basename(file));
-    if (path.resolve(file) !== destination) copyFileSync(file, destination);
-    return `${SCREENSHOTS_DIR}/${path.basename(file)}`;
-  });
+export function pushScreenshots({ root, files, readmeFiles = [], branch, run = gitRunner(root), log = console.log }) {
+  const place = (list, folder) => {
+    const target = path.join(root, folder);
+    mkdirSync(target, { recursive: true });
+    return list.map((file) => {
+      const destination = path.join(target, path.basename(file));
+      if (path.resolve(file) !== destination) copyFileSync(file, destination);
+      return `${folder}/${path.basename(file)}`;
+    });
+  };
+  const relative = [...place(files, SCREENSHOTS_DIR), ...place(readmeFiles, README_DIR)];
   run(["add", "--", ...relative]);
   const changed = run(["diff", "--cached", "--name-only", "--", ...relative]).split(/\r?\n/).filter(Boolean);
   if (!changed.length) {

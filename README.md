@@ -61,13 +61,13 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 
 ## Screenshots
 
-<!-- Note: Screenshot assets are captured by hand with `pnpm screenshots` (see docs/SCREENSHOTS.md) and stored in docs/assets/screenshots/ -->
+<!-- Note: Screenshot assets are captured by hand with `pnpm screenshots` (see docs/SCREENSHOTS.md); the README shows the close crops in docs/assets/readme/ -->
 
 ### Pixel Cat
 
 <!-- screenshot-pixel-cat.png placeholder: Shows the collapsed island with the pixel cat walking where the time would be -->
 <p align="center">
-  <img src="docs/assets/screenshots/screenshot-pixel-cat.png" alt="Collapsed island with a pixel cat walking in place of the time" width="680">
+  <img src="docs/assets/readme/screenshot-pixel-cat.png" alt="Collapsed island with a pixel cat walking in place of the time" width="240">
   <br>
   <b>Pixel Cat</b>: A small cat lives on the collapsed island in place of the time and plays with your cursor. It is on by default on a fresh install.
 </p>
@@ -76,7 +76,7 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 
 <!-- screenshot-collapsed-music.png placeholder: Shows the collapsed island while a song is playing -->
 <p align="center">
-  <img src="docs/assets/screenshots/screenshot-collapsed-music.png" alt="Collapsed island showing the song that is playing" width="680">
+  <img src="docs/assets/readme/screenshot-collapsed-music.png" alt="Collapsed island showing the song that is playing" width="535">
   <br>
   <b>Glanceable Collapsed Island</b>: Shows the song that is playing while taking minimal screen space.
 </p>
@@ -85,7 +85,7 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 
 <!-- screenshot-messages.png placeholder -->
 <p align="center">
-  <img src="docs/assets/screenshots/screenshot-messages.png" alt="Expanded universal messages panel" width="760">
+  <img src="docs/assets/readme/screenshot-messages.png" alt="Expanded universal messages panel" width="520">
   <br>
   <b>Unified Feed</b>: Incoming toasts show as a one-line preview on the collapsed island; open it for the feed, grouped by application with single-click dismiss actions.
 </p>
@@ -94,29 +94,41 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 
 <!-- screenshot-music.png placeholder -->
 <p align="center">
-  <img src="docs/assets/screenshots/screenshot-music.png" alt="Music player with synced lyrics on the island" width="760">
+  <img src="docs/assets/readme/screenshot-music.png" alt="Music player with synced lyrics on the island" width="520">
   <br>
   <b>Music and Lyrics</b>: WinRT GSMTC playback integration with synchronized line-by-line lyrics from LRCLIB. The playing song's colours light the whole open island.
 </p>
 
 ### Tasks, Translation, and File Staging
 
-<!-- screenshot-todos.png and screenshot-translation.png placeholders -->
-| To-Dos and Focus Timer | Quick Translation |
-| :---: | :---: |
-| <img src="docs/assets/screenshots/screenshot-todos.png" alt="To-dos and focus timer" width="460"><br><b>Tasks &amp; Focus</b>: Daily checklist with timers and local Markdown sync. | <img src="docs/assets/screenshots/screenshot-translation.png" alt="Quick translation page on the island" width="460"><br><b>Quick Translation</b>: Type or paste text, pick a language, and translate without leaving the island. Keyless MyMemory by default. |
-
-<!-- screenshot-file-shelf.png and screenshot-system.png placeholders -->
-| Drag-and-Drop File Shelf | Live PC Health Monitor |
-| :---: | :---: |
-| <img src="docs/assets/screenshots/screenshot-file-shelf.png" alt="File shelf staging area" width="460"><br><b>File Shelf</b>: Drop files on the island, switch windows, and drag them out. | <img src="docs/assets/screenshots/screenshot-system.png" alt="Live system monitor metrics" width="460"><br><b>System Monitor</b>: Real-time CPU sparkline, memory, disk, and network transfer rates. |
+<table>
+  <tr>
+    <th width="50%">To-Dos and Focus Timer</th>
+    <th width="50%">Quick Translation</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/assets/readme/screenshot-todos.png" alt="To-dos and focus timer" width="100%"><br><b>Tasks &amp; Focus</b>: Daily checklist with timers and local Markdown sync.</td>
+    <td align="center" valign="top"><img src="docs/assets/readme/screenshot-translation.png" alt="Quick translation page on the island" width="100%"><br><b>Quick Translation</b>: Type or paste text, pick a language, and translate without leaving the island. Keyless MyMemory by default.</td>
+  </tr>
+  <tr>
+    <th width="50%">Drag-and-Drop File Shelf</th>
+    <th width="50%">Live PC Health Monitor</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/assets/readme/screenshot-file-shelf.png" alt="File shelf staging area" width="100%"><br><b>File Shelf</b>: Drop files on the island, switch windows, and drag them out.</td>
+    <td align="center" valign="top"><img src="docs/assets/readme/screenshot-system.png" alt="Live system monitor metrics" width="100%"><br><b>System Monitor</b>: Real-time CPU sparkline, memory, disk, and network transfer rates.</td>
+  </tr>
+</table>
 
 ### Settings and Theme Customization
 
-<!-- screenshot-settings.png and screenshot-themes.png placeholders -->
-| Preferences &amp; Configuration | Appearance and Material Themes |
-| :---: | :---: |
-| <img src="docs/assets/screenshots/screenshot-settings.png" alt="Skerry Settings window" width="460"><br><b>Settings Window</b>: Control toggles, behavior, shortcuts, and startup options. | <img src="docs/assets/screenshots/screenshot-themes.png" alt="Theme customization preview" width="460"><br><b>Visual Styles</b>: Midnight, Liquid Glass, and Frosted Glass. |
+<p align="center">
+  <img src="docs/assets/readme/screenshot-settings.png" alt="Skerry Settings window" width="720"><br><b>Settings Window</b>: Control toggles, behavior, shortcuts, and startup options.
+</p>
+
+<p align="center">
+  <img src="docs/assets/readme/screenshot-themes.png" alt="Theme customization preview" width="100%"><br><b>Visual Styles</b>: Midnight, Liquid Glass, and Frosted Glass.
+</p>
 
 <sub>*Note: All screenshots illustrate fictional demo data in accordance with [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).*</sub>
 
