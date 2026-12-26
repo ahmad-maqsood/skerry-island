@@ -32,7 +32,7 @@ export async function checkMusicShortcuts(check: (value: unknown, message: strin
     await record(1, "P");
     check(error()?.includes("Play / pause"), "Music: another music action cannot take the same keys");
     await record(1, "V", { ctrlKey: true, shiftKey: true });
-    check(error()?.includes("Expand shortcut"), "Music: clipboard keys are refused");
+    check(error()?.includes("Open shortcut"), "Music: clipboard keys are refused");
     await record(0, "P", undefined, "Translation");
     check(error("Translation")?.includes("Play / pause"), "Translation: music keys are refused in the reverse direction");
     await record(0, "P", undefined, "Clipboard & files");
