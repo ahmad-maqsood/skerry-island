@@ -124,6 +124,9 @@ test("blocked storage falls back to defaults instead of throwing", () => {
 
 test("a failed write is reported until the same data saves again", async () => {
   const { hasSaveFailure, reportSave } = await import("../../src/features/todos/saveStatus.ts");
+  // The blocked-storage test above leaves its own failed save behind.
+  reportSave("skerry-todos", true);
+  assert.equal(hasSaveFailure(), false);
   reportSave("a", false);
   reportSave("b", true);
   assert.equal(hasSaveFailure(), true);
