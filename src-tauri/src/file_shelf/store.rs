@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::HashSet, fs, path::Path};
 
+use crate::fs_write::write_atomic;
 use super::{availability::Presence, FileShelfItem};
 
 pub(super) const FILE_SHELF_FILE_NAME: &str = "file-shelf.json";
@@ -135,19 +136,5 @@ pub(super) fn path_key(path: &str) -> String {
 pub(super) fn save_items(path: &Path, items: &[FileShelfItem]) -> Result<(), String> {
     let content = serde_json::to_string_pretty(&StoredFileShelfRef { items })
         .map_err(|error| format!("Failed to encode the file shelf: {error}"))?;
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)
-            .map_err(|error| format!("Failed to create {}: {error}", parent.display()))?;
-    }
-
-    // Write beside the target and rename, so a crash never leaves half a file.
-    let temporary_path = path.with_extension("tmp");
-    fs::write(&temporary_path, content)
-        .map_err(|error| format!("Failed to write {}: {error}", temporary_path.display()))?;
-    fs::rename(&temporary_path, path)
-        .or_else(|_| {
-            fs::remove_file(path).ok();
-            fs::rename(&temporary_path, path)
-        })
-        .map_err(|error| format!("Failed to replace {}: {error}", path.display()))
+    write_atomic(path, content).map_err(|error| format!("Failed to save {}: {error}", path.display()))
 }

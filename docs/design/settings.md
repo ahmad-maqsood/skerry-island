@@ -1,5 +1,7 @@
 # Settings
 
+- 2026-12-26 minimize (owner request): "Stay tucked until clicked" (`minimizeUntilClick`, default on) sits under "Show minimize button" while idle tucking is on. On, the button holds the island at the edge as the shortcut does; off, hovering peeks it out. With idle tucking off the button always holds.
+
 - 2026-12-24 shortcuts page (owner request), replacing older notes wherever they put a shortcut on another page: a **Shortcuts** page under Basics holds Hide the island, Minimize the island, then clipboard history, translation and music shortcuts, each of the last three shown while its feature is on. It has its own "Reset page" (hide, minimize and music keys). **Game mode** adds "Hide island in games" (on by default) and, under it, "Keep the island over": a switch per app seen full screen.
 - 2026-12-05 fewer settings on view (owner request): rarely changed groups start folded, using the collapsible group: **General** backup and transfer (open while an import report is waiting), **Behavior** position, tucked appearance, minimize shortcut and game mode, **Appearance** text and corners. No setting is removed or moved, and search opens a folded group.
 

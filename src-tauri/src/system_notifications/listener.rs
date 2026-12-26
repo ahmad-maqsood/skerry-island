@@ -20,12 +20,11 @@ pub(super) fn monitor(service: Arc<NotificationService>, receiver: mpsc::Receive
     let _apartment = win32::com::WinRtApartment::multithreaded().ok();
 
     loop {
-        let (enabled, generation, muted_apps, hide_text) = match service.state.lock() {
+        let (enabled, generation, muted_apps) = match service.state.lock() {
             Ok(state) => (
                 state.snapshot.enabled,
                 state.generation,
                 state.snapshot.muted_apps.clone(),
-                state.snapshot.hide_text,
             ),
             Err(_) => return,
         };
@@ -51,6 +50,8 @@ pub(super) fn monitor(service: Arc<NotificationService>, receiver: mpsc::Receive
                 Ok((NotificationStatus::Listening, current)) => {
                     state.snapshot.status = NotificationStatus::Listening;
                     state.snapshot.error = None;
+                    // Read now, not before the poll: the setting may have changed meanwhile.
+                    let hide_text = state.snapshot.hide_text;
                     let newest = state.buffer.sync(current, &muted_apps, hide_text);
                     state.snapshot.items = state.buffer.items.clone();
                     state.snapshot.known_apps =

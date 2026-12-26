@@ -8,6 +8,7 @@ Applies to all files under `src-tauri/`, supplementing the root [AGENTS.md](../A
 src-tauri/src/
 ├── main.rs                  # Calls skerry_lib::run() only
 ├── lib.rs                   # mod declarations and run() only: plugins, setup, tray, collect_commands! (aggregates tauri_commands! from each module)
+├── fs_write.rs              # write_atomic: the one way to replace a settings or data file without leaving it half written
 ├── tray.rs                  # Tray menu and events: show / hide combined into a single item, displayed according to whether the island is currently visible
 ├── island/                  # Main window (lifecycle.rs builds it again if it is missing; a close request is refused): commands, window state, geometric calculation, frosted glass, mouse click-through, tuck animations, lower webview memory while tucked or hidden (memory.rs)
 ├── app_log/                 # Troubleshooting logs (disabled by default): pipes stderr to logs/ when enabled, frontend errors written via append_app_log; file.rs handles single-backup rotation

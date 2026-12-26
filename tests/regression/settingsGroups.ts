@@ -33,8 +33,8 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     check(game().length === 2, "Behavior: game-mode notifications hide while both game switches are off");
     for (const toggle of switches) await act(async () => toggle.click());
     const tuck = () => rowsOf(panel, "Tuck to the edge");
-    check(titles(tuck()).join() === "Show minimize button,Tuck to the edge when idle,Always display island on the desktop,Tuck the collapsed island,Stay out while lyrics show,Stay out while a to-do is timed"
-      && tuck().slice(2).every((row) => row.classList.contains("settings-row--indent")), "Behavior: the minimize button first, then auto-tuck with the desktop switch, its delay and when not to tuck indented under it");
+    check(titles(tuck()).join() === "Show minimize button,Stay tucked until clicked,Tuck to the edge when idle,Always display island on the desktop,Tuck the collapsed island,Stay out while lyrics show,Stay out while a to-do is timed"
+      && [1, 3, 4, 5, 6].every((index) => tuck()[index]?.classList.contains("settings-row--indent")), "Behavior: the minimize button first, then auto-tuck with the desktop switch, its delay and when not to tuck indented under it");
     check(titles(rowsOf(panel, "Position")).join() === "Distance from top,Back to the default position,Lock island position", "Behavior: the position group keeps its three rows in order");
     const lookRows = () => rowsOf(panel, "Tucked appearance");
     const looks = () => [...panel.querySelectorAll<HTMLButtonElement>("[role='group'][aria-label='Tucked look'] button")];
