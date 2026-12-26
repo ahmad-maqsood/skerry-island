@@ -49,8 +49,16 @@ export function useIslandPopups({ settings, showPreview, canPreview, clipboardHi
   const t = useTranslation();
   useCopyPopup(settings.clipboardPopup, showPreview, clipboardHistory, ownCopyAtRef, t.messages.copiedToClipboard);
   useTrackPopup(settings.musicEnabled && settings.musicPopup, showPreview, mediaState, pinnedSourceId);
-  useChargerPopup(settings.chargerPopup, showPreview, t.messages);
-  useDevicePopups({ bluetooth: settings.bluetoothPopup, airplane: settings.airplanePopup, capsLock: settings.capsLockPopup, showPreview, copy: t.messages });
+  // showPreview drops a pop-up that may not show, so there is nothing to poll for meanwhile. Each
+  // poll takes a fresh first reading when it starts again, so an old change is not announced late.
+  useChargerPopup(canPreview && settings.chargerPopup, showPreview, t.messages);
+  useDevicePopups({
+    bluetooth: canPreview && settings.bluetoothPopup,
+    airplane: canPreview && settings.airplanePopup,
+    capsLock: canPreview && settings.capsLockPopup,
+    showPreview,
+    copy: t.messages,
+  });
   useLevelPopups({ volume: settings.volumePopup, brightness: settings.brightnessPopup, active: canPreview, showPreview, copy: t.messages });
   usePluginPopups((item) => showPreview({
     id: `plugin-${item.pluginId}-${item.id}`,
