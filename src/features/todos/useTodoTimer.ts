@@ -67,6 +67,8 @@ export function useTodoTimer(todos: TodoItem[], activeIds: string[], onExpired?:
       setTimers((current) => current.map((round) => keys.has(`${round.todoId}:${round.endsAt}`) ? { ...round, notified: true } : round));
       onExpired?.();
     };
+    // No running round, nothing to watch.
+    if (!timers.length) return;
     check();
     const interval = window.setInterval(check, 1000);
     window.addEventListener("focus", check);

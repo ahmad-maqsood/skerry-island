@@ -25,6 +25,11 @@ export function normalizeTodo(todo: Partial<TodoItem>): TodoItem {
   };
 }
 
+/** A null or other non-object entry is dropped alone, so it cannot empty the whole list. */
+function isRecord(value: unknown) {
+  return typeof value === "object" && value !== null;
+}
+
 export function parseScheduledTodos(stored: string | null): ScheduledTodo[] {
   if (!stored) {
     return [];
@@ -60,7 +65,7 @@ export function parseTodos(stored: string | null): TodoItem[] {
     }
 
     return parsed
-      .filter((todo) => typeof todo.title === "string" && todo.title.trim())
+      .filter((todo) => isRecord(todo) && typeof todo.title === "string" && todo.title.trim())
       .map(normalizeTodo);
   } catch {
     return [];
@@ -84,13 +89,13 @@ export function parseTodoArchives(stored: string | null): TodoArchive[] {
     }
 
     return parsed
-      .filter((archive) => typeof archive.date === "string" && archive.date)
+      .filter((archive) => isRecord(archive) && typeof archive.date === "string" && archive.date)
       .map((archive) => ({
         date: archive.date ?? getLocalDateString(),
         todos: Array.isArray(archive.todos)
           ? archive.todos
               .filter(
-                (todo) => typeof todo.title === "string" && todo.title.trim(),
+                (todo) => isRecord(todo) && typeof todo.title === "string" && todo.title.trim(),
               )
               .map(normalizeTodo)
           : [],

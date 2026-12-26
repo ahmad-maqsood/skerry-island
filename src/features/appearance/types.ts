@@ -120,6 +120,8 @@ export type IslandSettings = {
   alwaysShowOnDesktop: boolean;
   /** The minimize button on the collapsed bar, the expanded header and the message reader. */
   showMinimizeButton: boolean;
+  /** A minimized island stays at the edge until clicked; off, hovering peeks it out. */
+  minimizeUntilClick: boolean;
   autoTuck: boolean;
   tuckStyle: TuckStyle;
   /** Px of the island left on screen by the "edge" tuck (TUCK_EDGE_HEIGHT). */

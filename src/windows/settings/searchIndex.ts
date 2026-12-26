@@ -33,6 +33,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "behavior", group: "Opening & closing", title: "Ctrl + wheel switches pages" },
   { page: "behavior", group: "Tuck to the edge" },
   { page: "behavior", group: "Tuck to the edge", title: "Show minimize button" },
+  { page: "behavior", group: "Tuck to the edge", title: "Stay tucked until clicked", conditional: true },
   { page: "behavior", group: "Tuck to the edge", title: "Tuck to the edge when idle" },
   { page: "behavior", group: "Tuck to the edge", title: "Stay visible on an empty desktop" },
   { page: "behavior", group: "Tuck to the edge", title: "Wait before tucking" },

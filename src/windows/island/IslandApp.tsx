@@ -173,12 +173,12 @@ export function IslandApp() {
   });
 
   // Minimizing also sends away a pop-up showing (a copy, a song): it would slide the island back out.
-  // With idle tucking off, the island stays at the edge until clicked; otherwise a hover peeks it out.
+  // The island then stays at the edge until clicked; with that switched off (and idle tucking on) a hover peeks it out.
   const minimizeAndDismiss = useCallback(() => {
     dismissPreview();
-    if (settings.autoTuck) minimizeToEdge();
+    if (settings.autoTuck && !settings.minimizeUntilClick) minimizeToEdge();
     else holdTuck();
-  }, [dismissPreview, holdTuck, minimizeToEdge, settings.autoTuck]);
+  }, [dismissPreview, holdTuck, minimizeToEdge, settings.autoTuck, settings.minimizeUntilClick]);
 
   // The shortcut brings a tucked island out, however it was tucked. Otherwise it holds the island
   // at the edge (until clicked or pressed again), whatever the minimize button does.

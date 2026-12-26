@@ -47,6 +47,7 @@ export type NotebookText = {
   calendarGoToToday: string;
   dayTodos: (date: string, count: number) => string;
   noTodosOnDay: string;
+  saveFailed: string;
 };
 
 const enTaskCount = (count: number) => `${count} ${count === 1 ? "task" : "tasks"}`;
@@ -100,4 +101,5 @@ export const en: NotebookText = {
   calendarGoToToday: "Back to today",
   dayTodos: (date, count) => (count > 0 ? `${date}, ${enTaskCount(count)}` : date),
   noTodosOnDay: "No tasks on this day",
+  saveFailed: "Couldn't save. Copy anything important before closing Skerry.",
 };

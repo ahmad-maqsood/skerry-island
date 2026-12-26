@@ -12,6 +12,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use crate::fs_write::write_atomic;
 use super::image_access::managed_path;
 use super::store::{PersistedClipboardHistory, HISTORY_FILE_NAME, IMAGE_DIRECTORY_NAME};
 use super::ClipboardHistoryService;
@@ -68,7 +69,7 @@ fn write_pointer(app_dir: &Path, directory: Option<&Path>) -> Result<(), String>
         Some(directory) => {
             let content = serde_json::to_string(&Pointer { directory: directory.to_string_lossy().to_string() })
                 .map_err(|error| error.to_string())?;
-            fs::write(&path, content).map_err(|error| format!("Failed to save clipboard storage location: {error}"))
+            write_atomic(&path, content).map_err(|error| format!("Failed to save clipboard storage location: {error}"))
         }
     }
 }
@@ -78,6 +79,18 @@ fn same_directory(left: &Path, right: &Path) -> bool {
         (Ok(left), Ok(right)) => left == right,
         _ => left == right,
     }
+}
+
+/// A folder that already holds a history (an earlier install, or another computer's synced
+/// folder) is left alone: moving there would overwrite it. A file that cannot be checked
+/// counts as present.
+fn refuse_existing_history(next: &StorageLocation) -> Result<(), String> {
+    if next.history_path.try_exists().unwrap_or(true) {
+        return Err(format!(
+            "That folder already holds a clipboard history. Rename or move its {HISTORY_FILE_NAME}, or pick another folder."
+        ));
+    }
+    Ok(())
 }
 
 impl ClipboardHistoryService {
@@ -113,6 +126,7 @@ impl ClipboardHistoryService {
             return self.storage_info();
         }
         let next = StorageLocation::in_dir(&target);
+        refuse_existing_history(&next)?;
         fs::create_dir_all(&next.image_dir).map_err(|error| format!("Could not create the clipboard storage folder: {error}"))?;
 
         let mut items = state.items.clone();
@@ -137,7 +151,7 @@ impl ClipboardHistoryService {
         let history = PersistedClipboardHistory { settings: state.settings.clone(), items: items.clone() };
         let written = serde_json::to_string_pretty(&history)
             .map_err(|error| error.to_string())
-            .and_then(|content| fs::write(&next.history_path, content).map_err(|error| format!("Could not write to the new clipboard folder: {error}")));
+            .and_then(|content| write_atomic(&next.history_path, content).map_err(|error| format!("Could not write to the new clipboard folder: {error}")));
         if let Err(error) = written {
             undo(&copied);
             return Err(error);
@@ -158,5 +172,21 @@ impl ClipboardHistoryService {
         // Only removes the folder when nothing else is left in it.
         let _ = fs::remove_dir(&previous.image_dir);
         self.storage_info()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_existing_history_is_never_moved_over() {
+        let folder = std::env::temp_dir().join(format!("skerry-clipboard-location-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        let next = StorageLocation::in_dir(&folder);
+        assert!(refuse_existing_history(&next).is_ok());
+        assert!(fs::create_dir_all(&folder).and_then(|()| fs::write(&next.history_path, "{}")).is_ok());
+        assert!(refuse_existing_history(&next).is_err());
+        let _ = fs::remove_dir_all(&folder);
     }
 }

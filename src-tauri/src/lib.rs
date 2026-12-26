@@ -6,6 +6,7 @@ mod clipboard_window;
 mod config_transfer;
 mod device_status;
 mod file_shelf;
+mod fs_write;
 mod island;
 mod live_wallpaper;
 mod lyrics;

@@ -122,6 +122,18 @@ test("blocked storage falls back to defaults instead of throwing", () => {
   }
 });
 
+test("a failed write is reported until the same data saves again", async () => {
+  const { hasSaveFailure, reportSave } = await import("../../src/features/todos/saveStatus.ts");
+  // The blocked-storage test above leaves its own failed save behind.
+  reportSave("skerry-todos", true);
+  assert.equal(hasSaveFailure(), false);
+  reportSave("a", false);
+  reportSave("b", true);
+  assert.equal(hasSaveFailure(), true);
+  reportSave("a", true);
+  assert.equal(hasSaveFailure(), false);
+});
+
 test("scheduled dates are real days and step across months", async () => {
   const { addDays, isDateString } = await import("../../src/features/todos/schedule.ts");
   assert.equal(isDateString("2026-11-05"), true);

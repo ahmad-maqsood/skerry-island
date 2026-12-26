@@ -289,10 +289,8 @@ pub fn set_hide_notification_text(hide: bool) -> Result<SystemNotificationSnapsh
             state.snapshot.hide_text = hide;
             state.snapshot.revision += 1;
             if hide {
-                for item in &mut state.snapshot.items {
-                    item.body.clear();
-                    item.body_lines.clear();
-                }
+                state.buffer.redact();
+                state.snapshot.items = state.buffer.items.clone();
             }
         }
         state.snapshot.clone()

@@ -6,6 +6,8 @@ export type SettingsLayoutText = {
   alwaysShowOnDesktopHint: string;
   showMinimizeButton: string;
   showMinimizeButtonHint: string;
+  minimizeUntilClick: string;
+  minimizeUntilClickHint: string;
   autoTuck: string;
   autoTuckHint: string;
   /** Game mode: quiet while a full-screen app (usually a game) is in front. */
@@ -29,6 +31,8 @@ export const en: SettingsLayoutText = {
   alwaysShowOnDesktopHint: "While no window is open, the collapsed island stays on screen, even if it was tucked. It tucks again as soon as any window opens.",
   showMinimizeButton: "Show minimize button",
   showMinimizeButtonHint: "Adds a button to the collapsed and open island that tucks it away.",
+  minimizeUntilClick: "Stay tucked until clicked",
+  minimizeUntilClickHint: "After you press minimize, hovering leaves the island tucked. A pop-up still slides it out and back.",
   autoTuck: "Tuck to the edge when idle",
   autoTuckHint: "After a while without use, the collapsed island slides up to the top of the screen and shows only an edge. Switch it off to keep the island always displayed.",
   gameTitle: "Game mode",

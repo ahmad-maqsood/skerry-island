@@ -1,6 +1,7 @@
 import { withoutUpdateTodo } from "./updateTodo.ts";
 import type { ScheduledTodo, TodoArchive, TodoItem } from "./types";
 import { readJson, readString, removeItem, writeJson, writeString } from "../../lib/storage.ts";
+import { reportSave } from "./saveStatus.ts";
 import { loadLocale, TRANSLATIONS } from "../../i18n/index.ts";
 import { isFirstLaunch } from "../onboarding/firstLaunch.ts";
 import { DEFAULT_REMIND_MINUTES, MAX_REMIND_MINUTES, normalizeTodoDurations, normalizeTodoTimer, type TodoDurations, type TodoTimer } from "./timer.ts";
@@ -44,7 +45,7 @@ export function loadScheduledTodos(): ScheduledTodo[] {
 }
 
 export function saveScheduledTodos(todos: ScheduledTodo[]) {
-  writeString(SCHEDULED_TODOS_STORAGE_KEY, JSON.stringify(todos));
+  reportSave(SCHEDULED_TODOS_STORAGE_KEY, writeString(SCHEDULED_TODOS_STORAGE_KEY, JSON.stringify(todos)));
 }
 
 export function loadTodos(): TodoItem[] {
@@ -159,7 +160,7 @@ export function hasStoredSaveDirectory() {
 }
 
 export function saveTodos(todos: TodoItem[]) {
-  writeString(TODOS_STORAGE_KEY, JSON.stringify(withoutUpdateTodo(todos)));
+  reportSave(TODOS_STORAGE_KEY, writeString(TODOS_STORAGE_KEY, JSON.stringify(withoutUpdateTodo(todos))));
 }
 
 export function saveActiveTodoId(activeTodoId: string | null) {
@@ -172,7 +173,7 @@ export function saveActiveTodoId(activeTodoId: string | null) {
 }
 
 export function saveDailyNote(dailyNote: string) {
-  writeString(DAILY_NOTE_STORAGE_KEY, dailyNote);
+  reportSave(DAILY_NOTE_STORAGE_KEY, writeString(DAILY_NOTE_STORAGE_KEY, dailyNote));
 }
 
 export function saveCurrentTodoDate(date: string) {
@@ -180,7 +181,8 @@ export function saveCurrentTodoDate(date: string) {
 }
 
 export function saveTodoArchives(archives: TodoArchive[]) {
-  writeString(TODO_ARCHIVE_STORAGE_KEY, JSON.stringify(archives.map((archive) => ({ ...archive, todos: withoutUpdateTodo(archive.todos) }))));
+  const stored = archives.map((archive) => ({ ...archive, todos: withoutUpdateTodo(archive.todos) }));
+  reportSave(TODO_ARCHIVE_STORAGE_KEY, writeString(TODO_ARCHIVE_STORAGE_KEY, JSON.stringify(stored)));
 }
 
 export function loadLastSavedSignature() {

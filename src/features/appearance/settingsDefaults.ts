@@ -72,6 +72,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   todoTimerReminderSound: false,
   alwaysShowOnDesktop: true,
   showMinimizeButton: true,
+  minimizeUntilClick: true,
   autoTuck: true,
   tuckStyle: "line",
   tuckEdgeHeight: TUCK_EDGE_HEIGHT.default,

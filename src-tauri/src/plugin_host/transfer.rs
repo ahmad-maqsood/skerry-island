@@ -52,7 +52,9 @@ impl PluginTransfer {
     pub(crate) fn plan(&self, root: &Path) -> Result<(Registry, Vec<String>, Vec<u8>), String> {
         self.validate()?;
         let current = storage::load(root);
-        let mut next = Registry { developer_mode: self.developer_mode, index_url: self.index_url.clone(), installed: BTreeMap::new() };
+        // Developer mode and the index address decide where executables come from, so a
+        // backup file never sets them: this computer keeps its own.
+        let mut next = Registry { developer_mode: current.developer_mode, index_url: current.index_url.clone(), installed: BTreeMap::new() };
         let mut missing = Vec::new();
         let mut restore = Vec::new();
         for p in &self.installed {
@@ -113,5 +115,12 @@ mod tests {
         assert!(String::from_utf8(bytes).unwrap().contains("demo"));
         let invalid = PluginTransfer { installed: vec![Preference { id: "../bad".into(), version: "1.0.0".into(), enabled: true, settings: BTreeMap::new() }], ..Default::default() };
         assert!(invalid.validate().is_err());
+    }
+    #[test]
+    fn a_backup_cannot_change_where_plugins_come_from() {
+        let p = PluginTransfer { developer_mode: true, index_url: "https://example.invalid/index.json".into(), installed: Vec::new() };
+        let (registry, _, _) = p.plan(Path::new("not-installed")).unwrap();
+        assert!(!registry.developer_mode);
+        assert!(registry.index_url.is_empty());
     }
 }

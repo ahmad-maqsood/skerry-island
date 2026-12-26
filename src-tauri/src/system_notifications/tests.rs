@@ -115,6 +115,16 @@ fn hide_text_mode_clears_body_while_preserving_app_and_title() {
 }
 
 #[test]
+fn redact_removes_text_already_in_the_buffer() {
+    let mut buffer = NotificationBuffer::default();
+    buffer.sync(Vec::new(), &[], false);
+    buffer.sync(vec![make_item("1", "Slack", "Colleague", "Private secret message", 1000)], &[], false);
+    buffer.redact();
+    assert_eq!(buffer.items.len(), 1);
+    assert!(buffer.items[0].body.is_empty() && buffer.items[0].body_lines.is_empty());
+}
+
+#[test]
 fn notification_status_transitions_and_defaults() {
     let snapshot = SystemNotificationSnapshot::default();
     assert_eq!(snapshot.status, NotificationStatus::Disabled);
