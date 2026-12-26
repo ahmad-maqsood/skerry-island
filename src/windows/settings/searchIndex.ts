@@ -37,6 +37,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "behavior", group: "Position", title: "Lock island position" },
   { page: "behavior", group: "Tuck to the edge" },
   { page: "behavior", group: "Tuck to the edge", title: "Show minimize button" },
+  { page: "behavior", group: "Tuck to the edge", title: "Stay tucked until clicked", conditional: true },
   { page: "behavior", group: "Tuck to the edge", title: "Tuck to the edge when idle" },
   { page: "behavior", group: "Tuck to the edge", title: "Always display island on the desktop" },
   { page: "behavior", group: "Tuck to the edge", title: "Tuck the collapsed island" },

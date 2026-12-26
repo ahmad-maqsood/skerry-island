@@ -14,7 +14,7 @@ const PAGE_ISLAND_KEYS = {
   behavior: [
     "expandTrigger", "autoCollapseSeconds", "ctrlWheelPages", "rememberLastPage",
     "marginY", "positionLocked",
-    "autoTuck", "alwaysShowOnDesktop", "showMinimizeButton", "tuckDelaySeconds",
+    "autoTuck", "alwaysShowOnDesktop", "showMinimizeButton", "minimizeUntilClick", "tuckDelaySeconds",
     "keepVisibleWhileLyrics", "keepVisibleWhileTodoRunning",
     "tuckStyle", "tuckEdgeHeight",
     "gameHideIsland", "gameHideExceptions", "gameDoNotDisturb", "gameShowNotices", "gameNoticeSeconds",

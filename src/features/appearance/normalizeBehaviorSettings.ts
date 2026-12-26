@@ -61,6 +61,8 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     // removed for those who had it on; everyone else keeps the button.
     showMinimizeButton: typeof settings?.showMinimizeButton === "boolean"
       ? settings.showMinimizeButton : settings?.alwaysShowIsland !== true,
+    // On unless switched off.
+    minimizeUntilClick: settings?.minimizeUntilClick !== false,
     autoTuck,
     tuckStyle: oneOf(["edge", "line", "hidden"] as const, settings?.tuckStyle, DEFAULT_SETTINGS.tuckStyle),
     tuckEdgeHeight: wholeSeconds(settings?.tuckEdgeHeight, TUCK_EDGE_HEIGHT, TUCK_EDGE_HEIGHT.default),

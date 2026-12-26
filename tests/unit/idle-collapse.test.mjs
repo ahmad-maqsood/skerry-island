@@ -68,6 +68,8 @@ test("always display island on the desktop is on unless switched off", () => {
 
 test("the minimize button is shown by default and is its own switch", () => {
   assert.equal(DEFAULT_SETTINGS.showMinimizeButton, true);
+  assert.equal(normalizeSettings({}).minimizeUntilClick, true);
+  assert.equal(normalizeSettings({ minimizeUntilClick: false }).minimizeUntilClick, false);
   assert.equal(normalizeSettings({}).showMinimizeButton, true);
   assert.equal(normalizeSettings(null).showMinimizeButton, true);
   assert.equal(normalizeSettings({ showMinimizeButton: false }).showMinimizeButton, false);

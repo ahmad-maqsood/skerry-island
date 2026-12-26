@@ -76,6 +76,16 @@ export function TuckRows({ settings, onSettingsChange }: RowsProps) {
         checked={settings.showMinimizeButton}
         onChange={(showMinimizeButton) => update({ showMinimizeButton })}
       />
+      {/* With idle tucking off, a minimized island always waits for a click. */}
+      {settings.showMinimizeButton && settings.autoTuck && (
+        <SettingsToggleRow
+          indent
+          title={t.settings.layout.minimizeUntilClick}
+          description={t.settings.layout.minimizeUntilClickHint}
+          checked={settings.minimizeUntilClick}
+          onChange={(minimizeUntilClick) => update({ minimizeUntilClick })}
+        />
+      )}
       <SettingsToggleRow
         title={t.settings.layout.autoTuck}
         description={t.settings.layout.autoTuckHint}
