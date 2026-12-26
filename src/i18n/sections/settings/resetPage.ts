@@ -24,7 +24,7 @@ export const en: SettingsResetPageText = {
   hints: {
     behavior: "Every setting on this page goes back to its default.",
     shortcuts: "The hide, minimize and music shortcuts go back to their defaults. Clipboard and translation keys have their own reset buttons.",
-    collapsed: "Item order, size, the clock, weather, pixel pets and the privacy dot go back to a fresh install's. Appearance settings are kept.",
+    collapsed: "Item order, size, the clock, weather, pixel pets and the privacy dot go back to their defaults. Appearance settings are kept.",
     todos: "Every todo option goes back to its default. Your todos and the save folder are kept.",
     music: "Switches, lyrics options and shortcuts go back to their defaults. The player order and saved lyric offsets are kept.",
     translation: "The shortcut, language and service go back to their defaults. Your API key and custom service are kept.",

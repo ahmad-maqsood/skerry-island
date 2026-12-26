@@ -20,7 +20,7 @@ export type SettingsMusicSourcesText = {
 export const en: SettingsMusicSourcesText = {
   title: "Player order",
   footer: "When several players are playing, the island shows the first; when none is, the first one that is open. Drag to reorder.",
-  coverHint: "No cover art? Turn on SMTC (System Media Transport Controls) in the player's own settings.",
+  coverHint: "No cover art? Turn on Windows media controls (SMTC) in the player's settings.",
   empty: "No players found yet. Play a song and it shows up here.",
   playing: "Playing",
   open: "Open",

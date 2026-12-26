@@ -75,7 +75,7 @@ export const en: ClipboardText = {
   imageSize: (width, height) => `${width} × ${height} px`,
   title: "Clipboard history",
   favoriteCount: (count) => (count === 1 ? "1 favorite" : `${count} favorites`),
-  expandShortcut: "Expand shortcut",
+  expandShortcut: "Open shortcut",
   clear: "Clear",
   confirmClear: "Confirm clear",
   clearHistory: "Clear clipboard history",
