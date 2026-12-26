@@ -76,6 +76,14 @@ impl NotificationBuffer {
         newest
     }
 
+    /// Drops the text already held, so the next poll cannot copy it back into the snapshot.
+    pub fn redact(&mut self) {
+        for item in &mut self.items {
+            item.body.clear();
+            item.body_lines.clear();
+        }
+    }
+
     pub fn dismiss_item(&mut self, id: &str) -> bool {
         let before = self.items.len();
         self.items.retain(|item| item.id != id);
