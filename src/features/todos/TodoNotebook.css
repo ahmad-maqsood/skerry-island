@@ -235,3 +235,21 @@
   font-size: calc(13px * var(--island-font-scale, 1));
   font-weight: 600;
 }
+
+/* Laid over the bottom edge, so it takes no row of the notebook's grid. */
+.todo-save-warning {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 6px 10px;
+  color: #fff;
+  background: #a32d2d;
+  border-radius: var(--corner-xs);
+  corner-shape: var(--corner-shape);
+  font-size: calc(12px * var(--island-font-scale, 1));
+  font-weight: 600;
+  pointer-events: none;
+}

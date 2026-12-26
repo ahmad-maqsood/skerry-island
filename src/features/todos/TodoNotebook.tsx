@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "../../i18n";
 import { collectCalendarTodos } from "./calendar";
 import type { TodoMarkdownFileEntry } from "./api";
 import { DailyNoteEditor } from "./DailyNoteEditor";
 import { TodoCalendar } from "./TodoCalendar";
 import { ScheduledTodoList } from "./ScheduledTodoList";
+import { hasSaveFailure, subscribeSaveStatus } from "./saveStatus";
 import { TodoNotebookTasks } from "./TodoNotebookTasks";
 import { TodoNotebookTopline } from "./TodoNotebookTopline";
 import type { ScheduledTodo, TodoArchive, TodoItem, TodoPageMode } from "./types";
@@ -105,6 +106,7 @@ export function TodoNotebook({
   onOpenNotesFolder?: () => void;
 }) {
   const t = useTranslation();
+  const saveFailed = useSyncExternalStore(subscribeSaveStatus, hasSaveFailure);
   const calendarTodos = useMemo(
     () => pageMode === "calendar" ? collectCalendarTodos({ archives, todos, currentDate, scheduledTodos }) : null,
     [archives, currentDate, pageMode, scheduledTodos, todos],
@@ -175,6 +177,8 @@ export function TodoNotebook({
           onDeleteScheduled={onDeleteScheduledTodo}
         />
       ) : null}
+
+      {saveFailed && <p className="todo-save-warning" role="alert">{t.notebook.saveFailed}</p>}
     </section>
   );
 }
