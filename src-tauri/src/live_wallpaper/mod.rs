@@ -14,6 +14,7 @@ use std::{
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
+use crate::fs_write::write_atomic;
 use model::{Settings, Status};
 
 /// Mirrored by LIVE_WALLPAPER_STATUS_EVENT in src/features/live-wallpaper/api.ts.
@@ -122,10 +123,7 @@ pub async fn set_live_wallpaper(app: AppHandle, settings: Settings) -> Result<Li
     let path = settings_path(&app)?;
     let text = serde_json::to_string(&settings).map_err(|error| error.to_string())?;
     let mut control = CONTROL.lock().unwrap_or_else(PoisonError::into_inner);
-    if let Some(dir) = path.parent() {
-        fs::create_dir_all(dir).map_err(|error| error.to_string())?;
-    }
-    fs::write(&path, text).map_err(|error| format!("Could not save the live wallpaper setting: {error}"))?;
+    write_atomic(&path, text).map_err(|error| format!("Could not save the live wallpaper setting: {error}"))?;
     apply(&app, &mut control, settings);
     Ok(state(&control))
 }

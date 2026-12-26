@@ -12,6 +12,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use crate::fs_write::write_atomic;
 use super::image_access::managed_path;
 use super::store::{PersistedClipboardHistory, HISTORY_FILE_NAME, IMAGE_DIRECTORY_NAME};
 use super::ClipboardHistoryService;
@@ -68,7 +69,7 @@ fn write_pointer(app_dir: &Path, directory: Option<&Path>) -> Result<(), String>
         Some(directory) => {
             let content = serde_json::to_string(&Pointer { directory: directory.to_string_lossy().to_string() })
                 .map_err(|error| error.to_string())?;
-            fs::write(&path, content).map_err(|error| format!("Failed to save clipboard storage location: {error}"))
+            write_atomic(&path, content).map_err(|error| format!("Failed to save clipboard storage location: {error}"))
         }
     }
 }
@@ -150,7 +151,7 @@ impl ClipboardHistoryService {
         let history = PersistedClipboardHistory { settings: state.settings.clone(), items: items.clone() };
         let written = serde_json::to_string_pretty(&history)
             .map_err(|error| error.to_string())
-            .and_then(|content| fs::write(&next.history_path, content).map_err(|error| format!("Could not write to the new clipboard folder: {error}")));
+            .and_then(|content| write_atomic(&next.history_path, content).map_err(|error| format!("Could not write to the new clipboard folder: {error}")));
         if let Err(error) = written {
             undo(&copied);
             return Err(error);

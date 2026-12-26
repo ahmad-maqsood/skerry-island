@@ -1,5 +1,6 @@
 //! The clipboard window's position and logical size, restored when its title bar is on a screen.
 
+use crate::fs_write::write_atomic;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use tauri::{AppHandle, Manager, Monitor, WebviewWindow};
@@ -60,9 +61,7 @@ pub(super) fn save(window: &WebviewWindow) {
     let Ok(json) = serde_json::to_string(&bounds) else {
         return;
     };
-    if fs::create_dir_all(&directory).is_ok() {
-        let _ = fs::write(directory.join(BOUNDS_FILE_NAME), json);
-    }
+    let _ = write_atomic(&directory.join(BOUNDS_FILE_NAME), json);
 }
 
 /// The screen a saved window goes back to: the one its title bar is on. None when

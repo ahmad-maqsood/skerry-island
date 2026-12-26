@@ -19,6 +19,7 @@ use std::{
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
+use crate::fs_write::write_atomic;
 use crate::win32::std_handle::{local_timestamp, redirect_stderr};
 use file::LogFile;
 
@@ -168,11 +169,8 @@ pub fn get_app_log_state() -> AppLogState {
 #[tauri::command]
 pub fn set_app_log_enabled(app: AppHandle, enabled: bool) -> Result<AppLogState, String> {
     let path = settings_path().ok_or("Cannot find app data directory")?;
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).map_err(|error| format!("Could not save the log setting: {error}"))?;
-    }
     let raw = serde_json::to_vec(&LogSettings { enabled }).map_err(|error| error.to_string())?;
-    fs::write(&path, raw).map_err(|error| format!("Could not save the log setting: {error}"))?;
+    write_atomic(&path, raw).map_err(|error| format!("Could not save the log setting: {error}"))?;
     if enabled && !ENABLED.load(Ordering::Relaxed) {
         turn_on("Logging turned on");
     } else if !enabled && ENABLED.load(Ordering::Relaxed) {

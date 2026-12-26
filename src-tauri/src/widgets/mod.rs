@@ -24,6 +24,7 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewWindow, Webvie
 use windows::Win32::Foundation::HWND;
 
 use backdrop::Backdrop;
+use crate::fs_write::write_atomic;
 use crate::win32::webview_recovery::{self, Failure};
 use model::{reachable, Backoff, Kind, Position, Settings, WidgetsState};
 
@@ -78,10 +79,7 @@ fn settings_path(app: &AppHandle) -> Result<PathBuf, String> {
 fn save(app: &AppHandle, settings: &Settings) -> Result<(), String> {
     let path = settings_path(app)?;
     let text = serde_json::to_string(settings).map_err(|error| error.to_string())?;
-    if let Some(dir) = path.parent() {
-        fs::create_dir_all(dir).map_err(|error| error.to_string())?;
-    }
-    fs::write(path, text).map_err(|error| format!("Could not save the widget settings: {error}"))
+    write_atomic(&path, text).map_err(|error| format!("Could not save the widget settings: {error}"))
 }
 
 /// Where the window goes: the saved place if it can still be reached, else near the top right of
