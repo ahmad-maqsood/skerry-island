@@ -245,6 +245,7 @@ export function IslandApp() {
         material={settings.material}
         nativeGlassState={nativeGlassState}
         isTucked={isTucked}
+        focusing={focusing}
         peekedForMessage={messagePeek}
         tuckStyle={settings.tuckStyle}
         topEdgeShoulders={settings.topEdgeShoulders}

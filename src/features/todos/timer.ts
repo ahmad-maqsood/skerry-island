@@ -119,6 +119,11 @@ export function remainingTodoSeconds(endsAt: number, now: number): number {
   return Math.max(0, Math.ceil((endsAt - now) / 1000));
 }
 
+/** How long until the number `remainingTodoSeconds` gives changes; only meaningful before `endsAt`. */
+export function msToNextTodoSecond(endsAt: number, now: number): number {
+  return (endsAt - now) % 1000 || 1000;
+}
+
 export function isTodoTimerExpired(timer: TodoTimer, now: number): boolean {
   return now >= timer.endsAt;
 }

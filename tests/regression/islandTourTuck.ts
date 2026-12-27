@@ -59,6 +59,11 @@ export async function checkTuckMorph({ tuckStyle, island, check, settle, interac
   check(interaction().tuckStyle === tuckStyle && endOk && zoneOk && island().classList.contains(`island--tuck-${tuckStyle}`),
     `Tuck style ${tuckStyle}: sent to the native window, ${tuckStyle === "line" ? "island shrinks to a short line" : "island is fully transparent"}, hit zone matches the native hot zone (${style.width}×${style.height} / ${style.opacity} / ${zone.width}×${zone.height})`);
 
+  // A stand-in for any looping animation in the bar, which is out of sight here.
+  const probe = island().querySelector(".island__collapsed")!.appendChild(document.createElement("i"));
+  probe.style.animation = "focusBallOrbit 1s linear infinite";
+  check(getComputedStyle(probe).animationPlayState === "paused", `Tuck style ${tuckStyle}: animations in the hidden bar are paused`);
+
   const samples: number[] = [island().getBoundingClientRect().top];
   const started = performance.now();
   const measured = new Promise<void>((resolve) => {
@@ -81,6 +86,9 @@ export async function checkTuckMorph({ tuckStyle, island, check, settle, interac
   check(samples.length >= 3 && samples.every((y, i) => i === 0 || y >= samples[i - 1] - 0.01),
     `Tuck style ${tuckStyle}: top edge never moves up frame by frame (${samples.length} frames, y=${Math.min(...samples).toFixed(2)}…${Math.max(...samples).toFixed(2)})`);
   check(!/island--untuck-/.test(island().className) && getComputedStyle(island()).opacity === "1", `Tuck style ${tuckStyle}: restores full island when emerging`);
+  const shownState = island().classList.contains("island--expanded") ? "paused" : "running";
+  check(getComputedStyle(probe).animationPlayState === shownState, `Tuck style ${tuckStyle}: the bar's animations are ${shownState} once it is out again`);
+  probe.remove();
   if (island().classList.contains("island--shoulders")) {
     const shoulderStyle = getComputedStyle(shoulders);
     const rect = shoulders.getBoundingClientRect();

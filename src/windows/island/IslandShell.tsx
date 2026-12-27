@@ -12,6 +12,7 @@ import { useTranslation } from "../../i18n";
 import type { IslandFeatures } from "./features";
 import { IslandCollapsedBar } from "./IslandCollapsedBar";
 import { IslandHeader } from "./IslandHeader";
+import { FocusModeOrbit } from "./FocusModeOrbit";
 import { KeepAwakeGlow } from "./KeepAwakeGlow";
 import type { IslandMode, IslandPage, NativeGlassState } from "./types";
 import { useGlassPointer } from "./useGlassPointer";
@@ -23,6 +24,7 @@ import type { TodoTimer } from "../../features/todos/timer";
 import type { TodoRotationDisplay } from "./CollapsedTodoContent";
 import type { NoticeSize } from "./noticeLayout";
 import "./IslandShell.css";
+import "./IslandAnimationPause.css";
 import "./IslandPageText.css";
 import "./IslandGlass.css";
 import "./IslandGlassColour.css";
@@ -47,6 +49,8 @@ type IslandShellProps = {
   material: Material;
   nativeGlassState: NativeGlassState;
   isTucked: boolean;
+  /** App pop-ups are waiting for a focus session: the ball circles the edge. */
+  focusing?: boolean;
   /** Slid out by a pop-up and due straight back: the bar keeps to the pop-up until it has tucked. */
   peekedForMessage?: boolean;
   /** How the island looks while tucked: its own rim (edge), a short line, or nothing. */
@@ -112,6 +116,7 @@ export function IslandShell({
   material,
   nativeGlassState,
   isTucked,
+  focusing = false,
   peekedForMessage = false,
   tuckStyle,
   topEdgeShoulders,
@@ -289,6 +294,7 @@ export function IslandShell({
         </div>
       </div>
       <KeepAwakeGlow />
+      <FocusModeOrbit focusing={focusing} />
     </section>
   );
 }

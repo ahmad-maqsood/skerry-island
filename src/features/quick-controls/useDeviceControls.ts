@@ -19,8 +19,8 @@ import {
   setRadioState,
   setSystemMute,
 } from "./api.ts";
-import { setFocusMode, useFocusMode } from "../messages/system-notifications/focusModeStore.ts";
-import { publishKeepAwake } from "./keepAwakeStore.ts";
+import { setFocusMode, useFocusMode, useFocusModeUntil } from "../messages/system-notifications/focusModeStore.ts";
+import { publishKeepAwake, setKeepAwakeUntil, useKeepAwakeUntil } from "./keepAwakeStore.ts";
 import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, SessionAction } from "./types.ts";
 
 /** How often the switches are read again while the page is open, so a change made in Windows shows. */
@@ -53,6 +53,8 @@ export function useDeviceControls(active: boolean) {
   // The island's own switch, not Windows': nothing to read or to refuse.
   const focusMode = useFocusMode();
   const toggleFocusMode = useCallback(() => setFocusMode(!focusMode), [focusMode]);
+  const focusModeUntil = useFocusModeUntil();
+  const keepAwakeUntil = useKeepAwakeUntil();
   useEffect(() => {
     if (keepAwake !== undefined) publishKeepAwake(keepAwake);
   }, [keepAwake]);
@@ -159,14 +161,26 @@ export function useDeviceControls(active: boolean) {
 
   const toggleKeepAwake = useCallback(() => {
     if (keepAwake === undefined) return;
+    setKeepAwakeUntil(null);
     change("keepAwake", keepAwake, !keepAwake, setKeepAwakeState, () => setKeepAwake(!keepAwake));
   }, [change, keepAwake]);
+
+  /** Stay awake from now, for `minutes` or until switched off. */
+  const startKeepAwake = useCallback(
+    (minutes?: number) => {
+      if (keepAwake === undefined) return;
+      setKeepAwakeUntil(minutes ? Date.now() + minutes * 60_000 : null);
+      if (!keepAwake) change("keepAwake", keepAwake, true, setKeepAwakeState, () => setKeepAwake(true));
+    },
+    [change, keepAwake],
+  );
+  const startFocusMode = useCallback((minutes?: number) => setFocusMode(true, minutes), []);
 
   const runAction = useCallback((action: SessionAction) => void runSessionAction(action).catch(fail), [fail]);
 
   return {
-    readings: { radios, nightLight, muted, micMuted, darkMode, keepAwake, focusMode, powerMode, battery, saver },
-    actions: { toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, toggleMicMute, toggleDarkMode, toggleKeepAwake, toggleFocusMode, runAction },
+    readings: { radios, nightLight, muted, micMuted, darkMode, keepAwake, focusMode, keepAwakeUntil, focusModeUntil, powerMode, battery, saver },
+    actions: { toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, toggleMicMute, toggleDarkMode, toggleKeepAwake, toggleFocusMode, startKeepAwake, startFocusMode, runAction },
     choosePowerMode,
     error,
   };

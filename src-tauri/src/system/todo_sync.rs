@@ -28,7 +28,7 @@ pub struct ConditionalTodoSaveResult {
     snapshot: TodoMarkdownSnapshot,
 }
 
-fn daily_path(directory: &str, date: &str) -> Result<PathBuf, String> {
+pub(super) fn daily_path(directory: &str, date: &str) -> Result<PathBuf, String> {
     if directory.trim().is_empty() || !Path::new(directory.trim()).is_absolute() {
         return Err("Todo save path must be an absolute folder path.".into());
     }

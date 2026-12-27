@@ -19,6 +19,7 @@ export type ControlsText = {
     lock: string;
     music: string;
     focusMode: string;
+    alwaysDisplay: string;
   };
   /** The music tile: its buttons and the line under its name. */
   musicTile: {
@@ -28,6 +29,13 @@ export type ControlsText = {
     pause: string;
     /** Under the tile's name while nothing is playing. */
     idle: string;
+  };
+  /** The tiles that can switch themselves off (Focus mode, Stay awake). */
+  duration: {
+    choose: (name: string) => string;
+    length: (minutes: number) => string;
+    left: (minutes: number) => string;
+    untilOff: string;
   };
   on: string;
   off: string;
@@ -104,6 +112,7 @@ export const en: ControlsText = {
     lock: "Lock",
     music: "Music",
     focusMode: "Focus mode",
+    alwaysDisplay: "Always display",
   },
   musicTile: {
     previous: "Previous song",
@@ -111,6 +120,12 @@ export const en: ControlsText = {
     play: "Play",
     pause: "Pause",
     idle: "Nothing playing",
+  },
+  duration: {
+    choose: (name) => `Choose how long ${name} stays on`,
+    length: (minutes) => (minutes % 60 === 0 ? `${minutes / 60} ${minutes === 60 ? "hour" : "hours"}` : `${minutes} minutes`),
+    left: (minutes) => `${minutes} min left`,
+    untilOff: "Until I turn it off",
   },
   on: "On",
   off: "Off",

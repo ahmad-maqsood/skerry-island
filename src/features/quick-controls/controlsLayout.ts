@@ -18,6 +18,7 @@ export const TILE_IDS = [
   "screenshot",
   "screenOff",
   "lock",
+  "alwaysDisplay",
   "music",
 ] as const;
 

@@ -1,0 +1,17 @@
+/*
+ * The collapsed bar cannot be seen while the island is tucked or open, nor the panel while it is
+ * closed, so their CSS animations wait. Signs that do show when tucked (the focus ball, Stay
+ * awake's glow) sit outside both and keep running. !important: each animation's own `animation`
+ * shorthand would otherwise set it running again.
+ */
+:is(.island--tucked, .island--expanded) > .island__surface > .island__collapsed,
+.island--collapsed > .island__surface > .island__expanded {
+  &,
+  &::before,
+  &::after,
+  & *,
+  & *::before,
+  & *::after {
+    animation-play-state: paused !important;
+  }
+}

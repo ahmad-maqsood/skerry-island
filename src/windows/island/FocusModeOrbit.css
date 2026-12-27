@@ -1,0 +1,141 @@
+/*
+ * Focus mode's sign: a small ball that keeps going round the edge of the island, with two fading dots
+ * behind it. A layer of its own over the shape, like Stay awake's glow, so both can show at once.
+ */
+.island__focus-orbit {
+  --focus-ball: 186, 130, 255;
+  --focus-ball-size: 6px;
+  --focus-lap: 3.2s;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  corner-shape: var(--island-corner-shape, round);
+  pointer-events: none;
+}
+
+/* The open island has a much longer edge: a slower lap keeps the ball easy to follow. */
+.island--expanded > .island__focus-orbit {
+  --focus-lap: 5.5s;
+}
+
+[data-tone="light"] .island__focus-orbit {
+  --focus-ball: 124, 58, 237;
+}
+
+.island__focus-ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--focus-ball-size);
+  height: var(--focus-ball-size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, rgb(var(--focus-ball)) 60%);
+  box-shadow:
+    0 0 4px 1.5px rgba(var(--focus-ball), 0.9),
+    0 0 9px 2px rgba(var(--focus-ball), 0.45);
+  /* The path is the layer's own rounded outline. */
+  offset-path: border-box;
+  offset-anchor: center;
+  offset-rotate: 0deg;
+  animation: focusBallOrbit var(--focus-lap) linear infinite;
+}
+
+/*
+ * The tail runs a moment behind the ball: the same path, started a little later. Smaller by size, not
+ * by `scale`, which would also scale the distance travelled along the path.
+ */
+.island__focus-ball--tail-near {
+  --focus-ball-size: 4px;
+  opacity: 0.6;
+  animation-delay: calc(var(--focus-lap) * -0.986);
+}
+
+.island__focus-ball--tail-far {
+  --focus-ball-size: 3px;
+  opacity: 0.35;
+  animation-delay: calc(var(--focus-lap) * -0.972);
+}
+
+/*
+ * With Stay awake's lit edge on too, the ball rides that light: a touch bigger, and ringed dark then white so
+ * it does not melt into the glow, whatever colour the material gives it (prism's glow is purple too).
+ */
+.island__awake-glow ~ .island__focus-orbit > .island__focus-ball {
+  box-shadow:
+    0 0 0 1px rgba(16, 10, 32, 0.9),
+    0 0 0 1.75px #fff,
+    0 0 5px 3px rgba(var(--focus-ball), 0.9);
+}
+
+.island__awake-glow ~ .island__focus-orbit {
+  --focus-ball-size: 7px;
+}
+
+.island__awake-glow ~ .island__focus-orbit > .island__focus-ball--tail-near,
+.island__awake-glow ~ .island__focus-orbit > .island__focus-ball--tail-far {
+  opacity: 0.85;
+  box-shadow: 0 0 0 0.75px rgba(16, 10, 32, 0.9), 0 0 3px 1px rgba(var(--focus-ball), 0.9);
+}
+
+/* Attached to the screen edge the top side runs along it: keep the whole ball on screen there. */
+:root[data-island-top-edge="attached"] .island:not(.island--tuck-line) > .island__focus-orbit,
+:root:not([data-island-top-edge]) .island--docked:not(.island--tuck-line) > .island__focus-orbit {
+  top: calc(var(--focus-ball-size) / 2);
+}
+
+/*
+ * Tucked, most of the island is above the screen, so a lap would hide the ball most of the time.
+ * It runs to and fro along the bottom, which is the part still showing.
+ */
+.island--tucked > .island__focus-orbit > .island__focus-ball {
+  offset-path: none;
+  top: calc(100% - var(--focus-ball-size) / 2);
+  translate: -50% 0;
+  animation-name: focusBallSweep;
+  animation-duration: 1.6s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+
+.island--tucked > .island__focus-orbit > .island__focus-ball--tail-near { animation-delay: calc(var(--focus-lap) * -0.986); }
+.island--tucked > .island__focus-orbit > .island__focus-ball--tail-far { animation-delay: calc(var(--focus-lap) * -0.972); }
+
+/*
+ * The tucked line is very short, so a tail a few hundredths of a second behind would sit under the
+ * ball. It trails further back there, and the run uses the whole line.
+ */
+.island--tuck-line > .island__focus-orbit > .island__focus-ball--tail-near { animation-delay: calc(var(--focus-lap) * -0.91); }
+.island--tuck-line > .island__focus-orbit > .island__focus-ball--tail-far { animation-delay: calc(var(--focus-lap) * -0.82); }
+.island--tuck-line > .island__focus-orbit > .island__focus-ball { animation-name: focusBallSweepLine; }
+
+@keyframes focusBallSweepLine {
+  from { left: 0%; }
+  to { left: 100%; }
+}
+
+@keyframes focusBallOrbit {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+@keyframes focusBallSweep {
+  from { left: 12%; }
+  to { left: 88%; }
+}
+
+/* With motion reduced the ball rests at the middle of the bottom edge, still showing Focus mode. */
+@media (prefers-reduced-motion: reduce) {
+  .island__focus-ball {
+    animation: none !important;
+    offset-path: none;
+    top: calc(100% - var(--focus-ball-size) / 2);
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .island__focus-ball--tail-near,
+  .island__focus-ball--tail-far {
+    display: none;
+  }
+}
