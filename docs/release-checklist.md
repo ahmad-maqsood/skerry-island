@@ -6,7 +6,7 @@ Build the installer first with an unticked (trial) run of the **Release** workfl
 
 ## Signed releases
 
-Only when [code signing](code-signing.md) is on.
+Only when code signing is on (`SIGNPATH_ORGANIZATION_ID` is set).
 
 - [ ] Both installers show a valid signature under **Properties → Digital Signatures**.
 - [ ] An installed earlier release updates to the signed one.

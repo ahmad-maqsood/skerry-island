@@ -4,7 +4,7 @@
 //   pnpm release [--base-url <url>] [--no-upload] [--nsis-only]
 //                [--stage build | --stage publish --signed-dir <dir>]
 //   --nsis-only (with --no-upload) builds just the signed NSIS installer, for a quick trial.
-//   --stage splits a release around Authenticode signing (docs/code-signing.md): "build" stops
+//   --stage splits a release around Authenticode signing: "build" stops
 //   after the build, "publish" takes the signed installers from --signed-dir and carries on.
 //
 // Required CI environment variables (repository secrets):

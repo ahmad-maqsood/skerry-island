@@ -21,7 +21,7 @@ name: Release
 #                     built, tagged or published. Use it to check GEMINI_API_KEY and the wording.
 # Authenticode: once the repository variable SIGNPATH_ORGANIZATION_ID is set, a published release
 # also sends the installers to SignPath, waits for your approval there and publishes the signed
-# files (docs/code-signing.md). Without it, releases are built as before.
+# files. Without it, releases are built as before.
 # Clippy and the Rust tests are not repeated here: CI runs them on every push to main.
 # The version comes from package.json, src-tauri/Cargo.toml and src-tauri/tauri.conf.json
 # (they must match). The "version" input above sets all of them; pnpm bump does the same locally.
