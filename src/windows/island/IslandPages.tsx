@@ -143,6 +143,7 @@ export function IslandPages({
             onNext: () => void runMediaCommand("media_next"),
             onPrevious: () => void runMediaCommand("media_previous"),
           } : undefined}
+          alwaysDisplay={{ on: !settings.autoTuck, onToggle: () => onSettingsChange({ ...settings, autoTuck: !settings.autoTuck }) }}
           onContentHeight={onControlsHeight}
           onScreenshot={onScreenshot}
         />

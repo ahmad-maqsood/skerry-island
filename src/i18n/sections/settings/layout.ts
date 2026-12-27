@@ -34,7 +34,7 @@ export const en: SettingsLayoutText = {
   minimizeUntilClick: "Stay tucked until clicked",
   minimizeUntilClickHint: "After you press minimize, hovering leaves the island tucked. A pop-up still slides it out and back.",
   autoTuck: "Tuck to the edge when idle",
-  autoTuckHint: "After a while without use, the collapsed island slides up to the top of the screen and shows only an edge. Switch it off to keep the island always displayed.",
+  autoTuckHint: "After a while without use, the collapsed island slides up to the top of the screen and shows only an edge. Switch it off to keep the island always displayed, or turn on the \"Always display\" control on the Controls tab (add it from Edit controls if you don't see it).",
   gameTitle: "Game mode",
   gameHide: "Hide island in games",
   gameHideHint: "While a full-screen game, video or slideshow fills the island's screen, the island is hidden. It comes back when you leave.",

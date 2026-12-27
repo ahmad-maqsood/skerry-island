@@ -9,7 +9,7 @@ import { MusicTile, type MusicControl } from "./MusicTile.tsx";
 import { PowerModeBar } from "./PowerModeBar.tsx";
 import { BluetoothFlyout } from "./networks/BluetoothFlyout.tsx";
 import { MIN_BRIGHTNESS_PERCENT } from "./quickControls.ts";
-import { tileModel } from "./tileModels.ts";
+import { tileModel, type AlwaysDisplayControl } from "./tileModels.ts";
 import { useContentHeight } from "./useContentHeight.ts";
 import { useControlsSettings } from "./useControlsSettings.ts";
 import { useDeviceControls } from "./useDeviceControls.ts";
@@ -25,11 +25,13 @@ const FLYOUT_MIN_HEIGHT = 260;
  * Edit controls button, which swaps the page for the editor (ControlsEditor). A control the PC does
  * not have is left out.
  */
-export function ControlsPanel({ active = true, music, onContentHeight, onScreenshot }: {
+export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHeight, onScreenshot }: {
   /** Off while the island is closed on this tab: the switches are not polled. */
   active?: boolean;
   /** The music tile's state and buttons; without it (music switched off) the tile is not offered. */
   music?: MusicControl;
+  /** The "Always display" tile's state and switch. */
+  alwaysDisplay?: AlwaysDisplayControl;
   /** Told the height the page needs, so the island can fit its rows. */
   onContentHeight?: (height: number) => void;
   /** Gets the island out of the way, then calls `capture`; without it the capture starts at once. */
@@ -50,6 +52,7 @@ export function ControlsPanel({ active = true, music, onContentHeight, onScreens
 
   const unavailable = unavailableTiles(readings);
   if (!music) unavailable.add("music");
+  if (!alwaysDisplay) unavailable.add("alwaysDisplay");
   const tiles = resolveTiles(settings.tiles, unavailable);
   const VolumeIcon = readings.muted || volume === 0 ? VolumeX : volume !== null && volume < 50 ? Volume1 : Volume2;
   const showBrightness = settings.showBrightness && brightness !== null;
@@ -101,7 +104,7 @@ export function ControlsPanel({ active = true, music, onContentHeight, onScreens
                 <ControlTile key={id} {...tileModel(id, readings, tileActions, t, (target) => {
                   holdHeight();
                   setFlyout(target);
-                })} />
+                }, alwaysDisplay)} />
               ))}
             </div>
             {settings.showPowerMode && readings.powerMode !== null && (

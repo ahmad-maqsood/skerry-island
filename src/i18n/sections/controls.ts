@@ -19,6 +19,7 @@ export type ControlsText = {
     lock: string;
     music: string;
     focusMode: string;
+    alwaysDisplay: string;
   };
   /** The music tile: its buttons and the line under its name. */
   musicTile: {
@@ -104,6 +105,7 @@ export const en: ControlsText = {
     lock: "Lock",
     music: "Music",
     focusMode: "Focus mode",
+    alwaysDisplay: "Always display",
   },
   musicTile: {
     previous: "Previous song",
