@@ -224,7 +224,7 @@ async function main() {
         const parts = [];
         for (const { material, label } of THEMES) {
           const messages = { scene: "messages" };
-          const { png } = await shoot(session, messages, { url: sceneUrl(base, messages, { ...look, material }) }, scale, true);
+          const { png } = await shoot(session, messages, { url: sceneUrl(base, messages, { ...look, material, inset: "1" }) }, scale, true);
           parts.push({ label, png });
         }
         images = await composeThemes(session, parts, Math.min(scale, 2));

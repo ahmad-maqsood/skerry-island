@@ -30,7 +30,7 @@ export function tileFace(id: TileId, t: ControlsText): { icon: LucideIcon; title
   const icons: Record<TileId, LucideIcon> = {
     wifi: Wifi, bluetooth: Bluetooth, nightLight: Moon, batterySaver: Leaf, mute: VolumeX, battery: BatteryFull,
     keepAwake: Coffee, darkMode: SunMoon, micMute: MicOff, screenshot: Camera, screenOff: MonitorOff, lock: Lock,
-    music: Music2, focusMode: BellOff, alwaysDisplay: Pin,
+    music: Music2, doNotDisturb: BellOff, alwaysDisplay: Pin,
   };
   return { icon: icons[id], title: t.tiles[id] };
 }
@@ -40,17 +40,17 @@ export type AlwaysDisplayControl = { on: boolean; onToggle: () => void };
 
 /** The tile as it is now. A switch not read yet shows "…" and waits. The music tile has its own component (MusicTile). */
 export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "bluetooth" | TimedTileId) => void, alwaysDisplay?: AlwaysDisplayControl, minutesLeft: Partial<Record<TimedTileId, number | null>> = {}): TileModel {
-  const { radios, nightLight, muted, micMuted, darkMode, keepAwake, focusMode, battery, saver } = readings;
+  const { radios, nightLight, muted, micMuted, darkMode, keepAwake, doNotDisturb, battery, saver } = readings;
   const state = (value: boolean | null | undefined, on: string = t.on, off: string = t.off) =>
     typeof value === "boolean" ? (value ? on : off) : t.loading;
   const toggle = (value: boolean | null | undefined, press: () => void) => (typeof value === "boolean" ? press : undefined);
   const { icon, title } = tileFace(id, t);
   // The two switches that can end by themselves: an arrow picks how long, and the time left shows.
-  const timed = (tile: TimedTileId, value: boolean | undefined) => {
+  const timed = (tile: TimedTileId, value: boolean | null | undefined) => {
     const left = minutesLeft[tile];
     return {
       detail: value && left ? t.duration.left(left) : state(value),
-      onExpand: openFlyout && value !== undefined ? () => openFlyout(tile) : undefined,
+      onExpand: openFlyout && typeof value === "boolean" ? () => openFlyout(tile) : undefined,
       expandLabel: t.duration.choose(title),
     };
   };
@@ -85,8 +85,8 @@ export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings
       return { icon, title, ...timed("keepAwake", keepAwake), tone: "amber", on: keepAwake === true, onPress: toggle(keepAwake, actions.toggleKeepAwake) };
     case "darkMode":
       return { icon, title, detail: state(darkMode), tone: "purple", on: darkMode === true, onPress: toggle(darkMode, actions.toggleDarkMode) };
-    case "focusMode":
-      return { icon, title, ...timed("focusMode", focusMode), tone: "purple", on: focusMode, onPress: actions.toggleFocusMode };
+    case "doNotDisturb":
+      return { icon, title, ...timed("doNotDisturb", doNotDisturb), tone: "purple", on: doNotDisturb === true, onPress: toggle(doNotDisturb, actions.toggleDoNotDisturb) };
     case "alwaysDisplay":
       return { icon, title, detail: state(alwaysDisplay?.on), tone: "blue", on: alwaysDisplay?.on === true, onPress: alwaysDisplay?.onToggle };
     case "screenshot":

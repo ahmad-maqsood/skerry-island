@@ -16,7 +16,9 @@ The optional plugin workspace crates under `plugins/` declare the MIT License in
 
 Skerry uses third-party npm packages and Rust crates. Their copyright notices and license terms remain with their respective authors and projects. The project manifests and lockfiles identify dependency versions, but they are not a substitute for each dependency's license text or required notices.
 
-A complete, version-specific inventory of all direct and transitive dependency licenses has not yet been generated and verified. Do not treat this notice as a complete third-party license bundle. Before distributing a release as having a complete third-party notices package, generate and review the notices for the exact dependency graph used by that release and include the required texts.
+Each release build generates `THIRD-PARTY-NOTICES.txt` from its own lockfiles with [`scripts/release/third-party-notices.mjs`](scripts/release/third-party-notices.mjs). It lists the npm packages and Rust crates that ship in the app and plugins, with their versions, licences, source addresses and the licence and notice files they carry. The GitHub installers and the Microsoft Store package include it, and it is attached to each GitHub release. Releases published before this was added do not have it.
+
+A few packages ship no licence file of their own; the generator names them in its log, and the notices give their declared licence. This is an automated inventory, not a legal review.
 
 ## Bundled fonts
 

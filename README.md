@@ -30,32 +30,29 @@
   <p>
     <a href="#overview">Overview</a> &bull;
     <a href="#screenshots">Screenshots</a> &bull;
-    <a href="#highlights">Highlights</a> &bull;
-    <a href="#installation">Installation</a> &bull;
-    <a href="#building-from-source">Building from Source</a> &bull;
     <a href="#features">Features</a> &bull;
-    <a href="#architecture">Architecture</a> &bull;
-    <a href="#ci-and-releases">CI and Releases</a> &bull;
-    <a href="#privacy-and-permissions">Privacy &amp; Permissions</a> &bull;
+    <a href="#installation">Installation</a> &bull;
+    <a href="#getting-started">Getting Started</a> &bull;
+    <a href="#privacy-and-permissions">Privacy</a> &bull;
+    <a href="#troubleshooting">Troubleshooting</a> &bull;
+    <a href="#development">Development</a> &bull;
     <a href="#contributing">Contributing</a>
   </p>
 </div>
 
 ---
 
-> **Project origin and modification notice — 2026-11-22:** Skerry is a modified version of [Fly Island](https://github.com/flyl1u/fly-island), originally created by **flyl1u** and licensed under GPL-3.0. Skerry has been redesigned and extended, and is maintained as a separate project. It is not an official continuation of, or endorsed by, the upstream project.
-
 ## Overview
 
-Skerry brings a streamlined, glanceable floating island to the top of your Windows desktop. It consolidates notifications, music playback with synced lyrics, clipboard history, to-dos, file staging, and live PC health monitoring into one compact interface that opens on hover or click and tucks away when idle.
+Skerry puts a floating island at the top of your Windows desktop. Notifications, music with synced lyrics, clipboard history, to-dos, a file shelf, quick translation, system controls and PC health share one compact surface that opens on hover or click and tucks away when idle.
 
-### Core Principles
-
-| Principle | Description |
+| Principle | What it means |
 | --- | --- |
-| **Tiny and Fast** | Occupies less than 0.3% of system RAM on typical systems, launches instantly, and renders fluidly via native Windows Direct3D hardware acceleration. |
-| **Local-First with No Accounts** | All clipboard history, task lists, daily notes, and settings are stored locally on your machine with no registration or cloud dependencies. |
-| **Private by Design** | No tracking, telemetry, or analytics. The app goes online only for its own features, listed under [Privacy and Permissions](#privacy-and-permissions). |
+| **Lightweight** | A Tauri 2 app with a Rust core, using the WebView2 runtime that Windows already provides. |
+| **Local first, no account** | Clipboard history, to-dos, notes and settings are stored on your PC. There is nothing to register for. |
+| **Private by design** | No tracking, telemetry or analytics. Skerry goes online only for [its own features](#privacy-and-permissions). |
+
+> **Project origin and modification notice (2026-11-22):** Skerry is a modified version of [Fly Island](https://github.com/flyl1u/fly-island), originally created by **flyl1u** and licensed under GPL-3.0. Skerry has been redesigned and extended, and is maintained as a separate project. It is not an official continuation of, or endorsed by, the upstream project.
 
 ---
 
@@ -96,184 +93,202 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 </p>
 
 <p align="center">
-  <img src="docs/assets/readme/screenshot-themes.png" alt="Theme customization preview" width="100%"><br><b>Visual Styles</b>: Midnight, Liquid Glass, and Frosted Glass.
+  <img src="docs/assets/readme/screenshot-themes.png" alt="Theme customization preview" width="100%"><br><b>Visual Styles</b>: Graphite, Liquid Glass, and Frosted Glass.
 </p>
 
 <sub>*Note: All screenshots illustrate fictional demo data in accordance with [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).*</sub>
 
 ---
 
-## Highlights
+## Features
 
-- **Universal Windows Toast Feed**: Reads notifications from any app (WhatsApp, Telegram, Outlook, Teams, Chrome, Edge) with real-time one-line previews in the collapsed island.
-- **Glanceable Clock and Weather**: Optional tabular digits time display and Open-Meteo local weather forecasts when the island sits idle.
-- **Pixel Cat**: A cat that takes the clock's place on the collapsed island, on by default on a fresh install. It walks, washes itself, scratches, kneads, arches its back, stalks, looks up with a question mark, pounces on a ball of yarn, yawns, stretches, loafs, naps and dashes about. Move the cursor over the island and it perks up, chases it, swats at it, and purrs when you rest the cursor on it. A second cat, with its own switch and on by default, walks the floor of the open island on every tab: it carries on where it was as you switch tabs, pounces in high arcs, dashes end to end, rolls over, naps, and plays with a butterfly, a mouse, a ball of yarn, a laser dot and a feather.
-- **Pets that react**: The cat and dog hop when you plug in the charger, cheer when you finish a to-do, and nap while the battery is at 20% or less.
-- **Stays Where You Want It**: Keep the island out while the desktop is in front (on by default), or keep it displayed all the time.
-- **Island Pop-ups**: Short notices for copied text, new songs, the charger, Bluetooth connections, airplane mode, Caps Lock, volume and brightness, each with its own switch.
-- **Optional Live Wallpaper**: A muted, looping video behind the desktop icons, played from your original file (MP4, MOV and more; HEVC, AV1 and VP9 may need Microsoft's video extensions) without re-encoding. It pauses while open windows, alone or together, hide the desktop, while the screen is off or locked, and on battery power or in Battery Saver (switchable), then carries on from the same point. Playback restarts by itself after an error, and the players close after a long hidden spell to free memory. Off by default (Settings -> Advanced -> Live wallpaper). Need a video? [Download a few live wallpapers](https://archive.org/details/live-wallpapers_202611).
-- **Desktop Widgets**: Small movable widgets that sit on the desktop under your windows, off by default (Settings -> Advanced -> Widgets). Each Advanced section folds shut by default, shows "On" beside its title when something in it is switched on, and opens by itself when a search result points into it. The first is a clock in the style of the Mond desktop skin, with the weekday in wide, cut geometric letters, the date and the 12-hour time (if you have installed the Anurati font, which is free for personal use only and so not shipped with Skerry, the weekday uses it; restart the widget after installing); drag it anywhere. It turns white or near-black to suit the wallpaper behind it, or you can pick your own colour. **Lock widget positions** in the same section keeps every widget from being dragged.
-- **System Media and Synced Lyrics**: Global media controls via Windows GSMTC with real-time lyrics fetched from LRCLIB. With two or more players open, chips on the music page let you pick which one the island shows and controls (one per app, as Windows reports them).
-- **Today's To-Dos and Focus Timer**: Fast daily task management, Markdown file sync, and built-in Pomodoro timers.
-- **Searchable Clipboard History**: Standalone hotkey-activated window (`Ctrl + Shift + W` by default, changeable in Settings) storing text, images, and file paths in a local history file.
-- **Drag-and-Drop File Shelf**: Temporary staging area to drop files on the island and drag them into destination windows.
-- **Live PC Health**: Real-time CPU usage with sparklines, memory consumption, disk storage, and network speed cards on the island.
-- **Controls Tab**: An iPhone-style control centre: tall brightness (laptops) and volume sliders, the Windows power mode, and tiles that all act from the island itself: Wi-Fi, Bluetooth, Night light, Battery saver (while on battery), Mute, Mic mute, Stay awake, Dark mode, Screenshot, Screen off, Lock, the battery level, Focus mode (a ball circles the island meanwhile, also during a todo round with "Quiet while focusing"; holds app pop-ups until you switch it off or its 25, 50 or 60 minutes end, then says what arrived; Stay awake can likewise end after 30 minutes, 1 or 2 hours) and a Music tile (previous, play / pause and next, shown while music is switched on; add it with **Edit controls** if it is not there). While Stay awake is on, the island's edge (or the tucked line) glows softly, in a colour of its own for each material. Press **Edit controls** to add, remove and reorder them. A PC without a battery or a radio gets other tiles in their place.
-- **Microphone and Camera Indicator**: A small dot on the collapsed island while an app is using the microphone or camera (on by default, switchable under Settings -> Collapsed island -> Privacy).
-- **Instant Translation**: Dedicated fast translation window (`Ctrl + Shift + F`) supporting free providers and custom OpenAI-compatible endpoints.
-- **Fluid Visual Styles**: Midnight (deep ink-indigo with a violet-to-rose horizon glow), Graphite, Liquid Glass, Frosted Glass, Aurora, Prism, and Onyx (solid black) materials, with Graphite as the default with adaptive dark and light themes.
-- **Pill Design**: The default, a phone-style floating island that keeps whichever theme you picked (Graphite by default) (the notch is under Settings → Appearance → Island design). Choosing it turns off the extra items (weather, CPU usage, todo count, shelf count) for a cleaner look; turn any back on and the pill shows it.
-- **Settings Search**: Type in the box above the settings pages to jump to a page, group or setting.
-- **In-App Changelog**: Read the release notes under Settings -> Changelog.
+### The island
+
+- **Three states:** a collapsed pill for glancing, an open panel for working, and a tucked state at the screen edge.
+- **Opening and tucking:** open on hover or click. Skerry can tuck away when idle, stay out on an empty desktop, or stay tucked until you click it.
+- **Collapsed island:** choose what it shows, such as the time, weather, CPU use, to-do or file counts, the current song or a pixel pet.
+- **Pop-ups:** short notices for copied text, new songs, the charger, Bluetooth, airplane mode, Caps Lock, volume and brightness, each with its own switch.
+- **Game mode:** hides the island while a full-screen game, video or slideshow fills its screen. You can set exceptions per app and still allow notifications.
+- **Appearance:** pill (default) or notch design; materials including Graphite (default), Midnight, Liquid Glass, Frosted Glass, Aurora, Prism and Onyx; plus colours, fonts, size, corners and saved presets.
+
+### Notifications
+
+- Shows Windows toast notifications from apps such as WhatsApp, Telegram, Outlook, Teams and browsers.
+- Previews new messages on the collapsed island and groups the full feed by app.
+- Can hide message text, expand long messages or mute individual apps.
+
+### Music and lyrics
+
+- Controls Spotify, Apple Music, browsers and other players through Windows media controls (GSMTC).
+- Shows synchronized lyrics from LRCLIB, on the music page or on the collapsed island.
+- Lets you pick between open players and set which one takes priority.
+- Lights the open island with the colours of the cover art.
+- Supports optional global shortcuts for play/pause, previous and next.
+
+### To-dos and focus
+
+- Daily checklist with drag to reorder and optional carry-over of unfinished items.
+- Focus timer with reminders, sounds and an optional **Quiet while focusing** mode that holds notifications until the round ends.
+- Saves to Markdown files in a folder you choose, with optional two-way sync.
+
+### Clipboard, files and translation
+
+- **Clipboard history:** searchable text, images and file paths, on the island or in its own window.
+- **File shelf:** drop files on the island, switch windows, then drag them out. It keeps references and does not copy the files.
+- **Quick translation:** MyMemory (default) and Google Translate need no key; OpenAI and OpenAI-compatible endpoints use your own. Press the paste button or `Tab` to paste.
+
+### Controls and system monitor
+
+- **Controls tab:** brightness and volume sliders, Windows power mode, and tiles for Wi-Fi, Bluetooth, Night light, Battery saver, Mute, Mic mute, Do not disturb, Stay awake, Dark mode, Screenshot, Screen off, Lock, battery level and Music. Use **Edit controls** to add, remove and reorder them. Tiles your PC cannot use are left out.
+- **Do not disturb and Stay awake** can each switch themselves off after a set time.
+- **System monitor:** CPU with a 60-second graph, memory, drives, network speed and connection details.
+- **Privacy dot:** shows when an app is using the microphone or camera.
+
+### Pixel pets
+
+A small cat or dog can walk the collapsed island in place of the time, and both can live along the bottom of the open island. They chase your cursor, play, nap and react to the charger, finished to-dos and low battery. Hold `Shift` to call only the dog, or `Ctrl` to call only the cat. A fresh install starts with the cat on the collapsed island; turn the others on under **Settings → Collapsed island → Pixel pets**.
+
+### Widgets and live wallpaper
+
+Both are off by default, under **Settings → Advanced**, and use more memory and CPU while on.
+
+- **Clock widget:** a large weekday, date and time on your desktop, with automatic or custom colour. It uses the Anurati font for the weekday if you have installed it (free for personal use, not bundled).
+- **Focus and tasks widget:** a focus and break timer with your next three to-dos.
+- **Live wallpaper:** loops your own video behind the desktop icons and pauses when it is hidden, the screen is off or, optionally, on battery. HEVC, AV1 and VP9 may need Microsoft's video extensions. [Sample wallpapers](https://archive.org/details/live-wallpapers_202611) are available.
+
+### Settings, backup and plugins
+
+- Search any setting, and read release notes under **Settings → Changelog**.
+- Export and import settings; clipboard history is included only if you choose.
+- Plugins add their own island tabs. The repository includes [GitHub](docs/plugins/github.md) and read-only [Calendar](docs/plugins/calendar.md) plugins, and the [Plugin Development Guide](docs/plugins/README.md) explains how to write your own.
 
 ---
 
 ## Installation
 
-### Method 1: Installer Package(Recommended)
+### Requirements
 
-1. Navigate to the [Latest Release](https://github.com/ahmad-maqsood/skerry-island/releases/latest) page.
-2. Download `Skerry_<version>_x64-setup.exe` (or the `.msi` package for enterprise environments).
-3. Run the installer:
-   - Skerry releases are signed with cryptographic minisign signatures verified by the in-app updater.
-   - Because open-source binaries without commercial certificate authority stamps may prompt Windows SmartScreen, click **More info** and then **Run anyway**.
-4. Once launched, the island docks automatically at the top center of your primary monitor.
+- Windows 10 (version 1809 or newer) or Windows 11, 64-bit
+- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), included with current Windows
 
-### Method 2: Microsoft Store
+### Choose a source
 
-[**Download Skerry from the Microsoft Store**](https://apps.microsoft.com/detail/9MV21HG0T71J) (or open `ms-windows-store://pdp/?productid=9MV21HG0T71J`). The Store installs Skerry and keeps it up to date, and it needs no SmartScreen prompt.
+| | GitHub release | Microsoft Store |
+| --- | --- | --- |
+| **Get it** | [Latest release](https://github.com/ahmad-maqsood/skerry-island/releases/latest) | [Store listing](https://apps.microsoft.com/detail/9MV21HG0T71J) |
+| **Updates** | Inside the app, automatically by default | Handled by the Store |
+| **New versions** | Available first | Arrive later |
+| **SmartScreen prompt** | Possible | None |
 
-> **Note:** [GitHub releases](https://github.com/ahmad-maqsood/skerry-island/releases/latest) get new updates first. The Microsoft Store version receives them later.
+For a GitHub release:
 
-### System Requirements
-
-- **Operating System**: Windows 10 (version 1809 or newer) or Windows 11 (64-bit).
-- **WebView2**: Evergreen WebView2 Runtime (included by default in modern Windows 10 and 11).
-- **Notification Access**: To display system toast notifications in the island, enable notification permissions in Windows Settings:
-  - Open **Windows Settings** &rarr; **Privacy &amp; security** &rarr; **Notifications** &rarr; Ensure access is set to **On**.
+1. Download `Skerry_<version>_x64-setup.exe`, or the `.msi` package for managed deployment.
+2. Optionally, compare the file with its checksum in `SHA256SUMS.txt`:
+   ```powershell
+   Get-FileHash .\Skerry_<version>_x64-setup.exe -Algorithm SHA256
+   ```
+3. Run it. If Windows SmartScreen appears, choose **More info → Run anyway**. The installers do not carry a commercial code-signing certificate; in-app updates are verified with a minisign signature.
 
 ---
 
-## Building from Source
+## Getting Started
+
+1. Skerry appears at the top centre of your primary monitor. Hover over it to open it.
+2. To show notifications, allow notification access in **Windows Settings → Privacy & security → Notifications**.
+3. Open **Settings** from the gear on the open island or from the tray icon.
+4. To start Skerry with Windows, turn on **Settings → General → Launch at startup**.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl + Shift + H` | Minimize the island to the top edge, or bring it back |
+| `Ctrl + Alt + H` | Hide the island completely, or show it |
+| `Ctrl + Shift + W` | Clipboard history |
+| `Ctrl + Shift + F` | Quick translation |
+| `Ctrl` + mouse wheel | Switch tabs on the open island (off by default) |
+
+Global shortcuts can be changed or switched off under **Settings → Shortcuts**.
+
+### Uninstalling
+
+Remove Skerry from **Windows Settings → Apps → Installed apps**. Export a backup first (**Settings → General**) if you want to keep your settings.
+
+---
+
+## Privacy and Permissions
+
+| Data or access | Use | Where it stays |
+| --- | --- | --- |
+| Notifications | Shown on the island | Memory only; cleared when Skerry quits |
+| Clipboard history | Saved when enabled | App data folder, **unencrypted**; the location can be changed |
+| File shelf | Remembers dropped files | App data folder; paths only |
+| To-dos and settings | Run the app | Local app storage, plus any Markdown folder you choose |
+| API keys | Translation and plugins | Windows Credential Manager |
+| Microphone and camera use | Privacy dot | Read from Windows; nothing is recorded |
+| Troubleshooting log | Off unless you turn it on | Local file; never sent automatically |
+
+The app data folder is normally `%APPDATA%\com.ahmad-maqsood.skerry`.
+
+### Network requests
+
+| When | Service |
+| --- | --- |
+| Update checks, changelog, plugin catalog and downloads | GitHub |
+| Weather and city search | Open-Meteo, and OpenStreetMap for places it does not list |
+| Online lyrics | LRCLIB |
+| Translating text | The translation service you selected |
+| Installed plugins | GitHub plugin: `api.github.com`; Calendar plugin: the iCal address you provide |
+
+---
+
+## Troubleshooting
+
+| Problem | What to try |
+| --- | --- |
+| No notifications | Check Windows notification access, and that **Show Windows notifications** is on. Notifications drawn inside an app, such as VS Code's, never reach Windows. |
+| The island has disappeared | Press `Ctrl + Alt + H`, or use **Show Island** in the tray menu. Check **Hide island in games** if a full-screen app is open. |
+| The island looks stuck | Choose **Reload Island** from the tray menu. |
+| It feels slow | Turn off Advanced features. **Settings → Advanced → Optimize memory use** also hides the pets in the open island. |
+| A control tile is missing | Your PC may not support it. Night light and Do not disturb also rely on undocumented Windows interfaces that an update can change. |
+
+Still stuck? Turn on **Record a log** under **Settings → About → Troubleshooting**, repeat the problem, then [open an issue](https://github.com/ahmad-maqsood/skerry-island/issues) with your Windows and Skerry versions. Review the log before attaching it, as it may contain personal details.
+
+---
+
+## Development
 
 ### Prerequisites
 
-| Tool | Recommended Version | Purpose |
-| --- | --- | --- |
-| **Node.js** | 22 LTS or 26 | Frontend runtime and tooling |
-| **pnpm** | 11.x | Fast, deterministic package manager |
-| **Rust** | 1.99.1 (pinned in `rust-toolchain.toml`) | Native desktop backend and Win32 interop |
-| **Visual Studio** | 2022 Build Tools (C++ workload) | Windows MSVC linker and native toolchain |
-| **WebView2** | System default | Tauri window rendering host |
+| Tool | Version |
+| --- | --- |
+| Node.js | 22 LTS or 26 (CI uses 26) |
+| pnpm | 11.x |
+| Rust | 1.99.1, pinned in `rust-toolchain.toml` |
+| Visual Studio | 2022 Build Tools with the C++ workload |
+| WebView2 | System runtime |
 
-### Build Steps
-
-Clone the repository and install frontend dependencies:
+### Build and test
 
 ```powershell
 git clone https://github.com/ahmad-maqsood/skerry-island.git
 cd skerry-island
 pnpm install
+pnpm tauri dev      # run with hot reload
 ```
 
-Run in desktop development mode (with Vite hot-reload and Rust rebuilds):
+| Command | Purpose |
+| --- | --- |
+| `pnpm check` | Type checks, lint, file size limits and unit tests |
+| `pnpm build` | Type check and build the frontend |
+| `pnpm test:regression` | Browser regression pages (needs Chrome) |
+| `cargo test --manifest-path src-tauri/Cargo.toml` | Rust tests |
+| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` | Rust lints |
+| `cargo test --manifest-path plugins/Cargo.toml --workspace` | Plugin tests |
+| `pnpm tauri build` | NSIS and MSI packages |
+| `pnpm screenshots` | Refresh the README screenshots |
 
-```powershell
-pnpm tauri dev
-```
-
-Run the pre-commit verification suite (typecheck, lint, file size limit, unit tests):
-
-```powershell
-pnpm check
-cargo test --manifest-path src-tauri/Cargo.toml
-```
-
-Compile production release packages (NSIS installer and MSI bundle):
-
-```powershell
-pnpm tauri build
-```
-
-
-
-### Source Code for Releases
-
-Each published GitHub Release page also provides GitHub-generated source archives (**Source code (zip)** and **Source code (tar.gz)**) for the release tag. These archives let users obtain the source corresponding to that tagged release alongside the installer. See [all Skerry releases](https://github.com/ahmad-maqsood/skerry-island/releases).
-
----
-
-## Features
-
-- **Dynamic Island Core**
-  - **Opening**: Choose hover or click. A click anywhere on the collapsed bar that is not a button opens the island, including on the clock or the pixel cat.
-  - **Always Display**: "Stay visible on an empty desktop" (on by default) sits under "Tuck to the edge when idle" and keeps the island out in its collapsed form while no window is open, tucking it as soon as any window opens, even a small one. Switching idle tucking off brings a tucked island back out and keeps it always displayed. "Show minimize button" (on by default) is its own switch and works with the clock and the pixel cat. A minimized island ("Stay tucked until clicked", on by default, and always with idle tucking off) stays at the edge until you click it (a pop-up slides it out and then back), then stays out until you minimize it again. Game mode and the tray menu still apply.
-  - **Minimize Shortcut**: Press `Ctrl + Shift + H` in any program to minimize the island to the top edge, and again to bring it back. A click on the tucked island brings it back too; hovering over it leaves it there, and a pop-up slides it out and then back. Switch the shortcut on or off, or change its keys, in Settings → Shortcuts.
-  - **Hide Shortcut**: Press `Ctrl + Alt + H` in any program to hide the island completely, and again to show it. The tray menu shows the keys next to Hide / Show Island. Change or switch it off in Settings → Shortcuts, where every global shortcut lives.
-  - **Game Mode**: While a full-screen game, video or slideshow fills the island's screen, the island is hidden ("Hide island in games", on by default) and returns when you leave. Apps you have run full screen, such as a video player, are listed under that switch and can be set to keep the island. While one is in front on any screen, the island does not open on hover, take the focus or pop up messages. You can still allow notifications, which bring a hidden island out while they show.
-  - **Pixel Cat**: An animated cat in place of the time, on by default on a fresh install (updating keeps your earlier choice). Under Settings -> Collapsed island, turning on the cat turns off the time, and turning on the time turns off the cat. It steps aside while a song plays and comes back when the music stops. With the cursor on the island it chases the cursor along its lane, swats at it, and purrs while the cursor rests on it; a click still opens the island. It keeps moving when Windows "Animation effects" is off; turn on "Keep the cats still when Windows animations are off" to hold it still.
-  - **Pixel Cat in the open island**: "Show a pixel cat in the open island" (Settings -> Collapsed island -> Pixel cat, on by default, also for existing installs) is separate from the cat on the bar, so it works whether the bar shows the time or the cat. One cat is shared by every tab, so switching tabs never restarts it. Bring the cursor down to the floor under the page and it chases, swats and purrs like the bar's cat; the cat takes no clicks. The same "keep still" switch holds it in the middle.
-  - **Three Adaptive States**: Collapsed pill for passive monitoring, expanded dashboard for active interaction, and tucked mode (docked to screen edge as a minimal bar or hidden with hover expand).
-  - **Idle Clock &amp; Weather**: Tabular digits clock (off by default on a fresh install; 12 or 24 hour, optional seconds, date on hover) and an optional Open-Meteo weather report for a city you choose.
-  - **Screen Edge Snapping**: Draggable positioning along the top screen edge with automatic multi-monitor awareness.
-
-- **Universal Windows Notifications**
-  - **WinRT UserNotificationListener**: Captures native Windows toast notifications from messaging apps, email clients, browsers, and system services.
-  - **App-Grouped Inbox**: Cards organized by originating application with timestamps, unread counts, and quick clearance options.
-  - **Glanceable Collapsed Preview**: Incoming messages slide across the collapsed island for non-intrusive awareness.
-  - **Reading and Control**: Optionally expand long messages on the island, hide message text, or mute individual apps.
-  - **Island Pop-ups**: Copied text (needs clipboard history), new songs, charger changes (laptops), Bluetooth connections, airplane mode, Caps Lock, volume and brightness (supported laptop screens).
-
-- **Media Control and Live Lyrics**
-  - **System Media Integration**: Controls active audio streams from Spotify, Apple Music, browsers, and media players via Windows GSMTC.
-  - **Synchronized Lyrics**: Queries LRCLIB for line-by-line lyrics synchronized with playback.
-  - **Collapsed Lyric Glance**: The collapsed pill shows the song title and artist during playback, or the active lyric line when switched on in Settings -> Music.
-  - **Players and Shortcuts**: Set which player takes priority, and assign optional global music shortcuts.
-  - **Song-Coloured Island**: On the music page the cover's colours glow across the whole open island, header included, and drift while the song plays (still when reduced motion is on).
-
-- **Desktop Clock Widget** (Settings -> Advanced -> Widgets, off by default)
-  - **Look**: The weekday in wide, cut geometric letters, with the date and a 12-hour time under it, in the style of the Mond desktop skin. With Anurati installed on your PC (not included: it is free for personal use only), the weekday is drawn in it.
-  - **Moving It**: Drag it anywhere on the desktop; the pointer turns into a hand over it, and its place is kept.
-  - **Colour**: "Auto" is white, or near-black where the wallpaper behind the clock is clearly light, with a contrasting outline so it stays readable on busy and moving wallpapers. It looks only while no app window is open on that screen. It turns white at once, and turns dark only when two looks in a row agree. "Custom" keeps a colour you pick.
-
-
-
-- **Focus and Tasks Widget** (Settings -> Advanced -> Widgets, off by default): a ring timer with a 25 minute focus round and a 5 minute break (start or pause, restart, skip), and the first three todos you have still to do. A chime plays when a round ends, and the finished round waits for you to start the next one. Todos are changed in the island.
-
-- **Tasks, Notes, and Timers**
-  - **Daily Checklist**: Quick task creation, completion toggles, and rotation.
-  - **Focus Timer**: Pomodoro-style work sessions with audio cues and countdown badge in the island.
-  - **Quiet while focusing** (Settings -> Todos, off by default): app notifications wait in Messages while a round runs, and the island sums them up afterwards.
-  - **Local Markdown File Sync**: Automatic bi-directional synchronization with local Markdown notes folders.
-
-- **Clipboard Management and File Shelf**
-  - **Dedicated History Window**: Press `Ctrl + Shift + W` (the default) to summon a standalone, always-on-top clipboard history manager.
-  - **Rich Formats**: Stores plain text, code blocks, URLs, images, and file paths in a local history file with a thumbnail cache.
-  - **Drag-and-Drop Shelf**: Temporary staging area on the island to hold files when transferring across full-screen apps.
-
-- **Live PC Health Monitor**
-  - **Resource Usage**: Glanceable CPU load with a 60-second sparkline, RAM usage, and active per-drive storage.
-  - **Network &amp; Wi-Fi**: Current upload/download throughput and active network connection details.
-
-- **Quick Translation**
-  - **Instant Hotkey**: Press `Ctrl + Shift + F` to open a lightweight translation card.
-  - **Manual Paste**: Opening translation does not fill the input from the clipboard. Use the paste button or press `Tab` to paste.
-  - **Flexible Providers**: Keyless MyMemory (the default) and Google Translate, plus OpenAI and custom OpenAI-compatible API endpoints (keys are kept in Windows Credential Manager).
-
-- **Settings, Updates and Changelog**
-  - **Search**: Finds pages, setting groups and individual settings, then opens the page and highlights the match. The Plugins and Changelog pages are found by name only.
-  - **Appearance**: Arrange the collapsed island, choose which item takes priority, and adjust colors, text, size, corners and appearance presets.
-  - **Updates**: GitHub installs update inside the app. The Microsoft Store version is updated by the Store, and Settings -> About links to the GitHub download.
-  - **Changelog**: Settings -> Changelog shows the release notes published on GitHub.
-
-- **Privacy, Backup and Extensibility**
-  - **Mic and Camera Indicator**: Reads the Windows privacy consent store, locally and read-only.
-  - **Backup and Transfer**: Export and import your settings (clipboard history only if you opt in) from Settings -> General.
-  - **Plugin Host**: A stdio plugin API (Plugin API v1), switched on in Settings -> Plugins. Plugins are installed on demand and can show tasks and notifications on the island (quota data is not shown yet). The repository includes a [GitHub plugin](docs/plugins/github.md) and a read-only [Calendar plugin](docs/plugins/calendar.md) that holds the island out when an event starts, until you mark it seen. Enabled plugins get their own island tab; see the [Plugin Development Guide](docs/plugins/README.md).
-
----
-
-## Architecture
+### Architecture
 
 Skerry is built using Tauri 2, combining a React 19 frontend with a modular Rust desktop core interacting directly with Windows Win32 and WinRT APIs.
 
@@ -284,6 +299,7 @@ flowchart TD
     ClipView["Clipboard Window (?window=clipboard)"]
     TransView["Translation Window (?window=translation)"]
     SettingsView["Settings Window (?window=settings)"]
+    WidgetViews["Desktop Widgets (?window=widget-*)"]
   end
 
   subgraph IPC ["Tauri 2 IPC Layer"]
@@ -313,6 +329,7 @@ flowchart TD
   ClipView --> Commands
   TransView --> Commands
   SettingsView --> Commands
+  WidgetViews --> Commands
 
   Commands --> Backend
   Backend --> Events
@@ -325,24 +342,21 @@ flowchart TD
   UpdaterService --> GitHubReleases
 ```
 
-### Technology Stack
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, TypeScript (strict), Vite 8, Lucide icons |
+| Desktop shell | Tauri 2 (updater, opener, single instance) |
+| Native backend | Rust 2021 with the `windows` crate (Win32 and WinRT) |
 
-| Layer | Technologies | Role |
-| --- | --- | --- |
-| **Frontend Framework** | React 19, TypeScript (Strict), Vite 7 | Fast reactive UI, zero bundle bloat |
-| **Desktop Shell** | Tauri 2 (`@tauri-apps/api`, updater, opener, single-instance) | Native window management and secure IPC |
-| **Native Backend** | Rust 2021, `windows` crate (Win32 &amp; WinRT) | System integrations, low memory footprint |
-| **Local Storage** | JSON history file plus image cache | Clipboard history kept on this PC |
-| **UI Components** | Lucide React | Consistent icon set |
-
-### Project Directory Structure
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
 .
 ├── src/                      # React 19 frontend codebase (rules in src/AGENTS.md)
 │   ├── components/           # Reusable UI widgets and settings rows
 │   ├── features/             # Domain modules (todos, media, clipboard, file-shelf, messages, system-monitor, plugins, ...)
-│   ├── windows/              # One directory per window: island, settings, clipboard, translation
+│   ├── windows/              # One directory per window: island, settings, clipboard, translation, widgets
 │   ├── i18n/                 # UI strings, organised by section
 │   └── styles/               # Design tokens, base styles, fonts
 ├── src-tauri/                # Rust desktop backend (rules in src-tauri/AGENTS.md)
@@ -358,8 +372,9 @@ flowchart TD
 ├── scripts/                  # Release automation, size checks, screenshots, and regression runner
 ├── tests/                    # Unit tests, script tests, browser regression pages, screenshot scenes
 ├── docs/                     # Architecture, design notes, updater/release guide, plugin guide, screenshot shot list
+├── website/                  # Project website, deployed to GitHub Pages
 ├── licenses/                 # Licence texts of bundled fonts
-├── .github/workflows/        # CI, Release, Screenshots and Microsoft Store package workflows
+├── .github/workflows/        # CI, audit, release, screenshots, Store package and website workflows
 ├── release-features.json     # Release feature flags shared by the frontend and Rust
 ├── AGENTS.md / DESIGN.md     # Contributor and AI-agent rules; confirmed UI design conventions
 ├── SECURITY.md               # Vulnerability reporting process
@@ -367,60 +382,49 @@ flowchart TD
 └── LICENSE                   # GNU General Public License v3.0
 ```
 
----
+</details>
 
-## CI and Releases
+### CI and releases
 
-Skerry's CI/CD runs entirely on GitHub Actions. CI jobs run side by side, so a run takes as long as its slowest job:
+All pipelines run on GitHub Actions.
 
-- **Continuous Integration (`.github/workflows/ci.yml`)**, on every push to `main`, on every pull request, and on a manual run from any branch (changes that only touch Markdown, `docs/` or issue templates skip it):
-  - **Frontend checks** (`ubuntu-latest`): `pnpm check` (type check, test type check, ESLint, file size limits, Node unit tests) and a production Vite build.
-  - **Browser pages** (`windows-latest`, three shards): the headless Chrome regression pages, which need Windows fonts, split across three runners with `scripts/run-regression.mjs --shard=i/3`.
-  - **Clippy** and **Rust tests** (`windows-latest`, one job each): `cargo clippy --all-targets -- -D warnings` for the app and the plugin workspace, and `cargo test --lib` for the app plus `cargo test --workspace` for the plugins, each with its own Rust cache.
-  - **Gate Check**: a lightweight `CI passed` status check that needs all of the above, for branch protection.
-
-- **Screenshots (`.github/workflows/screenshots.yml`)**, started by hand: captures the 11 README screenshots on Windows and can commit them to the branch; see [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
-- **Microsoft Store package (`.github/workflows/msix.yml`)**, started by hand: builds the unsigned MSIX with the in-app updater switched off; see [docs/microsoft-store.md](docs/microsoft-store.md).
-
-- **Releases (`.github/workflows/release.yml`)**, started by hand with **Run workflow**:
-  - **Publish unticked**: a quick trial that builds and signs only the NSIS installer and attaches it to the run.
-  - **Publish ticked**: runs `pnpm check`, builds and signs the NSIS and MSI installers, generates `latest.json` and publishes the GitHub Release. Clippy and the Rust tests are not repeated; CI already ran them.
-  - **Preview notes ticked**: only writes the release description and shows it in the run summary; nothing is built or published.
-  - Signing needs the repository secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and `TAURI_UPDATER_PUBKEY`; see [docs/updater.md](docs/updater.md).
-  - The release description is written in plain words by the Gemini API when the optional secret `GEMINI_API_KEY` is set; without it the release lists the commits instead. See [docs/updater.md](docs/updater.md).
-  - The in-app updater queries `https://github.com/ahmad-maqsood/skerry-island/releases/latest/download/latest.json` and performs silent background downloads with idle auto-install.
-
----
-
-## Privacy and Permissions
-
-| Resource / Capability | Usage | Storage Location |
+| Workflow | Runs | Does |
 | --- | --- | --- |
-| **Notification Listener** | Captures incoming toast alerts to display on the island. | In-memory only; cleared upon quitting the application. |
-| **Clipboard History** | Stores copied text, images, and file paths when enabled. | The app data folder (`clipboard-history.json` and a `clipboard-images` folder). Stored unencrypted. |
-| **API Keys &amp; Secrets** | Optional custom translation API keys and credentials. | Windows Credential Manager (OS-level secure vault). |
-| **Network Requests** | Used for: in-app update checks (`github.com`), release notes for the changelog (GitHub), weather forecast and city search queries (`open-meteo.com`, and `openstreetmap.org` for places Open-Meteo does not list), lyrics queries (`lrclib.net`), user-initiated translation, the plugin catalog and package downloads (`github.com`), and whatever installed plugins contact (the GitHub plugin uses `api.github.com`; the Calendar plugin downloads the iCal address you give it) when the plugin host is switched on. | No external analytics or tracking servers are ever contacted. |
+| [`ci.yml`](.github/workflows/ci.yml) | Pushes to `main`, pull requests, manually | Frontend checks and build, browser regression pages, Clippy, Rust and plugin tests. Pushes and pull requests that touch only docs or the website are skipped. |
+| [`audit.yml`](.github/workflows/audit.yml) | Dependency changes, weekly, manually | npm and Cargo security advisories |
+| [`release.yml`](.github/workflows/release.yml) | Manually | Builds and signs installers and publishes releases |
+| [`msix.yml`](.github/workflows/msix.yml) | Manually | Builds the Microsoft Store package |
+| [`screenshots.yml`](.github/workflows/screenshots.yml) | Manually | Captures the README screenshots |
+| [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) | Website changes, releases, screenshot runs, manually | Deploys the website |
 
-### Known Limitations
+Release signing and options are covered in the [release guide](docs/updater.md). Each release tag also provides source archives on the [releases page](https://github.com/ahmad-maqsood/skerry-island/releases).
 
-- **VS Code In-Editor Notifications**: Notifications rendered internally inside VS Code editors do not generate Windows toast notifications and therefore cannot be captured by the OS notification listener.
-- **Full-Screen Exclusive Games**: Skerry automatically respects full-screen exclusive applications and suppresses idle installations during active gaming sessions.
+### Documentation
+
+| Document | Contents |
+| --- | --- |
+| [Architecture overview](docs/architecture/overview.md) | Runtime structure and code organization |
+| [Data storage](docs/architecture/data-storage.md) | What is stored, and where |
+| [External contracts](docs/architecture/contracts.md) | Storage keys, commands, events and file formats |
+| [Design conventions](DESIGN.md) | UI decisions |
+| [Screenshot guide](docs/SCREENSHOTS.md) | How the screenshots are captured |
+| [Release checklist](docs/release-checklist.md) | Install and upgrade checks |
+| [Microsoft Store](docs/microsoft-store.md) | Store publishing |
 
 ---
 
 ## Contributing
 
-- Contributor and AI-agent rules: [AGENTS.md](AGENTS.md) (with [src/AGENTS.md](src/AGENTS.md) and [src-tauri/AGENTS.md](src-tauri/AGENTS.md)); UI conventions: [DESIGN.md](DESIGN.md).
-- Run `pnpm check` (and `cargo test --manifest-path src-tauri/Cargo.toml` for Rust changes) before opening a pull request.
-- Plugin authors: see the [Plugin Development Guide](docs/plugins/README.md).
+Bug reports, ideas and pull requests are welcome.
 
----
+1. [Open an issue](https://github.com/ahmad-maqsood/skerry-island/issues) to discuss larger changes first.
+2. Follow [AGENTS.md](AGENTS.md), [src/AGENTS.md](src/AGENTS.md) and [src-tauri/AGENTS.md](src-tauri/AGENTS.md); they apply to people and AI agents alike.
+3. Run `pnpm check` and `pnpm build` for frontend changes. For Rust changes, run `cargo test` and `pnpm tauri build --no-bundle`.
+4. Keep user-visible text in English.
 
 ## Security
 
-For instructions on reporting security vulnerabilities, please refer to [SECURITY.md](SECURITY.md).
-
----
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Licence and Credits
 

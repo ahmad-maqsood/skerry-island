@@ -1,6 +1,6 @@
 # Rust / Tauri Rules (src-tauri/)
 
-Applies to all files under `src-tauri/`, supplementing the root [AGENTS.md](../AGENTS.md) with native-side details. For mappings of modules moved from legacy locations to new locations, see [docs/architecture/migration-map.md](../docs/architecture/migration-map.md).
+Applies to all files under `src-tauri/`, supplementing the root [AGENTS.md](../AGENTS.md) with native-side details. Runtime architecture: [docs/architecture/overview.md](../docs/architecture/overview.md).
 
 ## Target Architecture
 

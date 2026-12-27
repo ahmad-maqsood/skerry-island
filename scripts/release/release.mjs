@@ -2,7 +2,10 @@
 //
 // Usage:
 //   pnpm release [--base-url <url>] [--no-upload] [--nsis-only]
+//                [--stage build | --stage publish --signed-dir <dir>]
 //   --nsis-only (with --no-upload) builds just the signed NSIS installer, for a quick trial.
+//   --stage splits a release around Authenticode signing: "build" stops
+//   after the build, "publish" takes the signed installers from --signed-dir and carries on.
 //
 // Required CI environment variables (repository secrets):
 //   TAURI_SIGNING_PRIVATE_KEY           private key content (or path to key file)
@@ -15,7 +18,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changelogEntries, CHANGELOG_LIMIT } from "./changelog-json.mjs";
 import { msiNames, msiVersion } from "./msi-version.mjs";
+import { useSignedInstallers } from "./signed-installers.mjs";
 import { changesForRelease, descriptionMarkdown } from "./release-notes.mjs";
+import { DEFAULT_OUT as NOTICES, writeNotices } from "./third-party-notices.mjs";
 
 const CONFIG = "src-tauri/tauri.conf.json";
 const OVERLAY = "src-tauri/tauri.release.conf.json";
@@ -79,50 +84,38 @@ export function parseReleaseArgs(args) {
   if (baseFlag >= 0 && (!baseUrl || !URL.canParse(baseUrl) || new URL(baseUrl).protocol !== "https:")) {
     throw new Error("--base-url requires a valid HTTPS URL.");
   }
+  const stageFlag = args.indexOf("--stage");
+  const stage = stageFlag >= 0 ? args[stageFlag + 1] : "";
+  const signedFlag = args.indexOf("--signed-dir");
+  const signedDir = signedFlag >= 0 ? args[signedFlag + 1] : "";
+  if (stageFlag >= 0 && stage !== "build" && stage !== "publish") {
+    throw new Error("--stage must be build or publish.");
+  }
+  if ((stage === "publish") !== Boolean(signedDir)) {
+    throw new Error("--stage publish and --signed-dir <dir> go together.");
+  }
+  if (stage && nsisOnly) {
+    throw new Error("--stage is for full releases; leave out --nsis-only.");
+  }
   if (nsisOnly && upload) {
     throw new Error("--nsis-only is a trial build and cannot be published: the update manifest needs the MSI. Add --no-upload.");
   }
-  return { baseUrl, upload, nsisOnly };
+  return { baseUrl, upload, nsisOnly, ...(stage && { stage, signedDir }) };
 }
 
-export async function runRelease() {
-  let options;
-  try {
-    options = parseReleaseArgs(process.argv.slice(2));
-    validateSigningSecrets(process.env);
-  } catch (error) {
-    fail(error.message);
-  }
-  const { baseUrl, upload, nsisOnly } = options;
-
-  const version = JSON.parse(readFileSync(CONFIG, "utf8")).version;
-  const pkgVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
-  const cargoVersion = readFileSync(CARGO, "utf8").match(/^version\s*=\s*"([^"]+)"/m)?.[1];
-
-  if (!cargoVersion) fail(`Could not read the version from ${CARGO}.`);
-  if (pkgVersion !== version || cargoVersion !== version) {
-    fail(
-      `Version mismatch: package.json=${pkgVersion}, Cargo.toml=${cargoVersion}, tauri.conf.json=${version}.\n` +
-        "Bump all three to the same value before releasing.",
-    );
-  }
-
-  const tag = `v${version}`;
+/** Release notes, licence notices, the Tauri build (installers and updater signatures), plugins. */
+async function build({ tag, version, nsisOnly, baseUrl, stateFile }) {
   // What's new: docs/releases/vX.Y.Z.md if someone wrote it, otherwise a plain-language summary
   // written by the AI (when GEMINI_API_KEY is set), otherwise the commits since the last release.
   // It is asked for here, before the long build, so a problem shows up early. It is the update
   // dialog's notes (latest.json) and the top of the release description.
   const { changes, previous } = nsisOnly ? { changes: "", previous: null } : await changesForRelease(tag);
-  const changesFile = `${RELEASE_DIR}/release-changes.md`;
-  const descriptionFile = `${RELEASE_DIR}/release-notes.md`;
-
-  if (upload) {
-    const existing = run("gh", ["release", "view", tag, "--repo", REPO], { capture: true, allowFailure: true });
-    if (existing.status === 0) {
-      fail(`Release ${tag} already exists. Bump the version instead of replacing published update packages.`);
-    }
+  // Before the build: the installers carry this file (see prepare-release-config.mjs).
+  try {
+    writeNotices(NOTICES);
+  } catch (error) {
+    fail(error.message);
   }
-
   run("node", ["scripts/release/prepare-release-config.mjs"]);
   const configs = ["--config", OVERLAY];
   let wixVersion;
@@ -139,13 +132,6 @@ export async function runRelease() {
   }
   run("pnpm", ["tauri", "build", "--ci", ...configs, "--bundles", nsisOnly ? "nsis" : "nsis,msi"]);
 
-  if (!nsisOnly) {
-    writeFileSync(changesFile, `${changes}\n`);
-    const latestArgs = ["scripts/release/make-latest-json.mjs", "--notes-file", changesFile];
-    if (baseUrl) latestArgs.push("--base-url", baseUrl);
-    run("node", latestArgs);
-  }
-
   if (releaseFeatures.plugins) {
     run("powershell", [
       "-NoProfile",
@@ -158,6 +144,54 @@ export async function runRelease() {
     ]);
   }
 
+  mkdirSync(RELEASE_DIR, { recursive: true });
+  writeFileSync(stateFile, JSON.stringify({ changes, previous }));
+  return { changes, previous };
+}
+
+export async function runRelease() {
+  let options;
+  try {
+    options = parseReleaseArgs(process.argv.slice(2));
+    validateSigningSecrets(process.env);
+  } catch (error) {
+    fail(error.message);
+  }
+  const { baseUrl, upload, nsisOnly, stage, signedDir } = options;
+
+  const version = JSON.parse(readFileSync(CONFIG, "utf8")).version;
+  const pkgVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
+  const cargoVersion = readFileSync(CARGO, "utf8").match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+
+  if (!cargoVersion) fail(`Could not read the version from ${CARGO}.`);
+  if (pkgVersion !== version || cargoVersion !== version) {
+    fail(
+      `Version mismatch: package.json=${pkgVersion}, Cargo.toml=${cargoVersion}, tauri.conf.json=${version}.\n` +
+        "Bump all three to the same value before releasing.",
+    );
+  }
+
+  const tag = `v${version}`;
+  const changesFile = `${RELEASE_DIR}/release-changes.md`;
+  const descriptionFile = `${RELEASE_DIR}/release-notes.md`;
+  // What the publish stage needs from the build stage.
+  const stateFile = `${RELEASE_DIR}/release-state.json`;
+
+  if (upload) {
+    const existing = run("gh", ["release", "view", tag, "--repo", REPO], { capture: true, allowFailure: true });
+    if (existing.status === 0) {
+      fail(`Release ${tag} already exists. Bump the version instead of replacing published update packages.`);
+    }
+  }
+
+  const { changes, previous } = stage === "publish"
+    ? JSON.parse(readFileSync(stateFile, "utf8"))
+    : await build({ tag, version, nsisOnly, baseUrl, stateFile });
+  if (stage === "build") {
+    console.log(`\n✓ Built v${version}. Sign the installers, then run --stage publish.`);
+    return;
+  }
+
   const installer = readdirSync(BUNDLE_DIR).find((name) => name.endsWith(`_${version}_x64-setup.exe`));
   if (!installer) fail(`Missing installer in ${BUNDLE_DIR}.`);
   const installers = [`${BUNDLE_DIR}/${installer}`];
@@ -165,6 +199,21 @@ export async function runRelease() {
     const msi = readdirSync(MSI_DIR).find((name) => msiNames(version).some((suffix) => name.endsWith(suffix)));
     if (!msi) fail(`Missing MSI installer in ${MSI_DIR}.`);
     installers.push(`${MSI_DIR}/${msi}`);
+  }
+  if (stage === "publish") {
+    // Authenticode signing changed the files, so their updater signatures are made again.
+    try {
+      useSignedInstallers(installers, signedDir);
+    } catch (error) {
+      fail(error.message);
+    }
+    for (const path of installers) run("pnpm", ["tauri", "signer", "sign", path]);
+  }
+  if (!nsisOnly) {
+    writeFileSync(changesFile, `${changes}\n`);
+    const latestArgs = ["scripts/release/make-latest-json.mjs", "--notes-file", changesFile];
+    if (baseUrl) latestArgs.push("--base-url", baseUrl);
+    run("node", latestArgs);
   }
   const checksumPath = `${BUNDLE_DIR}/SHA256SUMS.txt`;
   writeFileSync(
@@ -185,7 +234,7 @@ export async function runRelease() {
         .map((name) => `artifacts/plugins/${name}`)
     : [];
   const changelogPath = `${BUNDLE_DIR}/changelog.json`;
-  const assets = [...installers, ...installers.map((path) => `${path}.sig`), `${BUNDLE_DIR}/latest.json`, changelogPath, checksumPath, ...pluginAssets];
+  const assets = [...installers, ...installers.map((path) => `${path}.sig`), `${BUNDLE_DIR}/latest.json`, changelogPath, checksumPath, NOTICES, ...pluginAssets];
   const revision = run("git", ["rev-parse", "HEAD"], { capture: true }).stdout.trim();
   const prerelease = version.includes("-");
   // The release description: what's new, the installers with their checksums, how to verify them.

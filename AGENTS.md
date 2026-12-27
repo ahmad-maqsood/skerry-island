@@ -26,7 +26,7 @@ Code is organized according to the target structure: Rust-side `unsafe` blocks o
 
 ## Tech Stack
 
-- Frontend: React 19, TypeScript (strict), Vite 7, icons via lucide-react
+- Frontend: React 19, TypeScript (strict), Vite 8, icons via lucide-react
 - Desktop Shell: Tauri 2 (opener, updater, single-instance plugins)
 - Native Capabilities: Rust 2021, `windows` crate (Win32 / WinRT)
 - Package Manager: pnpm 11; frontend unit tests use Node built-in `node:test`

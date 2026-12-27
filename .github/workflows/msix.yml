@@ -67,6 +67,10 @@ jobs:
       - name: Build the Store executable
         run: pnpm tauri build --ci --no-bundle --config src-tauri/tauri.store.conf.json
 
+      # The licences of everything that ships, which build-msix.ps1 puts in the package.
+      - name: Write the third-party notices
+        run: node scripts/release/third-party-notices.mjs
+
       - name: Package MSIX
         run: ./scripts/build-msix.ps1
 

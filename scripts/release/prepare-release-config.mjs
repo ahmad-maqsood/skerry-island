@@ -59,6 +59,8 @@ const overlay = {
   },
   bundle: {
     createUpdaterArtifacts: true,
+    // Installed next to the app. release.mjs writes it first; see third-party-notices.mjs.
+    resources: { "THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt" },
   },
 };
 

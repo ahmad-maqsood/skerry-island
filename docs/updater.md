@@ -12,7 +12,7 @@ Implementation relies on Tauri 2 `tauri-plugin-updater`. All update packages are
 
 ## Releasing
 
-Releases are built, signed, and published entirely via GitHub Actions. Maintainers never build or sign binaries on local workstations.
+Releases are built, signed, and published entirely via GitHub Actions. Authenticode signing of the installers through SignPath is optional: it runs only when the repository variable `SIGNPATH_ORGANIZATION_ID` is set (see the Release workflow). Maintainers never build or sign binaries on local workstations.
 
 ### Building or publishing a release
 

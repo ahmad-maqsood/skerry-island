@@ -1,5 +1,5 @@
 /*
- * Focus mode's sign: a small ball that keeps going round the edge of the island, with two fading dots
+ * Do not disturb's sign: a small ball that keeps going round the edge of the island, with two fading dots
  * behind it. A layer of its own over the shape, like Stay awake's glow, so both can show at once.
  */
 .island__focus-orbit {
@@ -124,7 +124,7 @@
   to { left: 88%; }
 }
 
-/* With motion reduced the ball rests at the middle of the bottom edge, still showing Focus mode. */
+/* With motion reduced the ball rests at the middle of the bottom edge, still showing Do not disturb. */
 @media (prefers-reduced-motion: reduce) {
   .island__focus-ball {
     animation: none !important;

@@ -13,7 +13,7 @@ export const TILE_IDS = [
   "battery",
   "keepAwake",
   "darkMode",
-  "focusMode",
+  "doNotDisturb",
   "micMute",
   "screenshot",
   "screenOff",
@@ -31,7 +31,9 @@ const isTileId = (value: unknown): value is TileId => (TILE_IDS as readonly unkn
 
 /** A saved tile list read back: unknown and repeated entries dropped. */
 export function normalizeTiles(value: readonly unknown[]): TileId[] {
-  return value.filter((item, index): item is TileId => isTileId(item) && value.indexOf(item) === index);
+  // "Focus mode" became "Do not disturb": a saved list keeps it in its place.
+  const items = value.map((item) => (item === "focusMode" ? "doNotDisturb" : item));
+  return items.filter((item, index): item is TileId => isTileId(item) && items.indexOf(item) === index);
 }
 
 /**
@@ -61,6 +63,7 @@ export type TileReadings = {
   muted: boolean | null | undefined;
   micMuted: boolean | null | undefined;
   darkMode: boolean | null | undefined;
+  doNotDisturb: boolean | null | undefined;
 };
 
 /** The tiles this PC cannot use. A reading not in yet rules nothing out. */
@@ -74,6 +77,7 @@ export function unavailableTiles(readings: TileReadings): Set<TileId> {
     ["mute", readings.muted === null],
     ["micMute", readings.micMuted === null],
     ["darkMode", readings.darkMode === null],
+    ["doNotDisturb", readings.doNotDisturb === null],
   ];
   return new Set(missing.filter(([, gone]) => gone).map(([id]) => id));
 }

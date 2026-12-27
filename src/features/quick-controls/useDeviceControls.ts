@@ -19,7 +19,7 @@ import {
   setRadioState,
   setSystemMute,
 } from "./api.ts";
-import { setFocusMode, useFocusMode, useFocusModeUntil } from "../messages/system-notifications/focusModeStore.ts";
+import { setDoNotDisturb, useDoNotDisturb, useDoNotDisturbUntil } from "./doNotDisturbStore.ts";
 import { publishKeepAwake, setKeepAwakeUntil, useKeepAwakeUntil } from "./keepAwakeStore.ts";
 import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, SessionAction } from "./types.ts";
 
@@ -50,10 +50,9 @@ export function useDeviceControls(active: boolean) {
   const [darkMode, setDarkModeState] = useState<Reading<boolean>>(undefined);
   const [keepAwake, setKeepAwakeState] = useState<boolean | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
-  // The island's own switch, not Windows': nothing to read or to refuse.
-  const focusMode = useFocusMode();
-  const toggleFocusMode = useCallback(() => setFocusMode(!focusMode), [focusMode]);
-  const focusModeUntil = useFocusModeUntil();
+  // Shared with the island, which reads it for its pop-ups too (doNotDisturbStore).
+  const doNotDisturb = useDoNotDisturb();
+  const doNotDisturbUntil = useDoNotDisturbUntil();
   const keepAwakeUntil = useKeepAwakeUntil();
   useEffect(() => {
     if (keepAwake !== undefined) publishKeepAwake(keepAwake);
@@ -174,13 +173,17 @@ export function useDeviceControls(active: boolean) {
     },
     [change, keepAwake],
   );
-  const startFocusMode = useCallback((minutes?: number) => setFocusMode(true, minutes), []);
+  const toggleDoNotDisturb = useCallback(() => {
+    if (typeof doNotDisturb === "boolean") setDoNotDisturb(!doNotDisturb).catch(fail);
+  }, [doNotDisturb, fail]);
+  /** Do not disturb from now, for `minutes` or until switched off. */
+  const startDoNotDisturb = useCallback((minutes?: number) => void setDoNotDisturb(true, minutes).catch(fail), [fail]);
 
   const runAction = useCallback((action: SessionAction) => void runSessionAction(action).catch(fail), [fail]);
 
   return {
-    readings: { radios, nightLight, muted, micMuted, darkMode, keepAwake, focusMode, keepAwakeUntil, focusModeUntil, powerMode, battery, saver },
-    actions: { toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, toggleMicMute, toggleDarkMode, toggleKeepAwake, toggleFocusMode, startKeepAwake, startFocusMode, runAction },
+    readings: { radios, nightLight, muted, micMuted, darkMode, keepAwake, doNotDisturb, keepAwakeUntil, doNotDisturbUntil, powerMode, battery, saver },
+    actions: { toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, toggleMicMute, toggleDarkMode, toggleKeepAwake, toggleDoNotDisturb, startKeepAwake, startDoNotDisturb, runAction },
     choosePowerMode,
     error,
   };

@@ -47,3 +47,6 @@ src-tauri/tauri.release.conf.json
 # Website
 website/src/assets/screenshots/
 website/src/assets/mark.svg
+
+# Generated for each release build (scripts/release/third-party-notices.mjs).
+src-tauri/THIRD-PARTY-NOTICES.txt

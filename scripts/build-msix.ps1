@@ -47,6 +47,11 @@ Get-ChildItem $ReleaseDir -Force |
   Where-Object { $_.Name -notin $skipNames -and $_.Extension -notin $skipExts } |
   Copy-Item -Destination $stage -Recurse
 
+# Licences of everything that ships. The Store build bundles nothing, so it is copied in here.
+$notices = 'src-tauri/THIRD-PARTY-NOTICES.txt'
+if (-not (Test-Path $notices)) { throw "$notices not found. Run: node scripts/release/third-party-notices.mjs" }
+Copy-Item $notices $stage
+
 # --- Logos (use Tauri-generated ones, else resize icon.png) ------------------
 Add-Type -AssemblyName System.Drawing
 $assets = Join-Path $stage 'Assets'

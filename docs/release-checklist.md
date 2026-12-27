@@ -4,6 +4,13 @@ New and existing installs can get different defaults, so check both before publi
 Build the installer first with an unticked (trial) run of the **Release** workflow
 (see [updater.md](updater.md#building-or-publishing-a-release)), and check `SHA256SUMS.txt`.
 
+## Signed releases
+
+Only when code signing is on (`SIGNPATH_ORGANIZATION_ID` is set).
+
+- [ ] Both installers show a valid signature under **Properties → Digital Signatures**.
+- [ ] An installed earlier release updates to the signed one.
+
 ## Clean install
 
 Use a PC, virtual machine, Windows account or Windows Sandbox that has never run Skerry. An
