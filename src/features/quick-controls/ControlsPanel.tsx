@@ -45,7 +45,7 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
   const { readings, actions, choosePowerMode, error } = useDeviceControls(active);
   const [editing, setEditing] = useState(false);
   const [flyout, setFlyout] = useState<"bluetooth" | TimedTileId | null>(null);
-  const minutesLeft = { focusMode: useMinutesLeft(readings.focusModeUntil) };
+  const minutesLeft = { focusMode: useMinutesLeft(readings.focusModeUntil), keepAwake: useMinutesLeft(readings.keepAwakeUntil) };
   const contentRef = useRef<HTMLDivElement>(null);
   useContentHeight(contentRef, onContentHeight);
   // The editor never gets shorter than the page it replaced, or than itself before a change: a
@@ -84,7 +84,7 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
             title={t.tiles[flyout]}
             minutes={DURATIONS[flyout]}
             onPick={(minutes) => {
-              actions.startFocusMode(minutes);
+              (flyout === "focusMode" ? actions.startFocusMode : actions.startKeepAwake)(minutes);
               setFlyout(null);
             }}
             onBack={() => setFlyout(null)}

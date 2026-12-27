@@ -60,3 +60,24 @@ export function loadControlsSettings(): ControlsSettings {
 export function saveControlsSettings(settings: ControlsSettings): void {
   writeJson(CONTROLS_SETTINGS_KEY, normalizeControlsSettings(settings));
 }
+
+/** Session storage: it survives a reload of the page, but not a restart, which ends Stay awake anyway. */
+const KEEP_AWAKE_UNTIL_KEY = "skerry-keep-awake-until";
+
+export function loadKeepAwakeUntil(): number | null {
+  try {
+    const until = Number(sessionStorage.getItem(KEEP_AWAKE_UNTIL_KEY));
+    return Number.isFinite(until) && until > 0 ? until : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveKeepAwakeUntil(until: number | null): void {
+  try {
+    if (until === null) sessionStorage.removeItem(KEEP_AWAKE_UNTIL_KEY);
+    else sessionStorage.setItem(KEEP_AWAKE_UNTIL_KEY, String(until));
+  } catch {
+    // No storage: a reload then leaves Stay awake on until switched off.
+  }
+}

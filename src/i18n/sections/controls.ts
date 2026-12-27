@@ -30,7 +30,7 @@ export type ControlsText = {
     /** Under the tile's name while nothing is playing. */
     idle: string;
   };
-  /** The tiles that can switch themselves off (Focus mode). */
+  /** The tiles that can switch themselves off (Focus mode, Stay awake). */
   duration: {
     choose: (name: string) => string;
     length: (minutes: number) => string;

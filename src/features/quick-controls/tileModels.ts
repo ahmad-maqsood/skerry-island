@@ -45,7 +45,7 @@ export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings
     typeof value === "boolean" ? (value ? on : off) : t.loading;
   const toggle = (value: boolean | null | undefined, press: () => void) => (typeof value === "boolean" ? press : undefined);
   const { icon, title } = tileFace(id, t);
-  // A switch that can end by itself: an arrow picks how long, and the time left shows.
+  // The two switches that can end by themselves: an arrow picks how long, and the time left shows.
   const timed = (tile: TimedTileId, value: boolean | undefined) => {
     const left = minutesLeft[tile];
     return {
@@ -82,7 +82,7 @@ export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings
       return { icon: battery.isCharging ? BatteryCharging : icon, title: `${battery.percent}%`, detail, tone: "green", on: battery.isPluggedIn || battery.isCharging };
     }
     case "keepAwake":
-      return { icon, title, detail: state(keepAwake), tone: "amber", on: keepAwake === true, onPress: toggle(keepAwake, actions.toggleKeepAwake) };
+      return { icon, title, ...timed("keepAwake", keepAwake), tone: "amber", on: keepAwake === true, onPress: toggle(keepAwake, actions.toggleKeepAwake) };
     case "darkMode":
       return { icon, title, detail: state(darkMode), tone: "purple", on: darkMode === true, onPress: toggle(darkMode, actions.toggleDarkMode) };
     case "focusMode":

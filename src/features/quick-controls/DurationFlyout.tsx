@@ -3,12 +3,12 @@ import { Infinity as Endless, Timer } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { FlyoutFrame } from "./networks/FlyoutFrame.tsx";
 
-/** The choices of the tiles that can switch themselves off, in minutes. */
-export const DURATIONS = { focusMode: [25, 50, 60] } as const;
+/** The choices of the two tiles that can switch themselves off, in minutes. */
+export const DURATIONS = { focusMode: [25, 50, 60], keepAwake: [30, 60, 120] } as const;
 
 export type TimedTileId = keyof typeof DURATIONS;
 
-/** How long a switch is to stay on. */
+/** How long Focus mode or Stay awake is to stay on. */
 export function DurationFlyout({ title, minutes, onPick, onBack }: {
   title: string;
   minutes: readonly number[];
