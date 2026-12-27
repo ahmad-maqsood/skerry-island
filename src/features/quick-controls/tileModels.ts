@@ -4,6 +4,7 @@ import {
   Music2, Pin, SunMoon, Volume2, VolumeX, Wifi, WifiOff,
 } from "lucide-react";
 import type { ControlsText } from "../../i18n/sections/controls.ts";
+import type { TimedTileId } from "./DurationFlyout.tsx";
 import type { TileId } from "./controlsLayout.ts";
 import type { DeviceActions, DeviceReadings } from "./useDeviceControls.ts";
 
@@ -38,12 +39,21 @@ export function tileFace(id: TileId, t: ControlsText): { icon: LucideIcon; title
 export type AlwaysDisplayControl = { on: boolean; onToggle: () => void };
 
 /** The tile as it is now. A switch not read yet shows "…" and waits. The music tile has its own component (MusicTile). */
-export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "bluetooth") => void, alwaysDisplay?: AlwaysDisplayControl): TileModel {
+export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "bluetooth" | TimedTileId) => void, alwaysDisplay?: AlwaysDisplayControl, minutesLeft: Partial<Record<TimedTileId, number | null>> = {}): TileModel {
   const { radios, nightLight, muted, micMuted, darkMode, keepAwake, focusMode, battery, saver } = readings;
   const state = (value: boolean | null | undefined, on: string = t.on, off: string = t.off) =>
     typeof value === "boolean" ? (value ? on : off) : t.loading;
   const toggle = (value: boolean | null | undefined, press: () => void) => (typeof value === "boolean" ? press : undefined);
   const { icon, title } = tileFace(id, t);
+  // A switch that can end by itself: an arrow picks how long, and the time left shows.
+  const timed = (tile: TimedTileId, value: boolean | undefined) => {
+    const left = minutesLeft[tile];
+    return {
+      detail: value && left ? t.duration.left(left) : state(value),
+      onExpand: openFlyout && value !== undefined ? () => openFlyout(tile) : undefined,
+      expandLabel: t.duration.choose(title),
+    };
+  };
 
   switch (id) {
     case "wifi":
@@ -76,7 +86,7 @@ export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings
     case "darkMode":
       return { icon, title, detail: state(darkMode), tone: "purple", on: darkMode === true, onPress: toggle(darkMode, actions.toggleDarkMode) };
     case "focusMode":
-      return { icon, title, detail: state(focusMode), tone: "purple", on: focusMode, onPress: actions.toggleFocusMode };
+      return { icon, title, ...timed("focusMode", focusMode), tone: "purple", on: focusMode, onPress: actions.toggleFocusMode };
     case "alwaysDisplay":
       return { icon, title, detail: state(alwaysDisplay?.on), tone: "blue", on: alwaysDisplay?.on === true, onPress: alwaysDisplay?.onToggle };
     case "screenshot":

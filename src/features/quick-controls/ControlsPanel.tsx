@@ -3,6 +3,7 @@ import { Pencil, Sun, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { ControlTile } from "./ControlTile.tsx";
 import { ControlsEditor } from "./ControlsEditor.tsx";
+import { DURATIONS, DurationFlyout, type TimedTileId } from "./DurationFlyout.tsx";
 import { resolveTiles, unavailableTiles } from "./controlsLayout.ts";
 import { LevelSlider } from "./LevelSlider.tsx";
 import { MusicTile, type MusicControl } from "./MusicTile.tsx";
@@ -13,6 +14,7 @@ import { tileModel, type AlwaysDisplayControl } from "./tileModels.ts";
 import { useContentHeight } from "./useContentHeight.ts";
 import { useControlsSettings } from "./useControlsSettings.ts";
 import { useDeviceControls } from "./useDeviceControls.ts";
+import { useMinutesLeft } from "./useMinutesLeft.ts";
 import { useQuickControls } from "./useQuickControls.ts";
 import "./ControlsPanel.css";
 
@@ -42,7 +44,8 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
   const { volume, brightness, changeVolume, changeBrightness } = useQuickControls();
   const { readings, actions, choosePowerMode, error } = useDeviceControls(active);
   const [editing, setEditing] = useState(false);
-  const [flyout, setFlyout] = useState<"bluetooth" | null>(null);
+  const [flyout, setFlyout] = useState<"bluetooth" | TimedTileId | null>(null);
+  const minutesLeft = { focusMode: useMinutesLeft(readings.focusModeUntil) };
   const contentRef = useRef<HTMLDivElement>(null);
   useContentHeight(contentRef, onContentHeight);
   // The editor never gets shorter than the page it replaced, or than itself before a change: a
@@ -74,8 +77,18 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
         ref={contentRef}
         style={flyout ? { height: Math.max(heldHeight, FLYOUT_MIN_HEIGHT) } : editing ? { minHeight: heldHeight } : undefined}
       >
-        {flyout ? (
+        {flyout === "bluetooth" ? (
           <BluetoothFlyout radioOn={readings.radios?.bluetooth} onTurnOn={() => actions.toggleRadio("bluetooth")} onBack={() => setFlyout(null)} />
+        ) : flyout ? (
+          <DurationFlyout
+            title={t.tiles[flyout]}
+            minutes={DURATIONS[flyout]}
+            onPick={(minutes) => {
+              actions.startFocusMode(minutes);
+              setFlyout(null);
+            }}
+            onBack={() => setFlyout(null)}
+          />
         ) : editing ? (
           <ControlsEditor
             settings={settings}
@@ -104,7 +117,7 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
                 <ControlTile key={id} {...tileModel(id, readings, tileActions, t, (target) => {
                   holdHeight();
                   setFlyout(target);
-                }, alwaysDisplay)} />
+                }, alwaysDisplay, minutesLeft)} />
               ))}
             </div>
             {settings.showPowerMode && readings.powerMode !== null && (

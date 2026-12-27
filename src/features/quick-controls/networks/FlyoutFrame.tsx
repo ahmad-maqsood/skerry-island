@@ -3,13 +3,13 @@ import { ChevronLeft, LoaderCircle, RefreshCw } from "lucide-react";
 import { useTranslation } from "../../../i18n";
 import "./NetworkFlyout.css";
 
-/** The header and body both flyouts share: a back button, the title and a search again button. */
-export function FlyoutFrame({ title, busy, onBack, onRefresh, children }: {
+/** The header and body the flyouts share: a back button, the title and, for a search, a search again button. */
+export function FlyoutFrame({ title, busy = false, onBack, onRefresh, children }: {
   title: string;
   /** A search is running: the refresh icon spins and the button waits. */
-  busy: boolean;
+  busy?: boolean;
   onBack: () => void;
-  onRefresh: () => void;
+  onRefresh?: () => void;
   children: ReactNode;
 }): ReactNode {
   const text = useTranslation().controls.networks;
@@ -20,9 +20,11 @@ export function FlyoutFrame({ title, busy, onBack, onRefresh, children }: {
           <ChevronLeft size={16} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <h2 className="network-flyout__title">{title}</h2>
-        <button className="network-flyout__icon-button" type="button" onClick={onRefresh} disabled={busy} aria-label={text.refresh}>
-          {busy ? <LoaderCircle className="network-flyout__spin" size={14} strokeWidth={2.2} aria-hidden="true" /> : <RefreshCw size={14} strokeWidth={2.2} aria-hidden="true" />}
-        </button>
+        {onRefresh && (
+          <button className="network-flyout__icon-button" type="button" onClick={onRefresh} disabled={busy} aria-label={text.refresh}>
+            {busy ? <LoaderCircle className="network-flyout__spin" size={14} strokeWidth={2.2} aria-hidden="true" /> : <RefreshCw size={14} strokeWidth={2.2} aria-hidden="true" />}
+          </button>
+        )}
       </div>
       <div className="network-flyout__body">{children}</div>
     </div>
