@@ -24,6 +24,7 @@ import type { TodoTimer } from "../../features/todos/timer";
 import type { TodoRotationDisplay } from "./CollapsedTodoContent";
 import type { NoticeSize } from "./noticeLayout";
 import "./IslandShell.css";
+import "./IslandAnimationPause.css";
 import "./IslandPageText.css";
 import "./IslandGlass.css";
 import "./IslandGlassColour.css";
