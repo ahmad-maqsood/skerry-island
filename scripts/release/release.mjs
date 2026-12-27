@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { changelogEntries, CHANGELOG_LIMIT } from "./changelog-json.mjs";
 import { msiNames, msiVersion } from "./msi-version.mjs";
 import { changesForRelease, descriptionMarkdown } from "./release-notes.mjs";
+import { DEFAULT_OUT as NOTICES, writeNotices } from "./third-party-notices.mjs";
 
 const CONFIG = "src-tauri/tauri.conf.json";
 const OVERLAY = "src-tauri/tauri.release.conf.json";
@@ -123,6 +124,12 @@ export async function runRelease() {
     }
   }
 
+  // Before the build: the installers carry this file (see prepare-release-config.mjs).
+  try {
+    writeNotices(NOTICES);
+  } catch (error) {
+    fail(error.message);
+  }
   run("node", ["scripts/release/prepare-release-config.mjs"]);
   const configs = ["--config", OVERLAY];
   let wixVersion;
@@ -185,7 +192,7 @@ export async function runRelease() {
         .map((name) => `artifacts/plugins/${name}`)
     : [];
   const changelogPath = `${BUNDLE_DIR}/changelog.json`;
-  const assets = [...installers, ...installers.map((path) => `${path}.sig`), `${BUNDLE_DIR}/latest.json`, changelogPath, checksumPath, ...pluginAssets];
+  const assets = [...installers, ...installers.map((path) => `${path}.sig`), `${BUNDLE_DIR}/latest.json`, changelogPath, checksumPath, NOTICES, ...pluginAssets];
   const revision = run("git", ["rev-parse", "HEAD"], { capture: true }).stdout.trim();
   const prerelease = version.includes("-");
   // The release description: what's new, the installers with their checksums, how to verify them.
