@@ -1,77 +1,51 @@
 # Data Storage Locations
 
-## Configuration Transfer 
+"App data" below means the Tauri app data directory, normally `%APPDATA%\com.ahmad-maqsood.skerry`.
 
-`features/config-transfer/storage.ts` enumerates application localStorage solely for configuration transfer; Rust `config_transfer/` collects explicitly permitted file data. Backups include prefixed keys for todos / archives / notes, appearance and all presets, language, shortcuts, feature toggles, etc. They also include clipboard settings, file shelf path lists, log toggles, NetEase Cloud Music auto-install opt-out preference, plugin id / version / enabled state / non-secret settings, and imported sound packs. Plugin-specific logins / databases are not backed up across the board; currently the only host plugin settings storage is `plugins-state.json`, and there is no general plugin KV data directory.
+## App data directory
 
-History and images are included only when explicitly checked; the clipboard location pointer remains local, and images are rewritten on restore to paths under the local machine directory. File shelf only transfers references, without copying the underlying files. NetEase Cloud Music installer files and installation directories are not transferred; they are reprobed on the new machine. Window coordinates, settings window dimensions, clipboard window position / custom storage directory, log bodies, lyrics cache, and Windows credentials are all excluded.
-
-Added to the app data directory: `config-transfer-pending.json` contains v1 data pending restart after import; `config-transfer-rollback.json` contains the restore process file and startup rollback journal (if present on startup, roll back first then retry); `config-transfer-result.json` contains completion / exception reports awaiting user dismissal; `plugins-restore.json` stores versions, enabled status, and non-secret settings preserved when plugin packages are missing. The first two are deleted upon successful restore; none of these enter the next backup. `backups/` holds the last 3 copies of the settings made just before an update installed (`skerry-config-before-update-<time>.json`, same format as an export, without clipboard history); they are restored through the normal import. No new localStorage keys are added.
-
-English: backups cover app storage and explicitly selected user-data files, imported sound packs, integration switches, and plugin preferences. Clipboard history is opt-in. Device paths/coordinates, credentials, tokens, login profiles, caches and runtime snapshots are excluded. The pending backup and undo journal live in app data only during restore; results remain until dismissed. Missing plugin preferences remain in plugins-restore.json until their recorded version is installed or uninstalled. See [config-transfer.md](../config-transfer.md).
-
-| Data | Location | Responsible Module |
+| File or folder | Contents | Module |
 |---|---|---|
-| Todo behavior settings | Existing `skerry-settings`: `todoTimerEnabled` defaults to false; `enableTodoReorder` defaults to true, with `todoReorderVersion: 1` indicating migrated; legacy data without a flag enables drag-and-drop, and the saved boolean is only read when the flag is present. Stopping the Pomodoro timer clears the current timer run while keeping the in-progress ID | `features/appearance/settingsDefaults.ts`, `normalizeBehaviorSettings.ts`; uses existing cross-window storage synchronization |
-| Settings, presets, feature toggles, language | WebView2 `localStorage` | `storage.ts` in respective frontend features |
-| Global music shortcuts | Same localStorage: `skerry-music-shortcuts` stores `{ playPause, previous, next }`, all defaulting to empty strings; synchronized to Rust upon main window startup and modification, registration results stored only in native memory | `features/media/storage.ts`, `useMusicShortcuts.ts`; native `media_control/hotkeys.rs` |
-| Full-screen apps seen | Same localStorage: `skerry-fullscreen-apps`, up to 8 executable names | `features/appearance/fullscreenApps.ts` |
-| Hide / show shortcut | Same localStorage: `skerry-visibility-shortcut`, same shape and sync as the minimize shortcut below | `features/hide-shortcut/`; native `island/hide_hotkey.rs` |
-| Hide shortcut | Same localStorage: `skerry-hide-shortcut` stores `{ enabled, shortcut }`; synchronized to Rust upon main window startup and modification, registration errors stored only in native memory | `features/hide-shortcut/`; native `island/hide_hotkey.rs` |
-| Tray icon visibility | Same localStorage: `skerry-tray-visible`, default visible; synchronized to Rust on main window startup, written back by events when tray menu is hidden | `windows/settings/storage.ts`, `windows/island/useTrayIntegration.ts`; native `tray.rs` |
-| Island font size, notch base dimensions | `skerry-settings`, fields documented in [Contracts](contracts.md) | `features/appearance/` |
-| Tuck style | Existing `skerry-settings` object `tuckStyle` field: `edge` / `line` / `hidden`, missing or invalid values treated as `edge`; uses existing cross-window storage sync, no new files or keys added | `features/appearance/storage.ts`, `settingsDefaults.ts`, `normalizeBehaviorSettings.ts`; synced to native memory state via `windows/island/useIslandWindow.ts` |
-| Three-color refresh and previous color backup | Same `localStorage`: `skerry-color-refresh-v1` set to `"1"` indicates refresh is done; `skerry-color-backup` stores `{ islandBackgroundColor, taskTextColor, pulseColor }` (uppercase `#RRGGBB`), bulk recoloring backs up first, rollback swaps current / backup; for new users or when three colors already match new defaults, only write flag without creating backup, corrupted backup treated as empty | `features/appearance/storage.ts`; migration workflow `colorRefresh.ts`, format validation `colorPalette.ts` |
-| Color presets | Same `localStorage`, reusing `skerry-color-presets`: array item `{ id, islandBackgroundColor, taskTextColor, pulseColor, pageTextColor? }`. Starting 2026-11-19, new items save four colors, expanded text color is uppercase `#RRGGBB` or `""` (follows background); legacy items missing field do not overwrite current expanded text. Four-color combinations deduplicated, max 8 items, original three-color backup still written before applying; deletion confirmation held in component memory for about 3 seconds, not persisted | `features/appearance/storage.ts`, `colorPresets.ts`, `ColorPresetRow.tsx` |
-| Auto-update toggle | Same `localStorage`: `skerry-auto-update`, only `"false"` means disabled, missing treated as enabled. Written by window opening "About"; detached settings window informs main window via `skerry-update-request`, main window handles periodic check and installation | `features/updater/storage.ts`, `updaterController.ts` |
-| Lock island position, detached settings window | Same WebView2 `localStorage`: `skerry-settings.positionLocked` (default false), `skerry-detached-settings` (default `"true"` when missing, preserves saved selection) | `features/appearance/storage.ts`, `windows/settings/storage.ts` |
-| Todos, scheduled todos, daily notes, archives, active todos, todo date | WebView2 `localStorage` (`skerry-todos` and other keys, see [contracts.md](contracts.md)) | `features/todos/storage.ts` |
-| Todo countdown and individual durations | Same `localStorage`: `skerry-active-todos` stores all active IDs, `skerry-todo-timers` stores each `{ todoId, endsAt, durationMinutes, notified }`; restores remaining seconds from end time. When new keys are missing, backwards-compatible with old single-task keys, and continues syncing primary task to old format `skerry-active-todo`, `skerry-todo-timer`. `skerry-todo-durations` stores integer minutes 1-240 by todo id (defaults to 15 minutes if no record; old shared duration key is no longer read). Notification flag saved before first expiration, restart will not duplicate chime; details in [contracts.md](contracts.md) | `features/todos/storage.ts`; calculation in `timer.ts`, lifecycle in `useTodoTimer.ts` |
-| Troubleshooting logs (disabled by default) | App data directory: `app-log.json` (`{ "enabled": bool }`, read on Rust startup, earlier than any window); `logs/skerry.log`, rotated to `logs/skerry-island.1.log` (replacing older one) when exceeding 5 MB, total not exceeding approx 10 MB. When enabled, records Rust stderr (all `eprintln!` and panics) and console error / warn / unhandled errors from all windows, each line with local timestamp and source; not written when disabled, toggle itself not written (version info logged once per run), "Clear" deletes both files. Local only, never uploaded | `app_log` (`win32/std_handle.rs` pipes standard error), frontend `features/diagnostics` |
-| File shelf list (stores paths only, does not copy files) | App data directory (`file-shelf.json`) | `file_shelf` |
-| Settings window bounds from last close (ignored if position is not on any screen) | App data directory (`settings-window.json`) | `settings_window/bounds.rs` |
-| QQ Mail auth code, translation API key | Windows Credential Manager (`skerry.qq-mail`, `skerry.translation`; translation keys segregated by service with username as service id, DeepSeek reuses `deepseek`) | `qq_mail`, `translation` |
-| Todo Markdown export | User-selected directory (validated) | `system` |
-| Daily Markdown two-way sync preference | Same WebView2 `localStorage`: `skerry-todo-file-sync`, enabled only with string `"true"`, default disabled | `features/todos/storage.ts`, `useTodoFileSyncSetting.ts` |
-| Two-way sync shared baseline, file version, pending stable sample, serialized save queue | Main window memory only, one coordinator per date and directory; restart rebuilds shared content using existing `skerry-last-saved-signature`, no additional todo copy keys added. Read every 1.5 seconds, list and notes updated only on stable change; import continues writing existing todo/note/archive keys. Files handled before cross-day rollover; temporary instability / active editing deferred; corrupted files preserved, local data archived, and advances to next day | `features/todos/todoMarkdownSync.ts`, `useTodoFileSync.ts`, `useTodoSaving.ts`, `useTodoRollover.ts` |
-| Sync conflict recovery copy | User save directory: `YYYY-MM-DD.conflict-<Unix-nanoseconds>-island.md` and `-file.md`, preserving pre-conflict island and file content respectively; created only when conflicts occur, not cleaned automatically. On write failure, best-effort `-write-error.md` original file copy is preserved | `system/todo_sync.rs`; read/write IPC types consolidated in `features/todos/api.ts` |
-| Launch at startup | Value `Skerry` under `HKCU\...\Run`, plus Windows' own on / off flag of the same name under `HKCU\...\Explorer\StartupApproved\Run` (read; cleared only when the user turns the switch on). The Store package uses its `SkerryStartup` startup task instead | `system` |
-| Clipboard history (items, favorites, notes, and clipboard settings); original images and 128px thumbnails | App data directory (`clipboard-history.json`; images in `clipboard-images/`), can be moved in Settings to custom directory, location recorded in app data directory `clipboard-location.json` | `clipboard_history/store.rs`, `clipboard_history/location.rs` |
-| Clipboard standalone window bounds from last close | App data directory (`clipboard-window.json`) | `clipboard_window/bounds.rs` |
-| Notifications, WeChat message snippets, email bodies | In-memory only | Respective service modules |
-| WeChat snippet and hide taskbar icon when minimized preferences | WebView2 `localStorage`, see [Contracts](contracts.md) | `features/messages/wechat/storage.ts` |
-| WeChat accessibility recovery record | App data directory (`wechat-accessibility.json`), records process ID and start time | `wechat_reminders/accessibility.rs` |
+| `clipboard-history.json` (with `.bak` and `.tmp`), `clipboard-images/` | Clipboard items, favourites, notes, settings, images and thumbnails. **Not encrypted.** Can be moved to a folder you choose | `clipboard_history/` |
+| `clipboard-location.json` | The chosen clipboard folder | `clipboard_history/location.rs` |
+| `clipboard-window.json`, `settings-window.json` | Window bounds | `clipboard_window/`, `settings_window/` |
+| `file-shelf.json` | File shelf list: paths only, files are not copied | `file_shelf/` |
+| `welcome/` | Welcome note placed on the shelf at first launch | `file_shelf/` |
+| `lyrics-cache/*.json` | Online lyrics answers, including "not found" (retried after a week), at most 2000 | `lyrics/` |
+| `plugins-state.json`, `plugins/<id>/`, `plugin-logs/` | Installed plugins, their non-secret settings and bounded logs | `plugin_host/` |
+| `plugins-restore.json` | Restored plugin settings waiting for a reinstall | `config_transfer/` |
+| `widgets.json` | Which widgets are on, and their positions | `widgets/` |
+| `live-wallpaper.json` | Live wallpaper settings and video path | `live_wallpaper/` |
+| `app-log.json`, `logs/` | Troubleshooting log switch and logs (off by default, about 10 MB at most) | `app_log/` |
+| `backups/` | The last 3 settings copies made before an update | `config_transfer/auto_backup.rs` |
+| `config-transfer-*.json` | Pending import, rollback journal and result report | `config_transfer/` |
 
-Overview see [overview.md](overview.md).
+## WebView2 `localStorage`
 
-Lyrics cache remains in app data directory `lyrics-cache/*.json`, adding optional `schemaVersion`. Old cache acts as fallback when online upgraded query fails; new line-level cache and not-found results retry word-by-word sources after one week; new keys append original song title, player AUMID, and song ID to prevent mixing different versions. Kugou client INI / KRC, Soda Music `SodaMusic/LunaCacheV2/entries.db` are read-only, without creating database locks or writing third-party files; limitations see [Lyrics Sources](../lyrics-sources.md).
+Settings, appearance presets, todos, scheduled todos, daily notes, archives, timers, language and feature switches. All keys start with `skerry-`; see [contracts.md](contracts.md).
 
-## Player Compatibility Diagnostics
+## Windows
 
-`skerry-media-diagnostics-dismissed` is stored in frontend localStorage, safely read and written by `src/features/media/storage.ts`. Format is an array of strings, each item consisting of lowercase player `sourceAppId`, delimiter `\u001f`, and status (`noTimeline` / `needsUpdate` / `smtcOff` / `neteaseNeedsPlugin`). Only dismisses the same issue for the same player, other issues will still prompt; invalid JSON, legacy format, non-string, or unknown status will be ignored. Player diagnostic results, process paths, and versions are not persisted; lyrics calibration only modifies the in-memory stopwatch for the current song, resetting on track change.
+| Where | Data |
+|---|---|
+| Credential Manager `skerry.translation` | Translation API keys |
+| Credential Manager `skerry.plugins` (account `<id>/<setting-key>`) | Plugin secrets, passed to plugins over stdin and never returned to the frontend |
+| `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, value `Skerry` | Launch at startup (the Store package uses its `SkerryStartup` startup task) |
 
-## NetEase Cloud Music Accurate Progress Plugin
+Controls tab switches change Windows' own settings. `HKCU\Software\Skerry\BatterySaverThreshold` keeps the earlier Battery saver threshold.
 
-`media-plugins.json` in the app data directory stores version 1 installation records (file paths, SHA256, Unix timestamp in seconds). `media-plugins/download/` caches fixed versions of BetterNCM and InfLink-rs, temporary download files end with `.download` and are cleaned up on failure; cache re-verifies size and SHA256 before reuse. `media-plugins/manual/msimg32.dll` is a loader copy prepared for "manual placement" if blocked by security software (verified fixed version), allowing users to drag it into the NetEase Cloud Music directory via File Explorer. `media-plugins-auto.json` records automatic installation: `opted_out` (never auto-installs again if user previously uninstalled) and automatically attempted `<install-dir>|<version>`.
+## Your own folders
 
-Files are written to NetEase Cloud Music directory `msimg32.dll` and `BETTERNCM_PROFILE` (default `C:\betterncm`) `plugins/InfLink-rs.plugin` only after user clicks install. Uninstallation preserves other data generated by the loader; only deletes files recorded whose hash has not changed. Components are downloaded from GitHub at runtime, not bundled with the installer.
+| Data | Notes |
+|---|---|
+| Todo Markdown files | In the folder you choose. Conflicting edits are kept as `YYYY-MM-DD.conflict-<time>-island.md` and `-file.md` and are not cleaned up automatically |
+| `.lrc` lyrics | Read only |
+| Theme files | `skerry-theme-<time>.json`, saved to Downloads |
 
-## Plugin API v1
+## Not saved to disk
 
-`plugins-state.json` under native app data directory stores installation manifest, enabled status, non-secret plugin settings, developer mode, and index URL; atomic temporary write file `plugins-state.json.tmp`. This serves as the installation registry needing process restoration before frontend startup, without extending or migrating existing skerry-settings. Secrets are stored in Windows Credential Manager service `skerry.plugins`, account `<id>/<setting-key>`, passed only via stdin to respective plugins, never returned to frontend.
+Windows notifications, live system readings and media state are held in memory.
 
-`plugins/<id>/` stores packages verified against the index; `.staging-<id>` / `.backup-<id>` are used only for installation transactions. `plugin-logs/<id>.log` stores bounded stderr. Quotas, sessions, and notifications remain in memory only, cleared upon deactivation, never persisted to disk. Development directory paths are recorded in registry, uninstallation will not delete development directories.
+## Configuration backup
 
-Cookies obtained via Doubao standalone login are also written to Credential Manager `doubao/cookie`. Legacy plugin's own `%APPDATA%/com.ahmad-maqsood.skerry/plugins/doubao/cookie.txt` is migrated and deleted only after credentials are saved successfully; never reads or modifies user's daily browser profile.
-
-In-repo `artifacts/plugins/` contains ignored zip and plugins-index.json build artifacts; local test data resides in node_modules/.cache/plugin-tests/. Plugin crate targets are not tracked in repo.
-
-Index download/parse diagnostics are logged to `plugin-logs/catalog.log` with same approx 1 MiB limit; no URL auth info is logged. Index failures uniformly return `plugin_index_unavailable`, settings page displays brief status and retry according to current language, never echoing underlying errors.
-
-## Clock and Weather 
-
-Frontend `features/pixel-cat/storage.ts` safely reads and writes WebView2 localStorage: `skerry-pixel-cat` stores three switches and a choice, `{ enabled, expanded, stillWithSystem, dog, call, white }` (`white`, off unless saved as `true`, makes both pets white; `dog`, on unless saved as `false`, adds the dog and the two houses to the open island's floor and needs `expanded`; `call` is `"cat"`, `"dog"` or `"both"`, `"both"` when missing or invalid, and says who answers the cursor on the floor; `stillWithSystem`, off unless saved as `true`, holds the cats still under reduced motion; `expanded` is the cat on the floor of the open island: on unless saved as `false`, and independent of `enabled` and of the clock) (a `whilePlaying` saved by an earlier build is ignored). The cat is never shown while a song plays. A fresh install (no settings or todos saved yet) starts with the bar's cat on and the open island's cat and dog off (`expanded: false`, `dog: false`), and writes that down on first read; an older install without the key keeps it off. While it is on the collapsed island shows a pixel cat where the time would be (on a 24 s loop it walks, sits and flicks its tail, hops, stretches and naps; it blinks) and grows wider to give it room.
-
-Frontend `features/weather/storage.ts` safely reads and writes WebView2 localStorage: `skerry-clock-weather` stores two display toggles and user-selected city name / coordinates, `skerry-weather-cache` stores one record of city coordinates, Celsius temperature, WMO code, observation time, and fetch time (Unix milliseconds). Installation record reuses `clockWeather` id in `skerry-native-plugins`; uninstallation only removes installed state, retaining preferences and cache. Cache older than three hours is not displayed.
-
-Rust `weather/` queries Open-Meteo (and, for a city search with no exact match there, OpenStreetMap Nominatim) only based on explicit city search or saved coordinates, writing no app data files, credentials, or user location history, without using IP auto-location. Frontend subscriptions stop refreshing after toggling off weather or uninstallation; requests and cache are shared within the same window. See [Clock and Weather](../plugins/clock-weather.md).
+A backup holds `skerry-` `localStorage` values and permitted app data files. Clipboard history is included only when chosen. Credentials, device positions, logs, caches and plugin executables are left out. The format is in [contracts.md](contracts.md).

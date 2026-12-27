@@ -61,7 +61,7 @@ Default shape remains unchanged; top attachment optionally offers concave edge c
 
 - When hover or new messages reveal tucked islands, they return to normal pre-tuck positions. Custom floating positions are preserved; top-attached islands do not shift downward unnecessarily.
 - For custom positions, window physical coordinates calibrate the cache before entering tucked state; if re-tucked before reveal animation completes, records animation endpoint without intermediate frames. Calibrations use existing position events and storage keys without new configurations.
-- Windows top taskbar height serves as single physical offset; DPI converts logical margins and reveal dimensions only, stage / panel height does not shift top edge. Investigation see [Tuck Peek Position Investigation](../investigations/tuck-peek-position-2026-11-19.md).
+- Windows top taskbar height serves as single physical offset; DPI converts logical margins and reveal dimensions only, stage / panel height does not shift top edge.
 
 ## Skerry Visual Specifications 
 
