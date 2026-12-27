@@ -31,6 +31,9 @@ const scene = query.get("scene") ?? "playing";
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 document.documentElement.dataset.scene = scene;
 if (query.has("wallpaper")) document.documentElement.dataset.wallpaper = "";
+// The themes picture floats each island in its own card, with the same desktop above it as below it.
+const inset = query.has("inset");
+if (inset) document.documentElement.dataset.inset = "";
 
 // The shot list fixes the clock at 10:42 AM. Time still passes (animations and timers need it);
 // it is only shifted, so nothing changes the minute during the few seconds a shot takes.
@@ -146,7 +149,7 @@ async function islandScene() {
   await sleep(1200);
 
   const island = () => element(".island");
-  const framed = () => rectOf(island(), { x: 28, bottom: 28 });
+  const framed = () => rectOf(island(), { x: 28, top: inset ? 28 : 0, bottom: 28 });
   if (scene === "playing") {
     // Collapsed and on screen: wait out the song's arrival on the bar.
     await sleep(3000);
