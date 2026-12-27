@@ -70,7 +70,7 @@ test("the cat's lane moves up beside the text so the status icons gather at the 
 
 test("every frame of every pose fits the grid the component draws", () => {
   for (const [name, art] of Object.entries(POSES)) {
-    assert.ok(art.frames.length === 1 || (art.frames.length === 2 && art.frameMs > 0), name);
+    assert.ok(art.frames.length === 1 || ([2, 4].includes(art.frames.length) && art.frameMs > 0), name);
     for (const rows of art.frames) {
       assert.equal(rows.length, SPRITE_HEIGHT, name);
       for (const row of rows) assert.match(row, new RegExp(`^[kep.]{${SPRITE_WIDTH}}$`), name);

@@ -1,7 +1,7 @@
 /**
  * The cat as pixel grids, facing right: `k` is fur, `e` an eye, `p` pink (nose, mouth, tongue),
- * `.` nothing. Every picture is SPRITE_WIDTH by SPRITE_HEIGHT. A pose is one picture, or two
- * that swap in turn.
+ * `.` nothing. Every picture is SPRITE_WIDTH by SPRITE_HEIGHT. A pose is one picture, two
+ * that swap in turn, or four played round (the gallop).
  */
 export const SPRITE_WIDTH = 16;
 export const SPRITE_HEIGHT = 9;
@@ -29,6 +29,23 @@ const LEAP = [
   ".kk..........kk.",
   "................",
 ] as const;
+
+/*
+ * The gallop, four frames: stretched out, landing on the front paws, legs gathered under the body,
+ * then pushing off the hind paws.
+ */
+const gallop = (legs: readonly string[]) => [
+  "..........k....k",
+  "..........kp..pk",
+  "k.........kkkkkk",
+  "kk........kekkkp",
+  ".kkkkkkkkkkkkkk.",
+  ...legs,
+];
+const GALLOP_REACH = gallop(["..kkkkkkkkkkkkk.", ".kkkkkkkkkkkkk..", ".kk..........kk.", "kk............kk"]);
+const GALLOP_LAND = gallop(["..kkkkkkkkkkkkk.", "..kkkkkkkkkkkk..", "kkk.........k.k.", "............k.k."]);
+const GALLOP_GATHER = gallop(["..kkkkkkkkkkkkk.", "..kkkkkkkkkkkk..", "....kk....kk....", ".....kk..kk....."]);
+const GALLOP_PUSH = gallop(["..kkkkkkkkkkkkk.", "..kkkkkkkkkkkk..", "..kk.........kk.", "..k............."]);
 
 const EARS = ["..........k....k", "..........kp..pk", "..........kkkkkk"] as const;
 const OPEN_EYE = "..........kekkkp";
@@ -189,7 +206,7 @@ export type CatPose =
 
 export type PoseArt = {
   frames: readonly (readonly string[])[];
-  /** How long one swap of the two frames takes, both together. */
+  /** How long one round of the frames takes. */
   frameMs?: number;
   /** Where the open eye is, if the pose blinks: a blink covers it with fur. */
   blink?: { x: number; y: number };
@@ -209,7 +226,7 @@ export function poseArt(poses: Readonly<Record<string, PoseArt>>, pose: string):
 
 export const POSES: Record<CatPose, PoseArt> = {
   walk: { frames: [WALK_STRIDE, WALK_TOGETHER], frameMs: 480, blink: EYE },
-  run: { frames: [LEAP, WALK_TOGETHER], frameMs: 240 },
+  run: { frames: [GALLOP_REACH, GALLOP_LAND, GALLOP_GATHER, GALLOP_PUSH], frameMs: 380 },
   sit: { frames: [sit(OPEN_EYE, SIT_TAIL_DOWN), sit(OPEN_EYE, SIT_TAIL_UP)], frameMs: 900, blink: EYE },
   /** Watching the cursor: sitting up with a quick tail. */
   alert: { frames: [sit(OPEN_EYE, SIT_TAIL_UP), sit(OPEN_EYE, SIT_TAIL_DOWN)], frameMs: 420, blink: EYE },

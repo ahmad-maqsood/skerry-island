@@ -32,7 +32,7 @@ test("the dog lives on the open island's floor, so it needs that switch", () => 
 
 test("every dog pose fits the grid, and a pose that blinks has its open eye under the blink", () => {
   for (const [name, art] of Object.entries(DOG_POSES)) {
-    assert.ok(art.frames.length === 1 || (art.frames.length === 2 && art.frameMs > 0), name);
+    assert.ok(art.frames.length === 1 || ([2, 4].includes(art.frames.length) && art.frameMs > 0), name);
     for (const rows of art.frames) {
       assert.equal(rows.length, SPRITE_HEIGHT, name);
       for (const row of rows) assert.match(row, new RegExp(`^[kdepc.]{${SPRITE_WIDTH}}$`), name);

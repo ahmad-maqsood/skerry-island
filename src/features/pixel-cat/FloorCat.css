@@ -93,18 +93,6 @@
   animation: floorCatArc var(--floor-cat-arc-ms, 440ms) linear;
 }
 
-/* Two puffs of dust behind a running cat, one after the other. */
-.floor-cat .pixel-cat__dust {
-  bottom: 0;
-  left: -2px;
-  opacity: 0;
-  animation: floorCatDust 420ms ease-out infinite;
-}
-
-.floor-cat .pixel-cat__dust + .pixel-cat__dust {
-  animation-delay: 210ms;
-}
-
 /* While the island is collapsed or tucked nothing on the floor is seen, so the cat waits. */
 .floor-cat--paused * {
   animation-play-state: paused;
@@ -202,11 +190,6 @@
   100% {
     translate: 0 0;
   }
-}
-
-@keyframes floorCatDust {
-  0% { opacity: 0.8; translate: 0 0; scale: 1; }
-  100% { opacity: 0; translate: -12px -5px; scale: 1.6; }
 }
 
 @keyframes floorToyArrive {

@@ -72,6 +72,17 @@
   animation: pixelCatSecondFrame var(--pixel-cat-frame-ms) step-end infinite;
 }
 
+/* Four frames take a quarter of the round each. */
+.pixel-cat__gait {
+  opacity: 0;
+  animation: pixelCatGait var(--pixel-cat-frame-ms) step-end infinite;
+}
+
+.pixel-cat__gait--0 { opacity: 1; }
+.pixel-cat__gait--1 { animation-delay: calc(var(--pixel-cat-frame-ms) * -0.75); }
+.pixel-cat__gait--2 { animation-delay: calc(var(--pixel-cat-frame-ms) * -0.5); }
+.pixel-cat__gait--3 { animation-delay: calc(var(--pixel-cat-frame-ms) * -0.25); }
+
 .pixel-cat__blink {
   opacity: 0;
   animation: pixelCatBlink 3.7s step-end infinite;
@@ -157,9 +168,31 @@
   animation-delay: 180ms;
 }
 
+/* Two puffs of dust behind a running pet, one after the other, on the ground by its hind paws. */
+.pixel-cat__dust {
+  bottom: 0;
+  left: -2px;
+  opacity: 0;
+  animation: pixelCatDust 420ms ease-out infinite;
+}
+
+.pixel-cat__dust + .pixel-cat__dust {
+  animation-delay: 210ms;
+}
+
 /* While the island is open or tucked nothing on the bar is seen, so the cat waits. */
 .pixel-cat--paused * {
   animation-play-state: paused;
+}
+
+@keyframes pixelCatGait {
+  0% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+
+@keyframes pixelCatDust {
+  0% { opacity: 0.8; translate: 0 0; scale: 1; }
+  100% { opacity: 0; translate: -12px -5px; scale: 1.6; }
 }
 
 @keyframes pixelCatHop {

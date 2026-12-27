@@ -10,6 +10,12 @@ export const catSizeStyle = {
   "--pixel-cat-height": `${SPRITE_HEIGHT * PIXEL_SIZE}px`,
 } as CSSProperties;
 
+/** The class that shows a pose's picture in its turn: two swap, four play round. */
+function frameClass(count: number, index: number) {
+  if (count === 4) return `pixel-cat__gait pixel-cat__gait--${index}`;
+  return count > 1 ? `pixel-cat__frame pixel-cat__frame--${index}` : undefined;
+}
+
 /** A small picture beside the cat, drawn at the cat's own pixel size. */
 function Prop({ name, rows }: { name: string; rows: readonly string[] }) {
   return <PixelArt className={`pixel-cat__prop pixel-cat__${name}`} rows={rows} />;
@@ -41,7 +47,7 @@ export function CatFigure({ frame, poses = POSES }: { frame: CatFrame<string>; p
             {/* Keyed by pose, so a new pose starts on its first frame. */}
             <g key={pose} style={{ "--pixel-cat-frame-ms": `${art.frameMs ?? 0}ms` } as CSSProperties}>
               {art.frames.map((rows, index) => (
-                <g key={index} className={art.frames.length > 1 ? `pixel-cat__frame pixel-cat__frame--${index}` : undefined}>
+                <g key={index} className={frameClass(art.frames.length, index)}>
                   {pixelRects(spriteRuns(rows))}
                 </g>
               ))}
