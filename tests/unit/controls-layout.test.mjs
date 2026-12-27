@@ -5,20 +5,25 @@ import {
 } from "../../src/features/quick-controls/controlsLayout.ts";
 import { normalizeControlsSettings } from "../../src/features/quick-controls/storage.ts";
 
-const LAPTOP = { radios: { wifi: true, bluetooth: false }, nightLight: false, battery: {}, muted: false, micMuted: false, darkMode: true };
+const LAPTOP = { radios: { wifi: true, bluetooth: false }, nightLight: false, battery: {}, muted: false, micMuted: false, darkMode: true, doNotDisturb: false };
 
 test("the default tiles are three rows, with Stay awake among them", () => {
   const tiles = resolveTiles(null, unavailableTiles(LAPTOP));
   assert.equal(tiles.length, DEFAULT_TILE_COUNT);
   assert.deepEqual(tiles, TILE_IDS.slice(0, DEFAULT_TILE_COUNT));
   assert.ok(tiles.includes("keepAwake"));
-  assert.ok(tiles.includes("focusMode"));
+  assert.ok(tiles.includes("doNotDisturb"));
 });
 
 test("a desktop PC gets other tiles where a laptop has its battery ones", () => {
   const tiles = resolveTiles(null, unavailableTiles({ ...LAPTOP, battery: null, radios: { wifi: null, bluetooth: null } }));
   for (const gone of ["wifi", "bluetooth", "batterySaver", "battery"]) assert.ok(!tiles.includes(gone), gone);
-  assert.deepEqual(tiles, ["nightLight", "mute", "keepAwake", "darkMode", "focusMode", "micMute", "screenshot", "screenOff", "lock"]);
+  assert.deepEqual(tiles, ["nightLight", "mute", "keepAwake", "darkMode", "doNotDisturb", "micMute", "screenshot", "screenOff", "lock"]);
+});
+
+test("a saved Focus mode tile becomes Do not disturb in the same place", () => {
+  assert.deepEqual(normalizeTiles(["lock", "focusMode", "mute"]), ["lock", "doNotDisturb", "mute"]);
+  assert.deepEqual(normalizeTiles(["focusMode", "doNotDisturb"]), ["doNotDisturb"]);
 });
 
 test("the music tile is last, so a laptop's first three rows stay as they were", () => {
@@ -29,7 +34,7 @@ test("the music tile is last, so a laptop's first three rows stay as they were",
 });
 
 test("readings that are not in yet rule nothing out", () => {
-  const unread = { radios: undefined, nightLight: undefined, battery: undefined, muted: undefined, micMuted: undefined, darkMode: undefined };
+  const unread = { radios: undefined, nightLight: undefined, battery: undefined, muted: undefined, micMuted: undefined, darkMode: undefined, doNotDisturb: undefined };
   assert.equal(unavailableTiles(unread).size, 0);
 });
 

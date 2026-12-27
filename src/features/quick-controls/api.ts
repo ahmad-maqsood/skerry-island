@@ -31,6 +31,16 @@ export function setSystemMute(muted: boolean): Promise<boolean> {
   return invoke<boolean>("set_system_mute", { muted });
 }
 
+// get_do_not_disturb and set_do_not_disturb in src-tauri/src/device_status/mod.rs: Windows' own switch,
+// null where it cannot be read.
+export function getDoNotDisturb(): Promise<boolean | null> {
+  return invoke<boolean | null>("get_do_not_disturb");
+}
+
+export function setDoNotDisturb(on: boolean): Promise<void> {
+  return invoke<void>("set_do_not_disturb", { on });
+}
+
 // get_radio_states and set_radio_state in src-tauri/src/device_status/mod.rs.
 export function getRadioStates(): Promise<RadioStates> {
   return invoke<RadioStates>("get_radio_states");

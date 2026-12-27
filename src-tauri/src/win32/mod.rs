@@ -20,6 +20,7 @@ pub(crate) mod notification_state;
 pub(crate) mod ole;
 pub(crate) mod open_windows;
 pub(crate) mod power;
+pub(crate) mod quiet_hours;
 pub(crate) mod process;
 pub(crate) mod process_job;
 #[cfg(test)]

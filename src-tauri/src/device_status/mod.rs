@@ -1,7 +1,7 @@
 //! What happens to the PC's devices, for the island's pop-ups: Bluetooth devices connecting,
 //! airplane mode switching and Caps Lock being switched on or off. The frontend polls these commands and announces what changed.
 //! It also holds the switches of the island's Controls page: the Wi-Fi and Bluetooth radios, Battery Saver, Night light, the power mode,
-//! dark mode, the microphone's mute, keeping the PC awake, and the one-press actions (screenshot,
+//! dark mode, Do not disturb, the microphone's mute, keeping the PC awake, and the one-press actions (screenshot,
 //! screen off, lock). Every one acts at once: none sends the user to Windows Settings.
 
 mod airplane;
@@ -9,6 +9,7 @@ mod battery_saver;
 mod bluetooth;
 mod bluetooth_pairing;
 mod dark_mode;
+mod do_not_disturb;
 mod keep_awake;
 mod microphone;
 mod night_light;
@@ -136,6 +137,21 @@ pub async fn set_dark_mode(on: bool) -> Result<(), String> {
         .map_err(|error| format!("Failed to join the dark mode task: {error}"))?
 }
 
+/// Whether Windows' Do not disturb is on; `None` where it cannot be read here.
+#[tauri::command]
+pub async fn get_do_not_disturb() -> Result<Option<bool>, String> {
+    tauri::async_runtime::spawn_blocking(do_not_disturb::state)
+        .await
+        .map_err(|error| format!("Failed to join the Do not disturb task: {error}"))
+}
+
+#[tauri::command]
+pub async fn set_do_not_disturb(on: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || do_not_disturb::set(on))
+        .await
+        .map_err(|error| format!("Failed to join the Do not disturb task: {error}"))?
+}
+
 /// Whether the microphone is muted; `None` on a PC without one.
 #[tauri::command]
 pub async fn get_mic_mute() -> Result<Option<bool>, String> {
@@ -243,6 +259,8 @@ macro_rules! tauri_commands {
             crate::device_status::set_power_mode,
             crate::device_status::get_dark_mode,
             crate::device_status::set_dark_mode,
+            crate::device_status::get_do_not_disturb,
+            crate::device_status::set_do_not_disturb,
             crate::device_status::get_mic_mute,
             crate::device_status::set_mic_mute,
             crate::device_status::get_keep_awake,

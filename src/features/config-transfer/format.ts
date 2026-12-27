@@ -12,7 +12,7 @@ export type ConfigBackup = {
 export const APP_STORAGE_PREFIXES = ["skerry-"] as const;
 export const DEVICE_STORAGE_KEYS = ["skerry-position"] as const;
 export const TRANSIENT_STORAGE_KEYS = [
-  "skerry-settings-focus", "skerry-position-reset", "skerry-panel-preview",
+  "skerry-settings-focus", "skerry-position-reset", "skerry-panel-preview", "skerry-dnd-until",
 ] as const;
 
 export function isAppStorageKey(key: string): boolean {

@@ -14,7 +14,7 @@ import { resolveSchemeColors } from "../../features/appearance/theme";
 import { useClipboardHistory } from "../../features/clipboard/useClipboardHistory";
 // Imported after the page panels so its CSS keeps its place in the cascade.
 import { IslandShell } from "./IslandShell";
-import { useFocusMode } from "../../features/messages/system-notifications/focusModeStore";
+import { useDoNotDisturb } from "../../features/quick-controls/doNotDisturbStore";
 import { useMediaState } from "../../features/media/useMediaState";
 import type { TodoItem } from "../../features/todos/types";
 import { useIslandWindow } from "./useIslandWindow";
@@ -73,10 +73,11 @@ export function IslandApp() {
   const game = useGameMode(settings, { mode, collapseIsland });
   const { todos, activeTodoId, activeTodoIds, timer, timers, todoPageMode, todoListHeight, notesExpanded, notebookProps } = useIslandTodos({ settings, navigation, quiet: game.quiet });
   usePetReactions(todos, pixelCatSettings);
-  // Focus mode holds app pop-ups, and so does a running round if Settings → Todos asks for that.
-  const focusMode = useFocusMode();
-  const focusing = focusMode || (settings.todoEnabled && settings.quietWhileFocusing && timers.some((round) => !round.notified));
-  const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet, focusing });
+  // Windows' Do not disturb stops every pop-up. App notifications wait for one summary afterwards,
+  // and they do so for a running round too if Settings → Todos asks for that.
+  const doNotDisturb = useDoNotDisturb() === true;
+  const focusing = doNotDisturb || (settings.todoEnabled && settings.quietWhileFocusing && timers.some((round) => !round.notified));
+  const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet, focusing, doNotDisturb });
   useIdleUpdateInstall(mode === "collapsed", game.quiet);
   const { systemNotifications, preview, hasMessagePreview, dismissPreview, canPreviewMessages } = notices;
   useGameHide(game.hidden, settings.gameShowNotices && hasMessagePreview);

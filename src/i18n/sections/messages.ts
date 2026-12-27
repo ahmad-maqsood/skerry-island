@@ -79,7 +79,7 @@ export const en: MessagesText = {
   appNotifications: (app, count) => `${app} (${count})`,
   label: (text) => `Notification: ${text}`,
   previewFormat: (app, title, body) => `${app} · ${title}: ${body}`,
-  focusTitle: "While you focused",
+  focusTitle: "While you were busy",
   focusSummary: (count, apps) => `${count} ${count === 1 ? "notification" : "notifications"} from ${apps}`,
   pluginsTitle: "Plugins",
   noPluginItems: "Nothing from your plugins yet",

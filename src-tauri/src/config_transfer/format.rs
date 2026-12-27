@@ -17,7 +17,7 @@ pub(crate) struct Backup {
 
 pub(super) fn storage_key(key: &str) -> bool {
     key.starts_with("skerry-") && !matches!(key,
-        "skerry-position" | "skerry-settings-focus" | "skerry-position-reset" | "skerry-panel-preview")
+        "skerry-position" | "skerry-settings-focus" | "skerry-position-reset" | "skerry-panel-preview" | "skerry-dnd-until")
 }
 
 impl Backup {

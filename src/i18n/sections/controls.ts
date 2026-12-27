@@ -18,7 +18,7 @@ export type ControlsText = {
     screenOff: string;
     lock: string;
     music: string;
-    focusMode: string;
+    doNotDisturb: string;
     alwaysDisplay: string;
   };
   /** The music tile: its buttons and the line under its name. */
@@ -30,7 +30,7 @@ export type ControlsText = {
     /** Under the tile's name while nothing is playing. */
     idle: string;
   };
-  /** The tiles that can switch themselves off (Focus mode, Stay awake). */
+  /** The tiles that can switch themselves off (Do not disturb, Stay awake). */
   duration: {
     choose: (name: string) => string;
     length: (minutes: number) => string;
@@ -111,7 +111,7 @@ export const en: ControlsText = {
     screenOff: "Screen off",
     lock: "Lock",
     music: "Music",
-    focusMode: "Focus mode",
+    doNotDisturb: "Do not disturb",
     alwaysDisplay: "Always display",
   },
   musicTile: {

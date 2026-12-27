@@ -1,7 +1,7 @@
 import "./FocusModeOrbit.css";
 
 /**
- * A ball with a short tail circling the island's edge while app pop-ups wait: Focus mode, or a todo
+ * A ball with a short tail circling the island's edge while app pop-ups wait: Do not disturb, or a todo
  * round with "Quiet while focusing" on.
  */
 export function FocusModeOrbit({ focusing }: { focusing: boolean }) {
