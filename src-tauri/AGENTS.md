@@ -22,7 +22,7 @@ src-tauri/src/
 ├── lyrics/                  # Local LRC, LRCLIB; online results cached in lyrics-cache/
 ├── device_status/           # Device pop-up sources polled by the island: connected Bluetooth devices (WinRT device enumeration) and airplane mode (registry); also the Controls page switches: Wi-Fi / Bluetooth radios (radios.rs, WinRT Radio), dark mode, microphone mute and keep awake (dark_mode.rs, microphone.rs, keep_awake.rs; the one-press tiles run through win32/session_actions.rs), Battery Saver (battery_saver.rs over win32/power.rs), Night light (night_light.rs, registry), the power mode (power_mode.rs over win32/power.rs) and screenshot, screen off and lock
 ├── system_notifications/  # Generic Windows system notification listener (WinRT UserNotificationListener), history, logo cache, per-app mute, privacy filter
-├── weather/                 # Time and weather: Open-Meteo city search and current weather async commands, no auto-geolocation, no native data files written
+├── weather/                 # Time and weather: Open-Meteo city search (OpenStreetMap fallback) and current weather async commands, no auto-geolocation, no native data files written
 ├── translation/             # Quick translation: window, global hotkeys, credentials, and translation requests (mod.rs)
 ├── settings_window/         # Settings window: on-demand creation and display (mod.rs); sizing.rs scales window dimensions per screen, shared with clipboard window
 ├── clipboard_window/        # Clipboard history standalone window: on-demand creation, display, closing, and position memory

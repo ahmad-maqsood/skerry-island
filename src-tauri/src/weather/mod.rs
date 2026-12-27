@@ -43,6 +43,30 @@ struct Observation {
     time: u64,
 }
 
+/// A place from OpenStreetMap's Nominatim search, which sends coordinates as text.
+#[derive(Deserialize)]
+struct OsmPlace {
+    #[serde(default)]
+    name: String,
+    lat: String,
+    lon: String,
+    #[serde(default)]
+    address: OsmAddress,
+}
+#[derive(Default, Deserialize)]
+struct OsmAddress {
+    state: Option<String>,
+    country: Option<String>,
+}
+
+const MAX_CITIES: usize = 8;
+/// Nominatim's usage policy asks every application to name itself.
+const USER_AGENT: &str = concat!(
+    "Skerry/",
+    env!("CARGO_PKG_VERSION"),
+    " (https://github.com/ahmad-maqsood/skerry-island)"
+);
+
 fn coordinates(latitude: f64, longitude: f64) -> Result<(), String> {
     if latitude.is_finite()
         && longitude.is_finite()
@@ -81,32 +105,91 @@ async fn response(request: reqwest::RequestBuilder) -> Result<Vec<u8>, String> {
     }
     Ok(data)
 }
+/// The name shown for a place: "City · Region · Country", without blanks or repeats.
+fn city(
+    name: &str,
+    region: Option<String>,
+    country: Option<String>,
+    latitude: f64,
+    longitude: f64,
+) -> Option<WeatherCity> {
+    coordinates(latitude, longitude).ok()?;
+    let mut names = vec![name.trim().to_string()];
+    if names[0].is_empty() {
+        return None;
+    }
+    for part in [region, country].into_iter().flatten() {
+        let part = part.trim();
+        if !part.is_empty() && !names.iter().any(|known| known == part) {
+            names.push(part.to_string());
+        }
+    }
+    Some(WeatherCity {
+        name: names.join(" · "),
+        latitude,
+        longitude,
+    })
+}
 fn cities(data: &[u8]) -> Result<Vec<WeatherCity>, String> {
     let result: Geocoding =
         serde_json::from_slice(data).map_err(|error| format!("Invalid city result: {error}"))?;
     Ok(result
         .results
         .into_iter()
-        .filter_map(|city| {
-            coordinates(city.latitude, city.longitude).ok()?;
-            let mut names = vec![city.name.trim().to_string()];
-            if names[0].is_empty() {
-                return None;
-            }
-            for name in [city.admin1, city.country].into_iter().flatten() {
-                let name = name.trim();
-                if !name.is_empty() && !names.iter().any(|part| part == name) {
-                    names.push(name.to_string());
-                }
-            }
-            Some(WeatherCity {
-                name: names.join(" · "),
-                latitude: city.latitude,
-                longitude: city.longitude,
-            })
+        .filter_map(|found| {
+            city(
+                &found.name,
+                found.admin1,
+                found.country,
+                found.latitude,
+                found.longitude,
+            )
         })
-        .take(8)
+        .take(MAX_CITIES)
         .collect())
+}
+fn osm_cities(data: &[u8]) -> Result<Vec<WeatherCity>, String> {
+    let places: Vec<OsmPlace> =
+        serde_json::from_slice(data).map_err(|error| format!("Invalid city result: {error}"))?;
+    Ok(places
+        .into_iter()
+        .filter_map(|place| {
+            city(
+                &place.name,
+                place.address.state,
+                place.address.country,
+                place.lat.parse().ok()?,
+                place.lon.parse().ok()?,
+            )
+        })
+        .take(MAX_CITIES)
+        .collect())
+}
+/// Whether one of the places is called exactly what was typed.
+fn has_exact_name(list: &[WeatherCity], query: &str) -> bool {
+    let query = query.to_lowercase();
+    list.iter().any(|city| {
+        city.name
+            .split(" · ")
+            .next()
+            .unwrap_or_default()
+            .to_lowercase()
+            == query
+    })
+}
+/// `first`, then whatever in `rest` is not about the same spot, up to the limit.
+fn merged(mut first: Vec<WeatherCity>, rest: Vec<WeatherCity>) -> Vec<WeatherCity> {
+    for city in rest {
+        let known = first.iter().any(|other| {
+            (other.latitude - city.latitude).abs() < 0.05
+                && (other.longitude - city.longitude).abs() < 0.05
+        });
+        if !known {
+            first.push(city);
+        }
+    }
+    first.truncate(MAX_CITIES);
+    first
 }
 fn reading(data: &[u8], fetched_at: u64) -> Result<CurrentWeather, String> {
     let result: Forecast =
@@ -140,6 +223,19 @@ pub async fn search_weather_cities(
         return Err("Enter a city name (2–100 characters).".into());
     }
     let language = if language == "zh" { "zh" } else { "en" };
+    let listed = open_meteo_cities(name, language).await;
+    if listed.as_ref().is_ok_and(|list| has_exact_name(list, name)) {
+        return listed;
+    }
+    // Open-Meteo's list misses many smaller places, so OpenStreetMap is asked too.
+    match (listed, openstreetmap_cities(name, language).await) {
+        (Ok(listed), Ok(found)) => Ok(merged(found, listed)),
+        (Ok(listed), Err(_)) => Ok(listed),
+        (Err(_), Ok(found)) if !found.is_empty() => Ok(found),
+        (Err(error), _) => Err(error),
+    }
+}
+async fn open_meteo_cities(name: &str, language: &str) -> Result<Vec<WeatherCity>, String> {
     let mut url = reqwest::Url::parse("https://geocoding-api.open-meteo.com/v1/search")
         .map_err(|error| error.to_string())?;
     url.query_pairs_mut().extend_pairs([
@@ -150,6 +246,24 @@ pub async fn search_weather_cities(
     ]);
     let data = response(client()?.get(url)).await?;
     cities(&data)
+}
+/// Only ever runs for a search the user asked for, never while typing (Nominatim's policy).
+async fn openstreetmap_cities(name: &str, language: &str) -> Result<Vec<WeatherCity>, String> {
+    let mut url = reqwest::Url::parse("https://nominatim.openstreetmap.org/search")
+        .map_err(|error| error.to_string())?;
+    url.query_pairs_mut().extend_pairs([
+        ("q", name),
+        ("accept-language", language),
+        ("limit", "8"),
+        ("format", "jsonv2"),
+        ("addressdetails", "1"),
+        ("featureType", "settlement"),
+    ]);
+    let request = client()?
+        .get(url)
+        .header(reqwest::header::USER_AGENT, USER_AGENT);
+    let data = response(request).await?;
+    osm_cities(&data)
 }
 #[tauri::command]
 pub async fn get_current_weather(latitude: f64, longitude: f64) -> Result<CurrentWeather, String> {
@@ -200,6 +314,16 @@ mod tests {
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].name, "Beijing · China");
         assert!(cities(b"not json").is_err());
+    }
+    #[test]
+    fn parses_openstreetmap_places_and_merges_them() {
+        let found = osm_cities(br#"[{"name":"Sample Town","lat":"10.5","lon":"20.5","address":{"state":"Region","country":"Land"}},{"name":"bad","lat":"x","lon":"0"}]"#).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].name, "Sample Town · Region · Land");
+        assert!(has_exact_name(&found, "sample town"));
+        assert!(!has_exact_name(&found, "sample"));
+        let again = osm_cities(br#"[{"name":"Sample Town","lat":"10.51","lon":"20.49"}]"#).unwrap();
+        assert_eq!(merged(found, again).len(), 1);
     }
     #[test]
     fn observation_uses_service_time_in_milliseconds() {

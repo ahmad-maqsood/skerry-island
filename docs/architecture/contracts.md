@@ -228,7 +228,7 @@ A published notification takes an optional `persistent` boolean (absent means fa
 
 ## Clock and weather commands 
 
-- `search_weather_cities({ name, language }) -> { name, latitude, longitude }[]`: name is trimmed 2-100 character city name, language is `zh` or `en` (others treated as en); max 8 items, display names merge city, admin region, country and deduplicate.
+- `search_weather_cities({ name, language }) -> { name, latitude, longitude }[]`: name is trimmed 2-100 character city name, language is `zh` or `en` (others treated as en); max 8 items, display names merge city, admin region, country and deduplicate. When Open-Meteo has no exact name match, OpenStreetMap Nominatim results are listed first.
 - `get_current_weather({ latitude, longitude }) -> { temperature, code, observedAt, fetchedAt }`: validates geographic coordinates; temperature is Celsius number, code is WMO weather_code, both timestamps Unix milliseconds. Command queries Open-Meteo asynchronously, adding no events, permissions, or native persistent files.
 
 ## Privacy indicator and quick controls

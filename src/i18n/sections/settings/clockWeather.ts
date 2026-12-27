@@ -15,7 +15,7 @@ export const en: ClockWeatherText = {
   showSeconds: "Show seconds", showDateOnHover: "Show date on hover",
   chooseCity: "Choose a city to show weather", cityPlaceholder: "Enter a city name", search: "Search", searching: "Searching cities…",
   noCities: "No cities found. Try another name.", searchFailed: "City search is unavailable. Please try again later.",
-  privacy: "Weather by Open-Meteo, refreshed every 30 minutes. Only your chosen city is queried; no automatic location.",
+  privacy: "Weather by Open-Meteo, refreshed every 30 minutes. City search also uses OpenStreetMap (© OpenStreetMap contributors). No automatic location.",
   timeLabel: (time) => `Current time ${time}`,
   weatherLabel: (city, condition, temperature) => `${city} · ${condition} · ${temperature}C`,
   conditions: { clear: "Clear", partlyCloudy: "Partly cloudy", cloudy: "Overcast", fog: "Fog", drizzle: "Drizzle",

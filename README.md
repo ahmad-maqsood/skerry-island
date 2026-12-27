@@ -428,7 +428,7 @@ Skerry's CI/CD runs entirely on GitHub Actions. CI jobs run side by side, so a r
 | **Notification Listener** | Captures incoming toast alerts to display on the island. | In-memory only; cleared upon quitting the application. |
 | **Clipboard History** | Stores copied text, images, and file paths when enabled. | The app data folder (`clipboard-history.json` and a `clipboard-images` folder). Stored unencrypted. |
 | **API Keys &amp; Secrets** | Optional custom translation API keys and credentials. | Windows Credential Manager (OS-level secure vault). |
-| **Network Requests** | Used for: in-app update checks (`github.com`), release notes for the changelog (GitHub), weather forecast queries (`open-meteo.com`), lyrics queries (`lrclib.net`), user-initiated translation, the plugin catalog and package downloads (`github.com`), and whatever installed plugins contact (the GitHub plugin uses `api.github.com`; the Calendar plugin downloads the iCal address you give it) when the plugin host is switched on. | No external analytics or tracking servers are ever contacted. |
+| **Network Requests** | Used for: in-app update checks (`github.com`), release notes for the changelog (GitHub), weather forecast and city search queries (`open-meteo.com`, and `openstreetmap.org` for places Open-Meteo does not list), lyrics queries (`lrclib.net`), user-initiated translation, the plugin catalog and package downloads (`github.com`), and whatever installed plugins contact (the GitHub plugin uses `api.github.com`; the Calendar plugin downloads the iCal address you give it) when the plugin host is switched on. | No external analytics or tracking servers are ever contacted. |
 
 ### Known Limitations
 
