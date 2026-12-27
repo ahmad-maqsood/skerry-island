@@ -5,7 +5,7 @@ import { CAT_WIDTH, cursorFrame } from "../../src/features/pixel-cat/brain.ts";
 import { DOG_POSES } from "../../src/features/pixel-cat/dogSprite.ts";
 import { DOG_ROUTINE } from "../../src/features/pixel-cat/dogBrain.ts";
 import { SPRITE_HEIGHT, SPRITE_WIDTH, PROPS, POSES } from "../../src/features/pixel-cat/sprite.ts";
-import { BRAWL, BRAWL_COLUMNS, CAT_HOUSE, DOG_HOUSE, HOUSE_COLUMNS, HOUSE_ROWS, PEEK_EYES } from "../../src/features/pixel-cat/houseSprites.ts";
+import { BRAWL, BRAWL_COLUMNS } from "../../src/features/pixel-cat/houseSprites.ts";
 import { homeX, HOUSE_WIDTH } from "../../src/features/pixel-cat/houses.ts";
 import { ACT_CYCLE, ACTS, CAT_CHAPTER_COUNT, DOG_CHAPTER_COUNT, chapterSteps, catSoloBeats, dogSoloBeats } from "../../src/features/pixel-cat/petScenes.ts";
 import { advance, applyBeat, newDirector, planAct, prelude, startPets, stillFrame } from "../../src/features/pixel-cat/petDirector.ts";
@@ -44,12 +44,7 @@ test("every dog pose fits the grid, and a pose that blinks has its open eye unde
   }
 });
 
-test("the houses, the peeking eyes and the fight cloud are rectangular", () => {
-  for (const house of [CAT_HOUSE, DOG_HOUSE]) {
-    assert.equal(house.length, HOUSE_ROWS);
-    for (const row of house) assert.match(row, new RegExp(`^[rwe.]{${HOUSE_COLUMNS}}$`));
-  }
-  for (const row of PEEK_EYES) assert.match(row, /^[k.]+$/);
+test("the fight cloud is rectangular", () => {
   for (const rows of BRAWL) for (const row of rows) assert.match(row, new RegExp(`^[kdp.]{${BRAWL_COLUMNS}}$`));
   for (const rows of [PROPS.bark, PROPS.dirt]) for (const row of rows) assert.equal(row.length, rows[0].length);
 });

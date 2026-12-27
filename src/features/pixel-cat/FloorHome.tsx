@@ -1,21 +1,32 @@
+import type { CSSProperties } from "react";
+import { PetSprite } from "./CatFigure";
+import { DOG_POSES } from "./dogSprite";
 import { PixelArt } from "./PixelArt";
-import { CAT_HOUSE, DOG_HOUSE, PEEK_EYES } from "./houseSprites";
-import type { Pet, PetFrame } from "./petTypes";
-import { PROPS } from "./sprite";
+import type { HomeMood, Pet, PetFrame } from "./petTypes";
+import { POSES, PROPS } from "./sprite";
 import "./FloorHome.css";
 
+/** How the pet lies on its bed: curled up asleep, head up to peek, or sitting up wide awake. */
+const BED_POSES: Record<Pet, Record<HomeMood, string>> = {
+  cat: { sleep: "sleep", peek: "loaf", alert: "alert" },
+  dog: { sleep: "sleep", peek: "down", alert: "alert" },
+};
+
 /**
- * A pet's house at one end of the open island's floor (the cat's on the left, the dog's on the right).
- * With the pet inside it shows what it does in there: it sleeps (snores), peeks out with its eyes
- * in the doorway when the other pet does something, or sits up wide awake with a "!".
+ * A pet's bed at one end of the open island's floor (the cat's on the left, the dog's on the right):
+ * a flat cushion in the island's own text colour, so it suits every theme. With the pet at home it
+ * lies on it: asleep (snores), head up when the other pet does something, or sitting up with a "!".
  */
 export function FloorHome({ pet, frame }: { pet: Pet; frame: PetFrame<string> }) {
   const inside = frame.presence === "home";
-  const awake = inside && frame.mood !== "sleep";
   return (
     <div className={`floor-home floor-home--${pet}`}>
-      <PixelArt className="floor-home__house" rows={pet === "cat" ? CAT_HOUSE : DOG_HOUSE} />
-      {awake && <PixelArt key={frame.mood} className={`floor-home__eyes floor-home__eyes--${frame.mood}`} rows={PEEK_EYES} />}
+      <div className="floor-home__bed" />
+      {inside && (
+        <div className="floor-home__pet" style={{ "--pixel-cat-move-ms": "0ms" } as CSSProperties}>
+          <PetSprite pose={BED_POSES[pet][frame.mood]} poses={pet === "dog" ? DOG_POSES : POSES} />
+        </div>
+      )}
       {inside && frame.mood === "sleep" && (
         <div className="floor-home__above">
           {[0, 1].map((index) => <PixelArt key={index} className="pixel-cat__prop pixel-cat__snore" rows={PROPS.snore} />)}
