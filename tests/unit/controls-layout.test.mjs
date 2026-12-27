@@ -12,12 +12,13 @@ test("the default tiles are three rows, with Stay awake among them", () => {
   assert.equal(tiles.length, DEFAULT_TILE_COUNT);
   assert.deepEqual(tiles, TILE_IDS.slice(0, DEFAULT_TILE_COUNT));
   assert.ok(tiles.includes("keepAwake"));
+  assert.ok(tiles.includes("focusMode"));
 });
 
 test("a desktop PC gets other tiles where a laptop has its battery ones", () => {
   const tiles = resolveTiles(null, unavailableTiles({ ...LAPTOP, battery: null, radios: { wifi: null, bluetooth: null } }));
   for (const gone of ["wifi", "bluetooth", "batterySaver", "battery"]) assert.ok(!tiles.includes(gone), gone);
-  assert.deepEqual(tiles, ["nightLight", "mute", "keepAwake", "darkMode", "micMute", "screenshot", "screenOff", "lock", "music"]);
+  assert.deepEqual(tiles, ["nightLight", "mute", "keepAwake", "darkMode", "focusMode", "micMute", "screenshot", "screenOff", "lock"]);
 });
 
 test("the music tile is last, so a laptop's first three rows stay as they were", () => {

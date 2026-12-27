@@ -13,6 +13,7 @@ export const TILE_IDS = [
   "battery",
   "keepAwake",
   "darkMode",
+  "focusMode",
   "micMute",
   "screenshot",
   "screenOff",

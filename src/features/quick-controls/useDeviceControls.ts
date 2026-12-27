@@ -19,6 +19,7 @@ import {
   setRadioState,
   setSystemMute,
 } from "./api.ts";
+import { setFocusMode, useFocusMode } from "../messages/system-notifications/focusModeStore.ts";
 import { publishKeepAwake } from "./keepAwakeStore.ts";
 import type { BatterySaverState, BatteryStatus, PowerMode, RadioStates, RadioToggle, SessionAction } from "./types.ts";
 
@@ -49,6 +50,9 @@ export function useDeviceControls(active: boolean) {
   const [darkMode, setDarkModeState] = useState<Reading<boolean>>(undefined);
   const [keepAwake, setKeepAwakeState] = useState<boolean | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  // The island's own switch, not Windows': nothing to read or to refuse.
+  const focusMode = useFocusMode();
+  const toggleFocusMode = useCallback(() => setFocusMode(!focusMode), [focusMode]);
   useEffect(() => {
     if (keepAwake !== undefined) publishKeepAwake(keepAwake);
   }, [keepAwake]);
@@ -161,8 +165,8 @@ export function useDeviceControls(active: boolean) {
   const runAction = useCallback((action: SessionAction) => void runSessionAction(action).catch(fail), [fail]);
 
   return {
-    readings: { radios, nightLight, muted, micMuted, darkMode, keepAwake, powerMode, battery, saver },
-    actions: { toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, toggleMicMute, toggleDarkMode, toggleKeepAwake, runAction },
+    readings: { radios, nightLight, muted, micMuted, darkMode, keepAwake, focusMode, powerMode, battery, saver },
+    actions: { toggleRadio, toggleBatterySaver, toggleNightLight, toggleMute, toggleMicMute, toggleDarkMode, toggleKeepAwake, toggleFocusMode, runAction },
     choosePowerMode,
     error,
   };

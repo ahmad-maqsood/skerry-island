@@ -14,6 +14,7 @@ import { resolveSchemeColors } from "../../features/appearance/theme";
 import { useClipboardHistory } from "../../features/clipboard/useClipboardHistory";
 // Imported after the page panels so its CSS keeps its place in the cascade.
 import { IslandShell } from "./IslandShell";
+import { useFocusMode } from "../../features/messages/system-notifications/focusModeStore";
 import { useMediaState } from "../../features/media/useMediaState";
 import type { TodoItem } from "../../features/todos/types";
 import { useIslandWindow } from "./useIslandWindow";
@@ -72,8 +73,9 @@ export function IslandApp() {
   const game = useGameMode(settings, { mode, collapseIsland });
   const { todos, activeTodoId, activeTodoIds, timer, timers, todoPageMode, todoListHeight, notesExpanded, notebookProps } = useIslandTodos({ settings, navigation, quiet: game.quiet });
   usePetReactions(todos, pixelCatSettings);
-  // A running round holds app pop-ups, if Settings → Todos asks for that.
-  const focusing = settings.todoEnabled && settings.quietWhileFocusing && timers.some((round) => !round.notified);
+  // Focus mode holds app pop-ups, and so does a running round if Settings → Todos asks for that.
+  const focusMode = useFocusMode();
+  const focusing = focusMode || (settings.todoEnabled && settings.quietWhileFocusing && timers.some((round) => !round.notified));
   const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet, focusing });
   useIdleUpdateInstall(mode === "collapsed", game.quiet);
   const { systemNotifications, preview, hasMessagePreview, dismissPreview, canPreviewMessages } = notices;
