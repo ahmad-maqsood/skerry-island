@@ -56,6 +56,7 @@ export function CatFigure({ frame, poses = POSES }: { frame: CatFrame<string>; p
           </svg>
           {/* Inside the turn: the yarn is always in front of the cat, the dust behind it. */}
           {prop === "yarn" && <Prop name="yarn" rows={PROPS.yarn} />}
+          {prop === "ball" && <Prop name="ball" rows={PROPS.ball} />}
           {prop === "dust" && [0, 1].map((index) => <Prop key={index} name="dust" rows={PROPS.dust} />)}
           {prop === "bark" && [0, 1].map((index) => <Prop key={index} name="bark" rows={PROPS.bark} />)}
           {prop === "dirt" && [0, 1].map((index) => <Prop key={index} name="dirt" rows={PROPS.dirt} />)}

@@ -40,7 +40,7 @@ test("every dog pose fits the grid, and a pose that blinks has its open eye unde
     }
   }
   for (const [name, art] of Object.entries(POSES)) {
-    for (const rows of art.frames) for (const row of rows) assert.match(row, /^[kep.]+$/, name);
+    for (const rows of art.frames) for (const row of rows) assert.match(row, /^[kepwr.]+$/, name);
   }
 });
 

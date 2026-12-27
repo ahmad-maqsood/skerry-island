@@ -77,6 +77,8 @@ const PLAY: readonly Beat[] = [
   { cat: { pose: "crouch", ms: 1200, face: 1 }, dog: { pose: "sniff", ms: 1200, face: -1 } },
   { cat: { pose: "leap", to: 0.52, speed: 210 }, dog: { pose: "alert", ms: 700, face: 1, prop: "notice" } },
   { cat: { pose: "happy", ms: 1700, face: -1, prop: "hearts" }, dog: { pose: "bark", ms: 1500, face: 1, prop: "bark" } },
+  // Good game: a wave from each.
+  { cat: { pose: "wave", ms: 2100, face: -1, prop: "hearts" }, dog: { pose: "wave", ms: 2100, face: 1, prop: "hearts" } },
 ];
 
 /** The dog's ball rolls up to the cat, which takes it, and the dog has things to say about that. */

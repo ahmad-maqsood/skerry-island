@@ -50,6 +50,15 @@
   fill: #e6b34a;
 }
 
+/* The cardboard of the cat's box, and the dog's ball. The floor has its own tokens for these. */
+.pixel-cat__px--wood {
+  fill: #a07c58;
+}
+
+.pixel-cat__px--roof {
+  fill: #c85a43;
+}
+
 .pixel-cat__px--fur {
   fill: var(--task-text-color);
 }
@@ -98,6 +107,13 @@
   right: -7px;
   bottom: 0;
   animation: pixelCatYarn 720ms ease-in-out infinite;
+}
+
+/* Bounces on the sitting dog's head, inside the turn so it follows the way the dog faces. */
+.pixel-cat__ball {
+  right: 0;
+  bottom: 15px;
+  animation: pixelCatBall 700ms cubic-bezier(0.33, 1, 0.68, 1) infinite alternate;
 }
 
 .pixel-cat__above {
@@ -193,6 +209,11 @@
 @keyframes pixelCatDust {
   0% { opacity: 0.8; translate: 0 0; scale: 1; }
   100% { opacity: 0; translate: -12px -5px; scale: 1.6; }
+}
+
+@keyframes pixelCatBall {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: 0 -7px; rotate: 90deg; }
 }
 
 @keyframes pixelCatHop {

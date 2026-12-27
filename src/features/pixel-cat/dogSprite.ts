@@ -1,12 +1,13 @@
 // The dog as pixel grids, facing right, drawn like the cat (sprite.ts): `k` fur, `d` a darker patch
 // (the floppy ear), `e` an eye or the black nose, `p` pink (tongue, gums), `c` the collar. Every
 // picture is SPRITE_WIDTH by SPRITE_HEIGHT, and a pose is one picture, or two that swap in turn.
+import { DOG_TRICKS } from "./dogTricks.ts";
 import type { PoseArt } from "./sprite.ts";
 
 export type DogPose =
   | "walk" | "run" | "sit" | "alert" | "sniff" | "bark" | "bow" | "dig" | "roll"
   | "sleep" | "down" | "happy" | "growl" | "yawn" | "leap"
-  | "scratch" | "tilt" | "howl" | "shake" | "beg";
+  | "scratch" | "tilt" | "howl" | "shake" | "beg" | "balance" | "wave" | "sneeze";
 
 const STAND_TOP = [
   "................",
@@ -347,6 +348,7 @@ const BEG_PAWS_DOWN = [
 const EYE = { x: 12, y: 3 } as const;
 
 export const DOG_POSES: Record<DogPose, PoseArt> = {
+  ...DOG_TRICKS,
   walk: { frames: [WALK_STRIDE, WALK_TOGETHER], frameMs: 480, blink: EYE },
   run: { frames: [GALLOP_REACH, GALLOP_LAND, GALLOP_GATHER, GALLOP_PUSH], frameMs: 360 },
   sit: { frames: [sit(TAIL_FLAT), sit(TAIL_UP)], frameMs: 700, blink: EYE },
