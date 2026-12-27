@@ -10,6 +10,7 @@ import { pickMediaSource } from "./pickMediaSource";
 import { useMusicSourcePriority } from "./useMusicSourcePriority";
 import { usePinnedMediaSource } from "./usePinnedMediaSource";
 import { useMusicShortcutRegistration } from "./useMusicShortcuts";
+import { readsMediaStateOnTick } from "./statePollPace";
 
 /**
  * Media session state, playback commands and the source the island currently controls.
@@ -274,16 +275,20 @@ export function useMediaState(enabled = true, showsLevel = true) {
     void refreshMediaState();
 
     let ticks = 0;
+    let lastEventAt = 0;
     const interval = window.setInterval(() => {
       ticks += 1;
-      if (!isMusicPlayingRef.current && ticks % 4 !== 0) return;
+      if (!readsMediaStateOnTick(ticks, isMusicPlayingRef.current, lastEventAt, Date.now())) return;
       if (!isIslandMoving()) void refreshMediaState();
     }, 1500);
 
     // A seek, pause or new track in the player is read at once rather than at the next poll.
     let stopListening: (() => void) | null = null;
     let disposed = false;
-    listenMediaSessionChanged(() => void refreshMediaState())
+    listenMediaSessionChanged(() => {
+      lastEventAt = Date.now();
+      void refreshMediaState();
+    })
       .then((unlisten) => (disposed ? unlisten() : (stopListening = unlisten)))
       .catch((error) => console.error("Cannot listen for media session changes", error));
 
