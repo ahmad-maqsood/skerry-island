@@ -191,7 +191,7 @@ export const PRIVACY_TABLE = [
   },
   {
     resource: 'Network Requests',
-    usage: 'Update checks (GitHub), weather (Open-Meteo), lyrics (LRCLIB), translation, and enabled plugins.',
+    usage: 'Update checks (GitHub), weather (Open-Meteo, OpenStreetMap), lyrics (LRCLIB), translation, and enabled plugins.',
     storage: 'Zero analytics or third-party tracking servers are ever contacted.',
   },
 ];

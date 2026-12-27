@@ -59,6 +59,12 @@ export function TodosSettingsPage({
           onChange={(todoTimerEnabled) => onSettingsChange({ ...settings, todoTimerEnabled })}
         />
         {settings.todoTimerEnabled && <SettingsToggleRow indent
+          title={t.settings.todo.quietWhileFocusing}
+          description={t.settings.todo.quietWhileFocusingDescription}
+          checked={settings.quietWhileFocusing}
+          onChange={(quietWhileFocusing) => onSettingsChange({ ...settings, quietWhileFocusing })}
+        />}
+        {settings.todoTimerEnabled && <SettingsToggleRow indent
           title={t.settings.todo.timerReminder}
           description={t.settings.todo.timerReminderDescription}
           checked={settings.todoTimerReminder}

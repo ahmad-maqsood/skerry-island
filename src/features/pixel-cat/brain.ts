@@ -26,7 +26,7 @@ export const KNEAD_AFTER_MS = 3200;
 export const STALK_SPEED = 9;
 
 export type Facing = 1 | -1;
-export type CatProp = "notice" | "question" | "hearts" | "snores" | "yarn" | "dust" | "bark" | "dirt" | null;
+export type CatProp = "notice" | "question" | "hearts" | "snores" | "yarn" | "dust" | "bark" | "dirt" | "ball" | null;
 
 /** One frame of a pet. `P` is its pose names: the cat's by default, the dog's too (dogSprite.ts). */
 export type CatFrame<P extends string = CatPose> = {
@@ -65,6 +65,11 @@ export const ROUTINE: readonly Step[] = [
   { pose: "leap", to: 0.2, speed: 75 },
   { pose: "bat", ms: 2880, prop: "yarn" },
   { pose: "walk", to: 0 },
+  // Says hello, sneezes, and hides in a box that turned up.
+  { pose: "wave", ms: 2100, face: 1, prop: "hearts" },
+  { pose: "sneeze", ms: 1600, face: 1 },
+  { pose: "sit", ms: 900 },
+  { pose: "box", ms: 5600 },
   { pose: "yawn", ms: 1600, face: 1 },
   { pose: "stretch", ms: 2000 },
   { pose: "loaf", ms: 2200 },

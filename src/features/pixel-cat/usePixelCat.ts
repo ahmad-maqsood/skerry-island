@@ -10,7 +10,7 @@ const snapshot = () => current ??= loadPixelCatSettings();
 function reread() {
   const next = loadPixelCatSettings();
   if (current && current.enabled === next.enabled && current.barDog === next.barDog && current.expanded === next.expanded
-    && current.stillWithSystem === next.stillWithSystem && current.dog === next.dog && current.call === next.call) return;
+    && current.stillWithSystem === next.stillWithSystem && current.dog === next.dog && current.call === next.call && current.white === next.white) return;
   current = next;
   listeners.forEach((listener) => listener());
 }

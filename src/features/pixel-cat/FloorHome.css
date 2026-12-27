@@ -1,7 +1,6 @@
 /*
- * A pet's house at one end of the open island's floor (FloorHome.tsx): the cat's just left of the
- * floor the pets walk on, the dog's just right of it. The pet at the door covers the house, which
- * shows who is in when it is not out. Colours come from FloorCat.css.
+ * A pet's bed at one end of the open island's floor (FloorHome.tsx): the cat's just left of the
+ * floor the pets walk on, the dog's just right of it. A pet walking up to it is drawn over it.
  */
 .floor-home {
   position: absolute;
@@ -19,45 +18,46 @@
   left: 100%;
 }
 
-.floor-home__house {
-  display: block;
-}
-
-/* Two eyes in the dark of the doorway. */
-.floor-home__eyes {
+.floor-home__bed {
   position: absolute;
-  top: 14px;
-  left: 10px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  border: 1px solid color-mix(in srgb, var(--task-text-color) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--task-text-color) 14%, transparent);
 }
 
-.floor-home__eyes--peek {
-  animation: floorHomeBlink 2.4s step-end infinite;
+/* The pet rests a little into the cushion; the dog's bed faces in from the right. */
+.floor-home__pet {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: var(--pixel-cat-width);
+  height: var(--pixel-cat-height);
 }
 
-.floor-home__eyes--alert {
-  filter: drop-shadow(0 0 2px var(--task-text-color));
-  animation: floorHomeGlow 600ms ease-in-out infinite;
+.floor-home--dog .floor-home__pet {
+  transform: scaleX(-1);
 }
 
-/* The snores and the "!" rise from the roof. */
+/* The snores and the "!" rise from the bed. */
 .floor-home__above {
   position: absolute;
-  right: 6px;
+  right: -8px;
   top: -2px;
   width: 12px;
   height: 12px;
 }
 
-@keyframes floorHomeBlink {
-  0%, 92% { opacity: 1; }
-  96% { opacity: 0; }
+/* Beside the head, which is on the floor side of each bed. */
+.floor-home--dog .floor-home__above {
+  right: auto;
+  left: -4px;
 }
 
-@keyframes floorHomeGlow {
-  50% { opacity: 0.6; }
-}
-
-/* Reduced motion: the houses' eyes hold still like everything else on the floor (FloorCat.css). */
+/* Reduced motion: the pets on their beds hold still like everything else on the floor (FloorCat.css). */
 @media (prefers-reduced-motion: reduce) {
   .floor-cat--still * {
     animation: none;

@@ -27,7 +27,7 @@ const PAGE_ISLAND_KEYS = {
   ],
   todos: [
     "todoEnabled", "carryOverIncompleteTodos", "enableTodoReorder", "todoReorderVersion", "todoVisibleRows",
-    "todoTimerEnabled", "todoTimerReminder", "todoTimerReminderSound",
+    "todoTimerEnabled", "todoTimerReminder", "todoTimerReminderSound", "quietWhileFocusing",
     "showIdleTodoCount", "rotateTodos", "todoRotationMode", "todoRotationSeconds", "todoScrollSpeed",
   ],
   music: [

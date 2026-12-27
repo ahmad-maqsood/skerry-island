@@ -108,6 +108,13 @@ export const DOG_ROUTINE: readonly DogStep[] = [
   { pose: "alert", ms: 1200, face: -1, prop: "notice" },
   { pose: "tilt", ms: 1800, face: -1, prop: "question" },
   { pose: "sit", ms: 1200, face: 1 },
+  // Balances a ball on its head, offers a paw, and sneezes.
+  { pose: "walk", to: 0.55, chapter: true },
+  { pose: "balance", ms: 5600, face: 1, prop: "ball" },
+  { pose: "happy", ms: 1400, face: 1, prop: "hearts" },
+  { pose: "wave", ms: 2300, face: 1 },
+  { pose: "sneeze", ms: 1600, face: 1 },
+  { pose: "shake", ms: 1100, face: 1 },
   // A long nap at the far end.
   { pose: "walk", to: 0.85, chapter: true },
   { pose: "yawn", ms: 1600, face: 1 },

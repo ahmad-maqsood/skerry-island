@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
 import { CAT_WIDTH, PIXEL_SIZE, type CatFrame, type CatProp } from "./brain";
+import { coatRows, type Coat } from "./coat";
+import { DOG_POSES } from "./dogSprite";
 import { PixelArt, pixelRects } from "./PixelArt";
+import { usePixelCat } from "./usePixelCat";
 import { POSES, PROPS, SPRITE_HEIGHT, SPRITE_WIDTH, poseArt, spriteRuns, type PoseArt } from "./sprite";
 import "./PixelCat.css";
 
@@ -9,6 +12,32 @@ export const catSizeStyle = {
   "--pixel-cat-width": `${CAT_WIDTH}px`,
   "--pixel-cat-height": `${SPRITE_HEIGHT * PIXEL_SIZE}px`,
 } as CSSProperties;
+
+/** The class that shows a pose's picture in its turn: two swap, four play round. */
+function frameClass(count: number, index: number) {
+  if (count === 4) return `pixel-cat__gait pixel-cat__gait--${index}`;
+  return count > 1 ? `pixel-cat__frame pixel-cat__frame--${index}` : undefined;
+}
+
+/** One pose drawn in its pet's coat, with its frames and blink. Also used by the pet's bed. */
+export function PetSprite({ pose, poses }: { pose: string; poses: Readonly<Record<string, PoseArt>> }) {
+  const art = poseArt(poses, pose);
+  const coat: Coat = poses === DOG_POSES ? "dog" : "cat";
+  const white = usePixelCat().settings.white ? " pixel-cat__sprite--white" : "";
+  return (
+    <svg className={`pixel-cat__sprite pixel-cat__sprite--${coat}${white}`} viewBox={`0 0 ${SPRITE_WIDTH} ${SPRITE_HEIGHT}`} shapeRendering="crispEdges">
+      {/* Keyed by pose, so a new pose starts on its first frame. */}
+      <g key={pose} style={{ "--pixel-cat-frame-ms": `${art.frameMs ?? 0}ms` } as CSSProperties}>
+        {art.frames.map((rows, index) => (
+          <g key={index} className={frameClass(art.frames.length, index)}>
+            {pixelRects(spriteRuns(coatRows(rows, coat)))}
+          </g>
+        ))}
+        {art.blink && <rect className="pixel-cat__px--fur pixel-cat__blink" x={art.blink.x} y={art.blink.y} width={1} height={1} />}
+      </g>
+    </svg>
+  );
+}
 
 /** A small picture beside the cat, drawn at the cat's own pixel size. */
 function Prop({ name, rows }: { name: string; rows: readonly string[] }) {
@@ -32,24 +61,14 @@ function Above({ prop }: { prop: CatProp }) {
  */
 export function CatFigure({ frame, poses = POSES }: { frame: CatFrame<string>; poses?: Readonly<Record<string, PoseArt>> }) {
   const { pose, x, moveMs, facing, prop } = frame;
-  const art = poseArt(poses, pose);
   return (
     <div className="pixel-cat__walker" style={{ translate: `${x}px 0`, transitionDuration: `${moveMs}ms`, "--pixel-cat-move-ms": `${moveMs}ms` } as CSSProperties}>
       <div className={`pixel-cat__hop${pose === "leap" ? " pixel-cat__hop--leaping" : ""}`}>
         <div className="pixel-cat__turn" style={{ transform: `scaleX(${facing})` }}>
-          <svg className="pixel-cat__sprite" viewBox={`0 0 ${SPRITE_WIDTH} ${SPRITE_HEIGHT}`} shapeRendering="crispEdges">
-            {/* Keyed by pose, so a new pose starts on its first frame. */}
-            <g key={pose} style={{ "--pixel-cat-frame-ms": `${art.frameMs ?? 0}ms` } as CSSProperties}>
-              {art.frames.map((rows, index) => (
-                <g key={index} className={art.frames.length > 1 ? `pixel-cat__frame pixel-cat__frame--${index}` : undefined}>
-                  {pixelRects(spriteRuns(rows))}
-                </g>
-              ))}
-              {art.blink && <rect className="pixel-cat__px--fur pixel-cat__blink" x={art.blink.x} y={art.blink.y} width={1} height={1} />}
-            </g>
-          </svg>
+          <PetSprite pose={pose} poses={poses} />
           {/* Inside the turn: the yarn is always in front of the cat, the dust behind it. */}
           {prop === "yarn" && <Prop name="yarn" rows={PROPS.yarn} />}
+          {prop === "ball" && <Prop name="ball" rows={PROPS.ball} />}
           {prop === "dust" && [0, 1].map((index) => <Prop key={index} name="dust" rows={PROPS.dust} />)}
           {prop === "bark" && [0, 1].map((index) => <Prop key={index} name="bark" rows={PROPS.bark} />)}
           {prop === "dirt" && [0, 1].map((index) => <Prop key={index} name="dirt" rows={PROPS.dirt} />)}

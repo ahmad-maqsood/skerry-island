@@ -17,9 +17,9 @@ import {
 
 test("the pixel cat on the bar is off unless it was switched on", () => {
   for (const value of [undefined, null, [], "bad", 1, {}, { enabled: "true" }, { enabled: 1 }]) {
-    assert.deepEqual(normalizePixelCatSettings(value), { enabled: false, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both" });
+    assert.deepEqual(normalizePixelCatSettings(value), { enabled: false, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both", white: false });
   }
-  assert.deepEqual(normalizePixelCatSettings({ enabled: true }), { enabled: true, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both" });
+  assert.deepEqual(normalizePixelCatSettings({ enabled: true }), { enabled: true, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both", white: false });
 });
 
 test("Windows turning animations off stops the cat only when it was asked to follow", () => {
@@ -33,15 +33,15 @@ test("Windows turning animations off stops the cat only when it was asked to fol
 
 test("the cat is never on the island while a song plays, whatever an older version saved", () => {
   const on = normalizePixelCatSettings({ enabled: true });
-  assert.deepEqual(on, { enabled: true, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both" });
+  assert.deepEqual(on, { enabled: true, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both", white: false });
   assert.equal(pixelCatShown(on, false), true);
   assert.equal(pixelCatShown(on, true), false);
   assert.equal(pixelCatShown({ enabled: false, expanded: true }, false), false);
 });
 
 test("a fresh install starts with the bar cat on and the open island's cat and dog off, and a missing key on an older install stays off", () => {
-  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, barDog: false, expanded: false, stillWithSystem: false, dog: false, call: "both" });
-  assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both" });
+  assert.deepEqual(FIRST_LAUNCH_PIXEL_CAT, { enabled: true, barDog: false, expanded: false, stillWithSystem: false, dog: false, call: "both", white: false });
+  assert.deepEqual(normalizePixelCatSettings(undefined), { enabled: false, barDog: false, expanded: true, stillWithSystem: false, dog: true, call: "both", white: false });
 });
 
 test("the cat's lane widens the island within what the window accepts", () => {
@@ -70,10 +70,10 @@ test("the cat's lane moves up beside the text so the status icons gather at the 
 
 test("every frame of every pose fits the grid the component draws", () => {
   for (const [name, art] of Object.entries(POSES)) {
-    assert.ok(art.frames.length === 1 || (art.frames.length === 2 && art.frameMs > 0), name);
+    assert.ok(art.frames.length === 1 || ([2, 4].includes(art.frames.length) && art.frameMs > 0), name);
     for (const rows of art.frames) {
       assert.equal(rows.length, SPRITE_HEIGHT, name);
-      for (const row of rows) assert.match(row, new RegExp(`^[kep.]{${SPRITE_WIDTH}}$`), name);
+      for (const row of rows) assert.match(row, new RegExp(`^[kepwr.]{${SPRITE_WIDTH}}$`), name);
     }
   }
 });

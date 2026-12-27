@@ -38,6 +38,12 @@ export const BAR_DOG_ROUTINE: readonly DogStep[] = [
   { pose: "walk", to: 0.7 },
   { pose: "beg", ms: 3200, face: 1, prop: "hearts" },
   { pose: "happy", ms: 1300, prop: "hearts" },
+  // Balances a ball, offers a paw, then sneezes.
+  { pose: "balance", ms: 4200, face: 1, prop: "ball" },
+  { pose: "happy", ms: 1200, prop: "hearts" },
+  { pose: "wave", ms: 1900, face: 1 },
+  { pose: "sneeze", ms: 1600, face: 1 },
+  { pose: "shake", ms: 900, face: 1 },
   // A long nap at the start of the lane.
   { pose: "walk", to: 0 },
   { pose: "yawn", ms: 1600, face: 1 },

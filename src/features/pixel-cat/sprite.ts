@@ -1,7 +1,9 @@
+import { CAT_TRICKS } from "./catTricks.ts";
+
 /**
  * The cat as pixel grids, facing right: `k` is fur, `e` an eye, `p` pink (nose, mouth, tongue),
- * `.` nothing. Every picture is SPRITE_WIDTH by SPRITE_HEIGHT. A pose is one picture, or two
- * that swap in turn.
+ * `.` nothing. Every picture is SPRITE_WIDTH by SPRITE_HEIGHT. A pose is one picture, two
+ * that swap in turn, or four played round (the gallop).
  */
 export const SPRITE_WIDTH = 16;
 export const SPRITE_HEIGHT = 9;
@@ -29,6 +31,23 @@ const LEAP = [
   ".kk..........kk.",
   "................",
 ] as const;
+
+/*
+ * The gallop, four frames: stretched out, landing on the front paws, legs gathered under the body,
+ * then pushing off the hind paws.
+ */
+const gallop = (legs: readonly string[]) => [
+  "..........k....k",
+  "..........kp..pk",
+  "k.........kkkkkk",
+  "kk........kekkkp",
+  ".kkkkkkkkkkkkkk.",
+  ...legs,
+];
+const GALLOP_REACH = gallop(["..kkkkkkkkkkkkk.", ".kkkkkkkkkkkkk..", ".kk..........kk.", "kk............kk"]);
+const GALLOP_LAND = gallop(["..kkkkkkkkkkkkk.", "..kkkkkkkkkkkk..", "kkk.........k.k.", "............k.k."]);
+const GALLOP_GATHER = gallop(["..kkkkkkkkkkkkk.", "..kkkkkkkkkkkk..", "....kk....kk....", ".....kk..kk....."]);
+const GALLOP_PUSH = gallop(["..kkkkkkkkkkkkk.", "..kkkkkkkkkkkk..", "..kk.........kk.", "..k............."]);
 
 const EARS = ["..........k....k", "..........kp..pk", "..........kkkkkk"] as const;
 const OPEN_EYE = "..........kekkkp";
@@ -185,11 +204,11 @@ const LOOK_TAIL_UP = [...LOOK_HEAD, ...SIT_TAIL_UP] as const;
 export type CatPose =
   | "walk" | "run" | "sit" | "alert" | "groom" | "yawn" | "bat" | "happy"
   | "loaf" | "crouch" | "leap" | "stretch" | "sleep" | "roll"
-  | "scratch" | "knead" | "arch" | "stalk" | "lookup";
+  | "scratch" | "knead" | "arch" | "stalk" | "lookup" | "box" | "wave" | "sneeze";
 
 export type PoseArt = {
   frames: readonly (readonly string[])[];
-  /** How long one swap of the two frames takes, both together. */
+  /** How long one round of the frames takes. */
   frameMs?: number;
   /** Where the open eye is, if the pose blinks: a blink covers it with fur. */
   blink?: { x: number; y: number };
@@ -208,8 +227,9 @@ export function poseArt(poses: Readonly<Record<string, PoseArt>>, pose: string):
 }
 
 export const POSES: Record<CatPose, PoseArt> = {
+  ...CAT_TRICKS,
   walk: { frames: [WALK_STRIDE, WALK_TOGETHER], frameMs: 480, blink: EYE },
-  run: { frames: [LEAP, WALK_TOGETHER], frameMs: 240 },
+  run: { frames: [GALLOP_REACH, GALLOP_LAND, GALLOP_GATHER, GALLOP_PUSH], frameMs: 380 },
   sit: { frames: [sit(OPEN_EYE, SIT_TAIL_DOWN), sit(OPEN_EYE, SIT_TAIL_UP)], frameMs: 900, blink: EYE },
   /** Watching the cursor: sitting up with a quick tail. */
   alert: { frames: [sit(OPEN_EYE, SIT_TAIL_UP), sit(OPEN_EYE, SIT_TAIL_DOWN)], frameMs: 420, blink: EYE },
@@ -243,13 +263,15 @@ const DUST = [".k.", "kkk", ".k."] as const;
 const DIRT = ["..k.", "k..k", ".k.."] as const;
 /** A sound wave in front of a barking dog; two of them, one after the other. */
 const BARK = [".k.", "..k", "..k", ".k."] as const;
+/** The ball the dog balances, in the roof colour. */
+const BALL = [".rr.", "rrrr", "rrrr", ".rr."] as const;
 
 /** `dark` is a patch of darker fur, `collar` a gold collar, `wood` a house wall and `roof` its roof (see FloorHome.css). */
-export type PixelKind = "fur" | "eye" | "nose" | "dark" | "collar" | "wood" | "roof";
+export type PixelKind = "fur" | "eye" | "nose" | "dark" | "collar" | "wood" | "roof" | "light" | "shade";
 /** `width` pixels of one kind in a row, starting at column `x`. */
 export type PixelRun = { x: number; y: number; width: number; kind: PixelKind };
 
-const KINDS: Record<string, PixelKind | undefined> = { k: "fur", e: "eye", p: "nose", d: "dark", c: "collar", w: "wood", r: "roof" };
+const KINDS: Record<string, PixelKind | undefined> = { k: "fur", e: "eye", p: "nose", d: "dark", c: "collar", w: "wood", r: "roof", l: "light", s: "shade" };
 
 /** The rows as horizontal runs of one kind: the fewest rects to draw. */
 export function spriteRuns(rows: readonly string[], firstRow = 0): PixelRun[] {
@@ -270,4 +292,4 @@ export function spriteRuns(rows: readonly string[], firstRow = 0): PixelRun[] {
 }
 
 /** The small pictures beside the cat. */
-export const PROPS = { snore: SNORE, heart: HEART, notice: NOTICE, question: QUESTION, yarn: YARN, dust: DUST, bark: BARK, dirt: DIRT } as const;
+export const PROPS = { snore: SNORE, heart: HEART, notice: NOTICE, question: QUESTION, yarn: YARN, dust: DUST, bark: BARK, dirt: DIRT, ball: BALL } as const;

@@ -51,20 +51,10 @@
   left: calc(50% - var(--pixel-cat-width) / 2);
 }
 
-/* The dog's colours and the houses': a darker ear patch, a gold collar, wood and a red roof. */
+/* The box and the ball, in the cardboard and red used for them. */
 .floor-cat {
-  --floor-dark: color-mix(in srgb, var(--task-text-color) 50%, transparent);
-  --floor-collar: #e6b34a;
   --floor-wood: #a07c58;
   --floor-roof: #c85a43;
-}
-
-.floor-cat .pixel-cat__px--dark {
-  fill: var(--floor-dark);
-}
-
-.floor-cat .pixel-cat__px--collar {
-  fill: var(--floor-collar);
 }
 
 .floor-cat .pixel-cat__px--wood {
@@ -91,18 +81,6 @@
 /* A pounce goes up and comes down within the time of its move, a parabola in two eases. */
 .floor-cat .pixel-cat__hop--leaping {
   animation: floorCatArc var(--floor-cat-arc-ms, 440ms) linear;
-}
-
-/* Two puffs of dust behind a running cat, one after the other. */
-.floor-cat .pixel-cat__dust {
-  bottom: 0;
-  left: -2px;
-  opacity: 0;
-  animation: floorCatDust 420ms ease-out infinite;
-}
-
-.floor-cat .pixel-cat__dust + .pixel-cat__dust {
-  animation-delay: 210ms;
 }
 
 /* While the island is collapsed or tucked nothing on the floor is seen, so the cat waits. */
@@ -202,11 +180,6 @@
   100% {
     translate: 0 0;
   }
-}
-
-@keyframes floorCatDust {
-  0% { opacity: 0.8; translate: 0 0; scale: 1; }
-  100% { opacity: 0; translate: -12px -5px; scale: 1.6; }
 }
 
 @keyframes floorToyArrive {

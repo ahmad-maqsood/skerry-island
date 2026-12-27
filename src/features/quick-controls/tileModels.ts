@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BatteryCharging, BatteryFull, Bluetooth, BluetoothOff, Camera, Coffee, Leaf, Lock, Mic, MicOff, Moon, MonitorOff,
+  BatteryCharging, BatteryFull, BellOff, Bluetooth, BluetoothOff, Camera, Coffee, Leaf, Lock, Mic, MicOff, Moon, MonitorOff,
   Music2, SunMoon, Volume2, VolumeX, Wifi, WifiOff,
 } from "lucide-react";
 import type { ControlsText } from "../../i18n/sections/controls.ts";
@@ -29,14 +29,14 @@ export function tileFace(id: TileId, t: ControlsText): { icon: LucideIcon; title
   const icons: Record<TileId, LucideIcon> = {
     wifi: Wifi, bluetooth: Bluetooth, nightLight: Moon, batterySaver: Leaf, mute: VolumeX, battery: BatteryFull,
     keepAwake: Coffee, darkMode: SunMoon, micMute: MicOff, screenshot: Camera, screenOff: MonitorOff, lock: Lock,
-    music: Music2,
+    music: Music2, focusMode: BellOff,
   };
   return { icon: icons[id], title: t.tiles[id] };
 }
 
 /** The tile as it is now. A switch not read yet shows "…" and waits. The music tile has its own component (MusicTile). */
 export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings, actions: DeviceActions, t: ControlsText, openFlyout?: (id: "bluetooth") => void): TileModel {
-  const { radios, nightLight, muted, micMuted, darkMode, keepAwake, battery, saver } = readings;
+  const { radios, nightLight, muted, micMuted, darkMode, keepAwake, focusMode, battery, saver } = readings;
   const state = (value: boolean | null | undefined, on: string = t.on, off: string = t.off) =>
     typeof value === "boolean" ? (value ? on : off) : t.loading;
   const toggle = (value: boolean | null | undefined, press: () => void) => (typeof value === "boolean" ? press : undefined);
@@ -72,6 +72,8 @@ export function tileModel(id: Exclude<TileId, "music">, readings: DeviceReadings
       return { icon, title, detail: state(keepAwake), tone: "amber", on: keepAwake === true, onPress: toggle(keepAwake, actions.toggleKeepAwake) };
     case "darkMode":
       return { icon, title, detail: state(darkMode), tone: "purple", on: darkMode === true, onPress: toggle(darkMode, actions.toggleDarkMode) };
+    case "focusMode":
+      return { icon, title, detail: state(focusMode), tone: "purple", on: focusMode, onPress: actions.toggleFocusMode };
     case "screenshot":
       return { icon, title, detail: t.screenshotHint, tone: "neutral", on: false, toggles: false, onPress: () => actions.runAction("screenshot") };
     case "screenOff":

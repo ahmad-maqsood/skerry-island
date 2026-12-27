@@ -70,6 +70,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   gameNoticeSeconds: GAME_NOTICE_SECONDS.default,
   todoTimerReminder: false,
   todoTimerReminderSound: false,
+  quietWhileFocusing: false,
   alwaysShowOnDesktop: true,
   showMinimizeButton: true,
   minimizeUntilClick: true,

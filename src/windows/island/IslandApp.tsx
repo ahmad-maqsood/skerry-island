@@ -14,6 +14,7 @@ import { resolveSchemeColors } from "../../features/appearance/theme";
 import { useClipboardHistory } from "../../features/clipboard/useClipboardHistory";
 // Imported after the page panels so its CSS keeps its place in the cascade.
 import { IslandShell } from "./IslandShell";
+import { useFocusMode } from "../../features/messages/system-notifications/focusModeStore";
 import { useMediaState } from "../../features/media/useMediaState";
 import type { TodoItem } from "../../features/todos/types";
 import { useIslandWindow } from "./useIslandWindow";
@@ -29,6 +30,7 @@ import { useIslandFeatures } from "./useIslandFeatures";
 import { useIslandNavigation } from "./useIslandNavigation";
 import { useRestingPage } from "./useRestingPage";
 import { useIslandTodos } from "./useIslandTodos";
+import { usePetReactions } from "./usePetReactions";
 import { useIslandTucking } from "./useIslandTucking";
 import { useIslandShelf } from "./useIslandShelf";
 import { useIslandHover } from "./useIslandHover";
@@ -69,13 +71,17 @@ export function IslandApp() {
   const { controlsContentHeight, reportControlsHeight } = useControlsPageHeight();
   // Quiet while a full-screen app (usually a game) is in front, if game mode asks for it.
   const game = useGameMode(settings, { mode, collapseIsland });
-  const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet });
+  const { todos, activeTodoId, activeTodoIds, timer, timers, todoPageMode, todoListHeight, notesExpanded, notebookProps } = useIslandTodos({ settings, navigation, quiet: game.quiet });
+  usePetReactions(todos, pixelCatSettings);
+  // Focus mode holds app pop-ups, and so does a running round if Settings → Todos asks for that.
+  const focusMode = useFocusMode();
+  const focusing = focusMode || (settings.todoEnabled && settings.quietWhileFocusing && timers.some((round) => !round.notified));
+  const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet, focusing });
   useIdleUpdateInstall(mode === "collapsed", game.quiet);
   const { systemNotifications, preview, hasMessagePreview, dismissPreview, canPreviewMessages } = notices;
   useGameHide(game.hidden, settings.gameShowNotices && hasMessagePreview);
   // The output level shows only on the collapsed island (its waveform).
   const media = useMediaState(settings.musicEnabled, mode === "collapsed");
-  const { todos, activeTodoId, activeTodoIds, timer, timers, todoPageMode, todoListHeight, notesExpanded, notebookProps } = useIslandTodos({ settings, navigation, quiet: game.quiet });
 
   const songPlaying = settings.musicEnabled && media.mediaState.playbackStatus === "playing" && Boolean(media.mediaState.title);
   // Never while a song plays: the song gets the bar.

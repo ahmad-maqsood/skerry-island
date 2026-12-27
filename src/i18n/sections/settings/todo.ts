@@ -12,6 +12,8 @@ export type SettingsTodoText = {
   timerTitle: string;
   focusTimer: string;
   focusTimerDescription: string;
+  quietWhileFocusing: string;
+  quietWhileFocusingDescription: string;
   timerReminder: string;
   timerReminderDescription: string;
   timerReminderSound: string;
@@ -37,6 +39,8 @@ export const en: SettingsTodoText = {
   timerTitle: "Focus timer",
   focusTimer: "Use the focus timer",
   focusTimerDescription: "Start runs a countdown and tells you when time is up. Use the watch button beside it to change the length",
+  quietWhileFocusing: "Quiet while focusing",
+  quietWhileFocusingDescription: "App notifications do not pop up on the island while a round runs. They wait in Messages, and the island sums them up afterwards. Windows still shows its own.",
   timerReminder: "Remind before the end",
   timerReminderDescription: "Pick how many minutes before the end to be reminded. The collapsed island shows a notice and the todo flashes red.",
   timerReminderSound: "Play a sound with the reminder",

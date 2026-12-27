@@ -112,6 +112,8 @@ export type IslandSettings = {
   /** Starting a todo timer can also ask for a reminder before it ends; optionally with a sound. */
   todoTimerReminder: boolean;
   todoTimerReminderSound: boolean;
+  /** Hold app pop-ups while a focus round runs, and sum them up after it. */
+  quietWhileFocusing: boolean;
   /**
    * While no app window is open (the desktop is clear) the island sits out in its collapsed form,
    * and one that was tucked comes out; as soon as any window opens, even a small one, it tucks.

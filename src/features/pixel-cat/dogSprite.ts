@@ -1,12 +1,13 @@
 // The dog as pixel grids, facing right, drawn like the cat (sprite.ts): `k` fur, `d` a darker patch
 // (the floppy ear), `e` an eye or the black nose, `p` pink (tongue, gums), `c` the collar. Every
 // picture is SPRITE_WIDTH by SPRITE_HEIGHT, and a pose is one picture, or two that swap in turn.
+import { DOG_TRICKS } from "./dogTricks.ts";
 import type { PoseArt } from "./sprite.ts";
 
 export type DogPose =
   | "walk" | "run" | "sit" | "alert" | "sniff" | "bark" | "bow" | "dig" | "roll"
   | "sleep" | "down" | "happy" | "growl" | "yawn" | "leap"
-  | "scratch" | "tilt" | "howl" | "shake" | "beg";
+  | "scratch" | "tilt" | "howl" | "shake" | "beg" | "balance" | "wave" | "sneeze";
 
 const STAND_TOP = [
   "................",
@@ -31,6 +32,23 @@ const LEAP = [
   ".kk..........kk.",
   "................",
 ] as const;
+
+/*
+ * The gallop, four frames: stretched out, landing on the front paws, legs gathered under the body,
+ * then pushing off the hind paws. The head stays put so it reads as one dog running.
+ */
+const gallop = (legs: readonly string[]) => [
+  "................",
+  "..........kkk...",
+  "k........kkkkkk.",
+  "kk.......dkkekkk",
+  ".kkkkkkkkdkkkkke",
+  ...legs,
+];
+const GALLOP_REACH = gallop(["..kkkkkkkkckkpp.", ".kkkkkkkkkkkkk..", ".kk..........kk.", "kk............kk"]);
+const GALLOP_LAND = gallop(["..kkkkkkkkckkpp.", "..kkkkkkkkkkkk..", "kkk.........k.k.", "............k.k."]);
+const GALLOP_GATHER = gallop(["..kkkkkkkkckkpp.", "..kkkkkkkkkkkk..", "....kk....kk....", ".....kk..kk....."]);
+const GALLOP_PUSH = gallop(["..kkkkkkkkckkpp.", "..kkkkkkkkkkkk..", "..kk.........kk.", "..k............."]);
 
 const SIT_HEAD = [
   "................",
@@ -154,13 +172,13 @@ const DIG_OTHER = [
 const roll = (legs: string) => [
   "................",
   "................",
+  "................",
   legs + "....dkk.",
   legs + "...dkkke",
   ".kkkkkkkkkkkkkkk",
   ".kkkkkkkkkkkkkpp",
   "..kkkkkkkkkkkk..",
   "...kkkkkkkkkk...",
-  "................",
 ];
 const ROLL_LEFT = roll("k.k.k.k.");
 const ROLL_RIGHT = roll(".k.k.k.k");
@@ -216,14 +234,14 @@ const GROWL_STIFF = [
 ] as const;
 const GROWL_SHAKE = [
   "................",
-  "k.d.d.d.........",
+  "................",
+  ".k.d.d.d........",
   "kkkkkkkkk.......",
   ".kkkkkkkkkkkkk..",
   "..kkkkkkkkkdkkk.",
   "..kkkkkkkkkkkke.",
   "..k.k.....kkpk..",
   "..k.k.....k.k...",
-  "................",
 ] as const;
 
 /** Sitting, a hind leg up at the neck and the eyes shut with the effort: scratching an itch. */
@@ -330,8 +348,9 @@ const BEG_PAWS_DOWN = [
 const EYE = { x: 12, y: 3 } as const;
 
 export const DOG_POSES: Record<DogPose, PoseArt> = {
+  ...DOG_TRICKS,
   walk: { frames: [WALK_STRIDE, WALK_TOGETHER], frameMs: 480, blink: EYE },
-  run: { frames: [LEAP, WALK_TOGETHER], frameMs: 220 },
+  run: { frames: [GALLOP_REACH, GALLOP_LAND, GALLOP_GATHER, GALLOP_PUSH], frameMs: 360 },
   sit: { frames: [sit(TAIL_FLAT), sit(TAIL_UP)], frameMs: 700, blink: EYE },
   /** Watching the cat or the cursor: ears up and a quick tail. */
   alert: { frames: [alert(TAIL_UP), alert(TAIL_FLAT)], frameMs: 360, blink: { x: 12, y: 3 } },

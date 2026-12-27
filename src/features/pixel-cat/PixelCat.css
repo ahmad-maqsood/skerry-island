@@ -41,13 +41,13 @@
   height: 100%;
 }
 
-/* The bar's dog wears the floor's dog colours (FloorCat.css): a darker ear patch and a gold collar. */
-.pixel-cat--dog .pixel-cat__px--dark {
-  fill: color-mix(in srgb, var(--task-text-color) 50%, transparent);
+/* The cardboard of the cat's box, and the dog's ball. The floor has its own tokens for these. */
+.pixel-cat__px--wood {
+  fill: #a07c58;
 }
 
-.pixel-cat--dog .pixel-cat__px--collar {
-  fill: #e6b34a;
+.pixel-cat__px--roof {
+  fill: #c85a43;
 }
 
 .pixel-cat__px--fur {
@@ -62,6 +62,39 @@
   fill: var(--pixel-cat-nose);
 }
 
+/*
+ * The pets' own coats, the same on every theme: a ginger tabby and a tan dog. The thin dark edge
+ * keeps them readable on a light island. Props beside them keep the island's text colour.
+ */
+.pixel-cat__sprite {
+  --coat: #f0a04b;
+  --coat-light: #ffe6c7;
+  --coat-shade: #c9742f;
+  filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 60%));
+}
+
+.pixel-cat__sprite--dog {
+  --coat: #cf9861;
+  --coat-light: #f8e7cc;
+  --coat-shade: #a8713f;
+}
+
+/* The "White pets" switch. The dog keeps a grey ear so its head still reads. */
+.pixel-cat__sprite--white {
+  --coat: #f4f4f2;
+  --coat-light: #fff;
+  --coat-shade: #c9c9d0;
+}
+
+.pixel-cat__sprite--white.pixel-cat__sprite .pixel-cat__px--dark { fill: #a4a4ad; }
+
+.pixel-cat__sprite .pixel-cat__px--fur { fill: var(--coat); }
+.pixel-cat__sprite .pixel-cat__px--light { fill: var(--coat-light); }
+.pixel-cat__sprite .pixel-cat__px--shade { fill: var(--coat-shade); }
+.pixel-cat__sprite .pixel-cat__px--dark { fill: #7a4a2b; }
+.pixel-cat__sprite .pixel-cat__px--eye { fill: #23181a; }
+.pixel-cat__sprite .pixel-cat__px--collar { fill: #d9483b; }
+
 /* A pose with two frames swaps between them in steps. */
 .pixel-cat__frame--0 {
   animation: pixelCatFirstFrame var(--pixel-cat-frame-ms) step-end infinite;
@@ -71,6 +104,17 @@
   opacity: 0;
   animation: pixelCatSecondFrame var(--pixel-cat-frame-ms) step-end infinite;
 }
+
+/* Four frames take a quarter of the round each. */
+.pixel-cat__gait {
+  opacity: 0;
+  animation: pixelCatGait var(--pixel-cat-frame-ms) step-end infinite;
+}
+
+.pixel-cat__gait--0 { opacity: 1; }
+.pixel-cat__gait--1 { animation-delay: calc(var(--pixel-cat-frame-ms) * -0.75); }
+.pixel-cat__gait--2 { animation-delay: calc(var(--pixel-cat-frame-ms) * -0.5); }
+.pixel-cat__gait--3 { animation-delay: calc(var(--pixel-cat-frame-ms) * -0.25); }
 
 .pixel-cat__blink {
   opacity: 0;
@@ -87,6 +131,13 @@
   right: -7px;
   bottom: 0;
   animation: pixelCatYarn 720ms ease-in-out infinite;
+}
+
+/* Bounces on the sitting dog's head, inside the turn so it follows the way the dog faces. */
+.pixel-cat__ball {
+  right: 0;
+  bottom: 15px;
+  animation: pixelCatBall 700ms cubic-bezier(0.33, 1, 0.68, 1) infinite alternate;
 }
 
 .pixel-cat__above {
@@ -157,9 +208,36 @@
   animation-delay: 180ms;
 }
 
+/* Two puffs of dust behind a running pet, one after the other, on the ground by its hind paws. */
+.pixel-cat__dust {
+  bottom: 0;
+  left: -2px;
+  opacity: 0;
+  animation: pixelCatDust 420ms ease-out infinite;
+}
+
+.pixel-cat__dust + .pixel-cat__dust {
+  animation-delay: 210ms;
+}
+
 /* While the island is open or tucked nothing on the bar is seen, so the cat waits. */
 .pixel-cat--paused * {
   animation-play-state: paused;
+}
+
+@keyframes pixelCatGait {
+  0% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+
+@keyframes pixelCatDust {
+  0% { opacity: 0.8; translate: 0 0; scale: 1; }
+  100% { opacity: 0; translate: -12px -5px; scale: 1.6; }
+}
+
+@keyframes pixelCatBall {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: 0 -7px; rotate: 90deg; }
 }
 
 @keyframes pixelCatHop {

@@ -139,6 +139,12 @@ export const FLOOR_ROUTINE: readonly FloorStep[] = [
   { pose: "leap", to: 0.52, speed: FLOOR_POUNCE_SPEED, toy: { kind: "feather", at: 0.55 } },
   { pose: "bat", ms: 2000, face: 1, toy: { kind: "feather", at: 0.7, speed: 60 } },
   { pose: "happy", ms: 1500, face: 1, prop: "hearts", toy: { kind: "feather", at: 0.7, leaving: true } },
+  // Hides in a box, peeks out, waves, and sneezes from the dust in there.
+  { pose: "walk", to: 0.55, chapter: true },
+  { pose: "box", ms: 8400 },
+  { pose: "wave", ms: 2100, face: 1, prop: "hearts" },
+  { pose: "sneeze", ms: 1600, face: 1 },
+  { pose: "sit", ms: 1200, face: 1 },
   // A long nap at the far end, after a little kneading.
   { pose: "walk", to: 0.1, chapter: true },
   { pose: "yawn", ms: 1600, face: 1 },

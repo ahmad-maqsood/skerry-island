@@ -60,6 +60,12 @@ export function PixelCatSettingsGroup({ onShown }: { onShown?: () => void }) {
         />
       )}
       <SettingsToggleRow
+        title={t.white}
+        description={t.descriptionWhite}
+        checked={settings.white}
+        onChange={(white) => setPixelCatSettings({ ...settings, white })}
+      />
+      <SettingsToggleRow
         title={t.stillWithSystem}
         description={t.descriptionStillWithSystem}
         checked={settings.stillWithSystem}
