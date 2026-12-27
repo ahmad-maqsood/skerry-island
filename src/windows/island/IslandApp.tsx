@@ -29,6 +29,7 @@ import { useIslandFeatures } from "./useIslandFeatures";
 import { useIslandNavigation } from "./useIslandNavigation";
 import { useRestingPage } from "./useRestingPage";
 import { useIslandTodos } from "./useIslandTodos";
+import { usePetReactions } from "./usePetReactions";
 import { useIslandTucking } from "./useIslandTucking";
 import { useIslandShelf } from "./useIslandShelf";
 import { useIslandHover } from "./useIslandHover";
@@ -70,6 +71,7 @@ export function IslandApp() {
   // Quiet while a full-screen app (usually a game) is in front, if game mode asks for it.
   const game = useGameMode(settings, { mode, collapseIsland });
   const { todos, activeTodoId, activeTodoIds, timer, timers, todoPageMode, todoListHeight, notesExpanded, notebookProps } = useIslandTodos({ settings, navigation, quiet: game.quiet });
+  usePetReactions(todos, pixelCatSettings);
   // A running round holds app pop-ups, if Settings → Todos asks for that.
   const focusing = settings.todoEnabled && settings.quietWhileFocusing && timers.some((round) => !round.notified);
   const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet, focusing });

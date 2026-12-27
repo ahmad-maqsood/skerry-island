@@ -5,6 +5,7 @@ import {
 } from "./brain";
 import { BAR_DOG_RESUME_STEP, dogCursorFrame, dogHomeFrame, dogRoutineFrame } from "./barDog";
 import { PIXEL_CAT_LANE_WIDTH, type BarPet } from "./model";
+import { listenPetMood, NAP_STEP, petsSleepy, REACTION_STEPS, takeReaction, type ReactionStep } from "./reactions";
 import { freeLeftEdge } from "./room";
 
 /** How long the cat sits up with a "!" when the cursor arrives. */
@@ -26,6 +27,8 @@ const STILL: CatFrame<string> = { ...START, x: TRAVEL / 2 };
 /**
  * Runs the cat (or, for `pet` "dog", the dog): its routine, until the cursor is over the collapsed bar around `laneRef`; then it
  * watches, chases and plays with the cursor, and goes back to its routine once the cursor leaves.
+ * A charger or a finished todo interrupts the routine for a moment, and a low battery puts the pet
+ * to sleep until the cursor wakes it (reactions.ts).
  * Nothing runs while `active` is false or while `still` holds the cat in the middle of its lane.
  */
 export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: boolean, still: boolean, pet: BarPet = "cat"): CatFrame<string> {
@@ -72,6 +75,26 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
       }, holdMs);
     };
 
+    const hold = (step: ReactionStep) => show({ ...motion.current.frame, pose: step.pose, prop: step.prop, x: here(), moveMs: 0 });
+    const playSteps = (steps: readonly ReactionStep[], index: number) => {
+      if (index >= steps.length) {
+        rest();
+        return;
+      }
+      hold(steps[index]);
+      routineTimer = window.setTimeout(() => playSteps(steps, index + 1), steps[index].ms);
+    };
+    /** What the pet does with no cursor about: a reaction still to play, a nap, or its routine. */
+    const rest = () => {
+      window.clearTimeout(routineTimer);
+      const reaction = takeReaction("bar");
+      if (reaction) playSteps(REACTION_STEPS[reaction], 0);
+      else if (petsSleepy()) hold(NAP_STEP);
+      else runRoutine();
+    };
+    // With the cursor there, `leave` picks the mood up afterwards.
+    const moodChanged = () => { if (!cursor) rest(); };
+
     const look = () => {
       if (!cursor || performance.now() < noticeUntil) return;
       const facing: Facing = motion.current.frame.facing;
@@ -94,11 +117,11 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
       const home = brain.home(here());
       if (!home) {
         show(stop());
-        runRoutine();
+        rest();
         return;
       }
       show(home);
-      routineTimer = window.setTimeout(runRoutine, home.moveMs);
+      routineTimer = window.setTimeout(rest, home.moveMs);
     };
 
     const move = (event: PointerEvent) => {
@@ -131,11 +154,13 @@ export function useCatBrain(laneRef: RefObject<HTMLDivElement | null>, active: b
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerleave", leave);
     // One tick late, so the first position is painted before the first move starts from it.
-    routineTimer = window.setTimeout(runRoutine, 60);
+    routineTimer = window.setTimeout(rest, 60);
+    const unlistenMood = listenPetMood(moodChanged);
 
     return () => {
       disposed = true;
       unlisten?.();
+      unlistenMood();
       bar.removeEventListener("pointermove", move);
       bar.removeEventListener("pointerleave", leave);
       window.clearTimeout(routineTimer);

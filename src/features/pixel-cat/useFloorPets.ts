@@ -6,6 +6,7 @@ import type { PixelCatCall } from "./model";
 import { answerFrame, noticeFrame, pickedByKey, whoComes, type Callees } from "./petCall";
 import { advance, newDirector, startFrame, stillFrame, type Director } from "./petDirector";
 import type { Pet, PetsFrame } from "./petTypes";
+import { floorMoodFrame, listenPetMood, NAP_STEP, petsSleepy, REACTION_STEPS, takeReaction, type ReactionStep } from "./reactions";
 
 /** How long a pet sits up with a "!" when the cursor arrives. */
 const NOTICE_MS = 450;
@@ -23,7 +24,8 @@ type Cursor = { x: number; restX: number; restSince: number; who: Callees };
  * Runs the pets on the open island's floor: the cat alone, the dog alone with its house
  * (`withCat` off), or both with a house each (`withDog`), through their acts (petScenes.ts) until the cursor comes down to the floor; then the
  * ones it calls (`call`, or Shift for the dog and Ctrl for the cat) come out to watch, chase and play
- * with it, and the acts go on once the cursor leaves. It is one instance for every tab (the shell
+ * with it, and the acts go on once the cursor leaves. A charger, a finished todo or a low battery
+ * interrupts them too (reactions.ts). It is one instance for every tab (the shell
  * mounts it, outside the page). Nothing runs while `active` is false or while `still` holds them.
  */
 export function useFloorPets(laneRef: RefObject<HTMLDivElement | null>, active: boolean, still: boolean, withDog: boolean, call: PixelCatCall, withCat = true): PetsFrame {
@@ -87,6 +89,39 @@ export function useFloorPets(laneRef: RefObject<HTMLDivElement | null>, active: 
       routineTimer = window.setTimeout(runActs, next.holdMs);
     };
 
+    /** Stops the acts where everyone stands, so they can go on from there later. */
+    const settle = () => {
+      const now = stop();
+      // Whoever is out sits for a moment.
+      const sit = <T extends { presence: string }>(pet: T): T => (pet.presence === "home" ? pet : { ...pet, presence: "out", pose: "sit", prop: null });
+      const settled: PetsFrame = { cat: sit(now.cat), dog: sit(now.dog), toy: null, fx: null };
+      director.current = { ...director.current, pets: { cat: settled.cat, dog: settled.dog, toy: null }, queue: [] };
+      return settled;
+    };
+    const hold = (step: ReactionStep) => show(floorMoodFrame(motion.current.frame, step));
+    const playSteps = (steps: readonly ReactionStep[], index: number) => {
+      if (index >= steps.length) {
+        rest();
+        return;
+      }
+      hold(steps[index]);
+      routineTimer = window.setTimeout(() => playSteps(steps, index + 1), steps[index].ms);
+    };
+    /** What the pets do with no cursor about: a reaction still to play, a nap, or their acts. */
+    const rest = () => {
+      window.clearTimeout(routineTimer);
+      const reaction = takeReaction("floor");
+      if (!reaction && !petsSleepy()) {
+        runActs();
+        return;
+      }
+      show(settle());
+      if (reaction) playSteps(REACTION_STEPS[reaction], 0);
+      else hold(NAP_STEP);
+    };
+    // With the cursor there, `leave` picks the mood up afterwards.
+    const moodChanged = () => { if (!cursor) rest(); };
+
     const look = () => {
       if (!cursor || performance.now() < noticeUntil) return;
       const now = motion.current.frame;
@@ -98,13 +133,8 @@ export function useFloorPets(laneRef: RefObject<HTMLDivElement | null>, active: 
       if (!cursor) return;
       cursor = null;
       window.clearInterval(lookTimer);
-      const now = stop();
-      // Whoever is out sits for a moment, then the acts go on from where everyone stands.
-      const sit = <T extends { presence: string }>(pet: T): T => (pet.presence === "out" ? { ...pet, pose: "sit", prop: null } : pet);
-      const rest: PetsFrame = { cat: sit(now.cat), dog: sit(now.dog), toy: null, fx: null };
-      director.current = { ...director.current, pets: { cat: rest.cat, dog: rest.dog, toy: null }, queue: [] };
-      show(rest);
-      runActs();
+      show(settle());
+      rest();
     };
 
     const move = (event: PointerEvent) => {
@@ -145,11 +175,13 @@ export function useFloorPets(laneRef: RefObject<HTMLDivElement | null>, active: 
     panel.addEventListener("pointermove", move);
     panel.addEventListener("pointerleave", leave);
     // One tick late, so the first position is painted before the first move starts from it.
-    routineTimer = window.setTimeout(runActs, 60);
+    routineTimer = window.setTimeout(rest, 60);
+    const unlistenMood = listenPetMood(moodChanged);
 
     return () => {
       disposed = true;
       unlisten?.();
+      unlistenMood();
       panel.removeEventListener("pointermove", move);
       panel.removeEventListener("pointerleave", leave);
       window.clearTimeout(routineTimer);
