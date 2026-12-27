@@ -267,11 +267,11 @@ const BARK = [".k.", "..k", "..k", ".k."] as const;
 const BALL = [".rr.", "rrrr", "rrrr", ".rr."] as const;
 
 /** `dark` is a patch of darker fur, `collar` a gold collar, `wood` a house wall and `roof` its roof (see FloorHome.css). */
-export type PixelKind = "fur" | "eye" | "nose" | "dark" | "collar" | "wood" | "roof";
+export type PixelKind = "fur" | "eye" | "nose" | "dark" | "collar" | "wood" | "roof" | "light" | "shade";
 /** `width` pixels of one kind in a row, starting at column `x`. */
 export type PixelRun = { x: number; y: number; width: number; kind: PixelKind };
 
-const KINDS: Record<string, PixelKind | undefined> = { k: "fur", e: "eye", p: "nose", d: "dark", c: "collar", w: "wood", r: "roof" };
+const KINDS: Record<string, PixelKind | undefined> = { k: "fur", e: "eye", p: "nose", d: "dark", c: "collar", w: "wood", r: "roof", l: "light", s: "shade" };
 
 /** The rows as horizontal runs of one kind: the fewest rects to draw. */
 export function spriteRuns(rows: readonly string[], firstRow = 0): PixelRun[] {

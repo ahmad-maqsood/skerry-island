@@ -51,20 +51,10 @@
   left: calc(50% - var(--pixel-cat-width) / 2);
 }
 
-/* The dog's colours and the houses': a darker ear patch, a gold collar, wood and a red roof. */
+/* The box and the ball, in the cardboard and red used for them. */
 .floor-cat {
-  --floor-dark: color-mix(in srgb, var(--task-text-color) 50%, transparent);
-  --floor-collar: #e6b34a;
   --floor-wood: #a07c58;
   --floor-roof: #c85a43;
-}
-
-.floor-cat .pixel-cat__px--dark {
-  fill: var(--floor-dark);
-}
-
-.floor-cat .pixel-cat__px--collar {
-  fill: var(--floor-collar);
 }
 
 .floor-cat .pixel-cat__px--wood {

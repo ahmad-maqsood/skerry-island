@@ -41,15 +41,6 @@
   height: 100%;
 }
 
-/* The bar's dog wears the floor's dog colours (FloorCat.css): a darker ear patch and a gold collar. */
-.pixel-cat--dog .pixel-cat__px--dark {
-  fill: color-mix(in srgb, var(--task-text-color) 50%, transparent);
-}
-
-.pixel-cat--dog .pixel-cat__px--collar {
-  fill: #e6b34a;
-}
-
 /* The cardboard of the cat's box, and the dog's ball. The floor has its own tokens for these. */
 .pixel-cat__px--wood {
   fill: #a07c58;
@@ -70,6 +61,30 @@
 .pixel-cat__px--nose {
   fill: var(--pixel-cat-nose);
 }
+
+/*
+ * The pets' own coats, the same on every theme: a ginger tabby and a tan dog. The thin dark edge
+ * keeps them readable on a light island. Props beside them keep the island's text colour.
+ */
+.pixel-cat__sprite {
+  --coat: #f0a04b;
+  --coat-light: #ffe6c7;
+  --coat-shade: #c9742f;
+  filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 60%));
+}
+
+.pixel-cat__sprite--dog {
+  --coat: #cf9861;
+  --coat-light: #f8e7cc;
+  --coat-shade: #a8713f;
+}
+
+.pixel-cat__sprite .pixel-cat__px--fur { fill: var(--coat); }
+.pixel-cat__sprite .pixel-cat__px--light { fill: var(--coat-light); }
+.pixel-cat__sprite .pixel-cat__px--shade { fill: var(--coat-shade); }
+.pixel-cat__sprite .pixel-cat__px--dark { fill: #7a4a2b; }
+.pixel-cat__sprite .pixel-cat__px--eye { fill: #23181a; }
+.pixel-cat__sprite .pixel-cat__px--collar { fill: #d9483b; }
 
 /* A pose with two frames swaps between them in steps. */
 .pixel-cat__frame--0 {
