@@ -21,7 +21,7 @@ window.addEventListener("beforeunload", () => {
 });
 mockIPC(() => null, { shouldMockEvents: true });
 
-const base = { expanded: false, stillWithSystem: false, dog: false, call: "both" as const };
+const base = { expanded: false, stillWithSystem: false, dog: false, call: "both" as const, white: false };
 const root = createRoot(document.getElementById("fixture")!);
 const passed: string[] = [];
 const check = (condition: unknown, message: string) => {

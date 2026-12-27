@@ -79,6 +79,15 @@
   --coat-shade: #a8713f;
 }
 
+/* The "White pets" switch. The dog keeps a grey ear so its head still reads. */
+.pixel-cat__sprite--white {
+  --coat: #f4f4f2;
+  --coat-light: #fff;
+  --coat-shade: #c9c9d0;
+}
+
+.pixel-cat__sprite--white.pixel-cat__sprite .pixel-cat__px--dark { fill: #a4a4ad; }
+
 .pixel-cat__sprite .pixel-cat__px--fur { fill: var(--coat); }
 .pixel-cat__sprite .pixel-cat__px--light { fill: var(--coat-light); }
 .pixel-cat__sprite .pixel-cat__px--shade { fill: var(--coat-shade); }

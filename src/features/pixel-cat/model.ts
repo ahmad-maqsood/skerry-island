@@ -15,6 +15,8 @@ export type PixelCatSettings = {
   dog: boolean;
   /** Who answers the cursor on the floor: the cat, the dog or both together. */
   call: PixelCatCall;
+  /** Both pets in a white coat instead of ginger and tan. */
+  white: boolean;
 };
 
 /** The pet that takes the collapsed bar's lane. */
@@ -34,14 +36,14 @@ const LANE_GAP = 8;
  * a missing `enabled` still reads as off, while a missing `expanded` or `dog` reads as on, as those
  * switches are new.
  */
-export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, barDog: false, expanded: false, stillWithSystem: false, dog: false, call: "both" };
+export const FIRST_LAUNCH_PIXEL_CAT: PixelCatSettings = { enabled: true, barDog: false, expanded: false, stillWithSystem: false, dog: false, call: "both", white: false };
 
 export function normalizePixelCatSettings(value: unknown): PixelCatSettings {
   const item = value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
   const call = CALLS.find((choice) => choice === item.call) ?? "both";
   const enabled = item.enabled === true;
   // The bar has room for one pet: if a stored value ever has both on, the cat keeps it.
-  return { enabled, barDog: !enabled && item.barDog === true, expanded: item.expanded !== false, stillWithSystem: item.stillWithSystem === true, dog: item.dog !== false, call };
+  return { enabled, barDog: !enabled && item.barDog === true, expanded: item.expanded !== false, stillWithSystem: item.stillWithSystem === true, dog: item.dog !== false, call, white: item.white === true };
 }
 
 /**

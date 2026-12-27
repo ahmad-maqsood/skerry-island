@@ -3,6 +3,7 @@ import { CAT_WIDTH, PIXEL_SIZE, type CatFrame, type CatProp } from "./brain";
 import { coatRows, type Coat } from "./coat";
 import { DOG_POSES } from "./dogSprite";
 import { PixelArt, pixelRects } from "./PixelArt";
+import { usePixelCat } from "./usePixelCat";
 import { POSES, PROPS, SPRITE_HEIGHT, SPRITE_WIDTH, poseArt, spriteRuns, type PoseArt } from "./sprite";
 import "./PixelCat.css";
 
@@ -22,8 +23,9 @@ function frameClass(count: number, index: number) {
 export function PetSprite({ pose, poses }: { pose: string; poses: Readonly<Record<string, PoseArt>> }) {
   const art = poseArt(poses, pose);
   const coat: Coat = poses === DOG_POSES ? "dog" : "cat";
+  const white = usePixelCat().settings.white ? " pixel-cat__sprite--white" : "";
   return (
-    <svg className={`pixel-cat__sprite pixel-cat__sprite--${coat}`} viewBox={`0 0 ${SPRITE_WIDTH} ${SPRITE_HEIGHT}`} shapeRendering="crispEdges">
+    <svg className={`pixel-cat__sprite pixel-cat__sprite--${coat}${white}`} viewBox={`0 0 ${SPRITE_WIDTH} ${SPRITE_HEIGHT}`} shapeRendering="crispEdges">
       {/* Keyed by pose, so a new pose starts on its first frame. */}
       <g key={pose} style={{ "--pixel-cat-frame-ms": `${art.frameMs ?? 0}ms` } as CSSProperties}>
         {art.frames.map((rows, index) => (

@@ -14,6 +14,8 @@ export type PixelCatText = {
   callCat: string;
   callDog: string;
   callBoth: string;
+  white: string;
+  descriptionWhite: string;
   stillWithSystem: string;
   descriptionStillWithSystem: string;
 };
@@ -34,6 +36,8 @@ export const en: PixelCatText = {
   callCat: "Cat",
   callDog: "Dog",
   callBoth: "Both",
+  white: "White pets",
+  descriptionWhite: "Off by default: the cat is ginger and the dog is tan. Turn this on to make both of them white.",
   stillWithSystem: "Keep the pets still when Windows animations are off",
   descriptionStillWithSystem: "Off by default, so the cat and the dog move even when Animation effects is switched off in Windows. Turn this on if you prefer less motion.",
 };
