@@ -187,7 +187,7 @@ For a GitHub release:
    ```powershell
    Get-FileHash .\Skerry_<version>_x64-setup.exe -Algorithm SHA256
    ```
-3. Run it. If Windows SmartScreen appears, choose **More info → Run anyway**. The installers do not carry a commercial code-signing certificate; in-app updates are verified with a minisign signature.
+3. Run it. If Windows SmartScreen appears, choose **More info → Run anyway**. The installers do not carry a commercial code-signing certificate; in-app updates are verified with a minisign signature. See [code signing](docs/code-signing.md) for the plan.
 
 ---
 

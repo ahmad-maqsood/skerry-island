@@ -19,6 +19,9 @@ name: Release
 #                     text in docs/releases/vX.Y.Z.md to replace the "What's new" part.
 #   preview_notes:    only writes the release description and shows it in the run summary. Nothing is
 #                     built, tagged or published. Use it to check GEMINI_API_KEY and the wording.
+# Authenticode: once the repository variable SIGNPATH_ORGANIZATION_ID is set, a published release
+# also sends the installers to SignPath, waits for your approval there and publishes the signed
+# files (docs/code-signing.md). Without it, releases are built as before.
 # Clippy and the Rust tests are not repeated here: CI runs them on every push to main.
 # The version comes from package.json, src-tauri/Cargo.toml and src-tauri/tauri.conf.json
 # (they must match). The "version" input above sets all of them; pnpm bump does the same locally.
@@ -98,8 +101,10 @@ jobs:
     name: Build and release
     if: ${{ !inputs.preview_notes }}
     runs-on: windows-latest
-    timeout-minutes: 60
+    # Signing waits up to an hour for a person to approve it.
+    timeout-minutes: 150
     permissions:
+      actions: read
       contents: write
     env:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -182,7 +187,7 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Build, sign and publish
-        if: ${{ inputs.publish }}
+        if: ${{ inputs.publish && vars.SIGNPATH_ORGANIZATION_ID == '' }}
         shell: bash
         run: node scripts/release/release.mjs
         env:
@@ -191,6 +196,64 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
+
+      # The same release with Authenticode signing: build, have SignPath sign, then publish.
+      - name: Build for signing
+        if: ${{ inputs.publish && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
+        run: |
+          node scripts/release/release.mjs --stage build
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p signing/unsigned
+          cp src-tauri/target/release/bundle/nsis/*_"${VERSION}"_x64-setup.exe signing/unsigned/
+          cp src-tauri/target/release/bundle/msi/*.msi signing/unsigned/
+
+      - name: Upload the unsigned installers
+        id: unsigned
+        if: ${{ inputs.publish && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: skerry-unsigned-installers
+          retention-days: 1
+          if-no-files-found: error
+          path: signing/unsigned
+
+      - name: Sign with SignPath
+        if: ${{ inputs.publish && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: skerry-island
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signing/signed
+
+      - name: Check the signatures
+        if: ${{ inputs.publish && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem signing/signed -File
+          if (-not $files) { throw "SignPath returned no files." }
+          foreach ($file in $files) {
+            $status = (Get-AuthenticodeSignature $file.FullName).Status
+            Write-Host "$($file.Name): $status"
+            if ($status -ne 'Valid') { throw "$($file.Name) is not validly signed." }
+          }
+
+      - name: Publish the signed release
+        if: ${{ inputs.publish && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/release/release.mjs --stage publish --signed-dir signing/signed
 
       # A trial is for trying the app, not for shipping it: no link-time optimisation and more
       # codegen units (what Cargo.toml's release profile sets differently) cut the compile and link
