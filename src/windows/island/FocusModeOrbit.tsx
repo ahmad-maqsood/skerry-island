@@ -1,9 +1,11 @@
-import { useFocusMode } from "../../features/messages/system-notifications/focusModeStore";
 import "./FocusModeOrbit.css";
 
-/** A ball with a short tail circling the island's edge while Focus mode is on. */
-export function FocusModeOrbit() {
-  if (!useFocusMode()) return null;
+/**
+ * A ball with a short tail circling the island's edge while app pop-ups wait: Focus mode, or a todo
+ * round with "Quiet while focusing" on.
+ */
+export function FocusModeOrbit({ focusing }: { focusing: boolean }) {
+  if (!focusing) return null;
   return (
     <span className="island__focus-orbit" aria-hidden="true">
       <span className="island__focus-ball island__focus-ball--tail-far" />
