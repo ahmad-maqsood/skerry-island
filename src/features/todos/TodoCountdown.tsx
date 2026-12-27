@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "../../i18n";
-import { formatTodoCountdown, remainingTodoSeconds } from "./timer";
+import { formatTodoCountdown, msToNextTodoSecond, remainingTodoSeconds } from "./timer";
 import "./TodoCountdown.css";
 
 /** `warning`: the round is past its reminder, so the time shows red until it ends. */
@@ -8,13 +8,19 @@ export function TodoCountdown({ endsAt, warning = false }: { endsAt: number; war
   const t = useTranslation();
   const [seconds, setSeconds] = useState(() => remainingTodoSeconds(endsAt, Date.now()));
   useEffect(() => {
-    const tick = () => setSeconds(remainingTodoSeconds(endsAt, Date.now()));
+    let timer: number | undefined;
+    // Waits for the moment the shown second changes, so it wakes once a second and never drifts.
+    const tick = () => {
+      window.clearTimeout(timer);
+      const now = Date.now();
+      setSeconds(remainingTodoSeconds(endsAt, now));
+      if (now < endsAt) timer = window.setTimeout(tick, msToNextTodoSecond(endsAt, now));
+    };
     tick();
-    const interval = window.setInterval(tick, 250);
     window.addEventListener("focus", tick);
     document.addEventListener("visibilitychange", tick);
     return () => {
-      window.clearInterval(interval);
+      window.clearTimeout(timer);
       window.removeEventListener("focus", tick);
       document.removeEventListener("visibilitychange", tick);
     };
