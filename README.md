@@ -61,14 +61,14 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 
 ## Screenshots
 
-<!-- Note: Screenshot assets are captured by hand with `pnpm screenshots` (see docs/SCREENSHOTS.md); the README shows the close crops in docs/assets/readme/. The grid's pictures share one shape (1992 x 1440, settings 3270 x 2364), so pad a new crop to match. -->
+<!-- Note: Screenshot assets are captured by hand with `pnpm screenshots` (see docs/SCREENSHOTS.md); the README shows the close crops in docs/assets/readme/. The grid pictures, collapsed ones included, share one shape (1992 x 1440), so pad a new crop to match. -->
 
 ### Collapsed Island
 
 <table>
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-pixel-cat.png" alt="Collapsed island with a pixel cat walking in place of the time" height="80"><br><b>Pixel Cat</b>: A small cat lives on the collapsed island in place of the time and plays with your cursor. It is on by default on a fresh install.</td>
-    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-collapsed-music.png" alt="Collapsed island showing the song that is playing" height="80"><br><b>Glanceable Collapsed Island</b>: Shows the song that is playing while taking minimal screen space.</td>
+    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-pixel-cat.png" alt="Collapsed island with a pixel cat walking in place of the time" width="100%"><br><b>Pixel Cat</b>: A small cat lives on the collapsed island in place of the time and plays with your cursor. It is on by default on a fresh install.</td>
+    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-collapsed-music.png" alt="Collapsed island showing the song that is playing" width="100%"><br><b>Glanceable Collapsed Island</b>: Shows the song that is playing while taking minimal screen space.</td>
   </tr>
 </table>
 
@@ -92,7 +92,7 @@ Skerry brings a streamlined, glanceable floating island to the top of your Windo
 ### Settings and Theme Customization
 
 <p align="center">
-  <img src="docs/assets/readme/screenshot-settings.png" alt="Skerry Settings window" width="420"><br><b>Settings Window</b>: Control toggles, behavior, shortcuts, and startup options.
+  <img src="docs/assets/readme/screenshot-settings.png" alt="Skerry Settings window" width="720"><br><b>Settings Window</b>: Control toggles, behavior, shortcuts, and startup options.
 </p>
 
 <p align="center">
