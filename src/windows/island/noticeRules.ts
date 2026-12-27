@@ -34,7 +34,7 @@ export function expandsPreview(settings: ExpandSettings, kind?: PreviewKind) {
  * playback that made the bar wide: pausing narrows the bar, which cut the title to "B…".
  */
 export function widensToFit(kind?: PreviewKind) {
-  return kind === "battery" || kind === "bluetooth" || kind === "airplane" || kind === "capsLock" || kind === "music";
+  return kind === "battery" || kind === "bluetooth" || kind === "airplane" || kind === "capsLock" || kind === "music" || kind === "focus";
 }
 
 /** The page a click on a pop-up opens: the island's own pop-ups open a page, not an app. */
@@ -43,6 +43,7 @@ export function previewPage(kind: PreviewKind): IslandPage {
     case "clipboard": return "clipboard";
     case "music": return "music";
     case "plugin": return "plugins";
+    case "focus": return "qq";
     case "volume":
     case "brightness": return "controls";
     default: return "system";

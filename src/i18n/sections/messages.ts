@@ -34,6 +34,8 @@ export type MessagesText = {
   appNotifications: (app: string, count: number) => string;
   label: (text: string) => string;
   previewFormat: (app: string, title: string, body: string) => string;
+  focusTitle: string;
+  focusSummary: (count: number, apps: string) => string;
   /** The Plugins page, its empty state, and the buttons on an event held on the island. */
   pluginsTitle: string;
   noPluginItems: string;
@@ -77,6 +79,8 @@ export const en: MessagesText = {
   appNotifications: (app, count) => `${app} (${count})`,
   label: (text) => `Notification: ${text}`,
   previewFormat: (app, title, body) => `${app} · ${title}: ${body}`,
+  focusTitle: "While you focused",
+  focusSummary: (count, apps) => `${count} ${count === 1 ? "notification" : "notifications"} from ${apps}`,
   pluginsTitle: "Plugins",
   noPluginItems: "Nothing from your plugins yet",
   markSeen: "Mark as seen",

@@ -23,6 +23,7 @@ import {
   saveSystemNotificationsEnabled,
 } from "./storage";
 import type { SystemNotificationSnapshot } from "./types";
+import { useFocusHold, type FocusHold } from "./useFocusHold";
 import { previewPriority, type PreviewKind } from "../messagePreview";
 
 export type SystemNotificationPreview = {
@@ -77,12 +78,14 @@ export type PreviewSeconds = number | ((preview: SystemNotificationPreview) => n
 export function useSystemNotifications(
   canPreview = true,
   previewSeconds: PreviewSeconds = 5,
+  focus?: FocusHold,
 ): SystemNotificationsController {
   const [snapshot, setSnapshot] = useState<SystemNotificationSnapshot>(EMPTY_SNAPSHOT);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(isTauri);
   const [preview, setPreview] = useState<SystemNotificationPreview | null>(null);
 
+  const takeForFocus = useFocusHold(focus, canPreview, snapshot.items, setPreview);
   const canPreviewRef = useRef(canPreview);
   const previewSecondsRef = useRef(previewSeconds);
   const revisionRef = useRef(-1);
@@ -114,13 +117,17 @@ export function useSystemNotifications(
       unlisten = await listenSystemNotificationsChanged(({ payload }) => {
         if (cancelled || !acceptSnapshot(payload.snapshot)) return;
 
+        const newest = payload.snapshot.items.find((it) => it.id === payload.newestId);
+        // Held for later: a pop-up of the island's own that is showing stays as it was.
+        if (payload.snapshot.enabled && newest && takeForFocus(newest.id, newest.appDisplayName)) return;
+
         if (!payload.snapshot.enabled || !payload.windowVisible || !canPreviewRef.current) {
           setPreview(null);
           return;
         }
 
         if (payload.newestId) {
-          const item = payload.snapshot.items.find((it) => it.id === payload.newestId);
+          const item = newest;
           if (item) {
             setPreview({
               id: item.id,
@@ -173,7 +180,7 @@ export function useSystemNotifications(
       cancelled = true;
       unlisten?.();
     };
-  }, [acceptSnapshot]);
+  }, [acceptSnapshot, takeForFocus]);
 
   // Handle preview expiration
   useEffect(() => {

@@ -20,7 +20,7 @@ export type MessagePreview = {
   alert?: { key: string; more: number };
 };
 
-export type PreviewKind = "clipboard" | "music" | "battery" | "bluetooth" | "airplane" | "capsLock" | "volume" | "brightness" | "plugin";
+export type PreviewKind = "clipboard" | "music" | "battery" | "bluetooth" | "airplane" | "capsLock" | "volume" | "brightness" | "plugin" | "focus";
 
 /** Volume and brightness pop-ups: a bar rather than text, and short-lived (the user is looking at what they pressed). */
 export function isLevelKind(kind?: PreviewKind): kind is "volume" | "brightness" {

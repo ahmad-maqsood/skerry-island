@@ -273,6 +273,7 @@ Each published GitHub Release page also provides GitHub-generated source archive
 - **Tasks, Notes, and Timers**
   - **Daily Checklist**: Quick task creation, completion toggles, and rotation.
   - **Focus Timer**: Pomodoro-style work sessions with audio cues and countdown badge in the island.
+  - **Quiet while focusing** (Settings -> Todos, off by default): app notifications wait in Messages while a round runs, and the island sums them up afterwards.
   - **Local Markdown File Sync**: Automatic bi-directional synchronization with local Markdown notes folders.
 
 - **Clipboard Management and File Shelf**

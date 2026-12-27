@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useSystemNotifications } from "../../features/messages/system-notifications/useSystemNotifications";
 import type { IslandSettings } from "../../features/appearance/types";
+import { useTranslation } from "../../i18n";
 import type { PreviewKind } from "../../features/messages/messagePreview";
 import type { IslandMode } from "./types";
 import { canPreviewNotice, expandsPreview, previewSecondsFor } from "./noticeRules";
@@ -10,12 +11,14 @@ import { useAlertPreview } from "./useAlertPreview";
 /** What can pop up on the collapsed island: generic system notifications. */
 export function useIslandNotices(
   settings: IslandSettings,
-  { mode, isTucked, quiet }: { mode: IslandMode; isTucked: boolean; quiet: boolean },
+  { mode, isTucked, quiet, focusing = false }: { mode: IslandMode; isTucked: boolean; quiet: boolean; focusing?: boolean },
 ) {
   const canPreviewMessages = canPreviewNotice(settings, quiet, mode, isTucked);
   // A preview that expands stays for the expanded duration, any other for the normal one.
   const previewSeconds = (shown: { kind?: PreviewKind }) => previewSecondsFor(settings, quiet, expandsPreview(settings, shown.kind), shown.kind);
-  const systemNotifications = useSystemNotifications(canPreviewMessages, previewSeconds);
+  const t = useTranslation().messages;
+  const systemNotifications = useSystemNotifications(canPreviewMessages, previewSeconds,
+    { active: focusing, title: t.focusTitle, body: t.focusSummary });
 
   const heldPreview = useHeldPreview(systemNotifications.preview, !quiet);
   // The preview the user sent away (minimize). It stays dismissed: the cursor on the island holds a

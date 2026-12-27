@@ -114,6 +114,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "todos", group: "Save location" },
   { page: "todos", group: "Save location", title: "Folder" },
   { page: "todos", group: "Save location", title: "Sync file edits back to the island" },
+  { page: "todos", group: "Focus timer", title: "Quiet while focusing", conditional: true },
   { page: "todos", group: "Focus timer", title: "Remind before the end", conditional: true },
   { page: "todos", group: "Focus timer", title: "Play a sound with the reminder", conditional: true },
   { page: "todos", group: "Collapsed island", title: "Rotation mode", conditional: true },

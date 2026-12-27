@@ -1,4 +1,4 @@
-import { ArrowBigUp, Bell, BatteryCharging, Bluetooth, Clipboard, Music, Plane, Puzzle, Sun, Volume2, type LucideIcon } from "lucide-react";
+import { ArrowBigUp, Bell, BatteryCharging, Bluetooth, Clipboard, Music, Plane, Puzzle, Sun, Volume2, type LucideIcon, Timer } from "lucide-react";
 import type { PreviewKind } from "./messagePreview";
 import "./MessageSourceIcon.css";
 
@@ -12,6 +12,7 @@ const KIND_ICONS: Record<PreviewKind, LucideIcon> = {
   volume: Volume2,
   brightness: Sun,
   plugin: Puzzle,
+  focus: Timer,
 };
 
 export function MessageSourceIcon({
