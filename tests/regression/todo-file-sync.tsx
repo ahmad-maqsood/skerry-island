@@ -1,6 +1,7 @@
 import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+import { emit } from "@tauri-apps/api/event";
 import { I18nProvider } from "../../src/i18n";
 import { TodoNotebook } from "../../src/features/todos/TodoNotebook";
 import { useTodos } from "../../src/features/todos/useTodos";
@@ -46,15 +47,20 @@ localStorage.setItem("skerry-scheduled-todos", JSON.stringify([{ id: "later", ti
 let version = 0;
 let reads = 0;
 let writes = 0;
+let watchId = 0;
+let nextWatchId = 0;
 const files = new Map<string, TodoMarkdownSnapshot>();
 const paths: string[] = [];
 function external(date: string, content: string) {
   files.set(date, { filePath: `D:/notes/${date}.md`, content, version: `v${++version}`, modifiedAt: now });
+  if (watchId) void emit("todo-file-changed", watchId);
 }
 external(today, "- [ ] Alpha\n- [ ] Beta");
 mockIPC((command, payload) => {
   const args = (payload ?? {}) as Record<string, unknown>;
   if (command === "get_default_todo_save_directory") return "D:/notes";
+  if (command === "watch_todo_markdown") return (watchId = ++nextWatchId);
+  if (command === "unwatch_todo_markdown") { if (args.id === watchId) watchId = 0; return null; }
   if (command === "read_todo_markdown" || command === "save_todo_markdown_if_unchanged" || command === "save_todo_markdown") {
     const date = String(args.date);
     paths.push(`${args.directory}/${date}`);
@@ -107,6 +113,13 @@ try {
   const before = writes;
   await stable();
   check(writes === before, "Imported content does not loop back into another save");
+  await stable();
+  const idleReads = reads;
+  await stable();
+  check(watchId > 0 && reads === idleReads, "A watched file that has not changed is not read on each tick");
+  await tick(15000);
+  await tick();
+  check(reads > idleReads, "The backup poll still reads a watched file");
 
   await click('[data-todo-id="a"] .todo-title--editable');
   await editTitle("My draft");
@@ -128,7 +141,7 @@ try {
   await act(async () => saveTodoFileSync(false));
   const stoppedReads = reads;
   await stable();
-  check(reads === stoppedReads, "Turning sync off stops its polling");
+  check(reads === stoppedReads && watchId === 0, "Turning sync off stops its polling and its watcher");
   await act(async () => model!.notebookProps.onUpdateTodo("a", "Single direction"));
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 750)); });
   check(files.get(today)?.content?.includes("Single direction"), "Turning sync off retains the original one-way autosave");

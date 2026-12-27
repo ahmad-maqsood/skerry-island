@@ -1,3 +1,4 @@
+import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 
 // Corresponds to SaveTodoMarkdownResult in src-tauri/src/system/todo_export.rs.
@@ -55,4 +56,17 @@ export function getDefaultTodoSaveDirectory() {
 /** Native folder picker over the calling window; resolves to `null` when cancelled. */
 export function pickFolder(initialDirectory: string, title: string) {
   return invoke<string | null>("pick_folder", { initialDirectory, title });
+}
+
+// Corresponds to CHANGED_EVENT and the watch commands in src-tauri/src/system/todo_watch.rs.
+export function watchTodoMarkdown(directory: string, date: string) {
+  return invoke<number>("watch_todo_markdown", { directory, date });
+}
+
+export function unwatchTodoMarkdown(id: number) {
+  return invoke<void>("unwatch_todo_markdown", { id });
+}
+
+export function listenTodoFileChanged(handler: (watchId: number) => void) {
+  return listen<number>("todo-file-changed", (event) => handler(event.payload));
 }

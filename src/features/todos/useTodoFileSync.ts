@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { readTodoMarkdown, saveTodoMarkdownIfUnchanged } from "./api";
+import { createTodoPollGate } from "./todoPollGate";
+import { watchTodoFile } from "./todoFileWatch";
 import { getTodoSignature } from "./markdown";
 import { createTodoId, loadLastSavedSignature, saveLastSavedSignature } from "./storage";
 import { baselineFromSignature, createTodoMarkdownSync, type TodoSyncLocal } from "./todoMarkdownSync";
@@ -25,6 +27,7 @@ export function useTodoFileSync(options: FileSyncOptions) {
   const local = useRef<TodoSyncLocal>({ document: options, editedAt: 0 });
   const signature = useRef(getTodoSignature(options.date, options.todos, options.dailyNote));
   const controller = useRef<ReturnType<typeof createTodoMarkdownSync> | null>(null);
+  const gate = useRef(createTodoPollGate(() => Date.now()));
   const { date, directory } = options;
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export function useTodoFileSync(options: FileSyncOptions) {
     if (nextSignature !== signature.current) {
       local.current = { document: options, editedAt: Date.now() };
       signature.current = nextSignature;
+      gate.current.request();
     } else local.current = { ...local.current, document: options };
   }, [options]);
 
@@ -57,10 +61,21 @@ export function useTodoFileSync(options: FileSyncOptions) {
       createId: createTodoId,
     });
     controller.current = sync;
-    const poll = () => void sync.poll().catch((error) => console.error("Failed to sync todo Markdown", error));
+    const pace = gate.current;
+    const poll = () => {
+      if (!pace.due()) return;
+      pace.started();
+      void sync.poll().then(pace.finished).catch((error) => {
+        pace.request();
+        console.error("Failed to sync todo Markdown", error);
+      });
+    };
+    const stopWatching = watchTodoFile(directory, date, pace);
+    pace.request();
     poll();
     const timer = window.setInterval(poll, 1500);
     return () => {
+      stopWatching();
       window.clearInterval(timer);
       sync.dispose();
       if (controller.current === sync) controller.current = null;
