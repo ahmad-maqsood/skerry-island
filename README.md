@@ -84,6 +84,9 @@ Skerry puts a floating island at the top of your Windows desktop. Notifications,
     <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-file-shelf.png" alt="File shelf staging area" width="100%"><br><b>File Shelf</b>: Drop files on the island, switch windows, and drag them out.</td>
     <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-system.png" alt="Live system monitor metrics" width="100%"><br><b>System Monitor</b>: Real-time CPU sparkline, memory, disk, and network transfer rates.</td>
   </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-controls.png" alt="Controls tab with sliders and tiles" width="100%"><br><b>Controls</b>: Brightness and volume sliders, quick switches nine to a page, and Windows power mode.</td>
+  </tr>
 </table>
 
 ### Settings and Theme Customization
@@ -139,7 +142,7 @@ Skerry puts a floating island at the top of your Windows desktop. Notifications,
 
 ### Controls and system monitor
 
-- **Controls tab:** brightness and volume sliders, Windows power mode, and tiles for Wi-Fi, Bluetooth, Night light, Battery saver, Mute, Mic mute, Do not disturb, Stay awake, Dark mode, Screenshot, Screen off, Lock, battery level and Music. Use **Edit controls** to add, remove and reorder them. Tiles your PC cannot use are left out.
+- **Controls tab:** brightness and volume sliders, Windows power mode, and tiles (nine to a page, turned with the mouse wheel or the dots) for Wi-Fi, Bluetooth, Night light, Battery saver, Mute, Mic mute, Do not disturb, Stay awake, Dark mode, Screenshot, Screen off, Lock, battery level and Music. Use **Edit controls** to add, remove and reorder them. Tiles your PC cannot use are left out.
 - **Do not disturb and Stay awake** can each switch themselves off after a set time.
 - **System monitor:** CPU with a 60-second graph, memory, drives, network speed and connection details.
 - **Privacy dot:** shows when an app is using the microphone or camera.

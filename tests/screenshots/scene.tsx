@@ -4,7 +4,7 @@
 // then tells scripts/capture-screenshots.mjs where to crop (<html data-scene-ready, data-capture>;
 // <html data-scene-error> when the scene failed).
 //
-//   scene = cat | playing | notification | messages | music | todos | shelf | system | translation | clipboard | settings
+//   scene = cat | playing | notification | messages | music | todos | shelf | system | controls | translation | clipboard | settings
 //   ?material=graphite (default)|midnight|liquidGlass|frostedGlass|aurora|prism  ?theme=dark|light  ?wallpaper=1  ?page=<settings page>
 //
 // Open it under `pnpm dev` to look at a scene by eye; `pnpm screenshots` (run by hand) captures
@@ -123,9 +123,16 @@ async function islandScene() {
       case "get_clipboard_history": return DEMO_CLIPBOARD(now);
       case "get_file_shelf": return { items: DEMO_SHELF(now) };
       case "get_system_snapshot": return DEMO_SYSTEM(0);
-      // The two sliders at the top of the System page: volume as 0 to 1, brightness as a percentage.
+      // The Controls sliders: volume as 0 to 1, brightness as a percentage.
       case "get_system_volume": return 0.62;
       case "get_brightness": return 70;
+      // The Controls tiles, on a laptop plugged in.
+      case "get_radio_states": return { wifi: true, bluetooth: true };
+      case "get_battery_status": return { percent: 82, charging: true, pluggedIn: true };
+      case "get_battery_saver": return { on: false, available: false };
+      case "get_dark_mode": return true;
+      case "get_night_light": case "get_system_mute": case "get_do_not_disturb": case "get_mic_mute": case "get_keep_awake": return false;
+      case "get_power_mode": return "balanced";
       case "get_system_notifications_state": case "set_system_notifications_enabled":
         return notificationSnapshot(scene === "messages" ? messages : [], ++revision);
       case "get_foreground_fullscreen": return { active: false, onIslandMonitor: false };
@@ -173,7 +180,7 @@ async function islandScene() {
     return ready(framed());
   }
   await click(".island__open-button", 1000);
-  const page: Record<string, string> = { messages: "messages", music: "music", todos: "todo", shelf: "shelf", system: "system", translation: "translation" };
+  const page: Record<string, string> = { messages: "messages", music: "music", todos: "todo", shelf: "shelf", system: "system", controls: "controls", translation: "translation" };
   await click(`.dot-button--${page[scene]}`, 1000);
   if (scene === "system") {
     // The sparkline is the last minute of samples; feed it a minute's worth.
