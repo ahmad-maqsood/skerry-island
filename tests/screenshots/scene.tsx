@@ -4,7 +4,7 @@
 // then tells scripts/capture-screenshots.mjs where to crop (<html data-scene-ready, data-capture>;
 // <html data-scene-error> when the scene failed).
 //
-//   scene = cat | playing | notification | messages | music | todos | shelf | system | controls | translation | clipboard | settings
+//   scene = cat | playing | notification | messages | music | todos | shelf | system | controls | translation | copied | clipboard | settings
 //   ?material=graphite (default)|midnight|liquidGlass|frostedGlass|aurora|prism  ?theme=dark|light  ?wallpaper=1  ?page=<settings page>
 //
 // Open it under `pnpm dev` to look at a scene by eye; `pnpm screenshots` (run by hand) captures
@@ -180,7 +180,7 @@ async function islandScene() {
     return ready(framed());
   }
   await click(".island__open-button", 1000);
-  const page: Record<string, string> = { messages: "messages", music: "music", todos: "todo", shelf: "shelf", system: "system", controls: "controls", translation: "translation" };
+  const page: Record<string, string> = { messages: "messages", music: "music", todos: "todo", shelf: "shelf", system: "system", controls: "controls", translation: "translation", copied: "clipboard" };
   await click(`.dot-button--${page[scene]}`, 1000);
   if (scene === "system") {
     // The sparkline is the last minute of samples; feed it a minute's worth.

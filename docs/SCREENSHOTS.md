@@ -54,7 +54,8 @@ The images always come back as the `skerry-screenshots` artifact on the run page
 | `screenshot-file-shelf.png` | `shelf` | File staging shelf |
 | `screenshot-system.png` | `system` | System monitor dashboard |
 | `screenshot-controls.png` | `controls` | Sliders, tiles and power mode |
+| `screenshot-clipboard.png` | `copied` | Clipboard history on the island |
 | `screenshot-settings.png` | `settings` | Settings and appearance controls |
 | `screenshot-themes.png` | `themes` | Graphite, Liquid Glass, and Frosted Glass comparison |
 
-To change a screenshot, edit the relevant scene in `tests/screenshots/scene.tsx` or its fictional fixtures in `tests/screenshots/demoData.ts`, then run `pnpm screenshots <scene>`. The `notification` scene still exists for looking at the toast preview, but it is not one of the eleven shots. You can also open `/tests/screenshots/scene.html?scene=<name>&wallpaper=1` under `pnpm dev` to look at a scene by eye. The capture should not contain hand-drawn UI or placeholder images.
+To change a screenshot, edit the relevant scene in `tests/screenshots/scene.tsx` or its fictional fixtures in `tests/screenshots/demoData.ts`, then run `pnpm screenshots <scene>`. The `notification` scene still exists for looking at the toast preview, but it is not one of the twelve shots. You can also open `/tests/screenshots/scene.html?scene=<name>&wallpaper=1` under `pnpm dev` to look at a scene by eye. The capture should not contain hand-drawn UI or placeholder images.

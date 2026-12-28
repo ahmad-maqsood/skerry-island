@@ -25,8 +25,8 @@ test("the shots are the ones the README shows and docs/SCREENSHOTS.md lists", ()
   }
 });
 
-test("there are 11 shots, the pixel cat first in the script and the README", () => {
-  assert.equal(SHOTS.length, 11);
+test("there are 12 shots, the pixel cat first in the script and the README", () => {
+  assert.equal(SHOTS.length, 12);
   assert.equal(SHOTS[0].file, "screenshot-pixel-cat.png");
   const readme = readFileSync(path.join(root, "README.md"), "utf8");
   assert.equal(/docs\/assets\/readme\/(screenshot-[a-z-]+\.png)/.exec(readme)[1], SHOTS[0].file);

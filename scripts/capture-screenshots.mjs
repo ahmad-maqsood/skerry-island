@@ -35,6 +35,7 @@ export const SHOTS = [
   { file: "screenshot-file-shelf.png", scene: "shelf" },
   { file: "screenshot-system.png", scene: "system" },
   { file: "screenshot-controls.png", scene: "controls" },
+  { file: "screenshot-clipboard.png", scene: "copied" },
   { file: "screenshot-settings.png", scene: "settings" },
   { file: "screenshot-themes.png", scene: "themes" },
 ];
