@@ -21,7 +21,8 @@
   color: var(--text-2);
 }
 
-.clipboard-panel__title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The clipped title needs a line tall enough for the tails of y, p and g. */
+.clipboard-panel__title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.35; }
 .clipboard-panel__tools, .clipboard-panel__title > svg, .clipboard-panel__title strong { flex-shrink: 0; }
 
 .clipboard-panel__title strong {
