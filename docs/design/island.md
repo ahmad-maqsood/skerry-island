@@ -202,6 +202,10 @@ Clock uses fixed tabular digit widths, updating on the minute in leaf components
 - Hover shows a sentence ("An app is using your microphone"); it is also the `role="status"` label. It never takes pointer events.
 - Switched on by default under Settings → Collapsed island → Privacy, independent of the System module's own switch, since the dot belongs to the collapsed island.
 
+## System page cards
+
+- (2026-12-28, user request) Each card has its own colour (processor blue, memory violet, storage teal, network amber), with no blur behind it. Processor and Memory show a small ring (amber from 75%, red from 90%) beside their chart, so Storage and Network are in view without scrolling. The core count in the Processor header opens the per-core bars; the Memory header carries used / total.
+
 ## Quick controls (System page)
 
 - A full-width card at the top of the System page with a volume slider and, only on a laptop's built-in screen, a brightness slider. Each row is an icon, the slider and its percentage; the volume icon follows the level (muted, low, high).
