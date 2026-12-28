@@ -1,6 +1,9 @@
 /* Scrolls only if the page ever outgrows the tallest island. */
 .controls-scroll {
   height: 100%;
+  /* Reaches into the side margins, where the tile pages keep their dots (TilePages.css). */
+  margin-inline: -14px;
+  padding-inline: 14px;
   overflow-y: auto;
   scrollbar-width: none;
 }

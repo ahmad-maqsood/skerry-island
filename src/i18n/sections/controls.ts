@@ -55,6 +55,8 @@ export type ControlsText = {
   powerModes: { efficiency: string; balanced: string; performance: string };
   /** The lowest power mode's name on a PC without a battery. */
   efficiencyWithoutBattery: string;
+  /** The dots beside the tiles that turn their pages. */
+  tilePage: (page: number, count: number) => string;
   /** Shown while a switch has not been read yet. */
   loading: string;
   editor: {
@@ -142,6 +144,7 @@ export const en: ControlsText = {
   powerMode: "Power mode",
   powerModes: { efficiency: "Battery", balanced: "Balanced", performance: "Performance" },
   efficiencyWithoutBattery: "Efficiency",
+  tilePage: (page, count) => `Controls page ${page} of ${count}`,
   loading: "…",
   editor: {
     open: "Edit controls",

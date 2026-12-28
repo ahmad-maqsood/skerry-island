@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  DEFAULT_TILE_COUNT, TILE_IDS, normalizeTiles, resolveTiles, tilesToSave, unavailableTiles,
+  DEFAULT_TILE_COUNT, TILE_IDS, TILES_PER_PAGE, normalizeTiles, resolveTiles, tilePages, tilesToSave, unavailableTiles,
 } from "../../src/features/quick-controls/controlsLayout.ts";
 import { normalizeControlsSettings } from "../../src/features/quick-controls/storage.ts";
 
@@ -56,4 +56,12 @@ test("tiles switched off in the first Controls settings stay off", () => {
   const { tiles } = normalizeControlsSettings({ showWifi: false, showMute: false, showBattery: true });
   assert.deepEqual(tiles, resolveTiles(null, new Set()).filter((tile) => tile !== "wifi" && tile !== "mute"));
   assert.equal(normalizeControlsSettings({ showWifi: true }).tiles, null);
+});
+
+test("the grid turns a page after nine tiles", () => {
+  assert.deepEqual(tilePages([]), [[]]);
+  assert.equal(tilePages(TILE_IDS.slice(0, TILES_PER_PAGE)).length, 1);
+  const pages = tilePages(TILE_IDS.slice(0, TILES_PER_PAGE + 1));
+  assert.deepEqual(pages.map((page) => page.length), [TILES_PER_PAGE, 1]);
+  assert.deepEqual(tilePages(TILE_IDS).flat(), [...TILE_IDS]);
 });
