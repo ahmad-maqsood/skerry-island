@@ -188,5 +188,6 @@ On the island, plugin notifications appear on the Plugins page as cards grouped 
 - `plugins-state.json` in the app data directory records the installed plugins, their enabled state, non-secret settings, developer mode and the index URL; packages live in `plugins/<id>/` and bounded stderr in `plugin-logs/<id>.log`.
 - `secret` settings are stored in Windows Credential Manager (service `skerry.plugins`, account `<id>/<key>`) and are only handed to the plugin over stdin, never returned to the frontend or written to logs.
 - Plugins are published through `plugins-index.json` (at most 200 entries, each with `id`, `version`, `name`, `description`, `apiVersion`, `url`, `sha256`, `size` and `minAppVersion`). Packages must be HTTPS downloads of at most 100 MiB whose SHA-256 matches the index; entries that need a newer app are hidden.
+- The published index is signed with the app update key, and the app installs nothing from it unless `plugins-index.json.sig` matches the public key compiled in from `TAURI_UPDATER_PUBKEY`. The Release workflow signs it. A developer mode index of your own needs no signature, and a debug build made without the key skips the check.
 - With developer mode on (Settings -> Plugins -> Developer) you can point the app at a local index or load an unpacked plugin directory; the app never deletes a development directory on uninstall.
 
