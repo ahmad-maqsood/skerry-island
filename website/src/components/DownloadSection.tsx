@@ -35,7 +35,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
           />
           <div>
             <p className="text-xs font-medium text-[#525B69] dark:text-[#8E98A8]">
-              Installation · Latest Release {release.tagName}
+              Latest version {release.tagName}
             </p>
             <h2 className="mt-1.5 font-display text-3xl sm:text-[40px] font-semibold tracking-[-0.025em] leading-[1.1] text-[#111318] dark:text-[#F8FAFC] text-balance">
               Install in thirty seconds. Free and open source.
@@ -44,8 +44,8 @@ export function DownloadSection({release}: DownloadSectionProps) {
         </div>
 
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563] dark:text-[#A1AAB8]">
-          Choose the Microsoft Store for zero SmartScreen prompts, or grab the direct signed
-          installer from GitHub Releases to receive new updates first.
+          Choose the Microsoft Store to avoid SmartScreen prompts, or download the installer from
+          GitHub to get new versions first.
         </p>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
@@ -60,8 +60,8 @@ export function DownloadSection({release}: DownloadSectionProps) {
                 Direct Windows Installer
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-white/75">
-                Signed with cryptographic minisign keys verified automatically by Skerry’s silent
-                idle in-app updater. Supports both standard NSIS and enterprise MSI deployments.
+                A setup .exe, or an .msi for managed deployment. In-app updates are checked against a
+                minisign signature before they install.
               </p>
             </div>
 
@@ -159,7 +159,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
 
               <p className="pt-1 text-xs text-[#525B69] dark:text-[#8E98A8] leading-relaxed">
                 Tip for direct GitHub installers: open-source binaries without commercial CA stamps
-                may show Windows SmartScreen—select{' '}
+                may show Windows SmartScreen. Select{' '}
                 <strong className="text-[#111318] dark:text-[#E2E8F0]">More info</strong>, then{' '}
                 <strong className="text-[#111318] dark:text-[#E2E8F0]">Run anyway</strong>.
               </p>

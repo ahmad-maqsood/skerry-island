@@ -68,7 +68,7 @@ export function ScreenshotLightbox({
                   )}
                 </div>
                 {image.caption && (
-                  <p className="mt-0.5 text-xs text-white/65 truncate">{image.caption}</p>
+                  <p className="mt-0.5 text-xs text-white/65">{image.caption}</p>
                 )}
               </div>
 

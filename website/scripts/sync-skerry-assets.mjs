@@ -5,7 +5,7 @@
  * into `website/src/assets/` and `website/src/data/releaseSnapshot.json`.
  *
  * When running inside `ahmad-maqsood/skerry-island/website/`:
- *   - Copies screenshots from `../docs/assets/screenshots/`
+ *   - Copies screenshots from `../docs/assets/readme/` (the close crops the README shows)
  *   - Copies app mark from `../src-tauri/icons/mark.svg`
  *   - Reads `../package.json`, `../src-tauri/Cargo.toml`, and
  *     `../src/features/appearance/types.ts` directly from the checked-out commit
@@ -39,15 +39,18 @@ const SCREENSHOT_FILES = [
   'screenshot-translation.png',
   'screenshot-file-shelf.png',
   'screenshot-system.png',
+  'screenshot-controls.png',
+  'screenshot-clipboard.png',
   'screenshot-settings.png',
   'screenshot-themes.png',
 ];
 
-const PARENT_SCREENSHOTS_DIR = path.join(PARENT_REPO_DIR, 'docs', 'assets', 'screenshots');
+const PARENT_SCREENSHOTS_DIR = path.join(PARENT_REPO_DIR, 'docs', 'assets', 'readme');
 const PARENT_MARK_PATH = path.join(PARENT_REPO_DIR, 'src-tauri', 'icons', 'mark.svg');
 
 const DEST_SCREENSHOTS_DIR = path.join(WEBSITE_DIR, 'src', 'assets', 'screenshots');
 const DEST_MARK_PATH = path.join(WEBSITE_DIR, 'src', 'assets', 'mark.svg');
+const SIZES_PATH = path.join(WEBSITE_DIR, 'src', 'data', 'screenshotSizes.json');
 const SNAPSHOT_PATH = path.join(WEBSITE_DIR, 'src', 'data', 'releaseSnapshot.json');
 
 function buildHeaders(accept) {
@@ -121,7 +124,7 @@ async function syncScreenshotsAndMark() {
       return;
     }
 
-    const rawUrl = `https://raw.githubusercontent.com/${REPO}/${REF}/docs/assets/screenshots/${filename}`;
+    const rawUrl = `https://raw.githubusercontent.com/${REPO}/${REF}/docs/assets/readme/${filename}`;
     const bytes = await downloadFile(rawUrl, dest);
     console.log(`  [remote] ${filename} (${formatBytesToMb(bytes)})`);
   });
@@ -149,16 +152,20 @@ async function syncScreenshotsAndMark() {
 async function convertScreenshotsToWebp() {
   let before = 0;
   let after = 0;
+  const sizes = {};
   for (const filename of SCREENSHOT_FILES) {
     const pngPath = path.join(DEST_SCREENSHOTS_DIR, filename);
     const webpPath = pngPath.replace(/\.png$/i, '.webp');
     const input = await fs.readFile(pngPath);
     const output = await sharp(input).webp({quality: 80, effort: 5}).toBuffer();
     await fs.writeFile(webpPath, output);
+    const {width, height} = await sharp(output).metadata();
+    sizes[filename.replace(/\.png$/i, '')] = [width, height];
     await fs.rm(pngPath);
     before += input.length;
     after += output.length;
   }
+  await fs.writeFile(SIZES_PATH, `${JSON.stringify(sizes)}\n`, 'utf8');
   console.log(`  [webp]   ${formatBytesToMb(before)} -> ${formatBytesToMb(after)}`);
 }
 

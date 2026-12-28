@@ -5,7 +5,7 @@ Landing page for [Skerry](https://github.com/ahmad-maqsood/skerry-island), built
 ```bash
 cd website
 npm install
-npm run sync-assets   # copies screenshots + mark.svg from the parent repo
+npm run sync-assets   # copies the README screenshots + mark.svg from the parent repo
 npm run dev
 ```
 

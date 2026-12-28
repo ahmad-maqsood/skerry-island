@@ -1,3 +1,5 @@
+import sizes from './screenshotSizes.json';
+
 const BASE = import.meta.env.BASE_URL || '/';
 
 function assetUrl(relativePath: string): string {
@@ -17,100 +19,113 @@ export const SECURITY_URL =
 
 export const BRAND_MARK = assetUrl('src/assets/mark.svg');
 
-export const SCREENSHOTS = {
-  music: assetUrl('src/assets/screenshots/screenshot-music.webp'),
-  pixelCat: assetUrl('src/assets/screenshots/screenshot-pixel-cat.webp'),
-  collapsedMusic: assetUrl('src/assets/screenshots/screenshot-collapsed-music.webp'),
-  messages: assetUrl('src/assets/screenshots/screenshot-messages.webp'),
-  todos: assetUrl('src/assets/screenshots/screenshot-todos.webp'),
-  translation: assetUrl('src/assets/screenshots/screenshot-translation.webp'),
-  fileShelf: assetUrl('src/assets/screenshots/screenshot-file-shelf.webp'),
-  system: assetUrl('src/assets/screenshots/screenshot-system.webp'),
-  settings: assetUrl('src/assets/screenshots/screenshot-settings.webp'),
-  themes: assetUrl('src/assets/screenshots/screenshot-themes.webp'),
-} as const;
+export interface Shot {
+  src: string;
+  width: number;
+  height: number;
+}
 
-export interface HeroScreenshotSlide {
-  id: string;
-  label: string;
+export interface CaptionedShot extends Shot {
   title: string;
   caption: string;
-  src: string;
   alt: string;
 }
 
-export const HERO_SCREENSHOT_SLIDES: HeroScreenshotSlide[] = [
+function screenshot(name: string): Shot {
+  const [width, height] = (sizes as unknown as Record<string, [number, number]>)[`screenshot-${name}`];
+  return {src: assetUrl(`src/assets/screenshots/screenshot-${name}.webp`), width, height};
+}
+
+export const SCREENSHOTS = {
+  pixelCat: screenshot('pixel-cat'),
+  collapsedMusic: screenshot('collapsed-music'),
+  messages: screenshot('messages'),
+  music: screenshot('music'),
+  todos: screenshot('todos'),
+  translation: screenshot('translation'),
+  fileShelf: screenshot('file-shelf'),
+  system: screenshot('system'),
+  controls: screenshot('controls'),
+  clipboard: screenshot('clipboard'),
+  settings: screenshot('settings'),
+  themes: screenshot('themes'),
+} as const;
+
+export interface IslandShot extends CaptionedShot {
+  group: 'collapsed' | 'open';
+}
+
+/** Every island picture in the README, in the README's words. */
+export const ISLAND_SHOTS: IslandShot[] = [
   {
-    id: 'music',
-    label: 'Music & Lyrics',
-    title: 'System Media & Synced Lyrics',
-    caption:
-      'Global WinRT GSMTC playback controls with line-by-line LRCLIB lyrics. Colors from the playing track subtly illuminate the entire open island.',
-    src: SCREENSHOTS.music,
-    alt: 'Skerry expanded island showing music controls, wavy progress scrubber, and synchronized lyrics',
+    ...SCREENSHOTS.pixelCat,
+    group: 'collapsed',
+    title: 'Pixel cat',
+    caption: 'A small cat lives on the collapsed island in place of the time and plays with your cursor. On by default on a fresh install.',
+    alt: 'Collapsed island with a pixel cat walking in place of the time',
   },
   {
-    id: 'pixel-cat',
-    label: 'Pixel Cat',
-    title: 'Interactive Pixel Cat Companion',
-    caption:
-      'On by default on a fresh install—walks, washes, loafs, yawns, dashes, and pounces on a ball of yarn. Hover over the island and it chases your cursor, swats at it, and purrs while it rests.',
-    src: SCREENSHOTS.pixelCat,
-    alt: 'Skerry collapsed top-edge island with the animated pixel cat',
+    ...SCREENSHOTS.collapsedMusic,
+    group: 'collapsed',
+    title: 'Now playing',
+    caption: 'The song that is playing shows on the collapsed island, without opening it.',
+    alt: 'Collapsed island showing the song that is playing',
   },
   {
-    id: 'collapsed-music',
-    label: 'Now Playing',
-    title: 'Music on the Collapsed Island',
-    caption:
-      'While music plays, the collapsed island shows the song along the top edge of your primary display, without opening.',
-    src: SCREENSHOTS.collapsedMusic,
-    alt: 'Skerry collapsed island showing the song that is playing',
+    ...SCREENSHOTS.messages,
+    group: 'open',
+    title: 'Notifications',
+    caption: 'New toasts preview on the collapsed island. Open it for the feed, grouped by app, with one-click dismiss.',
+    alt: 'Open island showing notifications grouped by app',
   },
   {
-    id: 'messages',
-    label: 'Notifications',
-    title: 'Unified Windows Notification Feed',
-    caption:
-      'Grouped by application with newest alerts first, single-click dismiss actions, and direct click-to-open launching by Windows AUMID.',
-    src: SCREENSHOTS.messages,
-    alt: 'Skerry expanded notification feed grouped by Teams and WhatsApp',
+    ...SCREENSHOTS.music,
+    group: 'open',
+    title: 'Music and lyrics',
+    caption: 'Controls for your player with line-by-line lyrics from LRCLIB, lit by the colours of the cover art.',
+    alt: 'Music player with synced lyrics on the island',
   },
   {
-    id: 'todos',
-    label: 'To-Dos & Focus',
-    title: 'Daily Tasks & Built-In Focus Timer',
-    caption:
-      'Check off daily tasks synced straight to local Markdown files and run an inline Pomodoro countdown right inside the island.',
-    src: SCREENSHOTS.todos,
-    alt: 'Skerry to-do list with active focus countdown timer and task progress bar',
+    ...SCREENSHOTS.todos,
+    group: 'open',
+    title: 'To-dos and focus',
+    caption: 'A daily checklist with a focus timer, saved to local Markdown files.',
+    alt: 'To-do list with a running focus timer',
   },
   {
-    id: 'file-shelf',
-    label: 'File Shelf',
-    title: 'Drag-and-Drop File Staging Shelf',
-    caption:
-      'Drop files onto the island while switching windows, keep them staged across workspaces, and drag them out into your destination app.',
-    src: SCREENSHOTS.fileShelf,
-    alt: 'Skerry file shelf staging PDF, SVG, and CSV files',
+    ...SCREENSHOTS.translation,
+    group: 'open',
+    title: 'Translation',
+    caption: 'Type or paste text and translate it without leaving the island. MyMemory works with no key.',
+    alt: 'Quick translation page on the island',
   },
   {
-    id: 'system',
-    label: 'System Health',
-    title: 'Live PC Health & Quick Sliders',
-    caption:
-      'Real-time CPU sparklines, memory consumption, NVMe disk read/write rates, network speeds, plus instant volume and brightness sliders.',
-    src: SCREENSHOTS.system,
-    alt: 'Skerry system monitor displaying volume and brightness sliders, CPU sparkline, and memory usage',
+    ...SCREENSHOTS.fileShelf,
+    group: 'open',
+    title: 'File shelf',
+    caption: 'Drop files on the island, switch windows, then drag them out.',
+    alt: 'File shelf holding three files',
   },
   {
-    id: 'translation',
-    label: 'Translation',
-    title: 'Quick Translation',
-    caption:
-      'Translate pasted or typed text directly inside the island or via Ctrl + Shift + F using keyless MyMemory by default or custom OpenAI-compatible endpoints.',
-    src: SCREENSHOTS.translation,
-    alt: 'Skerry quick translation view using keyless MyMemory',
+    ...SCREENSHOTS.system,
+    group: 'open',
+    title: 'System monitor',
+    caption: 'CPU graph, memory, drives and network speed.',
+    alt: 'System monitor with CPU, memory, storage and network',
+  },
+  {
+    ...SCREENSHOTS.controls,
+    group: 'open',
+    title: 'Controls',
+    caption: 'Brightness and volume sliders, quick switches and Windows power mode.',
+    alt: 'Controls tab with sliders and switch tiles',
+  },
+  {
+    ...SCREENSHOTS.clipboard,
+    group: 'open',
+    title: 'Clipboard history',
+    caption: 'Search what you copied, filter by text, images or files, and keep favourites.',
+    alt: 'Clipboard history page on the island',
   },
 ];
 
@@ -134,7 +149,7 @@ export const MATERIAL_LIST: MaterialSpecItem[] = [
     name: 'Midnight',
     tag: 'Horizon glow',
     detail:
-      'Deep ink-indigo surface with a violet-to-blue-to-rose horizon glow and gradient bottom rim—pearl on light islands.',
+      'Deep ink-indigo surface with a violet-to-blue-to-rose horizon glow and gradient bottom rim, pearl on light islands.',
   },
   {
     id: 'onyx',
@@ -213,7 +228,7 @@ export function buildArchitectureLayers(meta: RepoMetrics) {
     {
       layer: 'Frontend UI',
       tech: `React ${meta.reactMajor}, TypeScript (Strict), Vite ${meta.viteMajor}`,
-      role: 'Four focused windows (Island, Settings, Clipboard, Translation) sharing unified semantic tokens.',
+      role: 'Focused windows (Island, Settings, Clipboard, Translation) sharing unified semantic tokens.',
     },
     {
       layer: 'Desktop Shell',
@@ -228,7 +243,7 @@ export function buildArchitectureLayers(meta: RepoMetrics) {
     {
       layer: 'Unsafe Isolation',
       tech: 'src-tauri/src/win32/',
-      role: 'Strict boundary — the only module permitted to call unsafe Win32 and COM APIs.',
+      role: 'Strict boundary: the only module permitted to call unsafe Win32 and COM APIs.',
     },
     {
       layer: 'Plugin Host',
