@@ -45,6 +45,13 @@ struct SetBrightnessInput {
     brightness: u8,
 }
 
+/// Raised by the panel driver each time the brightness changes.
+#[derive(Deserialize)]
+#[serde(rename_all = "PascalCase")]
+struct WmiMonitorBrightnessEvent {
+    brightness: u8,
+}
+
 enum Request {
     Read(Sender<Result<u8, String>>),
     Set(u8, Sender<Result<(), String>>),
@@ -128,6 +135,26 @@ fn serve(requests: Receiver<Request>) {
             }
         }
     }
+}
+
+/// Calls `changed` with each new brightness until WMI ends the subscription. `ready` is called
+/// once the subscription is in place. Blocks, so it needs a thread of its own, and uses its own
+/// connection: the request thread must stay free to answer.
+pub(crate) fn watch(ready: impl FnOnce(), mut changed: impl FnMut(u8)) -> Result<(), String> {
+    let _com = ComApartment::multithreaded().map_err(|error| error.to_string())?;
+    let connection = WMIConnection::with_namespace_path(NAMESPACE)
+        .map_err(|error| format!("Could not connect to WMI: {error}"))?;
+    let events = connection
+        .raw_notification::<WmiMonitorBrightnessEvent>("SELECT * FROM WmiMonitorBrightnessEvent")
+        .map_err(|error| format!("{UNSUPPORTED} ({error})"))?;
+    ready();
+    for event in events {
+        let event = event.map_err(|error| error.to_string())?;
+        if event.brightness <= MAX_PERCENT {
+            changed(event.brightness);
+        }
+    }
+    Ok(())
 }
 
 /// Sends one request to the brightness thread and waits for its answer.
