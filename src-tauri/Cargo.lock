@@ -3737,6 +3737,7 @@ dependencies = [
  "getrandom 0.4.4",
  "image",
  "keyring",
+ "minisign-verify",
  "notify",
  "pollster",
  "regex",

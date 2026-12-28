@@ -9,8 +9,9 @@ import type { IslandSettings } from "../../features/appearance/types";
 import type { TodoItem } from "../../features/todos/types";
 import { formatTodoCountdown, type TodoTimer } from "../../features/todos/timer";
 import { useTranslation } from "../../i18n";
+import { getCollapsedTextUnits } from "../../utils/text";
 import { useTodoRotation } from "./useIslandAutomation";
-import { alignCollapsedIslandWidth, getCollapsedIslandWidth, IDLE_COLLAPSED_ISLAND_WIDTH, MAX_COLLAPSED_ISLAND_WIDTH } from "./layout";
+import { alignCollapsedIslandWidth, getCollapsedIslandWidth, hugTitleWidth, IDLE_COLLAPSED_ISLAND_WIDTH, MAX_COLLAPSED_ISLAND_WIDTH } from "./layout";
 import { pickCollapsedItem } from "./collapsedItem";
 import { isIdlePill, MIN_COMPACT_PILL_WIDTH, MIN_PILL_PREVIEW_WIDTH } from "./pillIdle";
 import { selectRotatingTodos } from "../../features/todos/todoRotation";
@@ -95,7 +96,12 @@ export function useCollapsedTodo(
     hasPreview, hasTimer: Boolean(timers?.length || timer), collapsedItem, taskTitle: collapsedTaskTitle,
     todoCountShown: settings.showCollapsedText && collapsedTodoCount !== null,
   });
-  const statusWidth = useCollapsedStatusWidth(idlePill || clockOn || catOn || weather !== null,
+  // The title the bar sizes itself to: the widest of those rotating through, so it never resizes.
+  const sizingTitle = collapsedItem !== "todo" || !settings.showCollapsedText || !settings.collapsedAutoWidth ? null
+    : rotating && rotationTodos.length
+      ? rotationTodos.reduce((widest, todo) => getCollapsedTextUnits(todo.title) > getCollapsedTextUnits(widest) ? todo.title : widest, "")
+      : collapsedTaskTitle;
+  const statusWidth = useCollapsedStatusWidth(idlePill || clockOn || catOn || weather !== null || sizingTitle !== null,
     settings.islandFontPercent / 100, idlePill);
   const statusMinimum = idlePill ? 0 : statusWidth;
   const baseIslandWidth = useMemo(() => {
@@ -142,9 +148,14 @@ export function useCollapsedTodo(
     clockWeather.settings.showSeconds,
   );
   const fullWidth = catOn ? pixelCatWidth(clockWeatherSized, statusMinimum) : clockWeatherSized;
+  const countdown = sizingTitle === null ? 0 : (timers ?? (timer ? [timer] : [])).reduce((widest, round) => Math.max(widest,
+    timerPillWidth(round.notified ? t.todo.timeUp : formatTodoCountdown(round.durationMinutes * 60), settings.islandFontPercent / 100)), 0);
+  const titleWidth = sizingTitle === null ? fullWidth : alignCollapsedIslandWidth(
+    hugTitleWidth(fullWidth, statusWidth, 64 * settings.islandFontPercent / 100, sizingTitle, countdown, settings.islandFontPercent / 100),
+    window.innerWidth, window.devicePixelRatio, IDLE_COLLAPSED_ISLAND_WIDTH);
   // A pill grows for a message even when it has no text of its own to size it.
   const shownWidth = settings.islandShape === "pill" && settings.collapsedAutoWidth && hasPreview
-    ? Math.max(fullWidth, MIN_PILL_PREVIEW_WIDTH) : fullWidth;
+    ? Math.max(titleWidth, MIN_PILL_PREVIEW_WIDTH) : titleWidth;
   // Until the idle bar has been measured it takes the narrowest width.
   const collapsedIslandWidth = idlePill
     ? alignCollapsedIslandWidth(Math.max(MIN_COMPACT_PILL_WIDTH, statusWidth), window.innerWidth, window.devicePixelRatio, MIN_COMPACT_PILL_WIDTH)

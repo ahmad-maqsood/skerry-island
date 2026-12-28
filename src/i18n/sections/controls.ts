@@ -55,6 +55,8 @@ export type ControlsText = {
   powerModes: { efficiency: string; balanced: string; performance: string };
   /** The lowest power mode's name on a PC without a battery. */
   efficiencyWithoutBattery: string;
+  /** The dots beside the tiles that turn their pages. */
+  tilePage: (page: number, count: number) => string;
   /** Shown while a switch has not been read yet. */
   loading: string;
   editor: {
@@ -65,6 +67,8 @@ export type ControlsText = {
     done: string;
     shown: string;
     noneShown: string;
+    /** Over the tiles that start another page. */
+    page: (page: number) => string;
     more: string;
     move: (name: string) => string;
     add: (name: string) => string;
@@ -142,6 +146,7 @@ export const en: ControlsText = {
   powerMode: "Power mode",
   powerModes: { efficiency: "Battery", balanced: "Balanced", performance: "Performance" },
   efficiencyWithoutBattery: "Efficiency",
+  tilePage: (page, count) => `Controls page ${page} of ${count}`,
   loading: "…",
   editor: {
     open: "Edit controls",
@@ -150,6 +155,7 @@ export const en: ControlsText = {
     done: "Done",
     shown: "On your island. Drag to reorder.",
     noneShown: "No tiles on your island. Add some below.",
+    page: (page) => `Page ${page}`,
     more: "More controls",
     move: (name) => `Move ${name}, with the arrow keys or by dragging`,
     add: (name) => `Add ${name}`,

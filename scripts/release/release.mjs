@@ -142,6 +142,8 @@ async function build({ tag, version, nsisOnly, baseUrl, stateFile }) {
       "-BaseUrl",
       baseUrl || `https://github.com/${REPO}/releases/download/${tag}`,
     ]);
+    // The app refuses a published plugin index without this signature (plugin_host/signature.rs).
+    if (!nsisOnly) run("pnpm", ["tauri", "signer", "sign", "artifacts/plugins/plugins-index.json"]);
   }
 
   mkdirSync(RELEASE_DIR, { recursive: true });
@@ -230,7 +232,7 @@ export async function runRelease() {
 
   const pluginAssets = releaseFeatures.plugins
     ? readdirSync("artifacts/plugins")
-        .filter((name) => name.endsWith(".zip") || name === "plugins-index.json")
+        .filter((name) => name.endsWith(".zip") || name === "plugins-index.json" || name === "plugins-index.json.sig")
         .map((name) => `artifacts/plugins/${name}`)
     : [];
   const changelogPath = `${BUNDLE_DIR}/changelog.json`;

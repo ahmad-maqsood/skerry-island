@@ -1,9 +1,9 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import { Fragment, type KeyboardEvent, type ReactNode } from "react";
 import { Check, Minus, Plus, RotateCcw } from "lucide-react";
 import { usePointerReorder } from "../../components/reorder/usePointerReorder.ts";
 import { useTranslation } from "../../i18n";
 import { moveItem } from "../../utils/order.ts";
-import { TILE_IDS, tilesToSave, type TileId } from "./controlsLayout.ts";
+import { TILE_IDS, TILES_PER_PAGE, tilesToSave, type TileId } from "./controlsLayout.ts";
 import { tileFace } from "./tileModels.ts";
 import { DEFAULT_CONTROLS_SETTINGS, type ControlsSettings } from "./types.ts";
 import "./ControlsEditor.css";
@@ -62,18 +62,24 @@ export function ControlsEditor({ settings, tiles, unavailable, hasBrightness, ha
 
       <p className="controls-editor__caption">{tiles.length > 0 ? text.shown : text.noneShown}</p>
       <ul className="controls-editor__grid" ref={(node) => { containerRef.current = node; }}>
-        {tiles.map((id) => {
+        {tiles.map((id, index) => {
           const { icon: Icon, title } = tileFace(id, t);
           return (
-            <li key={id} className={`controls-editor__item${draggingId === id ? " controls-editor__item--dragging" : ""}`} {...itemProps(id)}>
-              <button className="controls-editor__chip" type="button" aria-label={text.move(title)} onKeyDown={(event) => moveWithKeys(id, event)}>
-                <Icon size={15} strokeWidth={2} aria-hidden="true" />
-                <span>{title}</span>
-              </button>
-              <button className="controls-editor__remove" type="button" aria-label={text.remove(title)} onClick={() => show(tiles.filter((tile) => tile !== id))}>
-                <Minus size={10} strokeWidth={3} aria-hidden="true" />
-              </button>
-            </li>
+            <Fragment key={id}>
+              {/* Where the next page of the grid starts. */}
+              {index > 0 && index % TILES_PER_PAGE === 0 && (
+                <li className="controls-editor__page">{text.page(index / TILES_PER_PAGE + 1)}</li>
+              )}
+              <li className={`controls-editor__item${draggingId === id ? " controls-editor__item--dragging" : ""}`} {...itemProps(id)}>
+                <button className="controls-editor__chip" type="button" aria-label={text.move(title)} onKeyDown={(event) => moveWithKeys(id, event)}>
+                  <Icon size={15} strokeWidth={2} aria-hidden="true" />
+                  <span>{title}</span>
+                </button>
+                <button className="controls-editor__remove" type="button" aria-label={text.remove(title)} onClick={() => show(tiles.filter((tile) => tile !== id))}>
+                  <Minus size={10} strokeWidth={3} aria-hidden="true" />
+                </button>
+              </li>
+            </Fragment>
           );
         })}
       </ul>

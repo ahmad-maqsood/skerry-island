@@ -27,6 +27,15 @@ export type TileId = (typeof TILE_IDS)[number];
 /** Three rows of three: how many tiles show until the user picks their own. */
 export const DEFAULT_TILE_COUNT = 9;
 
+/** Three rows of three: what one page of the grid holds. */
+export const TILES_PER_PAGE = 9;
+
+/** The grid's pages, in order. There is always at least one, so an empty grid still draws. */
+export function tilePages(tiles: readonly TileId[]): TileId[][] {
+  const count = Math.max(1, Math.ceil(tiles.length / TILES_PER_PAGE));
+  return Array.from({ length: count }, (_, page) => tiles.slice(page * TILES_PER_PAGE, (page + 1) * TILES_PER_PAGE));
+}
+
 const isTileId = (value: unknown): value is TileId => (TILE_IDS as readonly unknown[]).includes(value);
 
 /** A saved tile list read back: unknown and repeated entries dropped. */

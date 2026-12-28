@@ -74,6 +74,7 @@ Items below are Agent inference from design review unless marked "user confirmed
 - **4 Text Tiers**: `--text-1/2/3` and `--text-placeholder`, derived from `--color-text` hue (248, 246, 240) at 0.96 / 0.68 / 0.54 / 0.42 opacity. Measured against island `#030303` and inner panel `#1e1e22` at 17.5 / 14.2, 8.7 / 7.8, 5.7 / 5.4, 3.8 / 3.8: first three tiers serve readable text (>=4.5:1), placeholder serves input placeholders only. Neutral gray island text strictly uses these 4 tiers; chromatic accents (mint, pink, purple) and ink on todo paper are excluded.
 - **Icons**: lucide icons restricted to 16px (top bar, collapsed bar, lists) and 14px (inline, plugin buttons), unified with `strokeWidth={1.5} absoluteStrokeWidth`; brand icons 16px.
 - **Color Semantics**: color reserved for data and status, remaining elements black, white, and gray. Yellow denotes "attention needed" only (Agent status); clipboard page dot and glass accent converted to pink `#f4a7c4`, update badges and settings prompt dots use cyan accent `--color-accent`. Status light shows blue running while sessions run, eliminating "green light + blue number" discrepancies.
+- **Graphite's dark colour** (2026-12-28, user request): while the island colour follows the dark scheme, Graphite draws it from black (`GRAPHITE_DARK_BACKGROUND`, `theme.ts`), as the satin finish made the slate `#2F2F37` look mid grey. A colour the user picked, the light scheme and the other materials are unchanged.
 - **Opacity**: Graphite (formerly classic) opacity applies to island base fill (`--island-fill`) and collapsed gradient (`--island-fill-alpha`) only; text and icons remain fully opaque. Deliberate change: previously entire island faded together; now text, paper, and inner panels remain opaque when opacity < 100%. (Previous issue where semi-transparent background revealed top stroke artifacts was resolved on 2026-11-10 by fading strokes at the top.)
 
 ## Color Schemes 
@@ -200,6 +201,10 @@ Clock uses fixed tabular digit widths, updating on the minute in leaf components
 - A small round dot in the collapsed bar's flow, just before the minimize button, not an arrangeable slot: orange with a microphone while an app is using the microphone, green with a camera for the camera, both side by side when both are in use. It is not drawn when neither is, when the island is expanded or tucked, or when switched off.
 - Hover shows a sentence ("An app is using your microphone"); it is also the `role="status"` label. It never takes pointer events.
 - Switched on by default under Settings → Collapsed island → Privacy, independent of the System module's own switch, since the dot belongs to the collapsed island.
+
+## System page cards
+
+- (2026-12-28, user request) Each card has its own colour (processor blue, memory violet, storage teal, network amber), with no blur behind it. Processor and Memory show a small ring (amber from 75%, red from 90%) beside their chart, so Storage and Network are in view without scrolling. The core count in the Processor header opens the per-core bars; the Memory header carries used / total.
 
 ## Quick controls (System page)
 

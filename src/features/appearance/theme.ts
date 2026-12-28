@@ -17,6 +17,12 @@ export const SCHEME_COLORS: Record<ResolvedScheme, ColorPalette> = {
   light: { islandBackgroundColor: "#F4F4F7", taskTextColor: "#1C1C22", pulseColor: "#12A155" },
 };
 
+/*
+ * Graphite's own dark fill. Its satin finish (IslandGraphite.css) lifts the fill, so the schemes'
+ * slate (#2F2F37) came out mid grey; from black it draws the intended dark graphite.
+ */
+export const GRAPHITE_DARK_BACKGROUND = "#000000";
+
 const ONYX_COLORS = { islandBackgroundColor: "#000000", taskTextColor: "#FFFFFF" } as const;
 
 export function resolveColorScheme(scheme: ColorScheme, systemIsDark: boolean): ResolvedScheme {
@@ -49,8 +55,11 @@ export function resolveSchemeColors(
     const pulseColor = followsScheme("pulseColor", settings.pulseColor) ? SCHEME_COLORS.dark.pulseColor : settings.pulseColor;
     return { ...ONYX_COLORS, pulseColor, tone: "dark" };
   }
+  const schemeBackground = settings.material === "graphite" && scheme === "dark"
+    ? GRAPHITE_DARK_BACKGROUND
+    : SCHEME_COLORS[scheme].islandBackgroundColor;
   const islandBackgroundColor = followsScheme("islandBackgroundColor", settings.islandBackgroundColor)
-    ? SCHEME_COLORS[scheme].islandBackgroundColor
+    ? schemeBackground
     : settings.islandBackgroundColor;
   const tone = toneOn(islandBackgroundColor);
   const pick = (key: "taskTextColor" | "pulseColor") =>

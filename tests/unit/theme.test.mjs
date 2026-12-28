@@ -68,3 +68,10 @@ test("the tone flips where white and black text read about the same", () => {
   assert.equal(toneOn("#F4F4F7"), "light");
   assert.equal(toneOn("#FFFFFF"), "light");
 });
+
+test("Graphite's own colour is dark; a picked colour and the light scheme stay", () => {
+  const graphite = { ...DEFAULT_SETTINGS, material: "graphite" };
+  assert.equal(resolveSchemeColors(graphite, "dark").islandBackgroundColor, "#000000");
+  assert.equal(resolveSchemeColors(graphite, "light").islandBackgroundColor, SCHEME_COLORS.light.islandBackgroundColor);
+  assert.equal(resolveSchemeColors({ ...graphite, islandBackgroundColor: "#402030" }, "dark").islandBackgroundColor, "#402030");
+});

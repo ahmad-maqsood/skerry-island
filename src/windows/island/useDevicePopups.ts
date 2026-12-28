@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { getAirplaneMode, getCapsLock, getConnectedBluetoothDevices } from "../../features/device-status/api";
+import { getAirplaneMode, getCapsLock, getConnectedBluetoothDevices, onCapsLockChanged, setCapsLockWatch } from "../../features/device-status/api";
 import { airplaneChange } from "../../features/device-status/airplanePopup";
 import { capsLockChange } from "../../features/device-status/capsLockPopup";
 import { bluetoothKey, newBluetoothDevices } from "../../features/device-status/bluetoothPopup";
@@ -10,7 +10,7 @@ import type { SystemNotificationsController } from "../../features/messages/syst
 const BLUETOOTH_POLL_MS = 3000;
 /** How often airplane mode is read; the native read is one registry value. */
 const AIRPLANE_POLL_MS = 2000;
-/** How often Caps Lock is read; one key-state call, fast enough that the pop-up follows the keypress. */
+/** Caps Lock is only polled if Rust cannot send its changes. */
 const CAPS_LOCK_POLL_MS = 250;
 
 type ShowPreview = SystemNotificationsController["showPreview"];
@@ -133,33 +133,49 @@ function useCapsLockPopup(enabled: boolean, showPreview: ShowPreview, copy: Tran
     // Whether Caps Lock was on at the last reading; undefined until the first one.
     let previous: boolean | undefined;
     let cancelled = false;
+    let timer: number | undefined;
+    const announce = (on: boolean) => {
+      if (cancelled) return;
+      const change = capsLockChange(previous, on);
+      previous = on;
+      if (!change) return;
+      const now = Date.now();
+      showPreview({
+        id: `caps-lock-${now}`,
+        appId: "capsLock",
+        appDisplayName: copyRef.current.capsLockName,
+        title: change === "on" ? copyRef.current.capsLockOn : copyRef.current.capsLockOff,
+        body: "",
+        timestamp: now,
+        kind: "capsLock",
+      });
+    };
     const check = () => {
       getCapsLock()
-        .then((on) => {
-          if (cancelled) return;
-          const change = capsLockChange(previous, on);
-          previous = on;
-          if (!change) return;
-          const now = Date.now();
-          showPreview({
-            id: `caps-lock-${now}`,
-            appId: "capsLock",
-            appDisplayName: copyRef.current.capsLockName,
-            title: change === "on" ? copyRef.current.capsLockOn : copyRef.current.capsLockOff,
-            body: "",
-            timestamp: now,
-            kind: "capsLock",
-          });
-        })
+        .then(announce)
         .catch(() => {
           // Not running in the desktop app, or the key state could not be read: try again next time.
         });
     };
-    check();
-    const timer = window.setInterval(check, CAPS_LOCK_POLL_MS);
+    const unlisten = onCapsLockChanged(announce);
+    unlisten
+      .then(async () => {
+        if (cancelled) return;
+        await setCapsLockWatch(true);
+        // The state to compare the first change with.
+        const on = await getCapsLock();
+        if (!cancelled && previous === undefined) previous = on;
+      })
+      .catch(() => {
+        if (cancelled) return;
+        check();
+        timer = window.setInterval(check, CAPS_LOCK_POLL_MS);
+      });
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      void unlisten.then((stop) => stop()).catch(() => {});
+      void setCapsLockWatch(false).catch(() => {});
     };
   }, [enabled, showPreview]);
 }

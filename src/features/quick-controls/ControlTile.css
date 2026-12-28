@@ -74,16 +74,25 @@ button.control-tile:focus-visible {
   line-height: 1.2;
 }
 
-.control-tile__title,
 .control-tile__detail {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* A long name ("Do not disturb") takes a second line; only past that is it cut. */
+.control-tile__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
 .control-tile__title {
   font-size: calc(13px * var(--island-font-scale, 1));
   font-weight: 600;
+  line-height: 1.15;
   letter-spacing: -.1px;
 }
 

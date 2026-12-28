@@ -96,7 +96,15 @@ impl Host {
     pub async fn catalog(&self) -> Result<Vec<IndexEntry>, String> {
         if !self.enabled { return Ok(Vec::new()); }
         let (url, local) = self.source();
-        let result = async { super::packages::parse_index(&super::packages::download(&url, local, super::packages::INDEX_LIMIT).await?) }.await;
+        let result = async {
+            let index = super::packages::download(&url, local, super::packages::INDEX_LIMIT).await?;
+            // The published index must be signed; a developer's own index is not.
+            if !local {
+                let signature = super::packages::download(&format!("{url}.sig"), local, super::signature::SIGNATURE_LIMIT).await?;
+                super::signature::check_published(&index, &signature)?;
+            }
+            super::packages::parse_index(&index)
+        }.await;
         if let Err(error) = &result {
             let detail = format!("plugin index: {error}\n");
             eprint!("{detail}");

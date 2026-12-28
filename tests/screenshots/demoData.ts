@@ -79,7 +79,7 @@ export const DEMO_TODOS = (now: number) => [
 ];
 
 export const DEMO_CLIPBOARD = (now: number): ClipboardHistorySnapshot => ({
-  settings: { enabled: true, captureImages: true, maxItems: 100, shortcut: "Ctrl+Shift+V", shortcutEnabled: true },
+  settings: { enabled: true, captureImages: true, maxItems: 100, shortcut: "Ctrl+Shift+W", shortcutEnabled: true },
   items: [
     ["c1", "https://github.com/ahmad-maqsood/skerry-island/releases", true],
     ["c2", "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings", false],

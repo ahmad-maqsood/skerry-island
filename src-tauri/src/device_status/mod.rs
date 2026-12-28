@@ -1,5 +1,6 @@
 //! What happens to the PC's devices, for the island's pop-ups: Bluetooth devices connecting,
-//! airplane mode switching and Caps Lock being switched on or off. The frontend polls these commands and announces what changed.
+//! airplane mode switching and Caps Lock being switched on or off. The frontend polls these commands and announces what changed;
+//! volume, brightness and Caps Lock changes are sent to it instead (watch.rs).
 //! It also holds the switches of the island's Controls page: the Wi-Fi and Bluetooth radios, Battery Saver, Night light, the power mode,
 //! dark mode, Do not disturb, the microphone's mute, keeping the PC awake, and the one-press actions (screenshot,
 //! screen off, lock). Every one acts at once: none sends the user to Windows Settings.
@@ -15,12 +16,14 @@ mod microphone;
 mod night_light;
 mod power_mode;
 mod radios;
+mod watch;
 
 use battery_saver::BatterySaverState;
 use bluetooth::BluetoothDeviceInfo;
 use bluetooth_pairing::BluetoothDeviceEntry;
 use power_mode::PowerMode;
 use radios::{RadioStates, RadioToggle};
+use watch::DeviceWatch;
 use serde::Deserialize;
 use std::{thread, time::Duration};
 use tauri::{AppHandle, WebviewWindow};
@@ -44,6 +47,21 @@ pub async fn get_airplane_mode() -> Result<Option<bool>, String> {
 #[tauri::command]
 pub async fn get_caps_lock() -> Result<bool, String> {
     Ok(crate::win32::input::is_caps_lock_on())
+}
+
+/// Listens for volume and brightness changes and says which of the two can be listened to.
+#[tauri::command]
+pub async fn watch_device_levels(app: AppHandle) -> Result<DeviceWatch, String> {
+    tauri::async_runtime::spawn_blocking(move || watch::start(&app))
+        .await
+        .map_err(|error| format!("Failed to join the device watch task: {error}"))
+}
+
+/// Starts or ends telling the island about Caps Lock. Not `async`, so that an off followed by an
+/// on are handled in the order they were sent.
+#[tauri::command]
+pub fn set_caps_lock_watch(app: AppHandle, enabled: bool) -> Result<(), String> {
+    watch::set_caps_lock(&app, enabled)
 }
 
 /// Whether the Wi-Fi and Bluetooth radios are on.
@@ -244,6 +262,8 @@ macro_rules! tauri_commands {
             crate::device_status::get_connected_bluetooth_devices,
             crate::device_status::get_airplane_mode,
             crate::device_status::get_caps_lock,
+            crate::device_status::watch_device_levels,
+            crate::device_status::set_caps_lock_watch,
             crate::device_status::get_radio_states,
             crate::device_status::set_radio_state,
             crate::device_status::list_paired_bluetooth_devices,

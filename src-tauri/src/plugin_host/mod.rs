@@ -3,6 +3,7 @@ mod packages;
 mod process;
 mod protocol;
 mod service;
+mod signature;
 mod storage;
 pub(crate) mod transfer;
 #[cfg(test)] mod tests;

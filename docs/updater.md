@@ -42,6 +42,7 @@ The description of a published release is written automatically by `scripts/rele
 - **Full changelog**: a link comparing the previous tag with this one.
 - To write the first part yourself, commit `docs/releases/vX.Y.Z.md` before releasing; its text replaces the generated one and the AI is not asked. Preview the description for the current version with `node scripts/release/release-notes.mjs`.
 - The release workflow checks out the full history and tags so the commit list is complete.
+- **Plugin index**: `plugins-index.json` is signed with the same key and published with `plugins-index.json.sig`; the app installs nothing from the published index without a matching signature. The signing key is given only to the steps that sign or check it.
 - **`changelog.json`**: the release history Settings → Changelog downloads (this release plus the earlier ones, up to 30). It avoids the API limit of 60 unsigned-in requests an hour per IP address; the app asks the API only if the download fails. It is written at release time, so a description edited afterwards shows in the app from the next release (or after re-uploading the file).
 
 ### Troubleshooting Releases

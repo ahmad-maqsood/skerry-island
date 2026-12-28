@@ -1,13 +1,14 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Pencil, Sun, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useTranslation } from "../../i18n";
-import { ControlTile } from "./ControlTile.tsx";
 import { ControlsEditor } from "./ControlsEditor.tsx";
 import { DURATIONS, DurationFlyout, type TimedTileId } from "./DurationFlyout.tsx";
 import { resolveTiles, unavailableTiles } from "./controlsLayout.ts";
+import { ControlTile } from "./ControlTile.tsx";
 import { LevelSlider } from "./LevelSlider.tsx";
 import { MusicTile, type MusicControl } from "./MusicTile.tsx";
 import { PowerModeBar } from "./PowerModeBar.tsx";
+import { TilePages } from "./TilePages.tsx";
 import { BluetoothFlyout } from "./networks/BluetoothFlyout.tsx";
 import { MIN_BRIGHTNESS_PERCENT } from "./quickControls.ts";
 import { tileModel, type AlwaysDisplayControl } from "./tileModels.ts";
@@ -46,6 +47,8 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
   const [editing, setEditing] = useState(false);
   const [flyout, setFlyout] = useState<"bluetooth" | TimedTileId | null>(null);
   const minutesLeft = { doNotDisturb: useMinutesLeft(readings.doNotDisturbUntil), keepAwake: useMinutesLeft(readings.keepAwakeUntil) };
+  // Held here, not in the grid: a flyout replaces the grid, and Back should return to the same page.
+  const [tilePage, setTilePage] = useState(0);
   const contentRef = useRef<HTMLDivElement>(null);
   useContentHeight(contentRef, onContentHeight);
   // The editor never gets shorter than the page it replaced, or than itself before a change: a
@@ -112,14 +115,17 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
               <LevelSlider icon={Sun} label={t.brightness} tone="brightness" value={brightness} min={MIN_BRIGHTNESS_PERCENT} onChange={changeBrightness} />
             )}
             {showVolume && <LevelSlider icon={VolumeIcon} label={t.volume} tone="volume" value={volume} onChange={changeVolume} />}
-            <div className="controls-panel__tiles">
-              {tiles.map((id) => id === "music" ? (music && <MusicTile key={id} {...music} />) : (
+            <TilePages
+              tiles={tiles}
+              page={tilePage}
+              onPageChange={setTilePage}
+              renderTile={(id) => id === "music" ? (music && <MusicTile key={id} {...music} />) : (
                 <ControlTile key={id} {...tileModel(id, readings, tileActions, t, (target) => {
                   holdHeight();
                   setFlyout(target);
                 }, alwaysDisplay, minutesLeft)} />
-              ))}
-            </div>
+              )}
+            />
             {settings.showPowerMode && readings.powerMode !== null && (
               <div className="controls-panel__power">
                 <PowerModeBar value={readings.powerMode ?? null} labels={powerModes} ariaLabel={t.powerMode} onChange={choosePowerMode} />

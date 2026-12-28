@@ -29,6 +29,8 @@ jobs:
       # can be a repository variable or a repository secret.
       - name: Check the Store identity values
         shell: pwsh
+        env:
+          PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY }}
         run: |
           $missing = 'MSIX_IDENTITY_NAME', 'MSIX_PUBLISHER', 'MSIX_PUBLISHER_DISPLAY_NAME' |
             Where-Object { [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_)) }
@@ -36,10 +38,14 @@ jobs:
             Write-Host "::error::$name is empty. Add it under Settings > Secrets and variables > Actions, then run again."
           }
           if ($missing) { exit 1 }
+          if ([string]::IsNullOrWhiteSpace($env:PUBKEY)) {
+            Write-Host "::error::TAURI_UPDATER_PUBKEY is empty. Without it the Store app cannot install plugins."
+            exit 1
+          }
 
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: 11
 
@@ -49,11 +55,11 @@ jobs:
           cache: pnpm
 
       # Same version as rust-toolchain.toml; change both together.
-      - uses: dtolnay/rust-toolchain@master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: 1.99.1
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri
           shared-key: skerry-msix
@@ -64,7 +70,10 @@ jobs:
       # The overlay clears the updater public key, so the Store build never offers in-app
       # updates (the Store delivers them). GitHub installers are built by release.yml and keep
       # the updater. --no-bundle builds only the executable, with no NSIS or MSI installers.
+      # The public half of the update key, which the app checks the plugin index with.
       - name: Build the Store executable
+        env:
+          TAURI_UPDATER_PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY }}
         run: pnpm tauri build --ci --no-bundle --config src-tauri/tauri.store.conf.json
 
       # The licences of everything that ships, which build-msix.ps1 puts in the package.
