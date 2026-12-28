@@ -67,6 +67,8 @@ export type ControlsText = {
     done: string;
     shown: string;
     noneShown: string;
+    /** Over the tiles that start another page. */
+    page: (page: number) => string;
     more: string;
     move: (name: string) => string;
     add: (name: string) => string;
@@ -153,6 +155,7 @@ export const en: ControlsText = {
     done: "Done",
     shown: "On your island. Drag to reorder.",
     noneShown: "No tiles on your island. Add some below.",
+    page: (page) => `Page ${page}`,
     more: "More controls",
     move: (name) => `Move ${name}, with the arrow keys or by dragging`,
     add: (name) => `Add ${name}`,
