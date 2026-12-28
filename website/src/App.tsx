@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import {ArrowUpRight, Download, Mail, Moon, Sun} from 'lucide-react';
+import {ArrowUpRight, Download, Mail, Moon, ShieldCheck, Sun} from 'lucide-react';
 import {ArchitectureAndPrivacy} from './components/ArchitectureAndPrivacy';
 import {DownloadSection} from './components/DownloadSection';
 import {IslandStage} from './components/IslandStage';
@@ -67,7 +67,7 @@ export default function App() {
           {/* Zone 2: 4 concise single-line text nav links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4B5563] dark:text-[#9AA4B4]"
+            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#4B5563] dark:text-[#9AA4B4]"
           >
             <a
               href="#screenshots"
@@ -191,7 +191,7 @@ export default function App() {
 
       {/* Quiet Editorial Footer */}
       <footer className="border-t border-[#E4E7EC] bg-[#F6F7F9] dark:border-white/8 dark:bg-[#090B10] py-12">
-        <div className="mx-auto max-w-[1200px] px-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="mx-auto max-w-[1200px] px-6 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-6">
           <div className="flex items-center gap-3.5">
             <img
               src={BRAND_MARK}
@@ -210,21 +210,23 @@ export default function App() {
             </div>
           </div>
 
+          <a
+            href={`${import.meta.env.BASE_URL}privacy/`}
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-[#1E40AF]/40 bg-white px-5 py-2.5 text-sm font-semibold text-[#1E40AF] hover:bg-[#1E40AF] hover:text-white dark:border-[#7AA7F7]/45 dark:bg-[#131722] dark:text-[#A9C5FA] dark:hover:bg-[#F8FAFC] dark:hover:text-[#090B10] transition-colors whitespace-nowrap shrink-0"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Privacy Policy
+          </a>
+
           <nav
             aria-label="Footer links"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#4B5563] dark:text-[#9AA4B4]"
+            className="flex flex-wrap items-center gap-x-6 text-xs font-medium text-[#4B5563] dark:text-[#9AA4B4]"
           >
-            <a
-              href={`${import.meta.env.BASE_URL}privacy/`}
-              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
-            >
-              Privacy Policy
-            </a>
             <a
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] dark:hover:text-white transition-colors py-1.5 break-all sm:break-normal sm:whitespace-nowrap"
             >
               GitHub Repository
             </a>
@@ -232,7 +234,7 @@ export default function App() {
               href={release.releaseUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] dark:hover:text-white transition-colors py-1.5 break-all sm:break-normal sm:whitespace-nowrap"
             >
               Releases ({release.tagName})
             </a>
@@ -240,7 +242,7 @@ export default function App() {
               href={MICROSOFT_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] dark:hover:text-white transition-colors py-1.5 break-all sm:break-normal sm:whitespace-nowrap"
             >
               Microsoft Store
             </a>
@@ -248,7 +250,7 @@ export default function App() {
               href={PLUGIN_GUIDE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] dark:hover:text-white transition-colors py-1.5 break-all sm:break-normal sm:whitespace-nowrap"
             >
               Plugin SDK
             </a>
@@ -256,13 +258,13 @@ export default function App() {
               href={SECURITY_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] dark:hover:text-white transition-colors py-1.5 break-all sm:break-normal sm:whitespace-nowrap"
             >
               Security Policy
             </a>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="hover:text-[#111318] dark:hover:text-white transition-colors whitespace-nowrap"
+              className="hover:text-[#111318] dark:hover:text-white transition-colors py-1.5 break-all sm:break-normal sm:whitespace-nowrap"
             >
               {CONTACT_EMAIL}
             </a>

@@ -68,7 +68,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
             <div className="mt-8 space-y-3.5">
               <a
                 href={release.nsis.url}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-[#090B10] hover:bg-white/92 transition-colors whitespace-nowrap"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-3.5 text-center text-sm font-semibold text-[#090B10] hover:bg-white/92 transition-colors"
               >
                 <Download className="h-4 w-4 shrink-0" />
                 <span className="tabular-nums">
@@ -79,7 +79,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-white/72">
                 <a
                   href={release.msi.url}
-                  className="underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white transition-colors whitespace-nowrap tabular-nums"
+                  className="py-1 underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white transition-colors whitespace-nowrap tabular-nums"
                 >
                   Enterprise .msi ({release.msi.sizeLabel})
                 </a>
@@ -87,7 +87,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
                   href={release.checksumsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white transition-colors whitespace-nowrap"
+                  className="py-1 font-mono underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white transition-colors whitespace-nowrap"
                 >
                   SHA256SUMS.txt
                 </a>
@@ -95,7 +95,7 @@ export function DownloadSection({release}: DownloadSectionProps) {
                   href={release.releaseUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 py-1 hover:text-white transition-colors whitespace-nowrap"
                 >
                   <span>Release notes</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />

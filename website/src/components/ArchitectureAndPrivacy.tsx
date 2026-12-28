@@ -88,7 +88,7 @@ export function ArchitectureAndPrivacy({release}: ArchitectureAndPrivacyProps) {
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#111318] dark:text-[#F4F5F8] underline decoration-[#CBD5E1] dark:decoration-white/25 underline-offset-4 hover:decoration-[#111318] dark:hover:decoration-white transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 py-1 font-medium text-[#111318] dark:text-[#F4F5F8] underline decoration-[#CBD5E1] dark:decoration-white/25 underline-offset-4 hover:decoration-[#111318] dark:hover:decoration-white transition-colors whitespace-nowrap"
             >
               <span>Inspect source on GitHub</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -97,7 +97,7 @@ export function ArchitectureAndPrivacy({release}: ArchitectureAndPrivacyProps) {
               href={PLUGIN_GUIDE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#4B5563] hover:text-[#111318] dark:text-[#9AA4B4] dark:hover:text-white transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 py-1 font-medium text-[#4B5563] hover:text-[#111318] dark:text-[#9AA4B4] dark:hover:text-white transition-colors whitespace-nowrap"
             >
               <span>Plugin Development Guide</span>
               <ArrowUpRight className="h-4 w-4" />
