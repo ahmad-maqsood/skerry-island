@@ -9,9 +9,10 @@
 }
 
 /* Pages stop at a readable width (rows read as label + control, not a stretched line); a wider
-   window leaves the rest empty on the right. */
+   window shares the rest equally between the two sides. */
 .settings-stage .editor-panel {
-  grid-template-columns: minmax(0, 600px);
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
   height: 100%;
   min-height: 0;
   padding: 14px 20px 20px;
