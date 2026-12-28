@@ -65,23 +65,23 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
                 <Cpu size={14} />
                 <span>{t.cpu.title}</span>
               </div>
-              <span className="system-card__badge">{t.cpu.cores(cpu.coreCount)}</span>
-            </div>
-
-            <div className="system-card__gauge-row">
-              <RingGauge percent={cpu.totalPercent} label={formatPercent(cpu.totalPercent)} />
+              {/* The core count doubles as the switch for the per-core bars. */}
               <button
                 type="button"
                 className="system-card__toggle-btn"
                 onClick={() => setShowCores((prev) => !prev)}
                 aria-expanded={showCores}
+                title={showCores ? t.cpu.hideCores : t.cpu.showCores}
               >
-                <span>{showCores ? t.cpu.hideCores : t.cpu.showCores}</span>
+                <span>{t.cpu.cores(cpu.coreCount)}</span>
                 {showCores ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
               </button>
             </div>
 
-            <Sparkline data={cpuHistory} max={100} height={34} tickMs={tickMs} color="var(--metric)" />
+            <div className="system-card__gauge-row">
+              <RingGauge percent={cpu.totalPercent} label={formatPercent(cpu.totalPercent)} />
+              <Sparkline data={cpuHistory} max={100} height={40} tickMs={tickMs} color="var(--metric)" />
+            </div>
 
             {showCores && (
               <div className="system-card__cores-grid">
@@ -109,16 +109,15 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
                 <HardDrive size={14} />
                 <span>{t.memory.title}</span>
               </div>
-            </div>
-
-            <div className="system-card__gauge-row">
-              <RingGauge percent={memory.percent} label={formatPercent(memory.percent)} />
               <span className="system-card__secondary-val">
                 {formatBytes(memory.usedBytes)} / {formatBytes(memory.totalBytes)}
               </span>
             </div>
 
-            <Sparkline data={memoryHistory} max={100} height={34} tickMs={tickMs} color="var(--metric)" />
+            <div className="system-card__gauge-row">
+              <RingGauge percent={memory.percent} label={formatPercent(memory.percent)} />
+              <Sparkline data={memoryHistory} max={100} height={40} tickMs={tickMs} color="var(--metric)" />
+            </div>
           </div>
         )}
 

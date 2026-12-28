@@ -84,27 +84,23 @@
   background: color-mix(in srgb, var(--metric) 18%, transparent);
 }
 
-.system-card__badge {
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--island-badge-bg, rgba(255, 255, 255, 0.08));
-  color: var(--island-card-title, rgba(255, 255, 255, 0.9));
-  font-variant-numeric: tabular-nums;
-}
-
+/* The ring with its chart beside it, so the two top cards stay short enough to see the next row. */
 .system-card__gauge-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+}
+
+.system-card__gauge-row > .system-sparkline {
+  flex: 1;
+  min-width: 0;
 }
 
 .system-ring {
   position: relative;
   flex: none;
-  width: 62px;
-  height: 62px;
+  width: 48px;
+  height: 48px;
 }
 
 .system-ring svg {
@@ -133,7 +129,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--island-card-text, #ffffff);
