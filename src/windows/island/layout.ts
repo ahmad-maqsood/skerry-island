@@ -15,6 +15,9 @@ export const MAX_COLLAPSED_ISLAND_WIDTH = COLLAPSED_WIDTH.default;
  */
 export const IDLE_COLLAPSED_ISLAND_WIDTH = 160;
 export const MIN_COLLAPSED_TEXT_UNITS = 2;
+// One text unit at the bar's 13px type, and room to spare so a title is never cut by rounding.
+const TEXT_UNIT_PX = 13;
+const TITLE_SLACK_PX = 24;
 export const MAX_COLLAPSED_TEXT_UNITS = 12;
 // The todo page with two rows: the island's padding, header and gap (86), the notebook's padding
 // (24), its tab row (22), the add field (32), two gaps (16) and two rows (70), and 8 to spare
@@ -64,6 +67,18 @@ export function getCollapsedIslandWidth(text: string, extraWidth = 0, fontScale 
         Math.max(0, extraWidth),
     ),
   );
+}
+
+/**
+ * The width for a todo title short enough not to need `full`. `status` is what the rest of the bar
+ * was measured at, with `reserved` px of it kept for text (useCollapsedStatusWidth); `extra` is
+ * what stands beside the title, such as the countdown.
+ */
+export function hugTitleWidth(full: number, status: number, reserved: number, title: string, extra: number, fontScale = 1) {
+  if (status <= 0) return full;
+  const text = Math.ceil(getCollapsedTextUnits(title) * TEXT_UNIT_PX * fontScale + extra);
+  const needed = status - reserved + text + TITLE_SLACK_PX;
+  return Math.min(full, Math.max(IDLE_COLLAPSED_ISLAND_WIDTH, needed));
 }
 
 // Widest nudge allowed when aligning; covers the 1.25x and 1.75x display scales.
