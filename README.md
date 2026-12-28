@@ -86,6 +86,7 @@ Skerry puts a floating island at the top of your Windows desktop. Notifications,
   </tr>
   <tr>
     <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-controls.png" alt="Controls tab with sliders and tiles" width="100%"><br><b>Controls</b>: Brightness and volume sliders, quick switches nine to a page, and Windows power mode.</td>
+    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-clipboard.png" alt="Clipboard history page on the island" width="100%"><br><b>Clipboard History</b>: Search what you copied, filter by text, images or files, and keep favourites.</td>
   </tr>
 </table>
 
