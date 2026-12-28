@@ -41,12 +41,20 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  background: var(--island-card-bg, rgba(255, 255, 255, 0.05));
-  border: 1px solid var(--island-card-border, rgba(255, 255, 255, 0.08));
-  border-radius: 12px;
-  backdrop-filter: blur(12px);
+  /* Each card's colour: its icon, ring, chart and bars, and a wash from the top corner. */
+  --metric: var(--island-accent, #3b82f6);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--metric) 16%, transparent), transparent 62%),
+    var(--island-card-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid color-mix(in srgb, var(--metric) 22%, var(--island-card-border, rgba(255, 255, 255, 0.08)));
+  border-radius: 14px;
   min-width: 0;
 }
+
+.system-card--cpu { --metric: #4aa8ff; }
+.system-card--memory { --metric: #a78bfa; }
+.system-card--disk { --metric: #2fc7a1; }
+.system-card--network { --metric: #f2a65a; --metric-up: #e879b9; }
 
 .system-card--full {
   grid-column: 1 / -1;
@@ -65,7 +73,15 @@
   gap: 6px;
   color: var(--island-card-title, rgba(255, 255, 255, 0.75));
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.system-card__title-box > svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 8px;
+  color: var(--metric);
+  background: color-mix(in srgb, var(--metric) 18%, transparent);
 }
 
 .system-card__badge {
@@ -77,18 +93,48 @@
   font-variant-numeric: tabular-nums;
 }
 
-.system-card__value-row {
+.system-card__gauge-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.system-card__primary-val {
-  font-size: 22px;
+.system-ring {
+  position: relative;
+  flex: none;
+  width: 62px;
+  height: 62px;
+}
+
+.system-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.system-ring circle {
+  fill: none;
+  stroke: var(--metric);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.system-ring circle.system-ring__track {
+  stroke: color-mix(in srgb, var(--metric) 18%, transparent);
+}
+
+.system-ring--high { --metric: #f5b942; }
+.system-ring--critical { --metric: #f2646c; }
+
+.system-ring__label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--island-card-text, #ffffff);
 }
@@ -107,9 +153,13 @@
   overflow: hidden;
 }
 
+.system-card__progress-fill--full {
+  --metric: #f2646c;
+}
+
 .system-card__progress-fill {
   height: 100%;
-  background: var(--island-accent, #3b82f6);
+  background: var(--metric);
   border-radius: 999px;
   transition: width 0.3s ease;
 }
@@ -161,7 +211,7 @@
 
 .system-card__core-fill {
   height: 100%;
-  background: var(--island-accent, #3b82f6);
+  background: var(--metric);
   border-radius: 2px;
   transition: width 0.3s ease;
 }
@@ -258,7 +308,7 @@
 }
 
 .system-signal-bar--active {
-  background: var(--island-accent, #3b82f6);
+  background: var(--metric);
 }
 
 /* Extras row (battery / uptime) */

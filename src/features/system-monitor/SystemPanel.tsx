@@ -23,6 +23,7 @@ import {
   formatRate,
   formatUptime,
 } from "./formatters.ts";
+import { RingGauge } from "./RingGauge.tsx";
 import { Sparkline } from "./Sparkline.tsx";
 import { useSystemMonitor } from "./useSystemMonitor.ts";
 import "./SystemPanel.css";
@@ -58,7 +59,7 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
       <div className="system-panel__grid">
         {/* 1. CPU Card */}
         {settings.showCpu && (
-          <div className="system-card">
+          <div className="system-card system-card--cpu">
             <div className="system-card__header">
               <div className="system-card__title-box">
                 <Cpu size={14} />
@@ -67,8 +68,8 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
               <span className="system-card__badge">{t.cpu.cores(cpu.coreCount)}</span>
             </div>
 
-            <div className="system-card__value-row">
-              <span className="system-card__primary-val">{formatPercent(cpu.totalPercent)}</span>
+            <div className="system-card__gauge-row">
+              <RingGauge percent={cpu.totalPercent} label={formatPercent(cpu.totalPercent)} />
               <button
                 type="button"
                 className="system-card__toggle-btn"
@@ -80,7 +81,7 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
               </button>
             </div>
 
-            <Sparkline data={cpuHistory} max={100} height={34} tickMs={tickMs} />
+            <Sparkline data={cpuHistory} max={100} height={34} tickMs={tickMs} color="var(--metric)" />
 
             {showCores && (
               <div className="system-card__cores-grid">
@@ -102,36 +103,28 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
 
         {/* 2. Memory Card */}
         {settings.showMemory && (
-          <div className="system-card">
+          <div className="system-card system-card--memory">
             <div className="system-card__header">
               <div className="system-card__title-box">
                 <HardDrive size={14} />
                 <span>{t.memory.title}</span>
               </div>
-              <span className="system-card__badge">{formatPercent(memory.percent)}</span>
             </div>
 
-            <div className="system-card__value-row">
-              <span className="system-card__primary-val">{formatPercent(memory.percent)}</span>
+            <div className="system-card__gauge-row">
+              <RingGauge percent={memory.percent} label={formatPercent(memory.percent)} />
               <span className="system-card__secondary-val">
                 {formatBytes(memory.usedBytes)} / {formatBytes(memory.totalBytes)}
               </span>
             </div>
 
-            <Sparkline data={memoryHistory} max={100} height={34} tickMs={tickMs} />
-
-            <div className="system-card__progress-track">
-              <div
-                className="system-card__progress-fill"
-                style={{ width: `${Math.min(100, Math.max(0, memory.percent))}%` }}
-              />
-            </div>
+            <Sparkline data={memoryHistory} max={100} height={34} tickMs={tickMs} color="var(--metric)" />
           </div>
         )}
 
         {/* 3. Disk Card */}
         {settings.showDisk && (
-          <div className="system-card">
+          <div className="system-card system-card--disk">
             <div className="system-card__header">
               <div className="system-card__title-box">
                 <Database size={14} />
@@ -153,7 +146,7 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
                   </div>
                   <div className="system-card__progress-track">
                     <div
-                      className="system-card__progress-fill"
+                      className={`system-card__progress-fill${drive.usedPercent >= 90 ? " system-card__progress-fill--full" : ""}`}
                       style={{ width: `${Math.min(100, Math.max(0, drive.usedPercent))}%` }}
                     />
                   </div>
@@ -165,7 +158,7 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
 
         {/* 4. Network Card */}
         {settings.showNetwork && (
-          <div className="system-card">
+          <div className="system-card system-card--network">
             <div className="system-card__header">
               <div className="system-card__title-box">
                 <Activity size={14} />
@@ -182,7 +175,7 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
                 <span className="system-card__net-val">
                   {formatRate(network.rxBytesPerSec, speedUnit)}
                 </span>
-                <Sparkline data={downloadHistory} height={26} tickMs={tickMs} />
+                <Sparkline data={downloadHistory} height={26} tickMs={tickMs} color="var(--metric)" />
               </div>
 
               <div className="system-card__net-stream">
@@ -197,7 +190,7 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
                   data={uploadHistory}
                   height={26}
                   tickMs={tickMs}
-                  color="var(--island-accent-2, #a78bfa)"
+                  color="var(--metric-up)"
                 />
               </div>
             </div>
@@ -206,7 +199,7 @@ export function SystemPanel({ active = true }: { active?: boolean }): ReactNode 
 
         {/* 5. Wi-Fi / Connection Card */}
         {settings.showWifi && (
-          <div className="system-card system-card--full">
+          <div className="system-card system-card--full system-card--wifi">
             <div className="system-card__header">
               <div className="system-card__title-box">
                 {wifi.connected ? (
