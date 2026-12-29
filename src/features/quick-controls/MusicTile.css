@@ -1,19 +1,18 @@
-/* The music tile keeps the size and look of every control tile (ControlTile.css); only its top row differs. */
+/* The music tile keeps the size and look of every control tile (ControlTile.css); only its buttons differ. */
 .music-tile__buttons {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  min-width: 0;
+  flex: 0 0 auto;
+  gap: 3px;
 }
 
-/* Round like a tile's icon (26px), so the row is as tall as theirs. */
+/* Round like a tile's icon, and as big. */
 .music-tile__button {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   color: var(--color-fg-strong);
   background: var(--color-white-a12);
@@ -50,4 +49,10 @@
 .music-tile__button--main:hover:not(:disabled) {
   background: var(--color-accent);
   filter: brightness(1.12);
+}
+
+/* Three buttons leave little room: the gap and sides tighten so the song's name keeps some. */
+.music-tile.control-tile {
+  gap: 7px;
+  padding-inline: 7px;
 }

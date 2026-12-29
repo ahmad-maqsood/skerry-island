@@ -21,21 +21,21 @@ function ratioOf(value: number, min: number): number {
   return Math.min(1, Math.max(0, (value - min) / (100 - min)));
 }
 
-/** The icon at the foot and the percentage at the head; drawn twice (light on the track, dark on the fill) so it stays readable at any level. */
+/** The icon at the left end and the percentage at the right; drawn twice (light on the track, dark on the fill) so it stays readable at any level. */
 function Face({ icon: Icon, value }: { icon: LucideIcon; value: number }): ReactNode {
   return (
     <>
-      <span className="level-slider__value">{value}%</span>
       <span className="level-slider__icon">
-        <Icon size={22} strokeWidth={1.9} />
+        <Icon size={16} strokeWidth={2} />
       </span>
+      <span className="level-slider__value">{value}%</span>
     </>
   );
 }
 
 /**
- * A tall rounded slider like the one in iOS's control centre: drag or click anywhere on it, or use the
- * arrow keys. The fill rises from the bottom with a flat top edge, and a copy of the icon and the
+ * A slim rounded slider like the one in iOS's control centre: drag or click anywhere on it, or use the
+ * arrow keys. The fill grows from the left with a flat edge, and a copy of the icon and the
  * number in a darker colour is revealed with it, so they change colour exactly where the fill passes.
  */
 export function LevelSlider({ icon, label, value, min = 0, tone, onChange }: LevelSliderProps): ReactNode {
@@ -43,21 +43,21 @@ export function LevelSlider({ icon, label, value, min = 0, tone, onChange }: Lev
   const [dragging, setDragging] = useState(false);
   const ratio = ratioOf(value, min);
 
-  const valueAt = (clientY: number): number => {
+  const valueAt = (clientX: number): number => {
     const rect = track.current?.getBoundingClientRect();
-    if (!rect || rect.height <= 0) return value;
-    const fromBottom = Math.min(1, Math.max(0, (rect.bottom - clientY) / rect.height));
-    return Math.round(min + fromBottom * (100 - min));
+    if (!rect || rect.width <= 0) return value;
+    const fromLeft = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    return Math.round(min + fromLeft * (100 - min));
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     setDragging(true);
-    onChange(valueAt(event.clientY));
+    onChange(valueAt(event.clientX));
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragging) onChange(valueAt(event.clientY));
+    if (dragging) onChange(valueAt(event.clientX));
   };
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
@@ -85,7 +85,7 @@ export function LevelSlider({ icon, label, value, min = 0, tone, onChange }: Lev
       role="slider"
       tabIndex={0}
       aria-label={label}
-      aria-orientation="vertical"
+      aria-orientation="horizontal"
       aria-valuemin={min}
       aria-valuemax={100}
       aria-valuenow={value}

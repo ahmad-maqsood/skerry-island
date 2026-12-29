@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { idlePillSlots, isIdlePill } from "../../src/windows/island/pillIdle.ts";
+import { idlePillSlots, isIdlePill, MIN_PETLESS_WIDTH, withPetlessMinimum } from "../../src/windows/island/pillIdle.ts";
 
 const quiet = { pill: true, autoWidth: true, songPlaying: false, hasPreview: false, hasTimer: false, collapsedItem: null, taskTitle: null };
 
@@ -23,4 +23,11 @@ test("the idle pill keeps everything switched on, but no light beside the cat", 
   assert.deepEqual(idlePillSlots(layout, false), layout);
   assert.deepEqual(idlePillSlots(layout, true), layout.slice(1));
   assert.deepEqual(idlePillSlots(["pulse", "text"], true), ["pulse", "text"], "with no place for the cat the light stays");
+});
+
+test("without a pet the automatic width has a floor; a manual width is left alone", () => {
+  assert.equal(withPetlessMinimum(124, false, true), MIN_PETLESS_WIDTH);
+  assert.equal(withPetlessMinimum(340, false, true), 340);
+  assert.equal(withPetlessMinimum(124, true, true), 124);
+  assert.equal(withPetlessMinimum(124, false, false), 124);
 });

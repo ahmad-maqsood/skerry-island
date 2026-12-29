@@ -6,6 +6,7 @@ import {
   normalizeWeatherCache,
   normalizeWeatherLocation,
   weatherForLocation,
+  weatherRetryDelay,
   weatherCondition,
   WEATHER_MAX_AGE_MS,
   clockWeatherWidth,
@@ -32,9 +33,11 @@ test("clock is ON by default and weather stays OFF by default", () => {
       hourFormat: "auto",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     });
   }
-  assert.deepEqual(normalizeClockWeatherSettings({ showClock: false, showExpandedClock: false, showWeather: true, location, hourFormat: "12h", showSeconds: true, showDateOnHover: false }), {
+  assert.deepEqual(normalizeClockWeatherSettings({ showClock: false, showExpandedClock: false, showWeather: true, location, hourFormat: "12h", showSeconds: true, showDateOnHover: false, temperatureUnit: "fahrenheit", windUnit: "mph" }), {
     showClock: false,
     showExpandedClock: false,
     showWeather: true,
@@ -42,6 +45,8 @@ test("clock is ON by default and weather stays OFF by default", () => {
     hourFormat: "12h",
     showSeconds: true,
     showDateOnHover: false,
+    temperatureUnit: "fahrenheit",
+    windUnit: "mph",
   });
   for (const value of [{ ...location, latitude: NaN }, { ...location, longitude: 181 }, { ...location, latitude: "39" }, {}]) {
     assert.equal(normalizeWeatherLocation(value), null);
@@ -65,6 +70,10 @@ test("only a matching city and observations no older than three hours may be dis
   for (const patch of [{ temperature: NaN }, { temperature: 999 }, { code: 2.5 }, { observedAt: -1 }, { fetchedAt: Infinity }]) {
     assert.equal(normalizeWeatherCache({ ...cache, ...patch }), null);
   }
+});
+
+test("a failed weather request is retried soon, backing off to five minutes", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 9].map(weatherRetryDelay), [15_000, 30_000, 60_000, 120_000, 300_000, 300_000]);
 });
 
 test("WMO weather families map to icon/copy keys and unknown codes safely fall back", () => {

@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { getCurrentWeather } from "./api";
-import { WEATHER_MAX_AGE_MS, WEATHER_REFRESH_MS, weatherForLocation, normalizeWeatherCache, type WeatherCache, type WeatherLocation } from "./model";
+import { WEATHER_MAX_AGE_MS, WEATHER_REFRESH_MS, weatherForLocation, normalizeWeatherCache, weatherRetryDelay, type WeatherCache, type WeatherLocation } from "./model";
 import { loadWeatherCache, saveWeatherCache, WEATHER_CACHE_KEY } from "./storage";
 
 function weatherStore(location: WeatherLocation) {
@@ -8,6 +8,7 @@ function weatherStore(location: WeatherLocation) {
   let poll = 0;
   let expiry = 0;
   let generation = 0;
+  let failures = 0;
   let pending: ReturnType<typeof getCurrentWeather> | null = null;
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((listener) => listener());
@@ -17,16 +18,23 @@ function weatherStore(location: WeatherLocation) {
     expiry = window.setTimeout(() => {
       value = null;
       emit();
+      wake();
     }, Math.max(1, Math.min(value.observedAt, value.fetchedAt) + WEATHER_MAX_AGE_MS - Date.now() + 1));
+  };
+  const schedule = (delay: number) => {
+    window.clearTimeout(poll);
+    poll = window.setTimeout(() => { void refresh(); }, delay);
   };
   const refresh = async () => {
     const token = generation;
+    let fresh = false;
     try {
       const request = pending ??= getCurrentWeather(location.latitude, location.longitude);
       const result = await request.finally(() => { if (pending === request) pending = null; });
       if (token !== generation || !listeners.size) return;
       const next = normalizeWeatherCache({ ...result, latitude: location.latitude, longitude: location.longitude });
       if (next && weatherForLocation(next, location)) {
+        fresh = true;
         value = next;
         saveWeatherCache(next);
         expire();
@@ -35,8 +43,20 @@ function weatherStore(location: WeatherLocation) {
     } catch {
       // Offline weather is deliberately quiet. A valid previous reading stays until its expiry.
     }
-    if (token === generation && listeners.size) poll = window.setTimeout(() => { void refresh(); }, WEATHER_REFRESH_MS);
+    if (token !== generation || !listeners.size) return;
+    failures = fresh ? 0 : failures + 1;
+    // A failure is retried soon: waiting a whole refresh period leaves the island without weather.
+    schedule(fresh ? WEATHER_REFRESH_MS : weatherRetryDelay(failures));
   };
+  // Timers stall while the PC sleeps, so coming back (network, window, cursor) checks the age itself.
+  const wake = () => {
+    if (!listeners.size || pending) return;
+    if (value && !weatherForLocation(value, location)) { value = null; emit(); }
+    if (!value || Date.now() - value.fetchedAt >= WEATHER_REFRESH_MS) void refresh();
+  };
+  // Hovering fires often, so it only asks when no retry is already close.
+  const onPointerEnter = () => { if (!failures) wake(); };
+  const onOnline = () => { failures = 0; wake(); };
   const onStorage = (event: StorageEvent) => {
     if (event.key !== null && event.key !== WEATHER_CACHE_KEY) return;
     const next = weatherForLocation(loadWeatherCache(), location);
@@ -50,10 +70,15 @@ function weatherStore(location: WeatherLocation) {
         generation += 1;
         value = weatherForLocation(loadWeatherCache(), location);
         expire();
+        failures = 0;
         window.addEventListener("storage", onStorage);
+        window.addEventListener("online", onOnline);
+        window.addEventListener("focus", wake);
+        document.addEventListener("visibilitychange", wake);
+        document.documentElement.addEventListener("pointerenter", onPointerEnter);
         const remaining = value ? WEATHER_REFRESH_MS - (Date.now() - value.fetchedAt) : 0;
         if (remaining <= 0) void refresh();
-        else poll = window.setTimeout(() => { void refresh(); }, remaining);
+        else schedule(remaining);
       }
       return () => {
         listeners.delete(listener);
@@ -62,6 +87,10 @@ function weatherStore(location: WeatherLocation) {
           window.clearTimeout(poll);
           window.clearTimeout(expiry);
           window.removeEventListener("storage", onStorage);
+          window.removeEventListener("online", onOnline);
+          window.removeEventListener("focus", wake);
+          document.removeEventListener("visibilitychange", wake);
+          document.documentElement.removeEventListener("pointerenter", onPointerEnter);
         }
       };
     },

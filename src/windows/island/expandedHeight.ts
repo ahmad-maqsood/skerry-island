@@ -49,13 +49,17 @@ export function getSettingsExpandedHeight(contentHeight: number | null) {
 const CONTROLS_CHROME_HEIGHT = 86;
 const MIN_CONTROLS_EXPANDED_ISLAND_HEIGHT = 280;
 const MAX_CONTROLS_EXPANDED_ISLAND_HEIGHT = 560;
-const DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT = 420;
+const DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT = 350;
 
 /** The island's height around Controls content that measured `contentHeight` (null: not yet). */
 export function getControlsExpandedHeight(contentHeight: number | null) {
   const wanted = contentHeight === null ? DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT : contentHeight + CONTROLS_CHROME_HEIGHT;
   return Math.min(MAX_CONTROLS_EXPANDED_ISLAND_HEIGHT, Math.max(MIN_CONTROLS_EXPANDED_ISLAND_HEIGHT, wanted));
 }
+
+// The Weather page is one fixed layout: the island's padding, header and gap (86) around the now card
+// (156), a gap (8), the hours strip (76) and the page's own padding (4) (WeatherPanel.css).
+export const WEATHER_EXPANDED_ISLAND_HEIGHT = 332;
 
 type ExpandedHeightInput = {
   page: IslandPage;
@@ -124,6 +128,8 @@ export function getExpandedIslandHeight({
     ? getSettingsExpandedHeight(settingsContentHeight)
     : page === "controls"
     ? getControlsExpandedHeight(controlsContentHeight)
+    : page === "weather"
+    ? WEATHER_EXPANDED_ISLAND_HEIGHT
     : page === "todo"
     ? todoPageMode === "calendar"
       ? Math.min(TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, maxPanelHeight)

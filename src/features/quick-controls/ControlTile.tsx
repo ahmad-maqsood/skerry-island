@@ -26,7 +26,7 @@ export function ControlTile({ icon: Icon, title, detail, tone, on, onPress, togg
   const body = (
     <>
       <span className="control-tile__icon" aria-hidden="true">
-        <Icon size={17} strokeWidth={2} />
+        <Icon size={14} strokeWidth={2} />
       </span>
       <span className="control-tile__text">
         <span className="control-tile__title">{title}</span>

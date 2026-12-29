@@ -1,4 +1,4 @@
-import { Cloud, CloudDrizzle, CloudFog, CloudHail, CloudLightning, CloudRain, CloudRainWind, CloudSnow, CloudSun, Snowflake, Sun } from "lucide-react";
+import { Cloud, CloudDrizzle, CloudFog, CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, Moon, Snowflake, Sun } from "lucide-react";
 import { weatherCondition, type WeatherCondition } from "./model";
 
 const ICONS = {
@@ -6,7 +6,10 @@ const ICONS = {
   rain: CloudRain, freezingRain: CloudHail, snow: Snowflake, showers: CloudRainWind,
   snowShowers: CloudSnow, thunderstorm: CloudLightning, unknown: Cloud,
 } satisfies Record<WeatherCondition, typeof Sun>;
-export function WeatherIcon({ code, size = 15 }: { code: number; size?: number }) {
-  const Icon = ICONS[weatherCondition(code)];
+/** The two skies that show the sun have a moon at night. */
+const NIGHT_ICONS: Partial<Record<WeatherCondition, typeof Sun>> = { clear: Moon, partlyCloudy: CloudMoon };
+export function WeatherIcon({ code, size = 15, isDay = true }: { code: number; size?: number; isDay?: boolean }) {
+  const condition = weatherCondition(code);
+  const Icon = (isDay ? undefined : NIGHT_ICONS[condition]) ?? ICONS[condition];
   return <Icon size={size} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />;
 }

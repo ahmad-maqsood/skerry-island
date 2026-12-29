@@ -16,6 +16,7 @@ import { FocusModeOrbit } from "./FocusModeOrbit";
 import { KeepAwakeGlow } from "./KeepAwakeGlow";
 import type { IslandMode, IslandPage, NativeGlassState } from "./types";
 import { useGlassPointer } from "./useGlassPointer";
+import { useSettledActive } from "./useSettledActive";
 import { useIslandPreparing } from "./useIslandPreparing";
 import { useMotionLayer } from "./useMotionLayer";
 import { usePageFadeIn } from "./usePageFadeIn";
@@ -171,6 +172,7 @@ export function IslandShell({
   const tuckMorphClass = useTuckMorph(isTucked, tuckStyle);
   const contentRef = usePageFadeIn<HTMLDivElement>(page, mode);
   const panelRef = useMotionLayer<HTMLDivElement>(mode, page, expandedHeight);
+  const petsActive = useSettledActive(isExpanded && !isTucked);
   const notificationCount = systemNotifications.snapshot.items.length;
   const className = [
     "island",
@@ -256,6 +258,7 @@ export function IslandShell({
           lyricsSettings={lyricsSettings}
           mediaState={mediaState}
           showMusic={features.music}
+          weatherOpensTab={features.weather}
           shelfCount={shelfCount}
           onOpenPage={onOpenPage}
           onExpand={onExpand}
@@ -290,7 +293,7 @@ export function IslandShell({
           />
           <div ref={contentRef} className="island__content">{children}</div>
           {/* Outside the page, so it is one cat for every tab: switching tabs does not restart it. */}
-          {(floorCat || floorDog) && <FloorCat active={isExpanded && !isTucked} withCat={floorCat} withDog={floorDog} />}
+          {(floorCat || floorDog) && <FloorCat active={petsActive} withCat={floorCat} withDog={floorDog} />}
         </div>
       </div>
       <KeepAwakeGlow />

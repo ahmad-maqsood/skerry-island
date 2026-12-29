@@ -25,3 +25,5 @@ Detailed design conventions are organized by area under `docs/design/`, so modif
 - [Clipboard History](docs/design/clipboard.md)
 - [File Shelf](docs/design/file-shelf.md)
 - [Music Page](docs/design/music.md)
+- [Controls Tab](docs/design/controls.md)
+- [Weather Tab](docs/design/weather.md)

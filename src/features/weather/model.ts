@@ -1,5 +1,7 @@
 export type WeatherLocation = { name: string; latitude: number; longitude: number };
 export type ClockHourFormat = "auto" | "12h" | "24h";
+export type TemperatureUnit = "celsius" | "fahrenheit";
+export type WindUnit = "kmh" | "mph";
 export type ClockWeatherSettings = {
   showClock: boolean;
   /** The time beside the settings button in the open island. */
@@ -9,6 +11,9 @@ export type ClockWeatherSettings = {
   hourFormat: ClockHourFormat;
   showSeconds: boolean;
   showDateOnHover: boolean;
+  /** How readings are shown; they are always fetched and cached in Celsius and km/h. */
+  temperatureUnit: TemperatureUnit;
+  windUnit: WindUnit;
 };
 export type WeatherReading = { temperature: number; code: number; observedAt: number; fetchedAt: number };
 export type WeatherCache = WeatherReading & { latitude: number; longitude: number };
@@ -16,6 +21,13 @@ export type WeatherCondition = "clear" | "partlyCloudy" | "cloudy" | "fog" | "dr
 
 export const WEATHER_REFRESH_MS = 30 * 60_000;
 export const WEATHER_MAX_AGE_MS = 3 * 60 * 60_000;
+/** Waits after each failed request in a row; the last one repeats. */
+const WEATHER_RETRY_MS = [15_000, 30_000, 60_000, 2 * 60_000, 5 * 60_000];
+
+/** How long to wait before asking again after `failures` requests in a row have failed. */
+export function weatherRetryDelay(failures: number): number {
+  return WEATHER_RETRY_MS[Math.max(0, Math.min(failures, WEATHER_RETRY_MS.length) - 1)]!;
+}
 
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -48,6 +60,8 @@ export function normalizeClockWeatherSettings(value: unknown): ClockWeatherSetti
     hourFormat,
     showSeconds: item.showSeconds === true,
     showDateOnHover: item.showDateOnHover !== false,
+    temperatureUnit: item.temperatureUnit === "fahrenheit" ? "fahrenheit" : "celsius",
+    windUnit: item.windUnit === "mph" ? "mph" : "kmh",
   };
 }
 export function normalizeWeatherCache(value: unknown): WeatherCache | null {
@@ -137,7 +151,13 @@ export function nextTickDelay(now: number, showSeconds: boolean): number {
 }
 
 export function nextMinuteDelay(now: number) { return 60_000 - (now % 60_000); }
-export function formatTemperature(temperature: number) { return `${Math.round(temperature) || 0}°`; }
+export function formatTemperature(celsius: number, unit: TemperatureUnit = "celsius") {
+  const value = unit === "fahrenheit" ? (celsius * 9) / 5 + 32 : celsius;
+  return `${Math.round(value) || 0}°`;
+}
+export function formatWind(kmh: number, unit: WindUnit = "kmh") {
+  return unit === "mph" ? `${Math.round(kmh / 1.609344)} mph` : `${Math.round(kmh)} km/h`;
+}
 
 /** Fixed digit room: minute ticks never change the island width. Sizes are before island scaling. */
 export function clockWeatherWidth(

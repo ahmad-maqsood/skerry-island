@@ -30,6 +30,8 @@ export async function checkClockWeatherIsland(
       hourFormat: "24h",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     });
   });
   await settle(800);
@@ -44,6 +46,8 @@ export async function checkClockWeatherIsland(
       hourFormat: "24h",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     });
   });
   await settle(450);
@@ -59,6 +63,8 @@ export async function checkClockWeatherIsland(
       hourFormat: "24h",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     });
   });
   await settle(450);
@@ -86,6 +92,8 @@ export async function checkClockWeatherIsland(
       hourFormat: "24h",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     });
   });
   check(!clock() && weather(), "Disabling time does not affect weather");
@@ -99,6 +107,8 @@ export async function checkClockWeatherIsland(
       hourFormat: "24h",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     }));
     window.dispatchEvent(new StorageEvent("storage", { key: CLOCK_WEATHER_KEY }));
   });
@@ -118,6 +128,8 @@ export async function checkClockWeatherIsland(
       hourFormat: "24h",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     });
   });
   await settle(100);
@@ -135,6 +147,8 @@ export async function checkClockWeatherIsland(
       hourFormat: "24h",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     });
   });
   await settle(450);

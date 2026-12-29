@@ -7,6 +7,18 @@ import type { CollapsedItem, CollapsedSlot } from "../../features/appearance/typ
 
 /** The narrowest idle pill; Rust accepts down to 120 (geometry.rs). */
 export const MIN_COMPACT_PILL_WIDTH = 124;
+/**
+ * The narrowest automatic width with neither the cat nor the dog on the bar. Hugging the light, the
+ * time or weather and the minimize button alone leaves a stub of an island with its items bunched
+ * up; the pet's lane is what gives it its shape otherwise.
+ */
+export const MIN_PETLESS_WIDTH = 196;
+
+/** `width`, held at MIN_PETLESS_WIDTH when no pet is on the bar. A manual width is the user's own. */
+export function withPetlessMinimum(width: number, petShown: boolean, autoWidth: boolean) {
+  return petShown || !autoWidth ? width : Math.max(width, MIN_PETLESS_WIDTH);
+}
+
 /** The narrowest pill that shows a message preview. */
 export const MIN_PILL_PREVIEW_WIDTH = 280;
 

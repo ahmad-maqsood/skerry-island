@@ -77,6 +77,12 @@ export function IslandTabsGroup({
       checked: settings.controlsEnabled,
       onChange: (controlsEnabled: boolean) => onSettingsChange({ ...settings, controlsEnabled }),
     },
+    {
+      id: "weather",
+      title: text.tabWeather,
+      checked: settings.weatherTabEnabled,
+      onChange: (weatherTabEnabled: boolean) => onSettingsChange({ ...settings, weatherTabEnabled }),
+    },
   ];
   const lastOne = onlyOneTabOn(tabs.map((tab) => tab.checked));
 

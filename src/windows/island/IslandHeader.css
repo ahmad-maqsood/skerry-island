@@ -122,6 +122,11 @@
   --dot-glow: rgba(255, 154, 118, 0.46);
 }
 
+.dot-button--weather {
+  --dot-color: #ffd60a;
+  --dot-glow: rgba(255, 214, 10, 0.4);
+}
+
 .dot-button--system {
   /* Without a colour the System tab drew no capsule at all (a gap among the dots), an untinted
      icon and no highlight when it was the open page. */

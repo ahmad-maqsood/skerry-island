@@ -13,7 +13,7 @@ import { getCollapsedTextUnits } from "../../utils/text";
 import { useTodoRotation } from "./useIslandAutomation";
 import { alignCollapsedIslandWidth, getCollapsedIslandWidth, hugTitleWidth, IDLE_COLLAPSED_ISLAND_WIDTH, MAX_COLLAPSED_ISLAND_WIDTH } from "./layout";
 import { pickCollapsedItem } from "./collapsedItem";
-import { isIdlePill, MIN_COMPACT_PILL_WIDTH, MIN_PILL_PREVIEW_WIDTH } from "./pillIdle";
+import { isIdlePill, MIN_COMPACT_PILL_WIDTH, MIN_PETLESS_WIDTH, MIN_PILL_PREVIEW_WIDTH, withPetlessMinimum } from "./pillIdle";
 import { selectRotatingTodos } from "../../features/todos/todoRotation";
 import type { TodoRotationDisplay } from "./CollapsedTodoContent";
 
@@ -157,8 +157,9 @@ export function useCollapsedTodo(
   const shownWidth = settings.islandShape === "pill" && settings.collapsedAutoWidth && hasPreview
     ? Math.max(titleWidth, MIN_PILL_PREVIEW_WIDTH) : titleWidth;
   // Until the idle bar has been measured it takes the narrowest width.
+  const minimumWidth = catOn || !settings.collapsedAutoWidth ? MIN_COMPACT_PILL_WIDTH : MIN_PETLESS_WIDTH;
   const collapsedIslandWidth = idlePill
-    ? alignCollapsedIslandWidth(Math.max(MIN_COMPACT_PILL_WIDTH, statusWidth), window.innerWidth, window.devicePixelRatio, MIN_COMPACT_PILL_WIDTH)
-    : shownWidth;
+    ? alignCollapsedIslandWidth(Math.max(minimumWidth, statusWidth), window.innerWidth, window.devicePixelRatio, minimumWidth)
+    : withPetlessMinimum(shownWidth, catOn, settings.collapsedAutoWidth);
   return { collapsedTaskTitle, collapsedTodoCount, collapsedItem, collapsedIslandWidth, todoRotation, collapsedTimer, idlePill };
 }

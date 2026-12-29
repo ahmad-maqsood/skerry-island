@@ -20,6 +20,7 @@ export type SettingsModulesText = {
   tabTranslation: string;
   tabSystem: string;
   tabControls: string;
+  tabWeather: string;
 };
 
 
@@ -44,4 +45,5 @@ export const en: SettingsModulesText = {
   tabTranslation: "Quick translation",
   tabSystem: "System monitor",
   tabControls: "Controls",
+  tabWeather: "Weather",
 };

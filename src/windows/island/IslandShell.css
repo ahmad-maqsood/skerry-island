@@ -277,6 +277,13 @@
   transform: var(--island-panel-shown);
 }
 
+/* While the island changes shape, the Music page's endless animations wait: on a PC saving power
+   there is not a frame to spare for them (useMotionLayer.ts sets data-moving). */
+.island[data-moving] .music-backdrop img,
+.island[data-moving] .music-player .music-player__cover::before {
+  animation-play-state: paused;
+}
+
 .island__content {
   min-height: 0;
   flex: 1;

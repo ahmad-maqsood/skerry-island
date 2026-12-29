@@ -10,6 +10,7 @@ export type IslandFeatures = {
   translation: boolean;
   system: boolean;
   controls: boolean;
+  weather: boolean;
   /** At least one plugin is enabled. */
   plugins: boolean;
 };
@@ -23,6 +24,7 @@ const PAGE_ORDER: IslandPage[] = [
   "translation",
   "system",
   "controls",
+  "weather",
   "plugins",
 ];
 

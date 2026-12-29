@@ -5,8 +5,8 @@ import {
   Bell,
   Cat,
   ClipboardList,
+  CloudSun,
   Disc3,
-  FolderInput,
   Languages,
   ListChecks,
   Music,
@@ -17,13 +17,13 @@ import {ISLAND_SHOTS, type CaptionedShot} from '../data/skerryData';
 
 /** One icon per entry of ISLAND_SHOTS, in order. */
 const ICONS: LucideIcon[] = [
-  Cat,
   Disc3,
+  Cat,
   Bell,
   Music,
   ListChecks,
   Languages,
-  FolderInput,
+  CloudSun,
   Activity,
   SlidersVertical,
   ClipboardList,
@@ -31,7 +31,7 @@ const ICONS: LucideIcon[] = [
 
 /** The hero: a working copy of the island's own tab bar that switches between real captures. */
 export function IslandStage({onInspect}: {onInspect: (shot: CaptionedShot) => void}) {
-  const [index, setIndex] = useState(2);
+  const [index, setIndex] = useState(0);
   const current = ISLAND_SHOTS[index];
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {

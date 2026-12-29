@@ -91,6 +91,7 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     shelfEnabled: settings?.shelfEnabled !== false,
     systemMonitorEnabled: settings?.systemMonitorEnabled !== false,
     controlsEnabled: settings?.controlsEnabled !== false,
+    weatherTabEnabled: settings?.weatherTabEnabled !== false,
     translationEnabled: settings?.translationEnabled !== false,
     // The shelf icon and count on the collapsed island: on unless turned off in Settings → Clipboard.
     shelfShowCount: settings?.shelfShowCount !== false,

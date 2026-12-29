@@ -8,6 +8,15 @@ export function noteIslandMotion(ms: number) {
   movingUntil = Math.max(movingUntil, performance.now() + ms);
 }
 
+// The end of the noted time is the spring's last hair of movement and a few spare frames: work put
+// off for the motion can start this much earlier without being seen to wait.
+const SETTLING_TAIL_MS = 290;
+
+/** How long work that redraws should wait for the island's shape; 0 when it is at rest. */
+export function islandSettleDelay() {
+  return Math.max(0, movingUntil - SETTLING_TAIL_MS - performance.now());
+}
+
 /** Whether the island's shape is animating now. */
 export function isIslandMoving() {
   return performance.now() < movingUntil;

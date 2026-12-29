@@ -35,7 +35,7 @@ Only `main` is created at startup. The other windows have `create: false` and ar
 | `translation/` | Translation providers, window and shortcut |
 | `device_status/`, `brightness/` | Controls tab switches and device pop-ups |
 | `system_monitor/` | CPU, memory, drive and network sampling |
-| `weather/` | Open-Meteo, with OpenStreetMap city search as a fallback |
+| `weather/` | Current reading and Weather tab forecast from Open-Meteo, with OpenStreetMap city search as a fallback |
 | `widgets/`, `live_wallpaper/` | Desktop widgets and video wallpaper |
 | `privacy_indicator/` | Microphone and camera use |
 | `plugin_host/` | Plugin API v1: manifests, packages, processes |

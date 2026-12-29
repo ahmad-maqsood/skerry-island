@@ -43,7 +43,7 @@ export const SCREENSHOTS = {
   music: screenshot('music'),
   todos: screenshot('todos'),
   translation: screenshot('translation'),
-  fileShelf: screenshot('file-shelf'),
+  weather: screenshot('weather'),
   system: screenshot('system'),
   controls: screenshot('controls'),
   clipboard: screenshot('clipboard'),
@@ -58,18 +58,18 @@ export interface IslandShot extends CaptionedShot {
 /** Every island picture in the README, in the README's words. */
 export const ISLAND_SHOTS: IslandShot[] = [
   {
-    ...SCREENSHOTS.pixelCat,
-    group: 'collapsed',
-    title: 'Pixel cat',
-    caption: 'A small cat lives on the collapsed island in place of the time and plays with your cursor. On by default on a fresh install.',
-    alt: 'Collapsed island with a pixel cat walking in place of the time',
-  },
-  {
     ...SCREENSHOTS.collapsedMusic,
     group: 'collapsed',
     title: 'Now playing',
     caption: 'The song that is playing shows on the collapsed island, without opening it.',
     alt: 'Collapsed island showing the song that is playing',
+  },
+  {
+    ...SCREENSHOTS.pixelCat,
+    group: 'collapsed',
+    title: 'Pixel cat',
+    caption: 'A small cat lives on the collapsed island in place of the time and plays with your cursor. On by default on a fresh install.',
+    alt: 'Collapsed island with a pixel cat walking in place of the time',
   },
   {
     ...SCREENSHOTS.messages,
@@ -100,11 +100,11 @@ export const ISLAND_SHOTS: IslandShot[] = [
     alt: 'Quick translation page on the island',
   },
   {
-    ...SCREENSHOTS.fileShelf,
+    ...SCREENSHOTS.weather,
     group: 'open',
-    title: 'File shelf',
-    caption: 'Drop files on the island, switch windows, then drag them out.',
-    alt: 'File shelf holding three files',
+    title: 'Weather',
+    caption: 'Current conditions, the next hours and five days for the city you choose.',
+    alt: 'Weather tab with current conditions, coming days and next hours',
   },
   {
     ...SCREENSHOTS.system,

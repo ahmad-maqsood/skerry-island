@@ -70,6 +70,8 @@ type IslandCollapsedBarProps = {
   mediaState: MediaState;
   /** False while music is switched off, which hides the waveform button; it also shows only while a song plays. */
   showMusic: boolean;
+  /** The Weather tab is on: a click on the weather opens it. */
+  weatherOpensTab: boolean;
   /** Files on the shelf, or null when the count is not shown. */
   shelfCount: number | null;
   onOpenPage: (page: IslandPage) => void;
@@ -103,6 +105,7 @@ export function IslandCollapsedBar({
   lyricsSettings,
   mediaState,
   showMusic,
+  weatherOpensTab,
   shelfCount,
   onOpenPage,
   onExpand,
@@ -198,7 +201,23 @@ export function IslandCollapsedBar({
       />
     ),
     weather: weatherOn && weather && clockWeather.settings.location
-      ? <CollapsedWeather location={clockWeather.settings.location} reading={weather} /> : null,
+      ? <CollapsedWeather
+        location={clockWeather.settings.location}
+        reading={weather}
+        unit={clockWeather.settings.temperatureUnit}
+        // With the tab off it is plain text, so a click opens the island like anywhere else on the bar.
+        button={weatherOpensTab ? {
+          onPointerDown: prepareWindowDrag,
+          onPointerMove: handleWindowDragMove,
+          onPointerUp: cancelWindowDrag,
+          onPointerCancel: cancelWindowDrag,
+          onClick: (event) => {
+            if (event.detail !== 0 && didDragRef.current) return;
+            event.stopPropagation();
+            onOpenPage("weather");
+          },
+        } : undefined}
+      /> : null,
     text: (
       <div className="island__text-slot">
         <button

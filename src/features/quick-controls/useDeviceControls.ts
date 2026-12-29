@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { islandSettleDelay } from "../../lib/islandMotion.ts";
 import {
   getBatterySaver,
   getBatteryStatus,
@@ -86,14 +87,21 @@ export function useDeviceControls(active: boolean) {
     void read("keepAwake", getKeepAwake, setKeepAwakeState);
   }, []);
 
+  // Whether the switches were read before, so the page already has something to show.
+  const hasRead = useRef(false);
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
     const isCancelled = () => cancelled;
-    refresh(isCancelled);
+    // Each answer redraws the page: reopening shows the last ones until the island has settled.
+    const first = window.setTimeout(() => {
+      hasRead.current = true;
+      refresh(isCancelled);
+    }, hasRead.current ? islandSettleDelay() : 0);
     const timer = window.setInterval(() => refresh(isCancelled), POLL_MS);
     return () => {
       cancelled = true;
+      window.clearTimeout(first);
       window.clearInterval(timer);
     };
   }, [active, refresh]);

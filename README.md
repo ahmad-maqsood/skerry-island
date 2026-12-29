@@ -44,7 +44,7 @@
 
 ## Overview
 
-Skerry puts a floating island at the top of your Windows desktop. Notifications, music with synced lyrics, clipboard history, to-dos, a file shelf, quick translation, system controls and PC health share one compact surface that opens on hover or click and tucks away when idle.
+Skerry puts a floating island at the top of your Windows desktop. Notifications, music with synced lyrics, clipboard history, to-dos, a file shelf, quick translation, the weather, system controls and PC health share one compact surface that opens on hover or click and tucks away when idle.
 
 | Principle | What it means |
 | --- | --- |
@@ -81,7 +81,7 @@ Skerry puts a floating island at the top of your Windows desktop. Notifications,
     <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-translation.png" alt="Quick translation page on the island" width="100%"><br><b>Quick Translation</b>: Type or paste text, pick a language, and translate without leaving the island. Keyless MyMemory by default.</td>
   </tr>
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-file-shelf.png" alt="File shelf staging area" width="100%"><br><b>File Shelf</b>: Drop files on the island, switch windows, and drag them out.</td>
+    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-weather.png" alt="Weather tab with current conditions, coming days and next hours" width="100%"><br><b>Weather</b>: Current conditions, the next hours and five days for the city you choose.</td>
     <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-system.png" alt="Live system monitor metrics" width="100%"><br><b>System Monitor</b>: Real-time CPU sparkline, memory, disk, and network transfer rates.</td>
   </tr>
   <tr>
@@ -141,9 +141,15 @@ Skerry puts a floating island at the top of your Windows desktop. Notifications,
 - **File shelf:** drop files on the island, switch windows, then drag them out. It keeps references and does not copy the files.
 - **Quick translation:** MyMemory (default) and Google Translate need no key; OpenAI and OpenAI-compatible endpoints use your own. Press the paste button or `Tab` to paste.
 
+### Weather
+
+- **Weather tab:** current conditions, the next eight hours and five days for a city you choose. Skerry does not detect your location.
+- Shows feels-like temperature, humidity, wind, chance of rain and the next sunrise or sunset, in °C or °F and km/h or mph.
+- Click the weather on the collapsed island to open the tab. Choose the city and units under **Settings → Collapsed island → Clock & Weather**.
+
 ### Controls and system monitor
 
-- **Controls tab:** brightness and volume sliders, Windows power mode, and tiles (nine to a page, turned with the mouse wheel or the dots) for Wi-Fi, Bluetooth, Night light, Battery saver, Mute, Mic mute, Do not disturb, Stay awake, Dark mode, Screenshot, Screen off, Lock, battery level and Music. Use **Edit controls** to add, remove and reorder them. Tiles your PC cannot use are left out.
+- **Controls tab:** slim brightness and volume sliders side by side, Windows power mode, and tiles (nine to a page, turned with the mouse wheel or the dots) for Wi-Fi, Bluetooth, Night light, Battery saver, Mute, Mic mute, Do not disturb, Stay awake, Dark mode, Screenshot, Screen off, Lock, battery level and Music. Use **Edit controls** to add, remove and reorder them. Tiles your PC cannot use are left out.
 - **Do not disturb and Stay awake** can each switch themselves off after a set time.
 - **System monitor:** CPU with a 60-second graph, memory, drives, network speed and connection details.
 - **Privacy dot:** shows when an app is using the microphone or camera.
