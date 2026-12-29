@@ -25,6 +25,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   { page: "general", group: "Island tabs", title: "Quick translation" },
   { page: "general", group: "Island tabs", title: "System monitor" },
   { page: "general", group: "Island tabs", title: "Controls" },
+  { page: "general", group: "Island tabs", title: "Weather" },
   { page: "general", group: "Backup & transfer" },
   { page: "behavior", group: "Opening & closing" },
   { page: "behavior", group: "Opening & closing", title: "Open the island by" },
