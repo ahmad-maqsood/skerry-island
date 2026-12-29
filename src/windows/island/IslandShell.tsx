@@ -256,6 +256,7 @@ export function IslandShell({
           lyricsSettings={lyricsSettings}
           mediaState={mediaState}
           showMusic={features.music}
+          weatherOpensTab={features.weather}
           shelfCount={shelfCount}
           onOpenPage={onOpenPage}
           onExpand={onExpand}

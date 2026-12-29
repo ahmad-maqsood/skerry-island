@@ -11,3 +11,21 @@
   white-space: nowrap;
 }
 .collapsed-weather svg { flex: none; width: calc(15px * var(--island-font-scale, 1)); height: calc(15px * var(--island-font-scale, 1)); }
+
+/* As a button it looks the same, with a taller target that opens the Weather tab. */
+.collapsed-weather--button {
+  align-self: stretch;
+  align-items: center;
+  padding: 0;
+  font-family: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.collapsed-weather--button:focus-visible {
+  outline: 2px solid var(--color-focus-ring-soft);
+  outline-offset: -2px;
+  border-radius: var(--radius-pill);
+}

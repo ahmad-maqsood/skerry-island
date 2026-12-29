@@ -1,12 +1,19 @@
+import type { ButtonHTMLAttributes } from "react";
 import { useTranslation } from "../../i18n";
 import { formatTemperature, weatherCondition, type WeatherLocation, type WeatherReading } from "./model";
 import { WeatherIcon } from "./WeatherIcon";
 import "./CollapsedWeather.css";
 
-export function CollapsedWeather({ location, reading }: { location: WeatherLocation; reading: WeatherReading }) {
+export function CollapsedWeather({ location, reading, button }: {
+  location: WeatherLocation;
+  reading: WeatherReading;
+  /** Makes the reading a button; without it, it is only shown. */
+  button?: ButtonHTMLAttributes<HTMLButtonElement>;
+}) {
   const t = useTranslation().settings.plugins.clockWeather;
   const label = t.weatherLabel(location.name, t.conditions[weatherCondition(reading.code)], formatTemperature(reading.temperature));
-  return <span className="collapsed-weather" aria-label={label} title={label}>
-    <WeatherIcon code={reading.code} /><span>{formatTemperature(reading.temperature)}</span>
-  </span>;
+  const content = <><WeatherIcon code={reading.code} /><span>{formatTemperature(reading.temperature)}</span></>;
+  return button
+    ? <button {...button} type="button" className="collapsed-weather collapsed-weather--button" aria-label={label} title={label}>{content}</button>
+    : <span className="collapsed-weather" aria-label={label} title={label}>{content}</span>;
 }
