@@ -81,7 +81,7 @@ Skerry puts a floating island at the top of your Windows desktop. Notifications,
     <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-translation.png" alt="Quick translation page on the island" width="100%"><br><b>Quick Translation</b>: Type or paste text, pick a language, and translate without leaving the island. Keyless MyMemory by default.</td>
   </tr>
   <tr>
-    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-file-shelf.png" alt="File shelf staging area" width="100%"><br><b>File Shelf</b>: Drop files on the island, switch windows, and drag them out.</td>
+    <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-weather.png" alt="Weather tab with current conditions, coming days and next hours" width="100%"><br><b>Weather</b>: Current conditions, the next hours and five days for the city you choose.</td>
     <td width="50%" align="center" valign="top"><img src="docs/assets/readme/screenshot-system.png" alt="Live system monitor metrics" width="100%"><br><b>System Monitor</b>: Real-time CPU sparkline, memory, disk, and network transfer rates.</td>
   </tr>
   <tr>

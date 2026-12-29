@@ -32,7 +32,7 @@ export const SHOTS = [
   { file: "screenshot-music.png", scene: "music" },
   { file: "screenshot-todos.png", scene: "todos" },
   { file: "screenshot-translation.png", scene: "translation" },
-  { file: "screenshot-file-shelf.png", scene: "shelf" },
+  { file: "screenshot-weather.png", scene: "weather" },
   { file: "screenshot-system.png", scene: "system" },
   { file: "screenshot-controls.png", scene: "controls" },
   { file: "screenshot-clipboard.png", scene: "copied" },

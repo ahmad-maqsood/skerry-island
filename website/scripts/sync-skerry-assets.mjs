@@ -37,7 +37,7 @@ const SCREENSHOT_FILES = [
   'screenshot-messages.png',
   'screenshot-todos.png',
   'screenshot-translation.png',
-  'screenshot-file-shelf.png',
+  'screenshot-weather.png',
   'screenshot-system.png',
   'screenshot-controls.png',
   'screenshot-clipboard.png',
