@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { islandMotionLeft } from "../../lib/islandMotion.ts";
+import { islandSettleDelay } from "../../lib/islandMotion.ts";
 import {
   getBatterySaver,
   getBatteryStatus,
@@ -97,7 +97,7 @@ export function useDeviceControls(active: boolean) {
     const first = window.setTimeout(() => {
       hasRead.current = true;
       refresh(isCancelled);
-    }, hasRead.current ? islandMotionLeft() : 0);
+    }, hasRead.current ? islandSettleDelay() : 0);
     const timer = window.setInterval(() => refresh(isCancelled), POLL_MS);
     return () => {
       cancelled = true;
