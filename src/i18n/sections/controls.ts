@@ -115,7 +115,7 @@ export const en: ControlsText = {
     screenOff: "Screen off",
     lock: "Lock",
     music: "Music",
-    doNotDisturb: "Do not disturb",
+    doNotDisturb: "DND",
     alwaysDisplay: "Always display",
   },
   musicTile: {

@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Pencil, Sun, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { ControlsEditor } from "./ControlsEditor.tsx";
@@ -23,9 +23,9 @@ import "./ControlsPanel.css";
 const FLYOUT_MIN_HEIGHT = 260;
 
 /**
- * The Controls tab, laid out like an iPhone's control centre: the brightness and volume sliders as tall
- * rounded bars, a grid of tiles for the switches, Windows' power mode as a segmented bar, and the
- * Edit controls button, which swaps the page for the editor (ControlsEditor). A control the PC does
+ * The Controls tab, laid out like an iPhone's control centre: the brightness and volume sliders side by
+ * side, a grid of tiles for the switches, Windows' power mode as a segmented bar with the round
+ * Edit controls button beside it, which swaps the page for the editor (ControlsEditor). A control the PC does
  * not have is left out.
  */
 export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHeight, onScreenshot }: {
@@ -63,7 +63,6 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
   const VolumeIcon = readings.muted || volume === 0 ? VolumeX : volume !== null && volume < 50 ? Volume1 : Volume2;
   const showBrightness = settings.showBrightness && brightness !== null;
   const showVolume = settings.showVolume && volume !== null;
-  const sliders = Number(showBrightness) + Number(showVolume);
   const tileActions: typeof actions = {
     ...actions,
     runAction: (action) => {
@@ -107,10 +106,7 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
             onDone={() => setEditing(false)}
           />
         ) : (
-          <div
-            className={`controls-panel${sliders > 0 ? " controls-panel--sliders" : ""}`}
-            style={{ "--controls-sliders": sliders } as CSSProperties}
-          >
+          <div className="controls-panel">
             {showBrightness && (
               <LevelSlider icon={Sun} label={t.brightness} tone="brightness" value={brightness} min={MIN_BRIGHTNESS_PERCENT} onChange={changeBrightness} />
             )}
@@ -131,14 +127,13 @@ export function ControlsPanel({ active = true, music, alwaysDisplay, onContentHe
                 <PowerModeBar value={readings.powerMode ?? null} labels={powerModes} ariaLabel={t.powerMode} onChange={choosePowerMode} />
               </div>
             )}
-            {error && <p className="controls-panel__error" role="alert">{error}</p>}
-            <button className="controls-panel__edit" type="button" onClick={() => {
+            <button className="controls-panel__edit" type="button" aria-label={t.editor.open} title={t.editor.open} onClick={() => {
               holdHeight();
               setEditing(true);
             }}>
-              <Pencil size={12} strokeWidth={2} aria-hidden="true" />
-              {t.editor.open}
+              <Pencil size={14} strokeWidth={2} aria-hidden="true" />
             </button>
+            {error && <p className="controls-panel__error" role="alert">{error}</p>}
           </div>
         )}
       </div>

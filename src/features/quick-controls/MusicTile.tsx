@@ -18,7 +18,7 @@ export type MusicControl = {
 
 /**
  * The Controls tab's music tile: previous, play / pause and next as three round buttons where the
- * other tiles have their icon, with the name and the song under them. It is as big as any other tile.
+ * other tiles have their icon, with the name and the song beside them. It is as big as any other tile.
  */
 export function MusicTile({ playing, title, canPrevious, canNext, onPlayPause, onNext, onPrevious }: MusicControl): ReactNode {
   const t = useTranslation().controls;
@@ -27,13 +27,13 @@ export function MusicTile({ playing, title, canPrevious, canNext, onPlayPause, o
     <div className="control-tile control-tile--neutral music-tile">
       <span className="music-tile__buttons">
         <button className="music-tile__button" type="button" aria-label={t.musicTile.previous} disabled={!canPrevious} onClick={onPrevious}>
-          <SkipBack size={12} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
+          <SkipBack size={11} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
         </button>
         <button className="music-tile__button music-tile__button--main" type="button" aria-label={playing ? t.musicTile.pause : t.musicTile.play} onClick={onPlayPause}>
-          <PlayIcon size={13} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
+          <PlayIcon size={12} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
         </button>
         <button className="music-tile__button" type="button" aria-label={t.musicTile.next} disabled={!canNext} onClick={onNext}>
-          <SkipForward size={12} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
+          <SkipForward size={11} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
         </button>
       </span>
       <span className="control-tile__text">

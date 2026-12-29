@@ -18,7 +18,7 @@
 
 /* A short last page keeps the three rows, so its tiles stay the size of the others. */
 .controls-pages--paged .controls-panel__tiles {
-  grid-template-rows: repeat(3, minmax(62px, 1fr));
+  grid-template-rows: repeat(3, minmax(52px, 1fr));
 }
 
 .controls-pages__stack > .controls-panel__tiles--away {

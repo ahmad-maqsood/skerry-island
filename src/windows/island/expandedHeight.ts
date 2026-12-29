@@ -49,7 +49,7 @@ export function getSettingsExpandedHeight(contentHeight: number | null) {
 const CONTROLS_CHROME_HEIGHT = 86;
 const MIN_CONTROLS_EXPANDED_ISLAND_HEIGHT = 280;
 const MAX_CONTROLS_EXPANDED_ISLAND_HEIGHT = 560;
-const DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT = 420;
+const DEFAULT_CONTROLS_EXPANDED_ISLAND_HEIGHT = 350;
 
 /** The island's height around Controls content that measured `contentHeight` (null: not yet). */
 export function getControlsExpandedHeight(contentHeight: number | null) {

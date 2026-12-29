@@ -2,17 +2,16 @@
   --tile-tone: var(--color-fg-strong);
   --tile-tint: var(--color-white-a10);
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  min-height: 62px;
-  padding: 9px 10px 8px;
+  min-height: 52px;
+  padding: 6px 9px;
   color: var(--color-fg-strong);
   text-align: left;
   background: var(--color-white-a08);
   border: 0;
-  border-radius: 20px;
+  border-radius: 17px;
   box-shadow: inset 0 0 0 1px var(--color-white-a04);
   transition: background-color 180ms ease, transform 140ms cubic-bezier(.2, .75, .25, 1);
 }
@@ -54,8 +53,8 @@ button.control-tile:focus-visible {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   color: var(--color-fg-strong);
   background: var(--color-white-a12);
   border-radius: var(--radius-pill);
@@ -80,7 +79,7 @@ button.control-tile:focus-visible {
   white-space: nowrap;
 }
 
-/* A long name ("Do not disturb") takes a second line; only past that is it cut. */
+/* A long name takes a second line; only past that is it cut. */
 .control-tile__title {
   display: -webkit-box;
   overflow: hidden;
@@ -90,7 +89,7 @@ button.control-tile:focus-visible {
 }
 
 .control-tile__title {
-  font-size: calc(13px * var(--island-font-scale, 1));
+  font-size: calc(12.5px * var(--island-font-scale, 1));
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -.1px;
@@ -98,11 +97,11 @@ button.control-tile:focus-visible {
 
 .control-tile__detail {
   color: var(--text-2);
-  font-size: calc(11.5px * var(--island-font-scale, 1));
+  font-size: calc(11px * var(--island-font-scale, 1));
   font-weight: 500;
 }
 
-/* Bluetooth: the arrow sits over the tile's bottom right corner. */
+/* Bluetooth: the arrow sits over the tile's right end. */
 .control-tile-wrap {
   position: relative;
   display: grid;
@@ -110,17 +109,19 @@ button.control-tile:focus-visible {
 }
 
 .control-tile--expandable .control-tile__text {
-  padding-right: 20px;
+  padding-right: 18px;
 }
 
 .control-tile__expand {
   position: absolute;
   right: 6px;
-  bottom: 6px;
+  top: 0;
+  bottom: 0;
+  margin-block: auto;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   color: var(--color-fg-strong);
   background: var(--color-white-a12);
