@@ -87,7 +87,7 @@ export const COLLAPSED_ITEMS: readonly CollapsedItem[] = ["lyrics", "todo"];
 /** The collapsed island's layout as it always was: the light and the text, then the icons on its right. */
 export const COLLAPSED_SLOTS: readonly CollapsedSlot[] = ["pulse", "text", "shelf", "music", "clock", "weather", "system"];
 /** The header's buttons in their default order; translation joined last (2026-11-11), notifications and plugins after it (after 2.0.4). */
-export const PAGE_DOTS: readonly PageDot[] = ["todo", "music", "clipboard", "shelf", "translation", "system", "controls", "qq", "plugins"];
+export const PAGE_DOTS: readonly PageDot[] = ["todo", "music", "clipboard", "shelf", "translation", "system", "controls", "weather", "qq", "plugins"];
 
 /** `order` with any button it lacks added at the end, in the default order (a saved order from an older build). */
 export const completePageOrder = (order: readonly PageDot[]): PageDot[] => [...order, ...PAGE_DOTS.filter((dot) => !order.includes(dot))];

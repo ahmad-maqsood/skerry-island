@@ -6,6 +6,12 @@ export type ClockWeatherText = {
   search: string; searching: string; noCities: string; searchFailed: string; privacy: string;
   timeLabel: (time: string) => string;
   weatherLabel: (city: string, condition: string, temperature: string) => string;
+  forecast: {
+    loading: string; failed: string; tryAgain: string; chooseButton: string;
+    today: string; now: string; days: string; hours: string;
+    humidity: string; wind: string; rain: string; sunrise: string; sunset: string;
+    summary: (high: string, low: string, feelsLike: string) => string;
+  };
   conditions: Record<"clear" | "partlyCloudy" | "cloudy" | "fog" | "drizzle" | "rain" | "freezingRain" | "snow" | "showers" | "snowShowers" | "thunderstorm" | "unknown", string>;
 };
 export const en: ClockWeatherText = {
@@ -18,6 +24,12 @@ export const en: ClockWeatherText = {
   privacy: "Weather by Open-Meteo, refreshed every 30 minutes. City search also uses OpenStreetMap (© OpenStreetMap contributors). No automatic location.",
   timeLabel: (time) => `Current time ${time}`,
   weatherLabel: (city, condition, temperature) => `${city} · ${condition} · ${temperature}C`,
+  forecast: {
+    loading: "Loading the forecast…", failed: "The forecast is unavailable. Check your connection.", tryAgain: "Try again",
+    chooseButton: "Choose a city", today: "Today", now: "Now", days: "Coming days", hours: "Next hours",
+    humidity: "Humidity", wind: "Wind", rain: "Chance of rain today", sunrise: "Sunrise", sunset: "Sunset",
+    summary: (high, low, feelsLike) => `H ${high} · L ${low} · Feels ${feelsLike}`,
+  },
   conditions: { clear: "Clear", partlyCloudy: "Partly cloudy", cloudy: "Overcast", fog: "Fog", drizzle: "Drizzle",
     rain: "Rain", freezingRain: "Freezing rain", snow: "Snow", showers: "Rain showers", snowShowers: "Snow showers", thunderstorm: "Thunderstorm", unknown: "Weather" },
 };

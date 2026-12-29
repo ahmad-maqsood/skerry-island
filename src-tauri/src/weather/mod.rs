@@ -1,3 +1,5 @@
+pub mod forecast;
+
 use reqwest::{redirect::Policy, Client};
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -287,7 +289,7 @@ pub async fn get_current_weather(latitude: f64, longitude: f64) -> Result<Curren
 
 macro_rules! tauri_commands {
     ($next:ident [$($done:tt)*] $($rest:tt)*) => {
-        $next!([$($done)* crate::weather::search_weather_cities, crate::weather::get_current_weather,] $($rest)*)
+        $next!([$($done)* crate::weather::search_weather_cities, crate::weather::get_current_weather, crate::weather::forecast::get_weather_forecast,] $($rest)*)
     };
 }
 pub(crate) use tauri_commands;

@@ -100,6 +100,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   musicWavesStillWithSystem: false,
   systemMonitorEnabled: true,
   controlsEnabled: true,
+  weatherTabEnabled: true,
   collapsedPriority: [...COLLAPSED_ITEMS],
   collapsedShowCover: true,
   collapsedLayout: [...COLLAPSED_SLOTS],

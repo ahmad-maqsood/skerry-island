@@ -197,6 +197,7 @@ A published notification takes an optional `persistent` boolean (absent means fa
 
 - `search_weather_cities({ name, language }) -> { name, latitude, longitude }[]`: name is trimmed 2-100 character city name, language is `zh` or `en` (others treated as en); max 8 items, display names merge city, admin region, country and deduplicate. When Open-Meteo has no exact name match, OpenStreetMap Nominatim results are listed first.
 - `get_current_weather({ latitude, longitude }) -> { temperature, code, observedAt, fetchedAt }`: validates geographic coordinates; temperature is Celsius number, code is WMO weather_code, both timestamps Unix milliseconds. Command queries Open-Meteo asynchronously, adding no events, permissions, or native persistent files.
+- `get_weather_forecast({ latitude, longitude }) -> { utcOffsetSeconds, fetchedAt, current, hours, days }` (`weather/forecast.rs`): the Weather tab's forecast from Open-Meteo, the next 12 hours and 6 days in the place's own time zone. `current` is `{ temperature, feelsLike, humidity, windKmh, code, isDay }`, an hour `{ time, temperature, code, rainChance, isDay }`, a day `{ time, code, high, low, rainChance, sunrise, sunset }`; times are Unix milliseconds, temperatures Celsius. Asked only while the tab is open, then every 30 minutes.
 
 ## Privacy indicator and quick controls
 
@@ -251,7 +252,7 @@ Every command registered by `generate_handler!` in `lib.rs`, by the module that 
 | `system_notifications/` | `get_system_notifications_state`, `set_system_notifications_enabled`, `request_system_notification_access`, `open_system_notification_settings`, `clear_system_notifications`, `dismiss_system_notification`, `dismiss_system_notification_app`, `set_app_muted`, `set_hide_notification_text`, `open_notification_app` |
 | `translation/` | `toggle_translation_window`, `hide_translation_window`, `read_translation_clipboard`, `copy_translation_result`, `has_translation_secret`, `save_translation_secret`, `delete_translation_secret`, `translate_text`, `set_translation_shortcut`, `set_translation_enabled`, `set_translation_target` |
 | `tray.rs` | `set_tray_language`, `set_tray_visible` |
-| `weather/` | `search_weather_cities`, `get_current_weather` |
+| `weather/` | `search_weather_cities`, `get_current_weather`, `get_weather_forecast` |
 | `widgets/` | `get_widgets`, `set_widget`, `set_widgets_locked`, `save_widget_position`, `sample_widget_backdrop` |
 
 ## Other keys and in-window events

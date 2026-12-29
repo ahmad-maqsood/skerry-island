@@ -1,0 +1,228 @@
+/* Now and the coming days side by side, the next hours across the bottom. */
+.weather-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: 156px auto;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px;
+  color: var(--color-fg-strong);
+}
+
+.weather-panel p,
+.weather-panel ul,
+.weather-panel ol,
+.weather-panel dl,
+.weather-panel dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weather-panel--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 232px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--island-font-scale, 1));
+  text-align: center;
+}
+
+.weather-panel__action {
+  height: 30px;
+  padding: 0 16px;
+  color: #fff;
+  font-size: calc(12px * var(--island-font-scale, 1));
+  font-weight: 600;
+  background: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.weather-panel__action:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.weather-panel__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The card takes the sky's colour, thin enough to read in every theme. */
+.weather-now {
+  --sky: #0a84ff;
+  --sky-end: #64d2ff;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 12px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--sky) 38%, transparent), color-mix(in srgb, var(--sky-end) 12%, transparent));
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px var(--color-white-a06);
+}
+
+.weather-now--sunny { --sky: #0a84ff; --sky-end: #ffb340; }
+.weather-now--night { --sky: #5e5ce6; --sky-end: #1c2a5e; }
+.weather-now--cloudy { --sky: #7d8ca3; --sky-end: #aab4c3; }
+.weather-now--rain { --sky: #2f6fb0; --sky-end: #5e8d9e; }
+.weather-now--snow { --sky: #5fb4d9; --sky-end: #cfe9f5; }
+.weather-now--storm { --sky: #7d4fc4; --sky-end: #3a3f6b; }
+
+.weather-now__city {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  font-weight: 600;
+}
+
+.weather-now__city span,
+.weather-now__range {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weather-now__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.weather-now__temperature {
+  font-size: calc(40px * var(--island-font-scale, 1));
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-now__condition {
+  font-size: calc(13px * var(--island-font-scale, 1));
+  font-weight: 600;
+}
+
+.weather-now__range {
+  color: var(--text-2);
+  font-size: calc(11px * var(--island-font-scale, 1));
+}
+
+.weather-now__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 8px;
+  margin-top: auto !important;
+  font-size: calc(11px * var(--island-font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-now__details div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.weather-now__details dt {
+  display: grid;
+  color: var(--text-2);
+}
+
+.weather-days,
+.weather-hours {
+  background: var(--color-white-a08);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px var(--color-white-a04);
+}
+
+.weather-panel .weather-days {
+  display: grid;
+  grid-auto-rows: 1fr;
+  min-width: 0;
+  padding: 6px 12px;
+  font-size: calc(12px * var(--island-font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-days li {
+  display: grid;
+  grid-template-columns: 40px 18px 30px minmax(30px, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+}
+
+.weather-icon { display: grid; place-items: center; }
+.weather-icon--sunny { color: #ffcc33; }
+.weather-icon--night { color: #a9a8ff; }
+.weather-icon--cloudy { color: var(--text-2); }
+.weather-icon--rain { color: #64b5ff; }
+.weather-icon--snow { color: #a8dcf5; }
+.weather-icon--storm { color: #c49bff; }
+
+.weather-days__low { color: var(--text-2); text-align: right; }
+.weather-days__high { text-align: right; }
+
+.weather-days__track {
+  position: relative;
+  height: 5px;
+  background: var(--color-white-a12);
+  border-radius: var(--radius-pill);
+}
+
+.weather-days__track span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #64d2ff, #ffd60a, #ff9f0a);
+  border-radius: inherit;
+}
+
+.weather-panel .weather-hours {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 8px 4px 4px;
+}
+
+.weather-hours li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.weather-hours__time {
+  color: var(--text-2);
+  font-size: calc(10.5px * var(--island-font-scale, 1));
+  font-weight: 600;
+}
+
+.weather-hours__temperature {
+  font-size: calc(13px * var(--island-font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Always a line, so the strip keeps its height on a dry day. */
+.weather-hours__rain {
+  height: 11px;
+  color: #64b5ff;
+  font-size: calc(9.5px * var(--island-font-scale, 1));
+  font-weight: 700;
+  line-height: 11px;
+}

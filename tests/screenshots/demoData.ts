@@ -132,3 +132,24 @@ export const DEMO_TRANSLATION = {
   source: "La reunión se movió a las 3 de la tarde. Trae el informe de la semana pasada, por favor.",
   result: "The meeting has moved to 3 PM. Please bring last week's report.",
 };
+
+/** A clear winter morning turning to showers later in the week, in Pakistan's time zone. */
+export function DEMO_FORECAST(now: number) {
+  const hour = now - (now % 3_600_000);
+  const today = now - (now % 86_400_000) - 18_000_000;
+  const temperatures = [11, 13, 16, 18, 20, 21, 21, 19, 17, 15, 13, 12];
+  const days = [[0, 21, 7], [2, 22, 9], [3, 19, 10], [61, 16, 11], [1, 18, 8], [0, 20, 7]];
+  return {
+    utcOffsetSeconds: 18_000,
+    fetchedAt: now,
+    current: { temperature: 11, feelsLike: 9, humidity: 72, windKmh: 8, code: 0, isDay: true },
+    hours: temperatures.map((temperature, index) => ({
+      time: hour + index * 3_600_000, temperature, code: index < 4 ? 0 : index < 8 ? 2 : 3,
+      rainChance: index < 8 ? 0 : 25 + (index - 8) * 5, isDay: index < 8,
+    })),
+    days: days.map(([code, high, low], index) => ({
+      time: today + index * 86_400_000, code, high, low, rainChance: index === 3 ? 80 : 5,
+      sunrise: today + index * 86_400_000 + 7 * 3_600_000, sunset: today + index * 86_400_000 + 17.2 * 3_600_000,
+    })),
+  };
+}

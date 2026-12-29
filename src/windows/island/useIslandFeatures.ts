@@ -35,6 +35,7 @@ export function useIslandFeatures({
       translation: settings.translationEnabled,
       system: settings.systemMonitorEnabled,
       controls: settings.controlsEnabled,
+      weather: settings.weatherTabEnabled,
       plugins: pluginsEnabled,
     }),
     [
@@ -44,6 +45,7 @@ export function useIslandFeatures({
       settings.shelfEnabled,
       settings.systemMonitorEnabled,
       settings.controlsEnabled,
+      settings.weatherTabEnabled,
       settings.todoEnabled,
       settings.translationEnabled,
       systemNotificationsEnabled,

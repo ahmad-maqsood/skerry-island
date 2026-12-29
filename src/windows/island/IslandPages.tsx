@@ -25,6 +25,7 @@ import type { useIslandNavigation } from "./useIslandNavigation";
 const TranslationPanel = lazyPanel(async () => (await import("../../features/translation/TranslationPanel")).TranslationPanel);
 const ClipboardHistoryPanel = lazyPanel(async () => (await import("../../features/clipboard/ClipboardHistoryPanel")).ClipboardHistoryPanel);
 const FileShelfPanel = lazyPanel(async () => (await import("../../features/file-shelf/FileShelfPanel")).FileShelfPanel);
+const WeatherPanel = lazyPanel(async () => (await import("../../features/weather/WeatherPanel")).WeatherPanel);
 const SystemPanel = lazyPanel(async () => (await import("../../features/system-monitor/SystemPanel")).SystemPanel);
 
 type IslandPagesProps = {
@@ -131,6 +132,7 @@ export function IslandPages({
       )}
       {page === "translation" && <TranslationPanel isOpen={mode === "expanded"} onOpenSettings={() => openSettingsWindow("translation")} />}
       {page === "system" && <SystemPanel active={mode === "expanded"} />}
+      {page === "weather" && <WeatherPanel active={mode === "expanded"} onChooseCity={() => openSettingsWindow("weather")} />}
       {page === "controls" && (
         <ControlsPanel
           active={mode === "expanded"}

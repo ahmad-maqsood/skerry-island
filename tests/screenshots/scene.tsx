@@ -4,7 +4,7 @@
 // then tells scripts/capture-screenshots.mjs where to crop (<html data-scene-ready, data-capture>;
 // <html data-scene-error> when the scene failed).
 //
-//   scene = cat | playing | notification | messages | music | todos | shelf | system | controls | translation | copied | clipboard | settings
+//   scene = cat | playing | notification | messages | music | todos | shelf | system | controls | weather | translation | copied | clipboard | settings
 //   ?material=graphite (default)|midnight|liquidGlass|frostedGlass|aurora|prism  ?theme=dark|light  ?wallpaper=1  ?page=<settings page>
 //
 // Open it under `pnpm dev` to look at a scene by eye; `pnpm screenshots` (run by hand) captures
@@ -22,7 +22,7 @@ import { SYSTEM_NOTIFICATIONS_CHANGED_EVENT } from "../../src/features/messages/
 import { SYSTEM_UPDATE_EVENT } from "../../src/features/system-monitor/api";
 import { trackIslandTopEdge } from "../../src/windows/island/topEdge";
 import {
-  DEMO_CLIPBOARD, DEMO_LRC, DEMO_MESSAGES, DEMO_SHELF, DEMO_SYSTEM, DEMO_TODOS,
+  DEMO_CLIPBOARD, DEMO_LRC, DEMO_MESSAGES, DEMO_SHELF, DEMO_FORECAST, DEMO_SYSTEM, DEMO_TODOS,
   DEMO_TRANSLATION, demoMedia, incomingToast, notificationSnapshot,
 } from "./demoData";
 
@@ -58,7 +58,8 @@ localStorage.setItem(LOCALE_STORAGE_KEY, "en");
 localStorage.setItem("skerry-current-date", day(new Date()));
 localStorage.setItem("skerry-qq-notification-access-requested", "true");
 localStorage.setItem("skerry-detached-settings", "true");
-localStorage.setItem("skerry-clock-weather", JSON.stringify({ showClock: true, showWeather: false }));
+localStorage.setItem("skerry-clock-weather", JSON.stringify({ showClock: true, showWeather: false,
+  location: { name: "Faisalabad · Punjab · Pakistan", latitude: 31.42, longitude: 73.08 } }));
 localStorage.setItem("skerry-settings", JSON.stringify({
   // A new install's look (the pill in Graphite), so the pictures follow the app's defaults.
   ...DEFAULT_SETTINGS,
@@ -122,6 +123,7 @@ async function islandScene() {
       case "get_lyrics": return hasMusic ? { source: "lrclib", lrc: DEMO_LRC } : null;
       case "get_clipboard_history": return DEMO_CLIPBOARD(now);
       case "get_file_shelf": return { items: DEMO_SHELF(now) };
+      case "get_weather_forecast": return DEMO_FORECAST(Date.now());
       case "get_system_snapshot": return DEMO_SYSTEM(0);
       // The Controls sliders: volume as 0 to 1, brightness as a percentage.
       case "get_system_volume": return 0.62;
@@ -180,7 +182,7 @@ async function islandScene() {
     return ready(framed());
   }
   await click(".island__open-button", 1000);
-  const page: Record<string, string> = { messages: "messages", music: "music", todos: "todo", shelf: "shelf", system: "system", controls: "controls", translation: "translation", copied: "clipboard" };
+  const page: Record<string, string> = { messages: "messages", music: "music", todos: "todo", shelf: "shelf", system: "system", controls: "controls", weather: "weather", translation: "translation", copied: "clipboard" };
   await click(`.dot-button--${page[scene]}`, 1000);
   if (scene === "system") {
     // The sparkline is the last minute of samples; feed it a minute's worth.

@@ -25,12 +25,12 @@ test("the collapsed island's order, cover and the page dots load with defaults",
   assert.deepEqual(settings.collapsedPriority, ["lyrics", "todo"]);
   assert.equal(settings.collapsedShowCover, true);
   assert.equal(normalizeSettings({ collapsedShowCover: false }).collapsedShowCover, false);
-  assert.deepEqual(settings.pageOrder, ["todo", "music", "clipboard", "shelf", "translation", "system", "controls", "qq", "plugins"]);
+  assert.deepEqual(settings.pageOrder, ["todo", "music", "clipboard", "shelf", "translation", "system", "controls", "weather", "qq", "plugins"]);
   const saved = normalizeSettings({ collapsedPriority: ["todo"], collapsedShowCover: true, pageOrder: ["shelf", "todo"] });
   assert.deepEqual(saved.collapsedPriority, ["todo", "lyrics"]);
   assert.equal(saved.collapsedShowCover, true);
   // Orders saved before translation/system/notifications/plugins had a button get them at the end.
-  assert.deepEqual(saved.pageOrder, ["shelf", "todo", "music", "clipboard", "translation", "system", "controls", "qq", "plugins"]);
+  assert.deepEqual(saved.pageOrder, ["shelf", "todo", "music", "clipboard", "translation", "system", "controls", "weather", "qq", "plugins"]);
   // The bell and the puzzle can be dragged like the rest, and the order they are left in is kept.
   const moved = normalizeSettings({ pageOrder: ["qq", "plugins", "todo"] });
   assert.deepEqual(moved.pageOrder.slice(0, 3), ["qq", "plugins", "todo"]);

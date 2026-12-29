@@ -77,6 +77,7 @@ export function IslandHeader({
     translation: t.translator.title,
     system: t.systemMonitor.title,
     controls: t.controls.title,
+    weather: t.island.pageNames.weather,
     qq: t.messages.label(messageBadgeLabel),
     plugins: t.messages.pluginsTitle,
   };
