@@ -93,6 +93,27 @@
   white-space: nowrap;
 }
 
+/* Only while the latest request has failed: how old the reading is, and a way to ask again. */
+.weather-now__stale {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.weather-now__stale:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .weather-now__main {
   display: flex;
   align-items: center;

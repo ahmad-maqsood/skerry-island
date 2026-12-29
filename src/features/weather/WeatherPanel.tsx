@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Droplets, MapPin, Sunrise, Sunset, Umbrella, Wind } from "lucide-react";
+import { Droplets, MapPin, RotateCw, Sunrise, Sunset, Umbrella, Wind } from "lucide-react";
 import { useTranslation } from "../../i18n";
-import { hourLabel, rangeBar, timeLabel, upcomingHours, weekdayLabel } from "./forecast";
+import { hourLabel, rangeBar, timeLabel, upcomingHours, usableForecast, weekdayLabel } from "./forecast";
 import { formatTemperature, formatWind, weatherCondition } from "./model";
 import { useClockWeather } from "./useClockWeather";
 import { useForecast } from "./useForecast";
@@ -35,7 +35,9 @@ function SkyIcon({ code, isDay = true, size }: { code: number; isDay?: boolean; 
 export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChooseCity: () => void }): ReactNode {
   const text = useTranslation().settings.plugins.clockWeather;
   const { location, hourFormat, temperatureUnit, windUnit } = useClockWeather().settings;
-  const { forecast, failed, retry } = useForecast(location, active);
+  const { forecast: fetched, failed, retry } = useForecast(location, active);
+  const now = Date.now();
+  const forecast = usableForecast(fetched, now);
 
   if (!location || !forecast) {
     return (
@@ -53,7 +55,6 @@ export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChoo
   const { current, utcOffsetSeconds: offset } = forecast;
   const days = forecast.days.slice(0, DAYS_SHOWN);
   const today = days[0]!;
-  const now = Date.now();
   const degrees = (celsius: number) => formatTemperature(celsius, temperatureUnit);
   const hours = upcomingHours(forecast.hours, now, HOURS_SHOWN);
   // The next of the two the sun still has to do today; after sunset, this morning's time stands in for tomorrow's.
@@ -75,6 +76,12 @@ export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChoo
         <p className="weather-now__city" title={location.name}>
           <MapPin size={11} strokeWidth={2.4} aria-hidden="true" />
           <span>{city}</span>
+          {failed && (
+            <button className="weather-now__stale" type="button" title={text.forecast.tryAgain} onClick={retry}>
+              {text.forecast.updated(Math.floor((now - forecast.fetchedAt) / 60_000))}
+              <RotateCw size={10} strokeWidth={2.4} aria-hidden="true" />
+            </button>
+          )}
         </p>
         <div className="weather-now__main">
           <span className="weather-now__temperature">{degrees(current.temperature)}</span>

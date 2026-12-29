@@ -1,4 +1,4 @@
-import { isSystem24Hour, type ClockHourFormat } from "./model.ts";
+import { isSystem24Hour, WEATHER_MAX_AGE_MS, type ClockHourFormat } from "./model.ts";
 
 export type ForecastHour = { time: number; temperature: number; code: number; rainChance: number | null; isDay: boolean };
 export type ForecastDay = {
@@ -41,6 +41,16 @@ export function weekdayLabel(time: number, utcOffsetSeconds: number): string {
 /** The hours from the one now running, so a forecast a little old does not start in the past. */
 export function upcomingHours(hours: readonly ForecastHour[], now: number, count: number): ForecastHour[] {
   return hours.filter((hour) => hour.time + 3_600_000 > now).slice(0, count);
+}
+
+/**
+ * The forecast as it may be shown at `now`: nothing once it is too old, and without the days that
+ * have ended at the place, so "Today" is never yesterday.
+ */
+export function usableForecast(forecast: WeatherForecast | null, now: number): WeatherForecast | null {
+  if (!forecast || now - forecast.fetchedAt > WEATHER_MAX_AGE_MS) return null;
+  const days = forecast.days.filter((day) => day.time + 86_400_000 > now);
+  return days.length ? { ...forecast, days } : null;
 }
 
 /** Where a day's low-to-high bar sits, in percent of the coldest-to-warmest span of all the days. */

@@ -10,6 +10,7 @@ export type ClockWeatherText = {
   forecast: {
     loading: string; failed: string; tryAgain: string; chooseButton: string;
     today: string; now: string; days: string; hours: string;
+    updated: (minutes: number) => string;
     humidity: string; wind: string; rain: string; sunrise: string; sunset: string;
     summary: (high: string, low: string, feelsLike: string) => string;
   };
@@ -29,6 +30,7 @@ export const en: ClockWeatherText = {
   forecast: {
     loading: "Loading the forecast…", failed: "The forecast is unavailable. Check your connection.", tryAgain: "Try again",
     chooseButton: "Choose a city", today: "Today", now: "Now", days: "Coming days", hours: "Next hours",
+    updated: (minutes) => (minutes < 60 ? `${minutes} min old` : `${Math.floor(minutes / 60)} h old`),
     humidity: "Humidity", wind: "Wind", rain: "Chance of rain today", sunrise: "Sunrise", sunset: "Sunset",
     summary: (high, low, feelsLike) => `H ${high} · L ${low} · Feels ${feelsLike}`,
   },

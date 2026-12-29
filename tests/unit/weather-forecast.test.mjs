@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hourLabel, rangeBar, timeLabel, upcomingHours, weekdayLabel } from "../../src/features/weather/forecast.ts";
+import { hourLabel, rangeBar, timeLabel, upcomingHours, usableForecast, weekdayLabel } from "../../src/features/weather/forecast.ts";
 import { formatTemperature, formatWind, normalizeClockWeatherSettings } from "../../src/features/weather/model.ts";
 
 const HOUR = 3_600_000;
@@ -33,6 +33,15 @@ test("each day's bar sits on the scale of all the days and stays inside its trac
   // A day with no spread still shows, pulled back from the end.
   assert.deepEqual(rangeBar(days[2], days), { left: 92, width: 8 });
   assert.deepEqual(rangeBar(day(5, 5), [day(5, 5)]), { left: 0, width: 8 });
+});
+
+test("an old forecast is not shown, and a day that has ended is dropped", () => {
+  const days = [{ time: 0 }, { time: 24 * HOUR }];
+  const forecast = { fetchedAt: 23 * HOUR, days };
+  assert.equal(usableForecast(forecast, 23 * HOUR).days.length, 2);
+  assert.deepEqual(usableForecast(forecast, 25 * HOUR).days, [days[1]]);
+  assert.equal(usableForecast(forecast, 26 * HOUR + 1), null);
+  assert.equal(usableForecast(null, 0), null);
 });
 
 test("readings are converted for Fahrenheit and mph only when shown", () => {
