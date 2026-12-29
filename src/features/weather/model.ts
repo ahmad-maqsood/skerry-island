@@ -16,6 +16,13 @@ export type WeatherCondition = "clear" | "partlyCloudy" | "cloudy" | "fog" | "dr
 
 export const WEATHER_REFRESH_MS = 30 * 60_000;
 export const WEATHER_MAX_AGE_MS = 3 * 60 * 60_000;
+/** Waits after each failed request in a row; the last one repeats. */
+const WEATHER_RETRY_MS = [15_000, 30_000, 60_000, 2 * 60_000, 5 * 60_000];
+
+/** How long to wait before asking again after `failures` requests in a row have failed. */
+export function weatherRetryDelay(failures: number): number {
+  return WEATHER_RETRY_MS[Math.max(0, Math.min(failures, WEATHER_RETRY_MS.length) - 1)]!;
+}
 
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
