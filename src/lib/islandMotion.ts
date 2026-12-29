@@ -8,6 +8,11 @@ export function noteIslandMotion(ms: number) {
   movingUntil = Math.max(movingUntil, performance.now() + ms);
 }
 
+/** How many ms of the island's shape animation are left; 0 when it is at rest. */
+export function islandMotionLeft() {
+  return Math.max(0, movingUntil - performance.now());
+}
+
 /** Whether the island's shape is animating now. */
 export function isIslandMoving() {
   return performance.now() < movingUntil;
