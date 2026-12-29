@@ -9,7 +9,7 @@ import { useLocale, useTranslation } from "../../i18n";
 import { searchWeatherCities } from "./api";
 import { setClockWeatherSettings, useClockWeather } from "./useClockWeather";
 import { forgetPillExtra } from "../../lib/pillExtraMemory";
-import type { ClockHourFormat, WeatherLocation } from "./model";
+import type { ClockHourFormat, TemperatureUnit, WeatherLocation, WindUnit } from "./model";
 import "./ClockWeatherSettingsGroup.css";
 
 /** `onClockShown` runs when the time is switched on, so the page can turn the pixel cat off. */
@@ -41,6 +41,15 @@ export function ClockWeatherSettingsGroup({ onClockShown }: { onClockShown?: () 
     { value: "auto", label: t.hourFormatAuto },
     { value: "12h", label: t.hourFormat12 },
     { value: "24h", label: t.hourFormat24 },
+  ];
+
+  const temperatureOptions: { value: TemperatureUnit; label: string }[] = [
+    { value: "celsius", label: t.celsius },
+    { value: "fahrenheit", label: t.fahrenheit },
+  ];
+  const windOptions: { value: WindUnit; label: string }[] = [
+    { value: "kmh", label: t.kmh },
+    { value: "mph", label: t.mph },
   ];
 
   return (
@@ -85,62 +94,77 @@ export function ClockWeatherSettingsGroup({ onClockShown }: { onClockShown?: () 
         checked={settings.showWeather}
         onChange={(showWeather) => { forgetPillExtra("weather"); setClockWeatherSettings({ ...settings, showWeather }); }}
       />
-      {settings.showWeather && (
-        <SettingsRow
-          title={t.city}
-          description={settings.location?.name ?? t.chooseCity}
-          control={
-            <SettingsLinkButton
-              disabled={query.trim().length < 2 || status === "loading"}
-              onClick={() => { void search(); }}
-            >
-              {t.search}
-            </SettingsLinkButton>
-          }
-        >
-          <SettingsInput
-            aria-label={t.city}
-            placeholder={t.cityPlaceholder}
-            value={query}
-            maxLength={100}
-            onChange={(event) => {
-              revision.current += 1;
-              setQuery(event.target.value);
-              setResults([]);
-              setStatus("idle");
-            }}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter") return;
-              event.preventDefault();
-              event.stopPropagation();
-              if (query.trim().length >= 2 && status !== "loading") void search();
-            }}
-          />
-          <p className="clock-weather-settings__status" role="status" aria-live="polite">
-            {status === "loading" ? t.searching : status === "empty" ? t.noCities : status === "error" ? t.searchFailed : ""}
-          </p>
-          {results.length > 0 && (
-            <ul className="clock-weather-settings__cities">
-              {results.map((city) => (
-                <li key={`${city.latitude}/${city.longitude}`}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      revision.current += 1;
-                      setClockWeatherSettings({ ...settings, location: city });
-                      setQuery("");
-                      setResults([]);
-                      setStatus("idle");
-                    }}
-                  >
-                    {city.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SettingsRow>
-      )}
+      {/* Offered with the weather off too: the Weather tab shows this city. */}
+      <SettingsRow
+        title={t.city}
+        description={settings.location?.name ?? t.chooseCity}
+        control={
+          <SettingsLinkButton
+            disabled={query.trim().length < 2 || status === "loading"}
+            onClick={() => { void search(); }}
+          >
+            {t.search}
+          </SettingsLinkButton>
+        }
+      >
+        <SettingsInput
+          aria-label={t.city}
+          placeholder={t.cityPlaceholder}
+          value={query}
+          maxLength={100}
+          onChange={(event) => {
+            revision.current += 1;
+            setQuery(event.target.value);
+            setResults([]);
+            setStatus("idle");
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (query.trim().length >= 2 && status !== "loading") void search();
+          }}
+        />
+        <p className="clock-weather-settings__status" role="status" aria-live="polite">
+          {status === "loading" ? t.searching : status === "empty" ? t.noCities : status === "error" ? t.searchFailed : ""}
+        </p>
+        {results.length > 0 && (
+          <ul className="clock-weather-settings__cities">
+            {results.map((city) => (
+              <li key={`${city.latitude}/${city.longitude}`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    revision.current += 1;
+                    setClockWeatherSettings({ ...settings, location: city });
+                    setQuery("");
+                    setResults([]);
+                    setStatus("idle");
+                  }}
+                >
+                  {city.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SettingsRow>
+      <SettingsRow title={t.temperatureUnit}>
+        <SettingsSelect
+          value={settings.temperatureUnit}
+          options={temperatureOptions}
+          ariaLabel={t.temperatureUnit}
+          onChange={(temperatureUnit) => setClockWeatherSettings({ ...settings, temperatureUnit })}
+        />
+      </SettingsRow>
+      <SettingsRow title={t.windUnit}>
+        <SettingsSelect
+          value={settings.windUnit}
+          options={windOptions}
+          ariaLabel={t.windUnit}
+          onChange={(windUnit) => setClockWeatherSettings({ ...settings, windUnit })}
+        />
+      </SettingsRow>
     </SettingsGroup>
   );
 }

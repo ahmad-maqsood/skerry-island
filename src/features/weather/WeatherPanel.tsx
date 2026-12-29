@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Droplets, MapPin, Sunrise, Sunset, Umbrella, Wind } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { hourLabel, rangeBar, timeLabel, upcomingHours, weekdayLabel } from "./forecast";
-import { formatTemperature, weatherCondition } from "./model";
+import { formatTemperature, formatWind, weatherCondition } from "./model";
 import { useClockWeather } from "./useClockWeather";
 import { useForecast } from "./useForecast";
 import { WeatherIcon } from "./WeatherIcon";
@@ -34,7 +34,7 @@ function SkyIcon({ code, isDay = true, size }: { code: number; isDay?: boolean; 
  */
 export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChooseCity: () => void }): ReactNode {
   const text = useTranslation().settings.plugins.clockWeather;
-  const { location, hourFormat } = useClockWeather().settings;
+  const { location, hourFormat, temperatureUnit, windUnit } = useClockWeather().settings;
   const { forecast, failed, retry } = useForecast(location, active);
 
   if (!location || !forecast) {
@@ -54,6 +54,7 @@ export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChoo
   const days = forecast.days.slice(0, DAYS_SHOWN);
   const today = days[0]!;
   const now = Date.now();
+  const degrees = (celsius: number) => formatTemperature(celsius, temperatureUnit);
   const hours = upcomingHours(forecast.hours, now, HOURS_SHOWN);
   // The next of the two the sun still has to do today; after sunset, this morning's time stands in for tomorrow's.
   const nextSun = today.sunrise !== null && now < today.sunrise ? { icon: Sunrise, time: today.sunrise, label: text.forecast.sunrise }
@@ -62,7 +63,7 @@ export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChoo
     : null;
   const details = [
     { icon: Droplets, label: text.forecast.humidity, value: `${Math.round(current.humidity)}%` },
-    { icon: Wind, label: text.forecast.wind, value: `${Math.round(current.windKmh)} km/h` },
+    { icon: Wind, label: text.forecast.wind, value: formatWind(current.windKmh, windUnit) },
     { icon: Umbrella, label: text.forecast.rain, value: today.rainChance === null ? "-" : `${Math.round(today.rainChance)}%` },
     ...(nextSun ? [{ icon: nextSun.icon, label: nextSun.label, value: timeLabel(nextSun.time, offset, hourFormat) }] : []),
   ];
@@ -76,12 +77,12 @@ export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChoo
           <span>{city}</span>
         </p>
         <div className="weather-now__main">
-          <span className="weather-now__temperature">{formatTemperature(current.temperature)}</span>
+          <span className="weather-now__temperature">{degrees(current.temperature)}</span>
           <SkyIcon code={current.code} isDay={current.isDay} size={40} />
         </div>
         <p className="weather-now__condition">{text.conditions[weatherCondition(current.code)]}</p>
         <p className="weather-now__range">
-          {text.forecast.summary(formatTemperature(today.high), formatTemperature(today.low), formatTemperature(current.feelsLike))}
+          {text.forecast.summary(degrees(today.high), degrees(today.low), degrees(current.feelsLike))}
         </p>
         <dl className="weather-now__details">
           {details.map(({ icon: Icon, label, value }) => (
@@ -100,11 +101,11 @@ export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChoo
             <li key={day.time} title={text.conditions[weatherCondition(day.code)]}>
               <span className="weather-days__name">{index === 0 ? text.forecast.today : weekdayLabel(day.time, offset)}</span>
               <SkyIcon code={day.code} size={15} />
-              <span className="weather-days__low">{formatTemperature(day.low)}</span>
+              <span className="weather-days__low">{degrees(day.low)}</span>
               <span className="weather-days__track" aria-hidden="true">
                 <span style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
               </span>
-              <span className="weather-days__high">{formatTemperature(day.high)}</span>
+              <span className="weather-days__high">{degrees(day.high)}</span>
             </li>
           );
         })}
@@ -115,7 +116,7 @@ export function WeatherPanel({ active, onChooseCity }: { active: boolean; onChoo
           <li key={hour.time} title={text.conditions[weatherCondition(hour.code)]}>
             <span className="weather-hours__time">{index === 0 ? text.forecast.now : hourLabel(hour.time, offset, hourFormat)}</span>
             <SkyIcon code={hour.code} isDay={hour.isDay} size={17} />
-            <span className="weather-hours__temperature">{formatTemperature(hour.temperature)}</span>
+            <span className="weather-hours__temperature">{degrees(hour.temperature)}</span>
             <span className="weather-hours__rain">
               {hour.rainChance !== null && hour.rainChance >= RAIN_WORTH_SHOWING ? `${Math.round(hour.rainChance)}%` : ""}
             </span>

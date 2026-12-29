@@ -204,6 +204,7 @@ export function IslandCollapsedBar({
       ? <CollapsedWeather
         location={clockWeather.settings.location}
         reading={weather}
+        unit={clockWeather.settings.temperatureUnit}
         // With the tab off it is plain text, so a click opens the island like anywhere else on the bar.
         button={weatherOpensTab ? {
           onPointerDown: prepareWindowDrag,

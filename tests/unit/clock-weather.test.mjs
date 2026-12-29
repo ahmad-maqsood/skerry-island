@@ -33,9 +33,11 @@ test("clock is ON by default and weather stays OFF by default", () => {
       hourFormat: "auto",
       showSeconds: false,
       showDateOnHover: true,
+      temperatureUnit: "celsius",
+      windUnit: "kmh",
     });
   }
-  assert.deepEqual(normalizeClockWeatherSettings({ showClock: false, showExpandedClock: false, showWeather: true, location, hourFormat: "12h", showSeconds: true, showDateOnHover: false }), {
+  assert.deepEqual(normalizeClockWeatherSettings({ showClock: false, showExpandedClock: false, showWeather: true, location, hourFormat: "12h", showSeconds: true, showDateOnHover: false, temperatureUnit: "fahrenheit", windUnit: "mph" }), {
     showClock: false,
     showExpandedClock: false,
     showWeather: true,
@@ -43,6 +45,8 @@ test("clock is ON by default and weather stays OFF by default", () => {
     hourFormat: "12h",
     showSeconds: true,
     showDateOnHover: false,
+    temperatureUnit: "fahrenheit",
+    windUnit: "mph",
   });
   for (const value of [{ ...location, latitude: NaN }, { ...location, longitude: 181 }, { ...location, latitude: "39" }, {}]) {
     assert.equal(normalizeWeatherLocation(value), null);
