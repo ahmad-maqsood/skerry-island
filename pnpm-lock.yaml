@@ -16,8 +16,8 @@ importers:
   .:
     dependencies:
       '@fontsource/quicksand':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@tauri-apps/api':
         specifier: ^2
         version: 2.13.0
@@ -339,8 +339,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource/quicksand@5.3.1':
-    resolution: {integrity: sha512-F8a4vSpx7CSpdvo/mMDs8cw3fki45Na0/SuEM8nctk2vz2Q1DtrYCZW9lnEONMD4AL8Kbfd29Q2zSnJ4VTlDRg==}
+  '@fontsource/quicksand@6.0.0':
+    resolution: {integrity: sha512-JvBwSQ7l2XOQsDL89atAts3ouR+5lmI6Vx3hYoAvGZcjvTqc4cAjWZa8AWFhIbEke2+eCshkerbwnNIGCvDVfA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1442,7 +1442,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource/quicksand@5.3.1': {}
+  '@fontsource/quicksand@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
