@@ -12,7 +12,8 @@ use super::sampler::SystemSampler;
 pub const EVENT_SYSTEM_UPDATE: &str = "skerry-system-update";
 
 pub struct SamplerManager {
-    sampler: Mutex<SystemSampler>,
+    /// Created on first use; stays None while the system cannot be queried, so the next call retries.
+    sampler: Mutex<Option<SystemSampler>>,
     subscribers: AtomicUsize,
     interval_secs: AtomicU64,
     running: AtomicBool,
@@ -22,7 +23,7 @@ static MANAGER: OnceLock<SamplerManager> = OnceLock::new();
 
 fn get_manager() -> &'static SamplerManager {
     MANAGER.get_or_init(|| SamplerManager {
-        sampler: Mutex::new(SystemSampler::new()),
+        sampler: Mutex::new(None),
         subscribers: AtomicUsize::new(0),
         interval_secs: AtomicU64::new(2),
         running: AtomicBool::new(false),
@@ -30,9 +31,16 @@ fn get_manager() -> &'static SamplerManager {
 }
 
 impl SamplerManager {
-    pub fn current_snapshot(&self) -> SystemSnapshot {
+    pub fn current_snapshot(&self) -> Result<SystemSnapshot, String> {
         let mut guard = self.sampler.lock().unwrap_or_else(PoisonError::into_inner);
-        guard.sample()
+        let sampler = match &mut *guard {
+            Some(sampler) => sampler,
+            empty => empty.insert(
+                SystemSampler::new()
+                    .map_err(|error| format!("Could not read system information: {error}"))?,
+            ),
+        };
+        Ok(sampler.sample())
     }
 
     pub fn start_sampling(&'static self, app: AppHandle, interval_secs: u64) {
@@ -57,8 +65,9 @@ impl SamplerManager {
                         continue;
                     }
 
-                    let snapshot = self.current_snapshot();
-                    let _ = app.emit_to(crate::island::WINDOW_LABEL, EVENT_SYSTEM_UPDATE, &snapshot);
+                    if let Ok(snapshot) = self.current_snapshot() {
+                        let _ = app.emit_to(crate::island::WINDOW_LABEL, EVENT_SYSTEM_UPDATE, &snapshot);
+                    }
                 }
                 self.running.store(false, Ordering::SeqCst);
             });
@@ -75,7 +84,7 @@ impl SamplerManager {
     }
 }
 
-pub fn get_system_snapshot() -> SystemSnapshot {
+pub fn get_system_snapshot() -> Result<SystemSnapshot, String> {
     get_manager().current_snapshot()
 }
 

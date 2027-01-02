@@ -9,7 +9,7 @@ use models::{BatterySnapshot, SystemSnapshot};
 
 #[tauri::command]
 pub async fn get_system_snapshot() -> Result<SystemSnapshot, String> {
-    Ok(service::get_system_snapshot())
+    service::get_system_snapshot()
 }
 
 /// Battery and charger state alone, for the island's "charger plugged / unplugged" pop-up.
