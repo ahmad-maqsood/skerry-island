@@ -30,24 +30,25 @@ pub struct SystemSampler {
 }
 
 impl SystemSampler {
-    pub fn new() -> Self {
+    /// Fails when the system cannot be queried.
+    pub fn new() -> Result<Self, sysinfo::Error> {
         let mut sys = System::new_with_specifics(
             RefreshKind::nothing()
                 .with_cpu(CpuRefreshKind::everything())
                 .with_memory(MemoryRefreshKind::everything()),
-        );
+        )?;
         sys.refresh_cpu_all();
         sys.refresh_memory();
 
-        let disks = Disks::new_with_refreshed_list();
-        let networks = Networks::new_with_refreshed_list();
+        let disks = Disks::new_with_refreshed_list()?;
+        let networks = Networks::new_with_refreshed_list()?;
 
-        Self {
+        Ok(Self {
             sys,
             disks,
             networks,
             last_sample_time: Instant::now(),
-        }
+        })
     }
 
     pub fn sample(&mut self) -> SystemSnapshot {
@@ -58,7 +59,7 @@ impl SystemSampler {
         // 1. CPU
         self.sys.refresh_cpu_all();
         let total_percent = self.sys.global_cpu_usage();
-        let core_percents: Vec<f32> = self.sys.cpus().iter().map(|c| c.cpu_usage()).collect();
+        let core_percents: Vec<f32> = self.sys.cpus().iter().map(|c| c.usage()).collect();
         let core_count = core_percents.len();
         let cpu = CpuSnapshot {
             total_percent,
@@ -84,7 +85,7 @@ impl SystemSampler {
         // 3. Disks
         self.disks.refresh(true);
         let mut drives = Vec::new();
-        for disk in self.disks.list() {
+        for disk in self.disks.iter() {
             let total = disk.total_space();
             let available = disk.available_space();
             let used_percent = if total > 0 && total >= available {
@@ -139,15 +140,14 @@ impl SystemSampler {
         let mut has_active_ethernet = false;
 
         for (name, data) in self.networks.iter() {
-            let is_loopback = name.eq_ignore_ascii_case("lo")
-                || name.to_lowercase().contains("loopback");
+            let lower_name = name.to_string_lossy().to_lowercase();
+            let is_loopback = lower_name == "lo" || lower_name.contains("loopback");
             if !is_loopback {
                 rx_delta = rx_delta.saturating_add(data.received());
                 tx_delta = tx_delta.saturating_add(data.transmitted());
                 total_rx_bytes = total_rx_bytes.saturating_add(data.total_received());
                 total_tx_bytes = total_tx_bytes.saturating_add(data.total_transmitted());
 
-                let lower_name = name.to_lowercase();
                 let is_eth = lower_name.contains("ethernet") || lower_name.contains("eth");
                 if is_eth && (data.received() > 0 || data.transmitted() > 0 || data.total_received() > 0) {
                     has_active_ethernet = true;
@@ -198,7 +198,7 @@ impl SystemSampler {
         let battery = battery_snapshot();
 
         // 7. Uptime
-        let uptime_seconds = System::uptime();
+        let uptime_seconds = System::uptime().unwrap_or(0);
 
         SystemSnapshot {
             cpu,
